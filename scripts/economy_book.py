@@ -9,7 +9,7 @@ from rules_data import (INK_PRICES, MB, HERB, P_SL, P_PRICE, NEED, ELIXIR_DC, CA
                         CAT_STABLE, elixir_batch, proficiency, unstable_fraction)
 from sim import INK
 from alchemy_guidance import EXAMPLE_CLASS, budget, chances, quality, sales
-from sim_plan import batch_p, ink_set, week
+from sim_plan import batch_p, expected_full_batches, ink_set, week
 from sim_volume import volume_stats, CHG, ESS
 from party_kit_report import CARDS
 
@@ -107,16 +107,6 @@ def formula_research(target, dc, check_bonus, points=0):
     return trials[points][target], spent[points][target]
 
 
-def growth_attempts(target, check_bonus, dc, guidance=False):
-    ok, _, _ = chances(check_bonus, dc, guidance)
-    crit=quality(check_bonus,dc,guidance)[1]
-    expectations = [0.] * (target + 1)
-    for rem in range(1, target + 1):
-        expectations[rem] = (1 + (ok - crit) * expectations[rem - 1]
-                             + crit * expectations[max(0, rem - 2)]) / ok
-    return expectations[target]
-
-
 def batch_e(m, l, workshop=False):
     """Партия эликсиров-эффектов (6.2): (мастерство − уровень) + 2, I–II не больше 3, III–V не больше 2."""
     return max(1, elixir_batch(m,l,workshop))
@@ -162,8 +152,17 @@ def sections():
     rows=[];total_h=total_g=0
     for m in range(1,10):
         cl=EXAMPLE_CLASS[m];lab=1 if m<=5 else 3 if m<=8 else 5
-        b=bonus(cl,m,lab);n=growth_attempts(NEED[m],b,P_SL[m],cl>=5);high,crit=quality(b,P_SL[m],cl>=5)
-        cost=n*(m*HERB[m]*(1-high-crit)+CAT_PRICE[m]/CAT_STABLE);hours=n*2/batch_p(m,m)
+        b = bonus(cl, m, lab)
+        dc = P_SL[m]
+        guidance = cl >= 5
+        stable, _, _ = chances(b, dc, guidance)
+        high, crit = quality(b, dc, guidance)
+        size = batch_p(m, m)
+        dose = {0: 1 - stable, 1: stable - crit, 2: crit}
+        batches = expected_full_batches({NEED[m]: 1.0}, dose, size)
+        cost_per_dose = m * HERB[m] * (1 - high - crit) + CAT_PRICE[m] / CAT_STABLE
+        cost = batches * size * cost_per_dose
+        hours = batches * 2
         if m>=2:
             total_h+=round(hours,1);total_g+=round(cost)
         rows.append([f'{cl} / {m}',f'{m} → {m+1}',NEED[m],number(hours,1),number(cost,0)])

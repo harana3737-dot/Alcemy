@@ -2,6 +2,8 @@
 Поверх sim.py, sim_week.py и sim_volume.py; правила не меняются. Заряды и склянки I–V по цене, травам и СЛ
 совпадают с чернилами того же уровня (справочник цен), поэтому доход в час у них один."""
 
+from collections import Counter
+
 from rules_data import unstable_fraction, CAT_STABLE, ROM, BATCH_T, elixir_batch, WEEK_LAB, normal_brewing_allowed, normal_brewing_requirements, proficiency, MB
 import random as _random
 from alchemy_guidance import chances, quality, sales, EXAMPLE_CLASS
@@ -18,6 +20,31 @@ def batch_p(m, l):
         raise ValueError('Мастерство и уровень должны быть от 1 до 10')
     row = BATCH_T[m]
     return row[l - 1] if l <= len(row) else 1
+
+
+def add_practice(distribution, outcomes):
+    result = Counter()
+    for score, p in distribution.items():
+        for gain, chance in outcomes.items():
+            result[score+gain] += p*chance
+    return result
+
+
+def expected_full_batches(needed, dose, size):
+    """Среднее число полных партий до достижения нужной практики."""
+    full = {0: 1.0}
+    for _ in range(size):
+        full = add_practice(full, dose)
+
+    no_progress = full.get(0, 0)
+    expected = [0.0]
+    for left in range(1, max(needed) + 1):
+        continuation = sum(
+            probability * expected[max(0, left - gain)]
+            for gain, probability in full.items() if gain > 0
+        )
+        expected.append((1 + continuation) / (1 - no_progress))
+    return sum(probability * expected[left] for left, probability in needed.items())
 
 
 def player_bonus(m,guidance=False):
