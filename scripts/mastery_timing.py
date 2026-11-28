@@ -1,9 +1,9 @@
 """Сопоставимые программы М2–М5 с одним набором открытий."""
 from collections import Counter
-from functools import lru_cache
 import math
 
 from economy_book import formula_research
+from sim_plan import add_practice, expected_full_batches
 from rules_data import BATCH_T, ELIXIR_DC, MB, NEED, P_SL, elixir_batch, proficiency
 
 # Первая карточка каждой группы задаёт цель эксперимента и завершающую варку.
@@ -27,14 +27,6 @@ ROUTES = (
 )
 
 
-def _add_gain(distribution, outcomes):
-    result = Counter()
-    for score, p in distribution.items():
-        for gain, chance in outcomes.items():
-            result[score+gain] += p*chance
-    return result
-
-
 def _outcomes(rolls, bonus, dc, reroll, ordinary):
     if ordinary:
         return 1., {1: 1.}
@@ -53,16 +45,7 @@ def _probe_hours(marks, dc, bonus, reroll, ordinary):
 
 
 def _serial(needed, dose, size, hours):
-    full = {0: 1.}
-    for _ in range(size):
-        full = _add_gain(full, dose)
-
-    @lru_cache(None)
-    def batches(left):
-        if left <= 0:
-            return 0.
-        return (1+sum(p*batches(left-gain) for gain, p in full.items() if gain))/(1-full.get(0, 0))
-    return sum(p*batches(left)*hours for left, p in needed.items())
+    return hours * expected_full_batches(needed, dose, size)
 
 
 def _night_weeks(hours, ready, weekly, net_bonus):
@@ -114,14 +97,14 @@ def compare_timing(snapshot, cards, rolls):
                     costs['probes'] += _probe_hours(3 if target <= 2 else 4,
                                                    ELIXIR_DC[target], bonus(level)+2, reroll, ordinary)
                 if level < 5 and opens:
-                    progress = _add_gain(progress, {2: 1.})
+                    progress = add_practice(progress, {2: 1.})
                 if level == 5 and opens:
                     optional['late_openings'] += 1
                 for name in names:
                     p, gain = _outcomes(rolls, bonus(level), ELIXIR_DC[target]+2, reroll, ordinary)
                     costs['first'] += (2 if target <= 2 else 4)/p
                     if level == target:
-                        progress = _add_gain(progress, {2*g: pr for g, pr in gain.items()})
+                        progress = add_practice(progress, {2*g: pr for g, pr in gain.items()})
                     if name == 'Бдительный отдых':
                         ready = before+costs['probes']+costs['first']
 
@@ -136,7 +119,7 @@ def compare_timing(snapshot, cards, rolls):
             if level == 2:
                 p, gain = _outcomes(rolls, bonus(level), ELIXIR_DC[level], reroll, ordinary)
                 costs['inks'] = 4/p
-                progress = _add_gain(_add_gain(progress, gain), gain)
+                progress = add_practice(add_practice(progress, gain), gain)
             if no_sample and level == 4:
                 # При том же наборе первых варок добираем освоенным вариантом IV.
                 p, gain = _outcomes(rolls, bonus(level), ELIXIR_DC[level], reroll, ordinary)
@@ -145,7 +128,7 @@ def compare_timing(snapshot, cards, rolls):
                 if not any(name in known for name in (f'Зелье {level}.{level}', f'Зелье лечения {level}.{level}')):
                     costs['probes'] += _probe_hours(2 if level == 2 else 3, P_SL[level],
                                                     bonus(level)+2, reroll, ordinary)
-                    progress = _add_gain(progress, {2: 1.})
+                    progress = add_practice(progress, {2: 1.})
                 p, gain = _outcomes(rolls, bonus(level), P_SL[level], reroll, ordinary)
                 size, hours = BATCH_T[level][level-1], 2
             if max(progress) > limit:
