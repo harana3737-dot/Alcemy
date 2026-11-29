@@ -2573,16 +2573,26 @@ const fmtH=h=>`${fmtZ(+(+h).toFixed(1))} ч`;
 function renderHours(){
   const box=$('jhrs');if(!box)return;const H=hrs();
   const wk=H.log.filter(l=>l.T>ST.T-WEEK).reduce((s,l)=>s+l.h,0), day=H.log.filter(l=>Math.floor(l.T/1440)===Math.floor(ST.T/1440)).reduce((s,l)=>s+l.h,0);
-  box.innerHTML=`<div class="facts" style="margin-top:0"><div class="fact"><div class="k">Всего</div><div class="v">${fmtH(H.total)}</div></div><div class="fact"><div class="k">Сегодня в игре</div><div class="v">${fmtH(day)}</div></div><div class="fact"><div class="k">За 7 дней</div><div class="v">${fmtH(wk)}</div></div></div>
-   ${H.undated?.length?`<div class="note">Часы без игрового дня уже в общем итоге. ${H.undated.map(row=>esc(row.w)+' · '+fmtH(row.h)).join(' · ')}</div>`:''}
+  box.innerHTML=`<div class="facts" style="margin-top:0"><div class="fact"><div class="k">Всего</div><div class="v">${fmtH(H.total)}</div></div><div class="fact"><div class="k">Сегодня в игре</div><div class="v">${fmtH(day)}</div></div><div class="fact"><div class="k">За 7 дней по отдельным записям</div><div class="v">${fmtH(wk)}</div></div></div>
+   ${H.undated?.length?`<div class="note">Сводные часы уже в общем итоге. ${H.undated.map(row=>esc(row.w)+' · '+fmtH(row.h)).join(' · ')}</div>`:''}
    <label class="tg"><input type="checkbox" class="hclk" ${H.clock?'checked':''}><span>Двигать время в игре на эти часы<small>варка, пробы, подходы, переработка — время на «Поясе» сдвигается само</small></span></label>
    <div class="row" style="margin-top:6px"><div style="flex:0 0 90px"><input class="hn" type="number" step="0.5" placeholder="± часы" aria-label="Часы вручную"></div><div><input class="hw" type="search" placeholder="за что (учёба, разбор…)" aria-label="За что"></div><div style="flex:none"><button type="button" class="btn hadd">Учесть</button></div></div>
    <div class="log" style="margin-top:8px;max-height:160px">${H.log.slice(0,8).map(l=>`<div><span>${fmtT(l.T)}</span>${l.h>0?'+':''}${fmtZ(l.h)} ч — ${esc(l.w)}</div>`).join('')||'<div class="note">Пока пусто</div>'}</div>`;
-  const L=ledger(), days=Object.keys(L).map(Number).sort((a,b)=>b-a).slice(0,10);
+  const rows=Object.entries(ledger()).map(([d,row])=>({label:d,startDay:+d,...row}));
+  for(const row of H.undated||[]){
+    const {startDay,endDay,h,g}=row;
+    const label=startDay==null?'Без даты':startDay===endDay?String(startDay):`${startDay}–${endDay}`;
+    rows.push({label,startDay,h,g});
+  }
+  rows.sort((a,b)=>(b.startDay??0)-(a.startDay??0));
+  const materials=rows.reduce((sum,row)=>sum+(row.g??0),0);
   box.insertAdjacentHTML('afterbegin',`<div class="row" style="align-items:end;margin-bottom:10px"><div style="flex:0 0 140px"><label class="f">День кампании</label><input class="hday" type="number" min="1" value="${dayOf(ST.T)}" aria-label="Сейчас день кампании"></div><div class="note" style="margin:0 0 8px">Сейчас ${fmtT(ST.T)}. Поправь, если сбилось: все записи сдвинутся вместе.</div></div>`);
-  if(days.length)box.insertAdjacentHTML('beforeend',`<div class="sect">По дням</div><div class="ref" style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;width:100%"><tr><th style="text-align:left;padding:3px 8px 3px 0">День</th><th style="text-align:right;padding:3px 8px">Алхимия</th><th style="text-align:right;padding:3px 0">На материалы</th></tr>${days.map(d=>`<tr><td style="padding:3px 8px 3px 0;border-top:1px solid var(--line)">${d}</td><td style="text-align:right;padding:3px 8px;border-top:1px solid var(--line)">${fmtH(L[d].h)}</td><td style="text-align:right;border-top:1px solid var(--line)">${fmtZ(L[d].g)} зм</td></tr>`).join('')}</table></div>`);
+  const hoursRow=(label,h,g,tag='td')=>`<tr><${tag} style="padding:3px 8px 3px 0;border-top:1px solid var(--line);text-align:left">${esc(label)}</${tag}><${tag} style="text-align:right;padding:3px 8px;border-top:1px solid var(--line)">${fmtH(h)}</${tag}><${tag} style="text-align:right;border-top:1px solid var(--line)">${g==null?'—':fmtZ(g)+' зм'}</${tag}></tr>`;
+  box.insertAdjacentHTML('beforeend',`<div class="sect">По дням</div><div class="ref" style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;width:100%"><thead><tr><th style="text-align:left;padding:3px 8px 3px 0">День или период</th><th style="text-align:right;padding:3px 8px">Алхимия</th><th style="text-align:right;padding:3px 0">На материалы</th></tr></thead><tbody>${rows.map(row=>hoursRow(row.label,row.h,row.g)).join('')}</tbody><tfoot>${hoursRow('Всего учтено',H.total,materials,'th')}</tfoot></table></div>`);
   box.querySelector('.hday').onchange=e=>{const v=Math.max(1,+e.target.value||1);if(v===dayOf(ST.T))return;mutate(()=>{const was=dayOf(ST.T);ST.dayOff=(ST.dayOff||0)+(v-was);
-    const L=ledger(),N={};Object.keys(L).forEach(k=>{N[+k+(v-was)]=L[k]});ST.ledger=N;logx(`День кампании: ${was} → ${v}`)})};
+    const L=ledger(),N={};Object.keys(L).forEach(k=>{N[+k+(v-was)]=L[k]});ST.ledger=N;
+    for(const row of H.undated||[]){if(row.startDay==null)continue;row.startDay+=v-was;row.endDay+=v-was}
+    logx(`День кампании: ${was} → ${v}`)})};
   box.querySelector('.hclk').onchange=e=>mutate(()=>{hrs().clock=e.target.checked});
   box.querySelector('.hadd').onclick=()=>{const v=+box.querySelector('.hn').value;if(!v)return;const w=box.querySelector('.hw').value.trim()||'вручную';mutate(()=>{const H=hrs(),c=H.clock;H.clock=c&&v>0;addHours(v,w);H.clock=c;logx(`Часы на алхимию: ${v>0?'+':''}${fmtZ(v)} — ${w}`)})};
 }
@@ -2770,7 +2780,9 @@ function validateSnapshot(data){
   if(s.plan&&(!Array.isArray(s.plan.items)||s.plan.items.some(i=>typeof i.n!=='string'||!ids.has(i.who)||!Number.isFinite(i.q)||i.q<0)))fail();
   if(s.hrs&&(!Number.isFinite(s.hrs.total)||!Array.isArray(s.hrs.log)||s.hrs.log.some(l=>typeof l.w!=='string'||!Number.isFinite(l.T)||!Number.isFinite(l.h))))fail();
   if(s.hrs?.undated!=null&&(!Array.isArray(s.hrs.undated)||
-    s.hrs.undated.some(l=>!l||typeof l.w!=='string'||!Number.isFinite(l.h)||l.h<=0)))fail();
+    s.hrs.undated.some(l=>!l||typeof l.w!=='string'||!Number.isFinite(l.h)||l.h<=0||
+      l.g!=null&&(!Number.isFinite(l.g)||l.g<0)||
+      (l.startDay!=null||l.endDay!=null)&&(!Number.isSafeInteger(l.startDay)||!Number.isSafeInteger(l.endDay)||l.endDay<l.startDay))))fail();
   if(s.fight){const f=s.fight,integer=(v,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
     if(typeof f.on!=='boolean'||!integer(f.round,0)||!Array.isArray(f.heals)||!Array.isArray(f.coats)||!Array.isArray(f.now)||f.now.some(t=>typeof t!=='string'))fail();
     if(f.sub!=null&&!integer(f.sub,0,9)||f.turned!=null&&typeof f.turned!=='boolean'||f.ctl!=null&&typeof f.ctl!=='boolean')fail();
@@ -3158,6 +3170,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 0beac29e36f8</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/table_combinations.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 630470d9b25a</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/table_combinations.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>
