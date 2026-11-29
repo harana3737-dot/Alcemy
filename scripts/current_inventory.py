@@ -72,6 +72,8 @@ def render_sheet(text, root=ROOT):
         sections.append('\n'.join(rows))
     text = replace_block(text, 'bag', '\n\n'.join(sections), r'Зелья и расходники\n.*?(?=\n\nАлхимия\n)')
     rows = ['Ингредиенты']
+    if mat.get('reagents') is not None:
+        rows.append(f"• Реактивы — на {number(mat['reagents'])} зм")
     for herb in mat['herbs']:
         label = 'Лечебные' if herb['k'] == 'heal' else 'Ядовитые'
         rows.append(f"• {label} травы {herb['l']} ур. ×{number(herb['q'])}")

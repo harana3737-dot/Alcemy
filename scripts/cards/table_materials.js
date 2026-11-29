@@ -53,7 +53,7 @@ function matInit(){if(ST.dayOff===undefined)ST.dayOff=13;if(!ST.mat||ST.matSeed=
 function essParseAll(c){const parts=String(c.e).split(' + ');const first=essParse({e:parts[0],l:c.l});
   return [first,...parts.slice(1).map(x=>{const p=essParse({e:x,l:first.l});if(!/\s(X|IX|VIII|VII|VI|V|IV|III|II|I)\b/.test(x))p.l=first.l;return p})]}
 function essParse(c){const m=String(c.e).match(/^(.*?)\s+(X|IX|VIII|VII|VI|V|IV|III|II|I)\b/);return m?{type:m[1],l:ROM.indexOf(m[2])}:{type:String(c.e),l:c.l}}
-const essMatch=(it,type)=>it.types.some(t=>t===type||type.startsWith(t)||t.startsWith(type));
+const essMatch=(it,type)=>!it.held&&it.types.some(t=>t===type||type.startsWith(t)||t.startsWith(type));
 // смешанные травы на сумму: [{k, min, v}] — годятся для предметов уровня ≤ min (Ж-85: чернила — правило мастера, заряды и склянки — по аналогии)
 const pools=()=>{if(!ST.mat.pools){ST.mat.pools=[];const o=ST.mat.pool||{};['heal','poison'].forEach(k=>{if(o[k])ST.mat.pools.push({k,min:1,v:o[k]})});delete ST.mat.pool}return ST.mat.pools};
 function herbValue(kind,minL=1){if(kind==='any')return herbValue('heal',minL)+herbValue('poison',minL);return ST.mat.herbs.filter(h=>h.k===kind&&h.l>=minL).reduce((s,h)=>s+h.q*HERB_P[h.l],0)+pools().filter(p=>p.k===kind&&p.min>=minL).reduce((s,p)=>s+p.v,0)}
@@ -99,7 +99,7 @@ function resArea(box,n,lvl,c,k){
   if(P.herbs){const have=herbCount(P.kind,P.herbs.l);
     rows.push(`${KIND[P.kind]} травы ур. ${P.herbs.l}: <b>${P.herbs.q}</b> из ${fmtZ(have)}${have<P.herbs.q?' <span class="bad">не хватает</span>':''}${P.saved?` <small>(экономия трав на ${P.saved})</small>`:''}`)}
   else{const have=herbValue(P.kind,P.lvl);rows.push(`${KIND[P.kind]} травы ур. ${P.lvl}+ на <b>${fmtZ(P.value)} зм</b> из ${fmtZ(have)} (по ценности, ⅓ цены)${have<P.value?' <span class="bad">не хватает</span>':''}${P.saved?` <small>(экономия на ${P.saved} — половина)</small>`:''}`)}
-  if(P.ess)P.ess.forEach((E,ei)=>{const opts=ST.mat.ess.filter(e=>e.q>0).sort((a,b)=>(essMatch(b,E.type)-essMatch(a,E.type))||(a.l-b.l));
+  if(P.ess)P.ess.forEach((E,ei)=>{const opts=ST.mat.ess.filter(e=>e.q>0&&!e.held).sort((a,b)=>(essMatch(b,E.type)-essMatch(a,E.type))||(a.l-b.l));
     const fit=opts.filter(e=>essMatch(e,E.type)&&e.l>=E.l), def=fit.find(e=>e.q>=P.att)||fit[0];
     rows.push(`Эссенция ${esc(E.type)} ${ROM[E.l]||''} ×${P.att}: <select class="res-e res-e${ei}" aria-label="Эссенция">${opts.map(e=>`<option value="${e.id}" ${def&&e.id===def.id?'selected':''}>${esc(e.n)} — ${e.types.map(esc).join(' / ')} ${ROM[e.l]} (${e.q})</option>`).join('')}<option value="" ${def?'':'selected'}>не списывать</option></select>${!def?' <span class="bad">подходящей нет</span>':def.q<P.att?` <span class="bad">есть только ${def.q}</span>`:''}${def&&def.l>E.l?' <small>(эссенция выше уровня)</small>':''}${def&&def.st==='good'?' <small>(отличная: +1 к проверке)</small>':''}${def&&def.st==='bad'?' <span class="wr">нестабильная: +2 к СЛ</span>':''}${def&&essExpired(def)?' <span class="bad">просрочена — только с разрешения мастера</span>':''}`)})
   if(P.cat){const opts=ST.mat.cat.filter(x=>x.o===P.cat.o&&x.used<cmax(x));const def=opts[0];
@@ -137,8 +137,11 @@ function renderMat(){
     r.querySelector('.nm').innerHTML=`${esc(label)}${sub?`<small>${esc(sub)}</small>`:''}`;
     const b=r.querySelectorAll('button');b[0].onclick=onm;b[1].onclick=onp;box.appendChild(r);return r};
   sec('Деньги');
-  {const r=document.createElement('div');r.className='bagi';r.innerHTML=`<span class="nm">Монеты Талиса<small>реактивы проб списываются отсюда</small></span><input type="number" step="0.01" value="${ST.mat.gold??0}" aria-label="Монеты, зм" style="width:110px;padding:4px 8px"> <span class="note" style="margin:0">зм</span>`;
+  {const r=document.createElement('div');r.className='bagi';r.innerHTML=`<span class="nm">Монеты Талиса<small>недостающие реактивы проб оплачиваются отсюда</small></span><input type="number" step="0.01" value="${ST.mat.gold??0}" aria-label="Монеты, зм" style="width:110px;padding:4px 8px"> <span class="note" style="margin:0">зм</span>`;
    const gi=r.querySelector('input');gi.onchange=()=>mutate(()=>{const v=+gi.value||0;logx(`Монеты: ${fmtZ(ST.mat.gold||0)} → ${fmtZ(v)} зм`);ST.mat.gold=v});box.appendChild(r)}
+  {const r=document.createElement('div');r.className='bagi';
+   r.innerHTML=`<span class="nm">Запас реактивов</span><input type="number" min="0" step="0.01" value="${ST.mat.reagents??0}" aria-label="Реактивы, зм" style="width:110px;padding:4px 8px"> <span class="note" style="margin:0">зм</span>`;
+   const input=r.querySelector('input');input.onchange=()=>mutate(()=>{ST.mat.reagents=Math.max(0,+input.value||0)});box.appendChild(r)}
   sec('Травы');
   const hs=[...ST.mat.herbs].sort((a,b)=>a.k.localeCompare(b.k)||a.l-b.l);
   const pls=pools();

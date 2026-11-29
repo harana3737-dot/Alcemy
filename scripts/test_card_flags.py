@@ -15,7 +15,8 @@ class CardFlagTests(unittest.TestCase):
     def test_exception_decisions(self):
         by={c['name']:c for c in C}
         self.assertFalse(by['Левитация']['soft']);self.assertFalse(by['Левитация']['stacks_8_9'])
-        self.assertTrue(by['Полёт']['stacks_8_9']);self.assertTrue(by['Паук']['soft'])
+        self.assertTrue(by['Полёт']['stacks_8_9'])
+        self.assertTrue(by['Паук']['stacks_8_9']);self.assertTrue(by['Паук']['soft'])
         self.assertEqual(by['Сноровка: характеристика']['soft_variants'],{'Телосложение':False})
         self.assertEqual(by['Бутилированное дыхание']['soft_variants'],{'Задержать':False})
 
