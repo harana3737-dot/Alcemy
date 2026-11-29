@@ -16,7 +16,7 @@ import time
 from document_paths import paired_html_sources
 
 ROOT = Path(__file__).resolve().parent.parent
-CHECKS = ('session_kit.py', 'development_strategy.py', 'current_inventory.py', 'elixir_price_audit.py', 'economy_conditions.py', 'campaign_library.py', 'player_book.py', 'master_pack.py', 'bestiary_report.py', 'alchemy_bestiary_report.py', 'alchemy_magic_review.py', 'downtime_day.py')
+CHECKS = ('cards/craft_embed.py', 'session_kit.py', 'development_strategy.py', 'current_inventory.py', 'elixir_price_audit.py', 'economy_conditions.py', 'campaign_library.py', 'player_book.py', 'master_pack.py', 'bestiary_report.py', 'alchemy_bestiary_report.py', 'alchemy_magic_review.py', 'downtime_day.py')
 BUILDERS = (
     ('rules_html.py',), ('cards/gen.py',),
     ('cards/quality.py',), ('cards/registry.py',), ('cards/helper.py',),
@@ -201,6 +201,8 @@ def select_scope(files):
     for name in files:
         if name in {PLAN, TALIS_STATE, str(PAGES['talis']), str(PAGES['talis'].with_suffix('.json'))}:
             areas.add('session')
+        elif name.startswith('scripts/cards/crafts/') or name in {'scripts/cards/craft_embed.py','Шпаргалка кузнеца.html','Шпаргалка свитков.html'}:
+            areas.add('crafts')
         elif name.startswith('Шаэрра/') or name == 'scripts/test_shaerra.cjs':
             areas.add('shaerra')
         elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_campaign_library.py', '.github/workflows/check.yml'}:
@@ -249,6 +251,12 @@ def scoped_plan(scope, root, files=()):
         browsers = ['scripts/cards/'+n for n in ('test_held_shadow.cjs','test_save_reliability.cjs','test_session17_snapshot.cjs','test_table_tools.cjs')]
         if scope == 'helper':
             browsers = sorted(p.relative_to(root).as_posix() for p in (root/'scripts/cards').glob('test_*.cjs') if p.name != 'test_master_panel.cjs')
+    elif scope == 'crafts':
+        from cards.craft_embed import CRAFTS
+        builders = [('scripts/cards/craft_embed.py',), ('scripts/cards/helper.py',), ('scripts/cards/master_panel.py',)]
+        checks = [('scripts/cards/craft_embed.py','--check'), ('scripts/cards/test_import_snapshot.cjs',)]
+        outputs.update([*CRAFTS,'Помощник варки.html','Пульт мастера.html'])
+        browsers = ['scripts/cards/test_claude_review.cjs','scripts/cards/test_save_reliability.cjs','scripts/test_master_panel.cjs']
     elif scope == 'master':
         for name in ('Для мастера — начни отсюда','Для мастера — коротко на утверждение','Для мастера — сводка варки','Для мастера — вопросы и изменения','Образец — кровь шахтёра'):
             html(name)
@@ -355,7 +363,7 @@ def main():
     parser.add_argument('--sources', action='store_true', help='Проверить исходники и свежую сборку; устаревшие готовые документы сообщить без ошибки')
     parser.add_argument('--quick', action='store_true',
                         help='Выбрать область по изменённым файлам; неизвестные общие изменения требуют полного прогона')
-    parser.add_argument('--scope', choices=('session','text','library','checks','inventory','helper','master','economy','shaerra','full'), help='Явно выбрать затронутую часть проекта')
+    parser.add_argument('--scope', choices=('crafts','session','text','library','checks','inventory','helper','master','economy','shaerra','full'), help='Явно выбрать затронутую часть проекта')
     parser.add_argument('--files', nargs='*', help='Изменённые файлы; пустой список означает отсутствие изменений')
     parser.add_argument('--plan', action='store_true', help='Вывести JSON плана без запуска проверок и сборки')
     parser.add_argument('--build', action='store_true', help='После успешных точечных проверок перенести только объявленные результаты сборки')
