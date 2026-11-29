@@ -19,6 +19,19 @@ function migrateHeldShadow(mat){
   mat.other=mat.other.filter(e=>!old.includes(e));
   return true;
 }
+// Переносим только имеющийся остаток подтверждённой закупки.
+function migrateWatchfulRestEssence(mat){
+  if(!mat)return false;
+  const name='Эссенции Разума на «Бдительный отдых»';
+  const old=mat.other.find(item=>item.n===name);
+  if(!old)return false;
+  const id='watchful-rest-mind-20261122';
+  if(old.q>0&&!mat.ess.some(item=>item.id===id)){
+    mat.ess.push({id,n:name,types:['Разум'],l:2,q:old.q,note:'Закуплены для исследования; уровень II подтверждён игроком, качество не уточнено'});
+  }
+  mat.other=mat.other.filter(item=>item!==old);
+  return true;
+}
 // Разовое исправление неполного старого снимка, подтверждённое игроком 12.11.
 // Метка сохраняется вместе с материалами: последующий расход/удаление не отменяется.
 function restoreConfirmedSpark(mat){
@@ -32,6 +45,7 @@ function restoreConfirmedSpark(mat){
 function matInit(){if(ST.dayOff===undefined)ST.dayOff=13;if(!ST.mat||ST.matSeed===undefined){ST.mat=JSON.parse(JSON.stringify(SEED.mat));ST.matSeed=SEED.mid;return true}
   let ch=false;if(ST.mat.gold===undefined){ST.mat.gold=SEED.mat.gold;ch=true}
   if(migrateHeldShadow(ST.mat)){logx('Уточнение учёта: Сгусток удержанной тени — в эссенциях, одна порция, не переработан');ch=true;}
+  if(migrateWatchfulRestEssence(ST.mat))ch=true;
   const sparkFix=restoreConfirmedSpark(ST.mat);if(sparkFix){ch=true;if(sparkFix===2)logx('Исправлен неполный старый снимок: восстановлена запись Искры заблудшей души; тип и число порций не назначены');}
   if(ST.dayOff===undefined){ST.dayOff=13;ch=true}
   ST.mat.ess.forEach(e=>{if(e.id==='e4'&&!e.st){e.st='fresh';ch=true}});
