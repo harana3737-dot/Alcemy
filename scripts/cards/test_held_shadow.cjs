@@ -69,6 +69,27 @@ const name='Сгусток удержанной тени',legacyName='Эктоп
    actual=await read();assert.equal(actual.ess.length,1);assert.equal(actual.ess[0].q,1);assert.equal(actual.other.length,0);
    assert.equal(await page.evaluate(n=>ST.mat.other.filter(e=>e.n===n).length,spark),1,'Уже присутствующая Искра из снимка не удваивается');
   }
+  const oldMind=path.resolve(__dirname,'../../Источники/Сохранения/alcemy-save-2026-11-28-spark-removed.json');
+  await page.locator('#backupFile').setInputFiles(oldMind);
+  await page.locator('#restoreDialog').waitFor({state:'visible'});
+  const mindBackup=page.waitForEvent('download');
+  await page.locator('#restoreApply').click();
+  await mindBackup;
+  await page.locator('#restoreDialog').waitFor({state:'hidden'});
+  const mind=await page.evaluate(()=>{
+   const id='watchful-rest-mind-20261122';
+   const track=TR.find(t=>t.id==='formula-mind-common');
+   const item=ST.mat.ess.find(e=>e.id===id);
+   const before={q:item.q,level:item.l,types:item.types,gold:ST.mat.gold,herbs:herbCount('heal',2),short:costShort(track)};
+   mutate(()=>spendProbe(track,1));
+   return {before,q:item.q,gold:ST.mat.gold,herbs:herbCount('heal',2),
+     old:ST.mat.other.some(e=>e.n===item.n),repeat:migrateWatchfulRestEssence(ST.mat)};
+  });
+  assert.deepEqual(mind.before,{q:5,level:2,types:['Разум'],gold:123.79,herbs:12,short:[]});
+  assert.deepEqual({q:mind.q,gold:mind.gold,herbs:mind.herbs,old:mind.old,repeat:mind.repeat},
+    {q:4,gold:118.79,herbs:11.5,old:false,repeat:false});
+  await page.reload();await page.waitForFunction(()=>JDB&&ST.mat);
+  assert.equal(await page.evaluate(()=>ST.mat.ess.find(e=>e.id==='watchful-rest-mind-20261122').q),4);
   assert.deepEqual(errors,[]);await context.close();console.log('PASS: both shadow names, x1 raw essence, preserved bag/gold/time/processed quality, no duplicate or replenishment, immediate legacy import, missing spark restored once and never replenished');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
