@@ -1,6 +1,884 @@
 {
+  "current_timing": {
+    "1": {
+      "start": 12.5,
+      "samples": {
+        "2": 2,
+        "3": 0,
+        "4": 0
+      },
+      "bonuses": {
+        "2": 5,
+        "3": 5,
+        "4": 6,
+        "5": 6
+      },
+      "standard": [
+        {
+          "label": "Быстрый",
+          "stages": [
+            {
+              "mastery": 2,
+              "bonus": 5,
+              "probes": 2.8395061728395063,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 2.734374999999999,
+              "total": 5.5738811728395055,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 1.5
+            },
+            {
+              "mastery": 3,
+              "bonus": 5,
+              "probes": 4.77101567270507,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 12.66421879070292,
+              "total": 17.43523446340799,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 19.0
+            },
+            {
+              "mastery": 4,
+              "bonus": 6,
+              "probes": 5.087890625,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 16.794443211149495,
+              "total": 21.882333836149495,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 24.0
+            }
+          ],
+          "until_m5": 44.89144947239699,
+          "all_hours": 161.60946788353954,
+          "research": 46.33950780476405,
+          "first": 83.07692307692308,
+          "serial": 32.19303700185242,
+          "inks": 0.0,
+          "optional": {
+            "probes": 33.64109533421947,
+            "first": 83.07692307692308,
+            "early_practice": 0.0,
+            "late_openings": 5
+          },
+          "night_ready": null,
+          "weeks": {
+            "22": {
+              "until_m5": 2.0405204305635,
+              "all": 7.345884903797252,
+              "night_until_m5": 2.0405204305635,
+              "night_all": 7.345884903797252,
+              "night_all_if_two_in_base": 7.345884903797252
+            },
+            "30": {
+              "until_m5": 1.4963816490798998,
+              "all": 5.3869822627846515,
+              "night_until_m5": 1.4963816490798998,
+              "night_all": 5.3869822627846515,
+              "night_all_if_two_in_base": 5.3869822627846515
+            }
+          }
+        },
+        {
+          "label": "Смешанный",
+          "stages": [
+            {
+              "mastery": 2,
+              "bonus": 5,
+              "probes": 2.8395061728395063,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 2.734374999999999,
+              "total": 5.5738811728395055,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 1.5
+            },
+            {
+              "mastery": 3,
+              "bonus": 5,
+              "probes": 18.361139129495193,
+              "first": 29.090909090909093,
+              "inks": 0.0,
+              "serial": 8.6892760723127,
+              "total": 56.14132429271699,
+              "optional_practice": 6.363636363636363,
+              "coincident": 7.363636363636362,
+              "serial_practice": 12.636363636363637
+            },
+            {
+              "mastery": 4,
+              "bonus": 6,
+              "probes": 5.087890625,
+              "first": 16.000000000000004,
+              "inks": 0.0,
+              "serial": 15.327771364356508,
+              "total": 36.41566198935651,
+              "optional_practice": 2.2,
+              "coincident": 3.2,
+              "serial_practice": 21.8
+            }
+          ],
+          "until_m5": 98.130867454913,
+          "all_hours": 159.5882250587639,
+          "research": 47.33563712092917,
+          "first": 85.5011655011655,
+          "serial": 26.751422436669205,
+          "inks": 0.0,
+          "optional": {
+            "probes": 34.637224650384596,
+            "first": 85.5011655011655,
+            "early_practice": 8.563636363636363,
+            "late_openings": 3
+          },
+          "night_ready": null,
+          "weeks": {
+            "22": {
+              "until_m5": 4.460493975223319,
+              "all": 7.254010229943813,
+              "night_until_m5": 4.460493975223319,
+              "night_all": 7.254010229943813,
+              "night_all_if_two_in_base": 7.254010229943813
+            },
+            "30": {
+              "until_m5": 3.271028915163767,
+              "all": 5.319607501958797,
+              "night_until_m5": 3.271028915163767,
+              "night_all": 5.319607501958797,
+              "night_all_if_two_in_base": 5.319607501958797
+            }
+          }
+        },
+        {
+          "label": "Исследовательский",
+          "stages": [
+            {
+              "mastery": 2,
+              "bonus": 5,
+              "probes": 2.8395061728395063,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 2.734374999999999,
+              "total": 5.5738811728395055,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 1.5
+            },
+            {
+              "mastery": 3,
+              "bonus": 5,
+              "probes": 25.15620085789025,
+              "first": 43.63636363636364,
+              "inks": 0.0,
+              "serial": 6.6994942970903155,
+              "total": 75.4920587913442,
+              "optional_practice": 9.545454545454545,
+              "coincident": 10.545454545454545,
+              "serial_practice": 9.454545454545455
+            },
+            {
+              "mastery": 4,
+              "bonus": 6,
+              "probes": 19.83799474828197,
+              "first": 40.00000000000001,
+              "inks": 0.0,
+              "serial": 11.794476568080952,
+              "total": 71.63247131636294,
+              "optional_practice": 7.500000000000002,
+              "coincident": 8.500000000000002,
+              "serial_practice": 16.5
+            }
+          ],
+          "until_m5": 152.69841128054665,
+          "all_hours": 155.77533435746972,
+          "research": 47.83370177901173,
+          "first": 86.71328671328673,
+          "serial": 21.228345865171267,
+          "inks": 0.0,
+          "optional": {
+            "probes": 35.13528930846716,
+            "first": 86.71328671328673,
+            "early_practice": 17.045454545454547,
+            "late_openings": 0
+          },
+          "night_ready": null,
+          "weeks": {
+            "22": {
+              "until_m5": 6.9408368763884845,
+              "all": 7.080697016248624,
+              "night_until_m5": 6.9408368763884845,
+              "night_all": 7.080697016248624,
+              "night_all_if_two_in_base": 7.080697016248624
+            },
+            "30": {
+              "until_m5": 5.089947042684888,
+              "all": 5.19251114524899,
+              "night_until_m5": 5.089947042684888,
+              "night_all": 5.19251114524899,
+              "night_all_if_two_in_base": 5.19251114524899
+            }
+          }
+        }
+      ],
+      "rerolls": [
+        {
+          "label": "Быстрый",
+          "stages": [
+            {
+              "mastery": 2,
+              "bonus": 5,
+              "probes": 2.581369248035915,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 2.14766703648915,
+              "total": 4.7290362845250655,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 1.5
+            },
+            {
+              "mastery": 3,
+              "bonus": 5,
+              "probes": 4.148709280613104,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 10.25151050397306,
+              "total": 14.400219784586163,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 19.0
+            },
+            {
+              "mastery": 4,
+              "bonus": 6,
+              "probes": 4.239908854166667,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 13.083159761157633,
+              "total": 17.3230686153243,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 24.0
+            }
+          ],
+          "until_m5": 36.452324684435524,
+          "all_hours": 121.05834881850038,
+          "research": 38.05871399958306,
+          "first": 57.51729751729748,
+          "serial": 25.482337301619843,
+          "inks": 0.0,
+          "optional": {
+            "probes": 27.088726616767374,
+            "first": 57.51729751729748,
+            "early_practice": 0.0,
+            "late_openings": 5
+          },
+          "night_ready": null,
+          "weeks": {
+            "22": {
+              "until_m5": 1.6569238492925238,
+              "all": 5.502652219022744,
+              "night_until_m5": 1.6569238492925238,
+              "night_all": 5.502652219022744,
+              "night_all_if_two_in_base": 5.502652219022744
+            },
+            "30": {
+              "until_m5": 1.2150774894811842,
+              "all": 4.035278293950013,
+              "night_until_m5": 1.2150774894811842,
+              "night_all": 4.035278293950013,
+              "night_all_if_two_in_base": 4.035278293950013
+            }
+          }
+        },
+        {
+          "label": "Смешанный",
+          "stages": [
+            {
+              "mastery": 2,
+              "bonus": 5,
+              "probes": 2.581369248035915,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 2.14766703648915,
+              "total": 4.7290362845250655,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 1.5
+            },
+            {
+              "mastery": 3,
+              "bonus": 5,
+              "probes": 15.0208080460452,
+              "first": 20.06269592476488,
+              "inks": 0.0,
+              "serial": 7.118792757457893,
+              "total": 42.202296728267974,
+              "optional_practice": 6.363636363636365,
+              "coincident": 7.363636363636366,
+              "serial_practice": 12.636363636363633
+            },
+            {
+              "mastery": 4,
+              "bonus": 6,
+              "probes": 4.239908854166667,
+              "first": 10.666666666666664,
+              "inks": 0.0,
+              "serial": 11.976275076860546,
+              "total": 26.882850597693878,
+              "optional_practice": 2.2000000000000006,
+              "coincident": 3.2000000000000006,
+              "serial_practice": 21.8
+            }
+          ],
+          "until_m5": 73.81418361048692,
+          "all_hours": 118.2109269130786,
+          "research": 38.43581764782766,
+          "first": 58.53237439444334,
+          "serial": 21.24273487080759,
+          "inks": 0.0,
+          "optional": {
+            "probes": 27.465830265011974,
+            "first": 58.53237439444334,
+            "early_practice": 8.563636363636366,
+            "late_openings": 3
+          },
+          "night_ready": null,
+          "weeks": {
+            "22": {
+              "until_m5": 3.3551901641130417,
+              "all": 5.373223950594482,
+              "night_until_m5": 3.3551901641130417,
+              "night_all": 5.373223950594482,
+              "night_all_if_two_in_base": 5.373223950594482
+            },
+            "30": {
+              "until_m5": 2.4604727870162306,
+              "all": 3.940364230435953,
+              "night_until_m5": 2.4604727870162306,
+              "night_all": 3.940364230435953,
+              "night_all_if_two_in_base": 3.940364230435953
+            }
+          }
+        },
+        {
+          "label": "Исследовательский",
+          "stages": [
+            {
+              "mastery": 2,
+              "bonus": 5,
+              "probes": 2.581369248035915,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 2.14766703648915,
+              "total": 4.7290362845250655,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 1.5
+            },
+            {
+              "mastery": 3,
+              "bonus": 5,
+              "probes": 20.45685742876125,
+              "first": 30.094043887147322,
+              "inks": 0.0,
+              "serial": 5.62520708714655,
+              "total": 56.176108403055125,
+              "optional_practice": 9.545454545454549,
+              "coincident": 10.545454545454549,
+              "serial_practice": 9.454545454545451
+            },
+            {
+              "mastery": 4,
+              "bonus": 6,
+              "probes": 15.586142795152796,
+              "first": 26.66666666666666,
+              "inks": 0.0,
+              "serial": 9.25141138443783,
+              "total": 51.50422084625728,
+              "optional_practice": 7.500000000000003,
+              "coincident": 8.500000000000004,
+              "serial_practice": 16.499999999999996
+            }
+          ],
+          "until_m5": 112.40936553383747,
+          "all_hours": 114.68856781303975,
+          "research": 38.62436947194996,
+          "first": 59.03991283301626,
+          "serial": 17.02428550807353,
+          "inks": 0.0,
+          "optional": {
+            "probes": 27.654382089134273,
+            "first": 59.03991283301626,
+            "early_practice": 17.04545454545455,
+            "late_openings": 0
+          },
+          "night_ready": null,
+          "weeks": {
+            "22": {
+              "until_m5": 5.109516615174431,
+              "all": 5.213116718774534,
+              "night_until_m5": 5.109516615174431,
+              "night_all": 5.213116718774534,
+              "night_all_if_two_in_base": 5.213116718774534
+            },
+            "30": {
+              "until_m5": 3.7469788511279156,
+              "all": 3.8229522604346586,
+              "night_until_m5": 3.7469788511279156,
+              "night_all": 3.8229522604346586,
+              "night_all_if_two_in_base": 3.8229522604346586
+            }
+          }
+        }
+      ]
+    },
+    "3": {
+      "start": 12.5,
+      "samples": {
+        "2": 2,
+        "3": 0,
+        "4": 0
+      },
+      "bonuses": {
+        "2": 7,
+        "3": 7,
+        "4": 8,
+        "5": 8
+      },
+      "standard": [
+        {
+          "label": "Быстрый",
+          "stages": [
+            {
+              "mastery": 2,
+              "bonus": 7,
+              "probes": 2.5484764542936285,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 2.3671053974084266,
+              "total": 4.915581851702055,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 1.5
+            },
+            {
+              "mastery": 3,
+              "bonus": 7,
+              "probes": 4.245516839189385,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 11.32967606783035,
+              "total": 15.575192907019735,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 19.0
+            },
+            {
+              "mastery": 4,
+              "bonus": 8,
+              "probes": 4.492455418381346,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 14.902644747699373,
+              "total": 19.39510016608072,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 24.0
+            }
+          ],
+          "until_m5": 39.88587492480251,
+          "all_hours": 139.22534558250896,
+          "research": 40.34020508385653,
+          "first": 70.28571428571428,
+          "serial": 28.59942621293815,
+          "inks": 0.0,
+          "optional": {
+            "probes": 29.053756371992176,
+            "first": 70.28571428571428,
+            "early_practice": 0.0,
+            "late_openings": 5
+          },
+          "night_ready": null,
+          "weeks": {
+            "22": {
+              "until_m5": 1.8129943147637504,
+              "all": 6.328424799204953,
+              "night_until_m5": 1.8129943147637504,
+              "night_all": 6.328424799204953,
+              "night_all_if_two_in_base": 6.328424799204953
+            },
+            "30": {
+              "until_m5": 1.3295291641600835,
+              "all": 4.640844852750299,
+              "night_until_m5": 1.3295291641600835,
+              "night_all": 4.640844852750299,
+              "night_all_if_two_in_base": 4.640844852750299
+            }
+          }
+        },
+        {
+          "label": "Смешанный",
+          "stages": [
+            {
+              "mastery": 2,
+              "bonus": 7,
+              "probes": 2.5484764542936285,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 2.3671053974084266,
+              "total": 4.915581851702055,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 1.5
+            },
+            {
+              "mastery": 3,
+              "bonus": 7,
+              "probes": 15.975261454316119,
+              "first": 24.615384615384613,
+              "inks": 0.0,
+              "serial": 7.856713893809344,
+              "total": 48.447359963510074,
+              "optional_practice": 6.307692307692306,
+              "coincident": 7.307692307692306,
+              "serial_practice": 12.692307692307693
+            },
+            {
+              "mastery": 4,
+              "bonus": 8,
+              "probes": 4.492455418381346,
+              "first": 13.333333333333334,
+              "inks": 0.0,
+              "serial": 13.62710720455928,
+              "total": 31.45289595627396,
+              "optional_practice": 2.1666666666666665,
+              "coincident": 3.1666666666666665,
+              "serial_practice": 21.833333333333332
+            }
+          ],
+          "until_m5": 84.81583777148609,
+          "all_hours": 136.9916574178049,
+          "research": 41.09677487807182,
+          "first": 72.04395604395604,
+          "serial": 23.850926495777053,
+          "inks": 0.0,
+          "optional": {
+            "probes": 29.81032616620746,
+            "first": 72.04395604395604,
+            "early_practice": 8.474358974358973,
+            "late_openings": 3
+          },
+          "night_ready": null,
+          "weeks": {
+            "22": {
+              "until_m5": 3.8552653532493677,
+              "all": 6.226893518991132,
+              "night_until_m5": 3.8552653532493677,
+              "night_all": 6.226893518991132,
+              "night_all_if_two_in_base": 6.226893518991132
+            },
+            "30": {
+              "until_m5": 2.8271945923828694,
+              "all": 4.566388580593497,
+              "night_until_m5": 2.8271945923828694,
+              "night_all": 4.566388580593497,
+              "night_all_if_two_in_base": 4.566388580593497
+            }
+          }
+        },
+        {
+          "label": "Исследовательский",
+          "stages": [
+            {
+              "mastery": 2,
+              "bonus": 7,
+              "probes": 2.5484764542936285,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 2.3671053974084266,
+              "total": 4.915581851702055,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 1.5
+            },
+            {
+              "mastery": 3,
+              "bonus": 7,
+              "probes": 21.840133761879486,
+              "first": 36.92307692307692,
+              "inks": 0.0,
+              "serial": 6.104924971723396,
+              "total": 64.8681356566798,
+              "optional_practice": 9.461538461538458,
+              "coincident": 10.461538461538458,
+              "serial_practice": 9.538461538461542
+            },
+            {
+              "mastery": 4,
+              "bonus": 8,
+              "probes": 17.086449559006347,
+              "first": 33.333333333333336,
+              "inks": 0.0,
+              "serial": 10.541552868704239,
+              "total": 60.96133576104392,
+              "optional_practice": 7.416666666666667,
+              "coincident": 8.416666666666666,
+              "serial_practice": 16.583333333333336
+            }
+          ],
+          "until_m5": 130.74505326942577,
+          "all_hours": 133.41171993609242,
+          "research": 41.47505977517946,
+          "first": 72.92307692307692,
+          "serial": 19.013583237836063,
+          "inks": 0.0,
+          "optional": {
+            "probes": 30.1886110633151,
+            "first": 72.92307692307692,
+            "early_practice": 16.878205128205124,
+            "late_openings": 0
+          },
+          "night_ready": null,
+          "weeks": {
+            "22": {
+              "until_m5": 5.942956966792081,
+              "all": 6.064169088004201,
+              "night_until_m5": 5.942956966792081,
+              "night_all": 6.064169088004201,
+              "night_all_if_two_in_base": 6.064169088004201
+            },
+            "30": {
+              "until_m5": 4.358168442314192,
+              "all": 4.447057331203081,
+              "night_until_m5": 4.358168442314192,
+              "night_all": 4.447057331203081,
+              "night_all_if_two_in_base": 4.447057331203081
+            }
+          }
+        }
+      ],
+      "rerolls": [
+        {
+          "label": "Быстрый",
+          "stages": [
+            {
+              "mastery": 2,
+              "bonus": 7,
+              "probes": 2.4271204326605984,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 2.037607501124148,
+              "total": 4.464727933784746,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 1.5
+            },
+            {
+              "mastery": 3,
+              "bonus": 7,
+              "probes": 4.043349370656557,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 9.963470683892078,
+              "total": 14.006820054548635,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 19.0
+            },
+            {
+              "mastery": 4,
+              "bonus": 8,
+              "probes": 4.084050380346678,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 12.476471025879912,
+              "total": 16.56052140622659,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 24.0
+            }
+          ],
+          "until_m5": 35.03206939455997,
+          "all_hours": 112.80696823856476,
+          "research": 36.012935511185134,
+          "first": 52.316483516483494,
+          "serial": 24.477549210896136,
+          "inks": 0.0,
+          "optional": {
+            "probes": 25.458415327521298,
+            "first": 52.316483516483494,
+            "early_practice": 0.0,
+            "late_openings": 5
+          },
+          "night_ready": null,
+          "weeks": {
+            "22": {
+              "until_m5": 1.5923667906618169,
+              "all": 5.127589465389307,
+              "night_until_m5": 1.5923667906618169,
+              "night_all": 5.127589465389307,
+              "night_all_if_two_in_base": 5.127589465389307
+            },
+            "30": {
+              "until_m5": 1.1677356464853323,
+              "all": 3.7602322746188253,
+              "night_until_m5": 1.1677356464853323,
+              "night_all": 3.7602322746188253,
+              "night_all_if_two_in_base": 3.7602322746188253
+            }
+          }
+        },
+        {
+          "label": "Смешанный",
+          "stages": [
+            {
+              "mastery": 2,
+              "bonus": 7,
+              "probes": 2.4271204326605984,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 2.037607501124148,
+              "total": 4.464727933784746,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 1.5
+            },
+            {
+              "mastery": 3,
+              "bonus": 7,
+              "probes": 14.243127296853716,
+              "first": 18.233618233618227,
+              "inks": 0.0,
+              "serial": 6.9042657688501095,
+              "total": 39.381011299322054,
+              "optional_practice": 6.307692307692309,
+              "coincident": 7.307692307692309,
+              "serial_practice": 12.69230769230769
+            },
+            {
+              "mastery": 4,
+              "bonus": 8,
+              "probes": 4.084050380346678,
+              "first": 9.52380952380952,
+              "inks": 0.0,
+              "serial": 11.549190237637658,
+              "total": 25.157050141793857,
+              "optional_practice": 2.166666666666667,
+              "coincident": 3.166666666666667,
+              "serial_practice": 21.833333333333332
+            }
+          ],
+          "until_m5": 69.00278937490066,
+          "all_hours": 109.69584763912249,
+          "research": 36.237099963826424,
+          "first": 52.96768416768415,
+          "serial": 20.491063507611916,
+          "inks": 0.0,
+          "optional": {
+            "probes": 25.68257978016259,
+            "first": 52.96768416768415,
+            "early_practice": 8.474358974358976,
+            "late_openings": 3
+          },
+          "night_ready": null,
+          "weeks": {
+            "22": {
+              "until_m5": 3.1364904261318483,
+              "all": 4.986174892687386,
+              "night_until_m5": 3.1364904261318483,
+              "night_all": 4.986174892687386,
+              "night_all_if_two_in_base": 4.986174892687386
+            },
+            "30": {
+              "until_m5": 2.300092979163355,
+              "all": 3.6565282546374163,
+              "night_until_m5": 2.300092979163355,
+              "night_all": 3.6565282546374163,
+              "night_all_if_two_in_base": 3.6565282546374163
+            }
+          }
+        },
+        {
+          "label": "Исследовательский",
+          "stages": [
+            {
+              "mastery": 2,
+              "bonus": 7,
+              "probes": 2.4271204326605984,
+              "first": 0.0,
+              "inks": 0.0,
+              "serial": 2.037607501124148,
+              "total": 4.464727933784746,
+              "optional_practice": 0.0,
+              "coincident": 1.0,
+              "serial_practice": 1.5
+            },
+            {
+              "mastery": 3,
+              "bonus": 7,
+              "probes": 19.343016259952297,
+              "first": 27.350427350427342,
+              "inks": 0.0,
+              "serial": 5.588310704685373,
+              "total": 52.281754315065015,
+              "optional_practice": 9.461538461538463,
+              "coincident": 10.461538461538463,
+              "serial_practice": 9.538461538461537
+            },
+            {
+              "mastery": 4,
+              "bonus": 8,
+              "probes": 14.579045497534178,
+              "first": 23.8095238095238,
+              "inks": 0.0,
+              "serial": 8.891500903324916,
+              "total": 47.280070210382895,
+              "optional_practice": 7.416666666666668,
+              "coincident": 8.416666666666668,
+              "serial_practice": 16.583333333333332
+            }
+          ],
+          "until_m5": 104.02655245923265,
+          "all_hours": 106.15988579256597,
+          "research": 36.349182190147076,
+          "first": 53.293284493284474,
+          "serial": 16.517419109134437,
+          "inks": 0.0,
+          "optional": {
+            "probes": 25.79466200648324,
+            "first": 53.293284493284474,
+            "early_practice": 16.87820512820513,
+            "late_openings": 0
+          },
+          "night_ready": null,
+          "weeks": {
+            "22": {
+              "until_m5": 4.728479657237847,
+              "all": 4.825449354207544,
+              "night_until_m5": 4.728479657237847,
+              "night_all": 4.825449354207544,
+              "night_all_if_two_in_base": 4.825449354207544
+            },
+            "30": {
+              "until_m5": 3.467551748641088,
+              "all": 3.538662859752199,
+              "night_until_m5": 3.467551748641088,
+              "night_all": 3.538662859752199,
+              "night_all_if_two_in_base": 3.538662859752199
+            }
+          }
+        }
+      ]
+    }
+  },
   "goal": "M5 и устойчивое снабжение группы; коммерция — дополнительный источник",
-  "confirmed_cash": 108.18,
+  "confirmed_cash": 151.78,
   "mastery_timing": {
     "start": 4,
     "samples": {

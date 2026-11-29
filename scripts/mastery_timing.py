@@ -54,7 +54,7 @@ def _night_weeks(hours, ready, weekly, net_bonus):
     return ready/weekly + (hours-ready)/(weekly+net_bonus)
 
 
-def compare_timing(snapshot, cards, rolls):
+def compare_timing(snapshot, cards, rolls, *, place=3, remaining_only=False):
     known = snapshot['state'].get('knownRecipes', [])
     bag = Counter()
     for item in snapshot['state']['bag']:
@@ -66,13 +66,17 @@ def compare_timing(snapshot, cards, rolls):
     ink_track = next(t for t in snapshot['tracks'] if t['id'] == 'research-ink')
     if snapshot['settings']['m'] != '2' or ink_track['current'] < ink_track['target']:
         raise ValueError('Пересмотреть исходное мастерство и общий открытый рецепт чернил')
+    completed = {t['name'].split(' II — вариант освоен')[0] for t in snapshot['tracks']
+                 if t['done'] and t['name'].endswith(' II — вариант освоен')}
+    ordinary_formulas = {'Разум I–II': 'Эликсир Разума · обычная',
+                         'Движение I–II': 'Эликсир Движения · обычная'}
     catalog = {c['name']: c for c in cards}
     for level, _, names, _ in EXPERIMENTS:
         if any(catalog[name]['lvl'] != level or catalog[name]['cls'] != 'eff' for name in names):
             raise ValueError('Изменились выбранные варианты эликсиров')
 
     def bonus(m):
-        return proficiency(5)+MB[m]+3
+        return proficiency(5)+MB[m]+place
 
     def run(label, early, reroll, ordinary, *, skip_ordinary_mind=False, no_sample=False):
         optional = dict(probes=0., first=0., early_practice=0., late_openings=0)
@@ -81,7 +85,7 @@ def compare_timing(snapshot, cards, rolls):
         ready = None
         # Деление на два ведём в целых полуочках, чтобы честно учитывать чернила.
         for level in (2, 3, 4, 5):
-            progress = {2*start if level == 2 else 0: 1.}
+            progress = {round(2*start) if level == 2 else 0: 1.}
             costs = dict(probes=0., first=0., inks=0., serial=0.)
             groups = [i for i, step in enumerate(EXPERIMENTS)
                       if (step[0] if i in early else 5) == level]
@@ -92,6 +96,9 @@ def compare_timing(snapshot, cards, rolls):
             for i in groups:
                 target, _, names, opens = EXPERIMENTS[i]
                 opens = opens and not (skip_ordinary_mind and i == 0)
+                if remaining_only:
+                    opens = opens and ordinary_formulas.get(EXPERIMENTS[i][1]) not in known
+                    names = tuple(name for name in names if name not in completed)
                 if opens:
                     # На М5 можно выбрать ту же, более лёгкую цель II–IV.
                     costs['probes'] += _probe_hours(3 if target <= 2 else 4,
@@ -116,7 +123,7 @@ def compare_timing(snapshot, cards, rolls):
             limit = 2*NEED[level]
             optional_practice = sum(min(score, limit)*p/2 for score, p in progress.items())-(start if level == 2 else 0)
             optional['early_practice'] += optional_practice
-            if level == 2:
+            if level == 2 and not remaining_only:
                 p, gain = _outcomes(rolls, bonus(level), ELIXIR_DC[level], reroll, ordinary)
                 costs['inks'] = 4/p
                 progress = add_practice(add_practice(progress, gain), gain)
@@ -154,6 +161,14 @@ def compare_timing(snapshot, cards, rolls):
                                         night_all_if_two_in_base=_night_weeks(total, ready, w, 4))
                            for w in (22, 30)})
 
+    if remaining_only:
+        # Первый этап в каждом маршруте — открыть лечение 2.2 и добрать практику.
+        # Оставшийся вариант Движения перенесён на М5.
+        routes = [(label, tuple(i for i in early if EXPERIMENTS[i][0] > 2))
+                  for label, early in ROUTES]
+        return dict(start=start, samples=samples, bonuses={m:bonus(m) for m in range(2, 6)},
+                    standard=[run(label, early, False, False) for label, early in routes],
+                    rerolls=[run(label, early, True, False) for label, early in routes])
     first_independent_iv = next(i for i, (level, _, _, opens) in enumerate(EXPERIMENTS) if level == 4 and opens)
     return dict(start=start, samples=samples, known=known, bonuses={m:bonus(m) for m in range(2, 6)},
                 experiments=EXPERIMENTS,
