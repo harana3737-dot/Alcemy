@@ -41,7 +41,7 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
    assert.deepEqual(now,{gold:77.79,hp:42,sp:6,cap:3,safe:3,growth:5,tough:44,
     hours:10,total:20,T:old.state.T,shadow:false});
    await page.locator('[data-tab="jour"]').click();
-   assert.match(await page.locator('#jhrs').innerText(),/Часы без игрового дня.*10 ч/s);
+   assert.match(await page.locator('#jhrs').innerText(),/Сводные часы.*10 ч/s);
   }
   const session18=path.resolve(__dirname,'../../Источники/Сохранения/alcemy-save-2026-11-23-session18.json');
   await restore(session18);
@@ -51,7 +51,7 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
     day:dayOf(ST.T),minute:ST.T%1440,hours:ST.hrs.total,gold:ST.mat.gold,
     talisWarCaster:TR.find(t=>t.id==='project-war-caster').current,
   })),{day:17,minute:480,hours:20,gold:77.79,talisWarCaster:6});
-  const session19=path.resolve(__dirname,'../../Источники/Сохранения/alcemy-save-2026-11-29-session19-day20.json');
+  const session19=path.resolve(__dirname,'../../Источники/Сохранения/alcemy-save-2026-11-29-session19-ledger.json');
   for(let i=0;i<2;i++){
    await restore(session19);
    await page.reload();
@@ -65,6 +65,9 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
     progress:['mastery-2-3','formula-mind-common','formula-move-common','project-tough','project-war-caster']
       .map(id=>TR.find(t=>t.id===id).current),
    }));
+   await page.locator('[data-tab="jour"]').click();
+   assert.match(await page.locator('#jhrs tbody').innerText(),/17–19\s+25 ч\s+151 зм/);
+   assert.match(await page.locator('#jhrs tfoot').innerText(),/Всего учтено\s+45 ч\s+301 зм/);
    const [progress, , , ingredients]=await page.evaluate(()=>lssBlocks().map(block=>block.x));
    assert.match(progress,/Калибровка: 30 из 30.*завершено/);
    assert.match(progress,/Драконья настройка: 38 из 45/);

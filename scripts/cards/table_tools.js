@@ -163,7 +163,9 @@ function validateSnapshot(data){
   if(s.plan&&(!Array.isArray(s.plan.items)||s.plan.items.some(i=>typeof i.n!=='string'||!ids.has(i.who)||!Number.isFinite(i.q)||i.q<0)))fail();
   if(s.hrs&&(!Number.isFinite(s.hrs.total)||!Array.isArray(s.hrs.log)||s.hrs.log.some(l=>typeof l.w!=='string'||!Number.isFinite(l.T)||!Number.isFinite(l.h))))fail();
   if(s.hrs?.undated!=null&&(!Array.isArray(s.hrs.undated)||
-    s.hrs.undated.some(l=>!l||typeof l.w!=='string'||!Number.isFinite(l.h)||l.h<=0)))fail();
+    s.hrs.undated.some(l=>!l||typeof l.w!=='string'||!Number.isFinite(l.h)||l.h<=0||
+      l.g!=null&&(!Number.isFinite(l.g)||l.g<0)||
+      (l.startDay!=null||l.endDay!=null)&&(!Number.isSafeInteger(l.startDay)||!Number.isSafeInteger(l.endDay)||l.endDay<l.startDay))))fail();
   if(s.fight){const f=s.fight,integer=(v,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
     if(typeof f.on!=='boolean'||!integer(f.round,0)||!Array.isArray(f.heals)||!Array.isArray(f.coats)||!Array.isArray(f.now)||f.now.some(t=>typeof t!=='string'))fail();
     if(f.sub!=null&&!integer(f.sub,0,9)||f.turned!=null&&typeof f.turned!=='boolean'||f.ctl!=null&&typeof f.ctl!=='boolean')fail();
