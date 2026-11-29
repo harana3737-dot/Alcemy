@@ -51,13 +51,14 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
     day:dayOf(ST.T),minute:ST.T%1440,hours:ST.hrs.total,gold:ST.mat.gold,
     talisWarCaster:TR.find(t=>t.id==='project-war-caster').current,
   })),{day:17,minute:480,hours:20,gold:77.79,talisWarCaster:6});
-  const session19=path.resolve(__dirname,'../../Источники/Сохранения/alcemy-save-2026-11-29-session19.json');
+  const session19=path.resolve(__dirname,'../../Источники/Сохранения/alcemy-save-2026-11-29-session19-day20.json');
   for(let i=0;i<2;i++){
    await restore(session19);
    await page.reload();
    await page.waitForFunction(()=>JDB&&ST.mat&&TR.length);
    const latest=await page.evaluate(()=>({
     hp:talis().hp,sp:sorceryTotal(),gold:ST.mat.gold,reagents:ST.mat.reagents,hours:ST.hrs.total,
+    day:dayOf(ST.T),minute:ST.T%1440,
     bonus:+$('b').value,lab:$('anar').checked,
     ready:['Бдительный отдых','Кинетический рывок','Паук'].map(name=>knows(D.find(c=>c.n===name))),
     doses:['Бдительный отдых','Кинетический рывок','Паук'].map(name=>ST.bag.find(b=>b.n===name)?.q||0),
@@ -71,7 +72,7 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
    assert.match(progress,/Бдительный отдых II — вариант освоен/);
    assert.match(ingredients,/Реактивы — на 20 зм/);
    assert.match(ingredients,/у Анариэль/);
-   assert.deepEqual(latest,{hp:52,sp:7,gold:151.78,reagents:20,hours:45,bonus:7,lab:true,
+   assert.deepEqual(latest,{hp:52,sp:7,gold:151.78,reagents:20,hours:45,day:20,minute:360,bonus:7,lab:true,
     ready:[true,true,true],doses:[0,2,1],progress:[12.5,3,4,50,14]});
   }
   assert.deepEqual(await page.evaluate(()=>{
