@@ -64,6 +64,13 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
     progress:['mastery-2-3','formula-mind-common','formula-move-common','project-tough','project-war-caster']
       .map(id=>TR.find(t=>t.id===id).current),
    }));
+   const [progress, , , ingredients]=await page.evaluate(()=>lssBlocks().map(block=>block.x));
+   assert.match(progress,/Калибровка: 30 из 30.*завершено/);
+   assert.match(progress,/Драконья настройка: 38 из 45/);
+   assert.match(progress,/Интеграция: 0 из 60/);
+   assert.match(progress,/Бдительный отдых II — вариант освоен/);
+   assert.match(ingredients,/Реактивы — на 20 зм/);
+   assert.match(ingredients,/у Анариэль/);
    assert.deepEqual(latest,{hp:52,sp:7,gold:151.78,reagents:20,hours:45,bonus:7,lab:true,
     ready:[true,true,true],doses:[0,2,1],progress:[12.5,3,4,50,14]});
   }

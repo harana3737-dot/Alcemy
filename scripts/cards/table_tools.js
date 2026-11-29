@@ -267,22 +267,24 @@ function lssLabel(t){
 }
 function lssBlocks(){
   const m=+$('m').value||1,out=[],tr=[...TR].sort((a,b)=>(a.order??99)-(b.order??99));
-  // Этапы Корневой метки: только первый незавершённый, следующие ещё не начаты
-  const open=tr.filter(t=>!t.done),firstRoot=open.find(t=>/^Корневая метка/.test(t.name));
-  const prog=[`${m} уровень алхимии, +${MB(m)} к алхимии.`].concat(open.filter(t=>!/^Корневая метка/.test(t.name)||t===firstRoot)
-    .map(t=>`${lssLabel(t)}: ${fmtZ(t.current)} из ${fmtZ(t.target)}${LSS_UNIT[t.mode]||''}.`));
-  out.push({t:'Прогресс («2 уровень алхимии… Крепкого… чернила…») — заменить целиком',x:prog.join('\n')});
+  const bonus=+$('b').value||0;
+  const prog=[`${m} уровень алхимии, бонус мастерства алхимии +${MB(m)}, общий бонус проверки ${bonus>=0?'+':''}${bonus}.`,
+    ...tr.map(t=>`${lssLabel(t)}: ${fmtZ(t.current)} из ${fmtZ(t.target)}${LSS_UNIT[t.mode]||''}${t.done?' — завершено':''}.`)];
+  out.push({t:'Прогресс — обновить соответствующие строки',x:prog.join('\n')});
   const rec=tr.filter(t=>t.done&&/^(Рецепт|Формула)/.test(t.name)).map(t=>'Рецепт открыт: '+t.name.replace(/^Рецепт:\s*/,''));
-  out.push({t:'Открытые рецепты («Рецепт открыт…») — заменить целиком',x:rec.join('\n')||'Открытых рецептов нет.'});
+  out.push({t:'Открытые рецепты — обновить список в прогрессе или заметке о рецептах',x:rec.join('\n')||'Открытых рецептов нет.'});
   const unit=n=>(SEED.items.find(i=>i.n===n)||{}).u,qty=(n,q)=>unit(n)?` (${q} ${unit(n)})`:q!==1?` ×${fmtZ(q)}`:'';
   const mine=ST.bag.filter(i=>i.who==='p1'&&i.q>0),line=i=>i.n+qty(i.n,i.q)+(i.note&&i.note!=='на разборку'?` (${i.note})`:'');
   const bag=['Зелья и расходники',...mine.filter(i=>i.note!=='на разборку').map(line),'','На разборку',...mine.filter(i=>i.note==='на разборку').map(line)];
   out.push({t:'Снаряжение: подразделы «Зелья и расходники» и «На разборку» — заменить',x:bag.join('\n')});
   const M=ST.mat||{herbs:[],ess:[],cat:[],other:[]};
-  const ing=['Ингредиенты',...M.herbs.filter(h=>h.q>0).map(h=>`${KIND[h.k]||h.k} травы ${h.l} ур. ×${fmtZ(h.q)}`),
-    ...M.ess.filter(e=>e.q>0).map(e=>`${e.n} (эссенция ${e.types.join(' / ')} ${ROM[e.l]})${e.q!==1?' ×'+fmtZ(e.q):''}`),
-    ...M.cat.map(c=>`Катализатор ${ROM[c.o]} порядка — применений ${c.used} из ${cmax(c)}`),
-    ...M.other.filter(o=>o.q>0).map(o=>o.n+(o.q!==1?' ×'+fmtZ(o.q):''))];
+  const note=i=>i.note?` — ${i.note}`:'';
+  const ing=['Ингредиенты',...(M.reagents==null?[]:[`Реактивы — на ${fmtZ(M.reagents)} зм`]),
+    ...(M.pools||[]).filter(p=>p.v>0).map(p=>`${KIND[p.k]} смешанные травы от ур. ${p.min} — на ${fmtZ(p.v)} зм`),
+    ...M.herbs.filter(h=>h.q>0).map(h=>`${KIND[h.k]||h.k} травы ${h.l} ур. ×${fmtZ(h.q)}`),
+    ...M.ess.filter(e=>e.q>0).map(e=>`${e.n} (эссенция ${e.types.join(' / ')} ${ROM[e.l]})${e.q!==1?' ×'+fmtZ(e.q):''}${note(e)}`),
+    ...M.cat.map(c=>`Катализатор ${ROM[c.o]} порядка — применений ${c.used} из ${cmax(c)}${note(c)}`),
+    ...M.other.filter(o=>o.q>0).map(o=>o.n+(o.q!==1?' ×'+fmtZ(o.q):'')+note(o))];
   out.push({t:'Снаряжение: подраздел «Ингредиенты» — заменить',x:ing.join('\n')});
   out.push({t:'Монеты — сверить сумму',x:`Всего ${fmtZ(M.gold||0)} зм. Раздели на зм, см и мм как удобно: 1 зм = 10 см = 100 мм.`});
   return out;
