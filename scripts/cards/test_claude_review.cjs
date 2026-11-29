@@ -16,6 +16,7 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
       if(embedded){await page.locator('[data-section="craft"]').click();await page.locator('[data-tab="smith"]').click()}
       assert.equal(await smith.locator('#o-p').innerText(),'0/100');
       assert.equal(await smith.locator('#sample-banner').isVisible(),false);
+      assert.equal(await smith.locator('#o-b').innerText(),'+12');
       await smith.locator('#sample').click();
       assert.equal(await smith.locator('#sample-banner').isVisible(),true);
       assert.equal(await smith.locator('#log caption').count(),1);
@@ -27,14 +28,14 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
       page.once('dialog',d=>d.accept());
       await smith.locator('#d20').fill('10');await smith.locator('#add').click();
       assert.equal(await smith.locator('#log tbody tr').count(),1,'Первый реальный подход заменяет пример');
-      assert.equal(await smith.locator('#o-p').innerText(),'21/100');
+      assert.equal(await smith.locator('#o-p').innerText(),'22/100');
       const first=await smith.locator('#log tbody tr').first().innerText();
       await smith.locator('#abk').selectOption('dex');
       await smith.locator('#dc').fill('25');
       assert.equal(await smith.locator('#log tbody tr').first().innerText(),first,'Новые условия не меняют выполненный подход');
       await smith.locator('#d20').fill('10');await smith.locator('#add').click();
       assert.match(await smith.locator('#log tbody tr').nth(1).innerText(),/провал на 5/);
-      assert.equal(await smith.locator('#o-p').innerText(),'21/100');
+      assert.equal(await smith.locator('#o-p').innerText(),'22/100');
       await page.reload();
       if(embedded){await page.locator('[data-section="craft"]').click();await page.locator('[data-tab="smith"]').click()}
       assert.equal(await smith.locator('#log tbody tr').first().innerText(),first);
@@ -42,7 +43,7 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
       assert.equal(await smith.locator('#o-mk').innerText(),'1 / 0 / 0');
       await smith.locator('#d20').fill('1');
       await smith.locator('#sub').fill('20');await smith.locator('#add').click();
-      assert.equal(await smith.locator('#o-p').innerText(),'1/100');
+      assert.equal(await smith.locator('#o-p').innerText(),'2/100');
       await smith.locator('#reset').click();
       assert.equal(await smith.locator('#o-p').innerText(),'0/100');
       // Старый формат журнала мигрирует один раз, сохраняя броски и исходные настройки.

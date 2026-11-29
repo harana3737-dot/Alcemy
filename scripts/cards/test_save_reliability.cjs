@@ -106,7 +106,7 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   // Заполняем ремёсла через настоящие формы и скачиваем общий JSON.
   await page.locator('[data-section="craft"]').click();await page.locator('[data-tab="smith"]').click();const smith=page.locator('#craft-smith');
   await smith.locator('#d20').fill('10');await smith.locator('#add').click();
-  const progress=await smith.locator('#o-p').innerText();assert.equal(progress,'21/100');
+  const progress=await smith.locator('#o-p').innerText();assert.equal(progress,'22/100');
   await page.locator('[data-tab="scroll"]').click();const scroll=page.locator('#craft-scroll');
   await scroll.locator('#when').selectOption('rush');await scroll.locator('#ink').selectOption('2|4');
   if(await page.locator('#backupExport').isHidden())await page.locator('#mobileTools').click();
