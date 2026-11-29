@@ -51,7 +51,7 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
     day:dayOf(ST.T),minute:ST.T%1440,hours:ST.hrs.total,gold:ST.mat.gold,
     talisWarCaster:TR.find(t=>t.id==='project-war-caster').current,
   })),{day:17,minute:480,hours:20,gold:77.79,talisWarCaster:6});
-  const session19=path.resolve(__dirname,'../../Источники/Сохранения/alcemy-save-2026-11-29-session19-ledger.json');
+  const session19=path.resolve(__dirname,'../../Источники/Сохранения/alcemy-save-2026-11-29-session19-material-history.json');
   for(let i=0;i<2;i++){
    await restore(session19);
    await page.reload();
@@ -67,7 +67,8 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
    }));
    await page.locator('[data-tab="jour"]').click();
    assert.match(await page.locator('#jhrs tbody').innerText(),/17–19\s+25 ч\s+151 зм/);
-   assert.match(await page.locator('#jhrs tfoot').innerText(),/Всего учтено\s+45 ч\s+301 зм/);
+   assert.match(await page.locator('#jhrs tbody').innerText(),/травы у Магды.*\s+0 ч\s+60 зм/i);
+   assert.match(await page.locator('#jhrs tfoot').innerText(),/Всего учтено\s+45 ч\s+421 зм/);
    const [progress, , , ingredients]=await page.evaluate(()=>lssBlocks().map(block=>block.x));
    assert.match(progress,/Калибровка: 30 из 30.*завершено/);
    assert.match(progress,/Драконья настройка: 38 из 45/);
