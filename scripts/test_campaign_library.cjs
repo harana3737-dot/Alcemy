@@ -7,6 +7,16 @@ page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r
 await page.goto(base+'/'+encodeURIComponent('Для игрока — логи, записки и предыстория.html'));
 const items=await page.evaluate(()=>JSON.parse(document.getElementById('data').textContent));
 await page.evaluate(()=>{window.copied=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copied.push(text);}}});});
+const story=items.find(item=>item.label==='S19');
+const journal=items.find(item=>item.category==='Разборы сессий' && item.source.endsWith('Сессия 19 — алхимия Талиса.md'));
+const sessionPage=await context.newPage();
+await sessionPage.goto(page.url()+'#S19');
+const storyCard=sessionPage.locator(`[data-id="${story.id}"]`);
+assert.ok(await storyCard.locator('.text').isVisible());
+await storyCard.getByRole('link',{name:'Технический журнал сессии 19'}).click();
+await sessionPage.locator(`[data-id="${journal.id}"].target .text`).waitFor();
+assert.equal(decodeURIComponent(new URL(sessionPage.url()).hash),'#'+journal.label);
+await sessionPage.close();
 for(const item of items){await page.locator(`[data-id="${item.id}"] .copy`).click();assert.equal(await page.evaluate(()=>window.copied.at(-1)),item.text,'Копируется только выбранный исходный текст');}
 await page.locator('#category').selectOption({label:'Опорные диалоги'});assert.equal(await page.locator('.material:visible').count(),6);
 await page.locator('#search').fill('ФРАЗА-КОТОРОЙ-НЕТ-7193');assert.equal(await page.locator('.material:visible').count(),0);

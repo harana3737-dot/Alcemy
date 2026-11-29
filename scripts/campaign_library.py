@@ -171,8 +171,9 @@ def render(items, root=ROOT):
         for linked in items:
             if (linked['category'] == 'Разборы сессий'
                     and Path(linked['source']).parent == Path(item['source']).parent):
-                target = quote(Path(linked['source']).name)
-                text = text.replace(f']({target})', f'](#{linked["label"]})')
+                filename = Path(linked['source']).name
+                for target in (quote(filename), f'<{filename}>'):
+                    text = text.replace(f']({target})', f'](#{linked["label"]})')
         body = Renderer('material-'+item['id']).render(text.splitlines())
         meta = [item['category'], Path(item['source']).name] + ([item['day']] if item.get('day') else [])
         extra = ''.join(f'<p class="{name}">{escape(item[name])}</p>' for name in ('summary', 'note') if item.get(name))
