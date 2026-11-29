@@ -22,6 +22,7 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
       return {
         separate:checkCombo(plan(['Щит веры','Изгнание']),context),
         alchemy:checkCombo(plan(['Щит веры','Размытый образ']),context),
+        spider:checkCombo(plan(['Щит веры','Паук']),context),
         normal:checkCombo(plan(['Изгнание','Сглаз']),context),
         current:checkCombo(plan(['Изгнание']),{...context,concentration:'Паутина'}),
         overdose:checkCombo([{n:'Щит веры',q:2}],{...context,tox:6}),
@@ -33,6 +34,8 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
     });
     assert.equal(checks.separate.warnings.length,0);
     assert.ok(checks.alchemy.warnings.some(x=>x.startsWith('Алхимическая концентрация')));
+    assert.ok(checks.spider.warnings.some(x=>x.startsWith('Алхимическая концентрация')));
+    assert.equal(checks.spider.added,1);
     assert.ok(checks.normal.warnings.some(x=>x.startsWith('Обычная концентрация')));
     assert.ok(checks.current.warnings.some(x=>x.includes('Паутина')));
     assert.equal(checks.overdose.excess,1);assert.ok(checks.overdose.warnings.some(x=>x.includes('СЛ 12')));

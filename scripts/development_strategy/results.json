@@ -6988,7 +6988,7 @@
           "10": 3
         },
         "ordinary_concentration": false,
-        "alchemy_concentration": false,
+        "alchemy_concentration": true,
         "toxicity": "0 (мягкий, 8.7)",
         "profiles": [
           {

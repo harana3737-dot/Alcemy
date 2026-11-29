@@ -10,7 +10,7 @@ CONFIRMED = json.loads((Path(__file__).parent / 'talis_resources.json').read_tex
 
 class CombatLimitsTest(unittest.TestCase):
     def test_numbers_follow_sheet_without_template_edits(self):
-        sheet = SHEET.replace('- Хиты 42,', '- Хиты 50,').replace('1-й уровень — 2 единицы', '1-й уровень — 9 единицы')
+        sheet = SHEET.replace(f'- Хиты {helper.combat_limits(SHEET, CONFIRMED)["hp"]},', '- Хиты 50,').replace('1-й уровень — 2 единицы', '1-й уровень — 9 единицы')
         limits = helper.combat_limits(sheet, CONFIRMED)
         self.assertEqual(limits['hp'], 50)
         self.assertEqual(limits['costs'][1], 9)

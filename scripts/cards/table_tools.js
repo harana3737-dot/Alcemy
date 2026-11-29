@@ -155,6 +155,7 @@ function validateSnapshot(data){
   for(const key of ['rests','r10','lrs'])if(s[key].some(v=>!Number.isFinite(v)))fail();
   if(s.log.some(l=>typeof l.t!=='string'||!Number.isFinite(l.T)))fail();
   for(const e of s.ent)if(typeof e.n!=='string'||typeof e.who!=='string'||!Number.isFinite(e.t0)||!Number.isFinite(e.dur)||!Number.isFinite(e.tox))fail();
+  if(s.mat.reagents!=null&&(!Number.isFinite(s.mat.reagents)||s.mat.reagents<0))fail();
   for(const key of ['herbs','ess','cat','other'])if(!Array.isArray(s.mat[key]))fail();
   const ids=new Set();for(const p of s.people){if(typeof p.id!=='string'||typeof p.name!=='string'||!Number.isFinite(p.limit)||ids.has(p.id))fail();ids.add(p.id);}
   if(s.ent.some(e=>!ids.has(e.who)))fail();
