@@ -16,7 +16,7 @@ import time
 from document_paths import paired_html_sources
 
 ROOT = Path(__file__).resolve().parent.parent
-CHECKS = ('development_strategy.py', 'current_inventory.py', 'elixir_price_audit.py', 'economy_conditions.py', 'campaign_library.py', 'player_book.py', 'master_pack.py', 'bestiary_report.py', 'alchemy_bestiary_report.py', 'alchemy_magic_review.py', 'downtime_day.py')
+CHECKS = ('session_kit.py', 'development_strategy.py', 'current_inventory.py', 'elixir_price_audit.py', 'economy_conditions.py', 'campaign_library.py', 'player_book.py', 'master_pack.py', 'bestiary_report.py', 'alchemy_bestiary_report.py', 'alchemy_magic_review.py', 'downtime_day.py')
 BUILDERS = (
     ('rules_html.py',), ('cards/gen.py',),
     ('cards/quality.py',), ('cards/registry.py',), ('cards/helper.py',),
@@ -196,9 +196,12 @@ def select_scope(files):
     for source in paired_html_sources(ROOT, SPECIAL_HTML):
         text_inputs.add(source.relative_to(ROOT).as_posix())
         text_inputs.add(html_path(ROOT, source).relative_to(ROOT).as_posix())
+    from session_kit import PAGES, PLAN, TALIS_STATE
     areas = set()
     for name in files:
-        if name.startswith('Шаэрра/') or name == 'scripts/test_shaerra.cjs':
+        if name in {PLAN, TALIS_STATE, str(PAGES['talis']), str(PAGES['talis'].with_suffix('.json'))}:
+            areas.add('session')
+        elif name.startswith('Шаэрра/') or name == 'scripts/test_shaerra.cjs':
             areas.add('shaerra')
         elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_campaign_library.py', '.github/workflows/check.yml'}:
             areas.add('checks')
@@ -279,6 +282,13 @@ def scoped_plan(scope, root, files=()):
     if scope in {'inventory', 'helper', 'economy', 'master'} or book_inputs.intersection(files):
         builders.append(('scripts/player_book.py',))
         outputs.add('Для игрока — книга алхимии.html')
+    from session_kit import outputs as kit_outputs
+    if scope in {'session', 'inventory', 'helper', 'shaerra'}:
+        campaign = 'shaerra' if scope == 'shaerra' else 'talis'
+        command = ('scripts/session_kit.py', '--campaign', campaign)
+        builders.append(command)
+        checks.append((*command, '--check'))
+        outputs.update(str(path) for path in kit_outputs(campaign))
     return builders, checks, browsers, outputs
 
 
@@ -345,7 +355,7 @@ def main():
     parser.add_argument('--sources', action='store_true', help='Проверить исходники и свежую сборку; устаревшие готовые документы сообщить без ошибки')
     parser.add_argument('--quick', action='store_true',
                         help='Выбрать область по изменённым файлам; неизвестные общие изменения требуют полного прогона')
-    parser.add_argument('--scope', choices=('text','library','checks','inventory','helper','master','economy','shaerra','full'), help='Явно выбрать затронутую часть проекта')
+    parser.add_argument('--scope', choices=('session','text','library','checks','inventory','helper','master','economy','shaerra','full'), help='Явно выбрать затронутую часть проекта')
     parser.add_argument('--files', nargs='*', help='Изменённые файлы; пустой список означает отсутствие изменений')
     parser.add_argument('--plan', action='store_true', help='Вывести JSON плана без запуска проверок и сборки')
     parser.add_argument('--build', action='store_true', help='После успешных точечных проверок перенести только объявленные результаты сборки')
