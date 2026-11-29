@@ -17,7 +17,7 @@ from current_inventory import load
 from economy_book import formula_research, progress_research
 from mastery_timing import compare_timing, timing_details, timing_overview
 from rules_data import (BATCH_T, CAT_PRICE, CAT_STABLE, ELIXIR_DC, HERB,
-                        INK_PRICES, MB, P_PRICE, P_SL,
+                        INK_PRICES, MB, NEED, P_PRICE, P_SL,
                         proficiency, elixir_batch)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'cards'))
@@ -703,8 +703,12 @@ def build():
     validate_sources()
     catalog=catalog_investments()
     snapshot=load(snapshot=TIMING_BASELINE)
-    result=dict(goal='M5 и устойчивое снабжение группы; коммерция — дополнительный источник',
-        confirmed_cash=snapshot['state']['mat']['gold'],
+    live=load()
+    result=dict(current_timing={
+        str(place): compare_timing(live,C,rolls,place=place,remaining_only=True)
+        for place in (1,3)
+    },goal='M5 и устойчивое снабжение группы; коммерция — дополнительный источник',
+        confirmed_cash=live['state']['mat']['gold'],
         mastery_timing=compare_timing(snapshot,C,rolls),
         catalog_investments=catalog,
         scroll_supply_review=scroll_supply_review(),
@@ -757,6 +761,30 @@ def upcast_table(model):
     return '\n'.join(lines)
 
 
+def current_timing_tables(models):
+    work, lab = models['1'], models['3']
+    def hours(n):
+        return f'{n:.1f}'.replace('.', ',')
+    start = str(work['start']).replace('.', ',')
+    remaining = hours(NEED[2] - work['start'])
+    heading = f'Старт с {start}/{NEED[2]} на М2. До М3 осталось {remaining} практики.'
+    short = ['| М2 → М3 через лечение 2.2 | Обычное место +5 | Лаборатория +7 |',
+             '| --- | ---: | ---: |']
+    for key, label in [('probes', 'Исследование по одному флакону'), ('serial', 'Варка'),
+                       ('total', 'Всего без перебросов')]:
+        short.append(f"| {label} | {hours(work['standard'][0]['stages'][0][key])} ч | "
+                     f"{hours(lab['standard'][0]['stages'][0][key])} ч |")
+    short.append(f"| Всего с одним Указанием на каждый провал | "
+                 f"{hours(work['rerolls'][0]['stages'][0]['total'])} ч | "
+                 f"{hours(lab['rerolls'][0]['stages'][0]['total'])} ч |")
+    longer = ['| Маршрут | До М5: обычное место / лаборатория | До М5 и оставшегося набора: обычное место / лаборатория |',
+              '| --- | ---: | ---: |']
+    for a,b in zip(work['standard'],lab['standard'],strict=True):
+        longer.append(f"| {a['label']} | {hours(a['until_m5'])} / {hours(b['until_m5'])} ч | "
+                      f"{hours(a['all_hours'])} / {hours(b['all_hours'])} ч |")
+    return heading+'\n\n'+'\n'.join(short), '\n'.join(longer)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write',action='store_true');parser.add_argument('--check',action='store_true')
@@ -765,7 +793,20 @@ def main():
     strategy=ROOT/'Талис — стратегия развития алхимии.md'
     source=report.read_text()
     strategy_source=strategy.read_text()
-    timing=json.loads(content)['mastery_timing']
+    data=json.loads(content)
+    timing=data['mastery_timing']
+    plan=ROOT/'Талис — план исследований.md'
+    plan_source=plan.read_text()
+    short,longer=current_timing_tables(data['current_timing'])
+
+    def current_block(text, body):
+        start,end='<!-- current-timing:start -->','<!-- current-timing:end -->'
+        if text.count(start)!=1 or text.count(end)!=1:
+            raise ValueError('Не найдены границы актуального расчёта')
+        return re.sub(re.escape(start)+r'.*?'+re.escape(end),
+                      lambda _:start+'\n\n'+body+'\n\n'+end,text,flags=re.S)
+
+    plan_expected=current_block(plan_source, short)
 
     def update_timing(text, renderer):
         start,end='<!-- mastery-timing:start -->','<!-- mastery-timing:end -->'
@@ -774,7 +815,7 @@ def main():
         return re.sub(re.escape(start)+r'.*?'+re.escape(end),
                       lambda _:start+'\n\n'+renderer(timing)+'\n\n'+end,text,flags=re.S)
 
-    strategy_expected=update_timing(strategy_source,timing_overview)
+    strategy_expected=current_block(update_timing(strategy_source,timing_overview), short+'\n\n'+longer)
     start,end='<!-- upcast-goals:start -->','<!-- upcast-goals:end -->'
     if source.count(start)!=1 or source.count(end)!=1:
         raise ValueError('Не найдены границы сравнительной таблицы апкаста')
@@ -795,13 +836,14 @@ def main():
                     expected,flags=re.S)
     expected=update_timing(expected,timing_details)
     if args.check:
-        if not path.exists() or path.read_text()!=content or expected!=source or strategy_expected!=strategy_source:
+        if not path.exists() or path.read_text()!=content or expected!=source or strategy_expected!=strategy_source or plan_expected!=plan_source:
             raise SystemExit('Устарел расчёт совместной стратегии: results.json')
         print('PASS: цепочка I–III, конечные ресурсы, параллельность, M5 и выбранные средства воспроизводятся')
     elif args.write:
         OUTPUT.mkdir(exist_ok=True);path.write_text(content)
         report.write_text(expected)
         strategy.write_text(strategy_expected)
+        plan.write_text(plan_expected)
     else:
         print(content)
 
