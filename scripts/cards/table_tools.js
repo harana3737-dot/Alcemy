@@ -5,6 +5,19 @@ const recipeReferences=createRecipeReferences(D);
 // Адаптеры состояния: доменный модуль не читает и не меняет ST/TR.
 function knownRecipes(){return recipeReferences.read(ST)}
 function knows(c){return recipeKnown(c,knownRecipes(),TR)}
+const formulaResearchKeys=new Map([
+  ['formula-mind-common','Эликсир Разума · обычная'],
+  ['formula-move-common','Эликсир Движения · обычная']
+]);
+function learnCompletedResearch(state,id,previous,next){
+  if(previous.done||!next.done||next.group!=='recipe')return;
+  const key=basicResearchTarget({...next,id})?.n||formulaResearchKeys.get(id);
+  if(!key)return;
+  const known=recipeReferences.read(state);
+  if(known.includes(key))return;
+  state.knownRecipes=[...known,key];
+  recipeReferences.stamp(state);
+}
 function researchBlock(t){
   const current=TR.find(x=>x.id===t.id)||t;
   return basicResearchBlock(current,+$('m').value||1,knownRecipes(),TR);

@@ -111,6 +111,47 @@ async function checkInkSettlement(page) {
   const finalGold = replay.opening.gold_copper + replay.settlement.money.reduce((sum,entry)=>sum+entry.delta_copper,0);
   assert.equal(finalGold, replay.closing.gold_copper);
   assert.equal(await wallet(), replay.closing.gold_copper);
+  // Снимок перед сессией содержит незавершённый трек Движения.
+  // Отдельная тестовая подготовка задаёт материалы двух подтверждённых проб.
+  await page.evaluate(() => {
+    mutate(()=>{
+      ST.mat.ess.push({id:'session19-test-move',n:'Движение II, приёмка',types:['Движение'],l:2,q:2});
+      ST.mat.reagents=10;
+    });
+  });
+  await page.locator('[data-tab="jour"]').click();
+  const project=page.locator('[data-id="formula-move-common"]');
+  const movement=() => page.evaluate(() => {
+    const track=TR.find(t=>t.id==='formula-move-common');
+    return {marks:track.current,done:!!track.done,knowledge:knownRecipes(),
+      hours:hrs().total,reagents:ST.mat.reagents,essence:ST.mat.ess.find(e=>e.id==='session19-test-move')?.q||0};
+  });
+  const initialMove=await movement();
+  const mark=project.getByRole('button',{name:'на 5+ +2',exact:true});
+  await mark.click();
+  await page.waitForFunction(()=>TR.find(t=>t.id==='formula-move-common').current===2);
+  const firstMove=await movement();
+  assert.deepEqual(firstMove,{...initialMove,marks:2,hours:initialMove.hours+2,reagents:5,essence:1});
+  await page.evaluate(()=>{
+    window.probeWrite=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='tracks')throw new DOMException('Тестовый отказ','QuotaExceededError');
+      return window.probeWrite.call(this,key,value);
+    };
+  });
+  await mark.click();
+  await page.waitForFunction(()=>$('jstat').textContent.includes('переполнено'));
+  assert.deepEqual(await movement(),firstMove);
+  await page.evaluate(()=>{Storage.prototype.setItem=window.probeWrite});
+  await mark.click();
+  await page.waitForFunction(()=>TR.find(t=>t.id==='formula-move-common').done);
+  assert.deepEqual(await movement(),{...firstMove,marks:4,done:true,
+    knowledge:[...firstMove.knowledge,'Эликсир Движения · обычная'],
+    hours:initialMove.hours+4,reagents:0,essence:0});
+  await page.locator('[data-tab="belt"]').click();
+  await page.locator('#tab-belt #undo').click();
+  assert.deepEqual(await movement(),firstMove);
+
   console.log('PASS: session 19 ink purchases, three sets, transfer, payment and duplicate-payment undo');
 }
 
