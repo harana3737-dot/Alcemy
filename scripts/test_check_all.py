@@ -141,6 +141,8 @@ class CheckAllTests(unittest.TestCase):
             (root / source).write_text('Источник')
             (root / output).parent.mkdir()
             (root / output).write_text('HTML')
+            with patch('check_all.ROOT', root):
+                self.assertEqual(select_scope({output}), 'text')
             builders, _, _, outputs = scoped_plan('text', root, {output})
             self.assertIn(('scripts/master_html.py', 'Бонусы качества по карточкам'), builders)
             self.assertIn(output, outputs)
