@@ -41,6 +41,28 @@ const assert=require('node:assert/strict');
   ST=JSON.parse(old);return {first:first.deficits.length,ready:ready.ready,expired:expired.ready,pure,rejects,shared};
  });
  assert.deepEqual(logic,{first:1,ready:true,expired:false,pure:true,rejects:3,shared:1});
+ // Два требования, общая эссенция и два дополнительных трофея:
+ // прежний жадный порядок давал ложный дефицит. Предпросмотр не списывает.
+ const allocation=await page.evaluate(()=>{
+  const old=ST.mat,oldKeys=ST.knownRecipes,oldM=$('m').value;
+  try{
+   $('m').value='2';
+   const aid=D.find(c=>c.n==='Подмога');ST.knownRecipes=[recipeKey(aid)];
+   ST.mat={...old,herbs:[{k:'heal',l:2,q:4}],ess:[
+    {id:'shared',n:'Общая',types:['Тело','Разум'],l:2,q:2},
+    {id:'body',n:'Тело и Покров',types:['Тело','Покров'],l:3,q:2},
+    {id:'mind',n:'Разум',types:['Разум'],l:2,q:1}
+   ]};
+   const before=JSON.stringify(ST.mat);
+   const recipe={...aid,e:'Тело II + Разум II'};
+   const full=supply(recipe,2),pure=JSON.stringify(ST.mat)===before;
+   ST.mat.ess[1].held=true;ST.mat.ess[2].exp=ST.T;
+   const restricted=supply(recipe,2);
+   return {full:full.ready,pure,restricted:restricted.ready,
+           missing:restricted.deficits.filter(d=>d.n.startsWith('Эссенция')).reduce((n,d)=>n+d.q,0)};
+  }finally{ST.mat=old;ST.knownRecipes=oldKeys;$('m').value=oldM}
+ });
+ assert.deepEqual(allocation,{full:true,pure:true,restricted:false,missing:2});
  await page.locator('#avMode').selectOption('all');await page.locator('#avRecipe').selectOption('Подмога');
  assert.equal(await page.locator('#out h2').innerText(),'Подмога');
  await page.locator('#avRecipe').selectOption('Яд 1.1');
