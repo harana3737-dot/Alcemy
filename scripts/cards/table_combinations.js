@@ -7,10 +7,10 @@ const COMBO_KITS={
   'Урон и реакция':['Психическая плеть','Щит']
 };
 function comboMatches(c){return (!COMBO.search||c.n.toLocaleLowerCase('ru').includes(COMBO.search.toLocaleLowerCase('ru')))&&(!COMBO.filter||COMBO.filter==='soft'&&toxVars(c).some(v=>v.t===0)||COMBO.filter==='alchemy'&&c.a||COMBO.filter==='normal'&&c.cc||COMBO.filter==='none'&&!c.a&&!c.cc)}
-function checkCombo(items,context){return checkEffectCombo(items,context,byName)}
+function checkCombo(items,context){return checkEffectCombo(items.map(item=>({...item,n:cardForRecord(item)?.n||item.n})),context,byName)}
 function comboStock(pid){
   const stock=new Map();
-  for(const b of myBag(pid)){const c=bagCard(b);if(c&&DRINK(c)&&b.q>0)stock.set(c.n,(stock.get(c.n)||0)+b.q)}
+  for(const b of myBag(pid)){const c=cardForRecord(b);if(c&&DRINK(c)&&b.q>0)stock.set(c.n,(stock.get(c.n)||0)+b.q)}
   return stock;
 }
 function renderCombo(){
@@ -26,15 +26,16 @@ function renderCombo(){
   const root=$('comboItems');root.innerHTML='';
   COMBO.items.forEach((item,index)=>{
     const row=document.createElement('div');row.className='row combo-row';
-    const missing=!options.some(c=>c.n===item.n);
-    row.innerHTML=`<div><label class="f">Эликсир ${index+1}</label><select class="combo-name" aria-label="Эликсир ${index+1}">${missing?`<option value="${esc(item.n)}">${esc(item.n)} — вне фильтра или нет в сумке</option>`:''}${options.map(c=>`<option value="${esc(c.n)}">${esc(c.n)}${COMBO.catalog?'':' · '+stock.get(c.n)+' доз'}</option>`).join('')}</select></div><div style="flex:0 0 70px"><label class="f">Доз</label><input class="combo-qty" aria-label="Доз ${index+1}" type="number" min="1" max="5" value="${item.q}"></div><button type="button" class="btn ghost combo-remove" aria-label="Убрать эликсир ${index+1}">Убрать</button>`;
-    row.querySelector('select').value=item.n;
-    row.querySelector('select').onchange=e=>{COMBO.items[index]={n:e.target.value,q:item.q};saveCombo()};
+    const c=cardForRecord(item),name=c?.n||item.n;
+    const missing=!options.some(c=>c.n===name);
+    row.innerHTML=`<div><label class="f">Эликсир ${index+1}</label><select class="combo-name" aria-label="Эликсир ${index+1}">${missing?`<option value="${esc(name)}">${esc(name)} — вне фильтра или нет в сумке</option>`:''}${options.map(c=>`<option value="${esc(c.n)}">${esc(c.n)}${COMBO.catalog?'':' · '+stock.get(c.n)+' доз'}</option>`).join('')}</select></div><div style="flex:0 0 70px"><label class="f">Доз</label><input class="combo-qty" aria-label="Доз ${index+1}" type="number" min="1" max="5" value="${item.q}"></div><button type="button" class="btn ghost combo-remove" aria-label="Убрать эликсир ${index+1}">Убрать</button>`;
+    row.querySelector('select').value=name;
+    row.querySelector('select').onchange=e=>{COMBO.items[index]=stampCardReference({n:e.target.value,q:item.q});saveCombo()};
     row.querySelector('input').onchange=e=>{COMBO.items[index].q=Math.max(1,Math.min(5,Math.floor(+e.target.value||1)));saveCombo()};
     row.querySelector('button').onclick=()=>{COMBO.items.splice(index,1);saveCombo()};root.appendChild(row);
-    const c=byName(item.n);if(!c)return;
+    if(!c)return;
     const extras=document.createElement('div');extras.className='card';extras.style.marginBottom='12px';
-    const bottles=myBag(p.id).filter(b=>bagCard(b)===c&&b.q>0);
+    const bottles=myBag(p.id).filter(b=>cardForRecord(b)===c&&b.q>0);
     extras.innerHTML=`<label class="f">Флакон из сумки / сценарий</label><select class="combo-bottle"><option value="">Сценарий: бонусы задаются вручную</option>${bottles.map(b=>`<option value="${esc(b.note||'') || '__plain__'}">${esc(b.note||'Обычный')} · ${b.q} доз</option>`).join('')}</select><label class="f">Вариант токсичности</label><select class="combo-variant">${toxVars(c).map((v,i)=>`<option value="${i}">${esc(v.v)} · ${v.t}</option>`).join('')}</select><div class="toggles">${MODS[isChg(c)?'chg':'eff'].filter(m=>isChg(c)||durMin(c.d)>0||!['long','dbl','short'].includes(m[0])).map(([id,n,h])=>`<label class="tg"><input type="checkbox" data-mod="${id}" ${item.mods?.[id]?'checked':''}><span>${esc(n)}<small>${esc(h)}</small></span></label>`).join('')}</div><p class="note">5+: ${esc(c.b5)}. Нат. 20: ${esc(c.b20)}. Бонусы к СЛ, кубам и целям применяются по карточке; продление ограниченного ресурса не добавляет применений.</p>`;
     const special=document.createElement('div');special.className='toggles';
     const basicNames=new Set(MODS[isChg(c)?'chg':'eff'].map(x=>x[1]));
@@ -53,20 +54,20 @@ function renderCombo(){
     concentration:$('comboConcentration').value});
   const stockWarnings=[];
   const requested=new Map();
-  for(const item of COMBO.items){const key=JSON.stringify([item.n,item.note??null]);requested.set(key,(requested.get(key)||0)+item.q)}
+  for(const item of COMBO.items){const key=JSON.stringify([cardForRecord(item)?.n||item.n,item.note??null]);requested.set(key,(requested.get(key)||0)+item.q)}
 
-  for(const [key,q] of requested){const [name,note]=JSON.parse(key);if(note===null)continue;const have=myBag(p.id).filter(b=>bagCard(b)?.n===name&&(b.note||'')===note).reduce((s,b)=>s+b.q,0);if(q>have)stockWarnings.push(`«${name}» (${note||'обычный'}): не хватает ${q-have} доз с этой пометкой.`)}
-  const all=new Map();for(const item of COMBO.items)all.set(item.n,(all.get(item.n)||0)+item.q);
+  for(const [key,q] of requested){const [name,note]=JSON.parse(key);if(note===null)continue;const have=myBag(p.id).filter(b=>cardForRecord(b)?.n===name&&(b.note||'')===note).reduce((s,b)=>s+b.q,0);if(q>have)stockWarnings.push(`«${name}» (${note||'обычный'}): не хватает ${q-have} доз с этой пометкой.`)}
+  const all=new Map();for(const item of COMBO.items){const name=cardForRecord(item)?.n||item.n;all.set(name,(all.get(name)||0)+item.q)}
   for(const [name,q] of all){const lack=q-(stock.get(name)||0);if(lack>0)stockWarnings.push(`«${name}»: не хватает ${lack} доз в сумке.`)}
   const warnings=[...result.warnings,...stockWarnings];
   $('comboResult').innerHTML=`<p><b>Токсичность: ${toxOfP(p.id)} + ${result.added} = ${result.total} из ${p.limit}</b>${result.excess?' · превышение '+result.excess:' · запас '+(p.limit-result.total)}</p>
     ${warnings.length?'<ul class="combo-warnings">'+warnings.map(w=>`<li>${esc(w)}</li>`).join('')+'</ul>':'<p>Конфликтов концентрации и превышения токсичности по выбранному плану нет.</p>'}
     ${result.rows.map(r=>`<details><summary>${esc(r.c.n)} ×${r.q} · токсичность ${r.tox} · ${r.c.a?'алхимическая концентрация':r.c.cc?'обычная концентрация после применения':'без концентрации'}</summary><p>${esc(r.note)}${r.note?'<br>':''}${r.profile.variant!=='основной'?esc(r.profile.variant)+' · ':''}${isChg(r.c)?'Окно':'Длительность'}: ${r.profile.duration} мин${/\dк\d/.test(r.c.d)&&!isChg(r.c)?' (максимум; фактически брось кубы)':''}${isChg(r.c)?' · применений на флакон: '+r.profile.uses:''}. ${r.profile.clean?'Остаточная токсичность снимается 10 минутами отдыха после конца эффекта.':'Остаточная токсичность — до короткого отдыха.'}</p><p>${r.profile.other.map(n=>esc(n)+(n==='Сильная привязка'?' — +1 к СЛ эффекта / атаке; свои заклинательные значения не повышает':n==='Крепкая привязка'?' — +2 к СЛ эффекта / атаке; свои заклинательные значения не повышает':n==='Усиленное заклинание'?' — кубы как ячейкой на уровень выше; цели и длительность не меняются':n==='Полное усиление'?' — как ячейкой на уровень выше, по строке усиления исходного заклинания':n==='Лёгкий глоток'?' — влить союзнику бонусным действием':'' )).join('<br>')}</p><p>${esc(r.c.eff)}</p></details>`).join('')}`;
   $('comboAdd').disabled=COMBO.items.length>=5||!options.length;
-  $('comboAdd').onclick=()=>{COMBO.items.push({n:options[0].n,q:1});saveCombo()};
+  $('comboAdd').onclick=()=>{COMBO.items.push(stampCardReference({n:options[0].n,q:1}));saveCombo()};
 }
 $('comboKit').innerHTML='<option value="">Выбрать комплект…</option>'+Object.keys(COMBO_KITS).map(n=>`<option>${esc(n)}</option>`).join('');
-$('comboKit').onchange=e=>{const kit=COMBO_KITS[e.target.value];if(kit){COMBO.items=kit.filter(n=>byName(n)).map(n=>({n,q:1}));COMBO.catalog=true;COMBO.search='';COMBO.filter='';$('comboSearch').value='';$('comboFilter').value='';saveCombo()}};
+$('comboKit').onchange=e=>{const kit=COMBO_KITS[e.target.value];if(kit){COMBO.items=kit.filter(n=>byName(n)).map(n=>stampCardReference({n,q:1}));COMBO.catalog=true;COMBO.search='';COMBO.filter='';$('comboSearch').value='';$('comboFilter').value='';saveCombo()}};
 $('comboSearch').value=COMBO.search||'';$('comboSearch').oninput=e=>{COMBO.search=e.target.value;saveCombo()};
 $('comboFilter').value=COMBO.filter||'';$('comboFilter').onchange=e=>{COMBO.filter=e.target.value;saveCombo()};
 function saveCombo(){ls.set('combo',JSON.stringify(COMBO));renderCombo()}

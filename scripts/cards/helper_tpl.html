@@ -627,14 +627,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let DM={};
 const SEED=JSON.parse($('seed').textContent);
 const TALIS_LIMITS=__COMBAT_LIMITS__;
-const bagCardIds=new Map(D.map(c=>[c.id,c]));
-function bagCard(b){
+const catalogById=new Map(D.map(c=>[c.id,c]));
+function cardForRecord(b){
   const named=byName(b.card||b.n);
   if(b.card_ref_version!==1)return named;
-  const linked=bagCardIds.get(b.card_id);
+  const linked=catalogById.get(b.card_id);
   return linked&&(!named||named===linked)?linked:named;
 }
-function stampBagCard(b){
+function stampCardReference(b){
   if(Object.hasOwn(b,'card_id')||Object.hasOwn(b,'card_ref_version'))return b;
   const named=byName(b.card||b.n), label=byName(b.n);
   if(named&&(!label||label===named)){
@@ -644,17 +644,17 @@ function stampBagCard(b){
   return b;
 }
 function bagLotKey(b){
-  const lot=stampBagCard({...b});
+  const lot=stampCardReference({...b});
   if(lot.note==='')delete lot.note;
   if(lot.card===lot.n)delete lot.card;
   return JSON.stringify(Object.keys(lot).sort().filter(key=>key!=='q'&&key!=='who')
     .map(key=>[key,lot[key]]));
 }
 function putBagLot(lot){
-  stampBagCard(lot);
+  stampCardReference(lot);
   const key=bagLotKey(lot);
   const existing=ST.bag.find(b=>b.who===lot.who&&b.n===lot.n&&bagLotKey(b)===key);
-  if(existing){stampBagCard(existing);existing.q+=lot.q}
+  if(existing){stampCardReference(existing);existing.q+=lot.q}
   else ST.bag.push(lot);
 }
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -712,7 +712,7 @@ const sk=it=>it.who+'|'+it.n;
 const seedQ=()=>Object.fromEntries(SEED.items.map(it=>[sk(it),it.q]));
 const normQ=q=>q&&Object.fromEntries(Object.entries(q).map(([k,v])=>[k.includes('|')?k:'p1|'+k,v]));
 function applySeed(){mutate(()=>{
-  SEED.items.forEach(it=>{const b=ST.bag.find(b=>b.who===it.who&&b.n===it.n);if(b){b.q=it.q;b.note=it.note;if(it.card)b.card=it.card}else ST.bag.push(stampBagCard({...it}))});
+  SEED.items.forEach(it=>{const b=ST.bag.find(b=>b.who===it.who&&b.n===it.n);if(b){b.q=it.q;b.note=it.note;if(it.card)b.card=it.card}else ST.bag.push(stampCardReference({...it}))});
   ST.seed=SEED.id;ST.seedQ=seedQ();logx('Сумки взяты из листа персонажа')})}
 // лист изменился: прибавить к сумке только разницу между старым и новым листом, отмеченное в трекере не трогать
 const LEGACY={"73c0a59648":{"Зелье лечения 2.2":2,"Зелье 3.3":3}};
@@ -721,7 +721,7 @@ function syncSeed(){
   if(!old){renderBelt();return}
   mutate(()=>{const nw=seedQ(),ch=[];
     new Set([...Object.keys(old),...Object.keys(nw)]).forEach(n=>{const d=(nw[n]||0)-(old[n]||0);if(!d)return;
-      const [w,nm]=[n.split('|')[0],n.slice(n.indexOf('|')+1)];let b=ST.bag.find(b=>b.who===w&&b.n===nm);if(!b){const it=SEED.items.find(i=>sk(i)===n);if(!it)return;b=stampBagCard({...it,q:0});ST.bag.push(b)}
+      const [w,nm]=[n.split('|')[0],n.slice(n.indexOf('|')+1)];let b=ST.bag.find(b=>b.who===w&&b.n===nm);if(!b){const it=SEED.items.find(i=>sk(i)===n);if(!it)return;b=stampCardReference({...it,q:0});ST.bag.push(b)}
       b.q=Math.max(0,b.q+d);ch.push(`${P(b.who)?P(b.who).name+': ':''}«${b.n}» ${d>0?'+':''}${d}`)});
     ST.seed=SEED.id;ST.seedQ=nw;logx('Сумки обновлены по листу: '+(ch.join(', ')||'без изменений'))})}
 
@@ -812,7 +812,7 @@ function preview(){
   let h=`Токсичность ${p.name}: ${now} → <b>${aft}</b> из ${p.limit}.`;
   if(ex>0)h+=` <span class="bad">Передозировка на ${ex}: спасбросок Телосложения СЛ ${10+2*ex}.</span>`;
   if(c.a){const cur=ST.ent.find(e=>e.who===p.id&&e.a&&isActive(e));if(cur)h+=` <span class="wr">Алхимическая концентрация: «${esc(cur.n)}» прекратится.</span>`}
-  const own=ST.bag.filter(b=>bagCard(b)===c&&b.q>0);
+  const own=ST.bag.filter(b=>cardForRecord(b)===c&&b.q>0);
   if(own.length){
     const selected=BAGPICK===null?(own.find(b=>b.who===p.id)||own[0]):BAGPICK;
     h+=`<div style="margin-top:8px"><label class="f" for="fromBag">Списать из сумки</label><select id="fromBag">${own.map((b,i)=>
@@ -832,7 +832,7 @@ $('drink').onclick=()=>{
   const c=drinkCard();if(!c||!DRINK(c)){fillDrink();return}
   const p=P($('dwho').value);if(!p)return;
   const fb=$('fromBag'), useBag=fb?.value?fb._lots[+fb.value]:null;
-  if((fb?.value&&(!ST.bag.includes(useBag)||useBag.q<=0||bagCard(useBag)!==c))||
+  if((fb?.value&&(!ST.bag.includes(useBag)||useBag.q<=0||cardForRecord(useBag)!==c))||
     (BAGPICK&&(!ST.bag.includes(BAGPICK)||BAGPICK.q<=0)&&!useBag)){
     $('dprev').textContent='Выбранной дозы больше нет. Выбери дозу заново.';
     return;
@@ -841,7 +841,7 @@ $('drink').onclick=()=>{
     const k=isChg(c)?'chg':'eff', tox=Math.max(0,+$('dtox').value||0), d=Math.max(0,+$('ddur').value||0);
     if(c.a){ST.ent.filter(e=>e.who===p.id&&e.a&&isActive(e)).forEach(e=>{e.stopped=ST.T;logx(`${p.name}: «${e.n}» прекратился (алхимическая концентрация)`)})}
     const before=toxOfP(p.id);
-    ST.ent.push({id:uid(),who:p.id,n:c.n,k,t0:ST.T,tox,dur:k==='eff'?d:0,win:k==='chg'?d:0,uses:0,max:DM.twin?2:1,a:!!c.a,clean:!!DM.clean,stopped:null});
+    ST.ent.push(stampCardReference({id:uid(),who:p.id,n:c.n,k,t0:ST.T,tox,dur:k==='eff'?d:0,win:k==='chg'?d:0,uses:0,max:DM.twin?2:1,a:!!c.a,clean:!!DM.clean,stopped:null}));
     if(useBag)useBag.q--;
     const aft=before+tox, ex=tox>0?aft-p.limit:0;
     logx(`${p.name} выпивает «${c.n}» (+${tox}, всего ${aft} из ${p.limit})`);
@@ -871,17 +871,17 @@ function renderBag(){
   box.appendChild(ch);
   const items=myBag(BAGWHO).filter(b=>b.q>0).sort(ABC), others=ST.people.filter(p=>p.id!==BAGWHO);
   if(!items.length){const e=document.createElement('div');e.className='note';e.textContent='Пусто';box.appendChild(e)}
-  items.forEach(b=>{const c=bagCard(b)||{};const r=document.createElement('div');r.className='bagi';
+  items.forEach(b=>{const c=cardForRecord(b)||{};const r=document.createElement('div');r.className='bagi';
     const drink=c.k&&DRINK(c);
     r.innerHTML=`<span class="nm"></span><button type="button" class="btn sm" aria-label="Меньше">−</button><span class="q">${b.q}</span><button type="button" class="btn sm" aria-label="Больше">+</button><button type="button" class="btn sm soft">${drink?'Выпить':'Потратить'}</button>${others.length?`<select class="give" aria-label="Отдать один" style="width:auto;padding:3px 4px;font-size:12px"><option value="">отдать</option>${others.map(p=>`<option value="${p.id}">→ ${esc(p.name)}</option>`).join('')}</select>`:''}`;
     const sub=[c.l?ROM[c.l]+' · '+CLS[c.k]:'',b.note||''].filter(Boolean).join(' · ');
     r.querySelector('.nm').innerHTML=`${esc(b.n)}<small>${esc(sub)}</small>`;
-    if(b.note==='дефект: ещё не назначен'){const base=b.n.replace(/ \(нестабильное\)$/,''),cc=bagCard(b)||byName(base),lv=cc?cc.l:+((base.match(/(\d+)\.\1/)||[])[1]||1);
+    if(b.note==='дефект: ещё не назначен'){const base=b.n.replace(/ \(нестабильное\)$/,''),cc=cardForRecord(b)||byName(base),lv=cc?cc.l:+((base.match(/(\d+)\.\1/)||[])[1]||1);
       const sel=document.createElement('select');sel.style.cssText='width:auto;max-width:100%;padding:3px 4px;font-size:12px;margin-top:4px;display:block';sel.setAttribute('aria-label','Назначить дефект');
       sel.innerHTML='<option value="">назначить дефект…</option>'+defectList(base,lv,cc).map((d,j)=>`<option value="${esc(d)}">${j+1}. ${esc(d)}</option>`).join('');
       sel.onchange=()=>{if(!sel.value)return;const nt='дефект: '+defShort(sel.value);mutate(()=>{const lot={...b,q:1,note:nt}, key=bagLotKey(lot);
         const same=ST.bag.find(x=>x!==b&&x.who===b.who&&x.n===b.n&&bagLotKey(x)===key);
-        if(b.q>1){b.q--;if(same)same.q++;else ST.bag.push(stampBagCard(lot))}else if(same){same.q++;b.q=0}else b.note=nt;logx(`«${b.n}»: ${nt}`)})};
+        if(b.q>1){b.q--;if(same)same.q++;else ST.bag.push(stampCardReference(lot))}else if(same){same.q++;b.q=0}else b.note=nt;logx(`«${b.n}»: ${nt}`)})};
       r.querySelector('.nm').appendChild(sel)}
     const bs=r.querySelectorAll('button');
     bs[0].onclick=()=>mutate(()=>{b.q--});bs[1].onclick=()=>mutate(()=>{b.q++});
@@ -992,7 +992,7 @@ $('plE').onchange=()=>mutate(()=>{plan().expect=$('plE').value.trim()});
 $('plAdd').onclick=()=>{const n=$('plN').value.trim();if(!n)return;const how=$('plH').value,c=byName(n);
   const pr=$('plP').value!==''?+$('plP').value:how==='buy'&&c?(parseFloat(String(c.p).replace(/\s/g,''))||0):null;
   const q=Math.max(1,+$('plQ').value||1),ph=planHours(n,q),hr=$('plR').value!==''?+$('plR').value:how==='brew'?(ph?ph.h:null):0;
-  mutate(()=>{plan().items.push({id:uid(),n,q,who:$('plW').value,st:$('plS').value,how,price:pr,hours:hr,ha:how==='brew'&&$('plR').value===''&&hr!=null})});
+  mutate(()=>{plan().items.push(stampCardReference({id:uid(),n,q,who:$('plW').value,st:$('plS').value,how,price:pr,hours:hr,ha:how==='brew'&&$('plR').value===''&&hr!=null}))});
   ['plN','plP','plR'].forEach(i=>$(i).value='');$('plQ').value=1;planHint()};
 $('plClear').onclick=()=>mutate(()=>{plan().items=plan().items.filter(i=>i.st!=='got'&&i.q>0)});
 function planText(){const P0=plan(),L=[];L.push('Вылазка: '+(P0.title||'—'));if(P0.expect)L.push('Ожидаем: '+P0.expect);
@@ -1006,17 +1006,17 @@ function renderPlan(){
   // есть сейчас: по сумкам, без «на разборку»
   const H=$('plHave');H.innerHTML='';
   ST.people.forEach(p=>{const it=myBag(p.id).filter(b=>b.q>0&&b.note!=='на разборку').sort(ABC);
-    const tox=it.reduce((s,b)=>s+doseTox(bagCard(b)),0), now=toxOfP(p.id), ac=it.filter(b=>{const c=bagCard(b);return c&&c.a}).length;
+    const tox=it.reduce((s,b)=>s+doseTox(cardForRecord(b)),0), now=toxOfP(p.id), ac=it.filter(b=>{const c=cardForRecord(b);return c&&c.a}).length;
     const d=document.createElement('div');d.className='sect';d.textContent=p.name;H.appendChild(d);
     if(!it.length)H.insertAdjacentHTML('beforeend','<div class="note">Пусто</div>');
-    it.forEach(b=>{const c=bagCard(b),r=document.createElement('div');r.className='bagi';
+    it.forEach(b=>{const c=cardForRecord(b),r=document.createElement('div');r.className='bagi';
       r.innerHTML=`<span class="nm"></span><span class="q">×${b.q}</span>`;
       r.querySelector('.nm').innerHTML=`${esc(b.n)}<small>${esc([c?ROM[c.l]+' · '+CLS[c.k]:'',c&&DRINK(c)?'токс. '+doseTox(c):'',c&&c.a?'алх. концентрация':'',b.note||''].filter(Boolean).join(' · '))}</small>`;H.appendChild(r)});
     if(it.length){const over=now+tox>p.limit;H.insertAdjacentHTML('beforeend',`<div class="note">По одной каждого вида: токсичность ${fmtZ(now)}${now?' (уже есть)':''} + ${fmtZ(tox)} = <b${over?' style="color:var(--bad)"':''}>${fmtZ(now+tox)}</b> из ${p.limit}${over?' — выше предела, будет спасбросок':''}${ac>1?` · алхимическая концентрация у ${ac} видов — держится одна`:''}</div>`)}});
   // заказано / хотим
   const W=$('plWant');W.innerHTML='';
   const items=P0.items;if(!items.length)W.innerHTML='<div class="note">Пока ничего</div>';
-  items.forEach(i=>{const c=byName(i.n),r=document.createElement('div');r.className='bagi';
+  items.forEach(i=>{const c=cardForRecord(i),r=document.createElement('div');r.className='bagi';
     r.innerHTML=`<span class="nm"></span><button type="button" class="btn sm" aria-label="Меньше">−</button><span class="q">${i.q}</span><button type="button" class="btn sm" aria-label="Больше">+</button><select class="pst" aria-label="Статус" style="width:auto"><option value="want">хотим</option><option value="work">в работе</option><option value="got">получено</option></select><button type="button" class="btn sm ghost" aria-label="Убрать">×</button>`;
     r.querySelector('.nm').innerHTML=`${esc(i.n)}<small>${esc([P(i.who)?P(i.who).name:'?',i.how==='buy'?'купить':'сварить',i.price!=null?fmtZ(i.price)+' зм за дозу':'цена не указана',i.how==='brew'?(i.hours!=null?i.hours+' ч':'часы не указаны'):'',c&&DRINK(c)?'токс. '+doseTox(c):''].filter(Boolean).join(' · '))}</small>`;
     const b=r.querySelectorAll('button'),sel=r.querySelector('.pst');sel.value=i.st;
@@ -1960,7 +1960,8 @@ function volStart(box,c,ink,review){ // c — карточка эликсира,
   let spent='';const cracked=c?!!box.querySelector('.res-crack')?.checked:!!ink.cracked;
   mutate(()=>{spent=c?applyUse(box,review):ink.spend();
     if(cracked){logx(`Неудачное начало долгой варки «${c?c.n:ink.name}»: катализатор треснул (5.2, 6.3). Расход: ${spent||'—'}. Нат. 1 — осечку записать отдельно.`);return}
-    vols().push({id:uid(),kind:c?'elixir':'ink',n:c?c.n:ink.name,l,dc,volume:VOLUME(l),prog:0,marks:0,hitch:0,def:0,t0:ST.T,last:ST.T,log:[],ess:ink?ink.essT:'',spell:ink?ink.spell:''});
+    const project={id:uid(),kind:c?'elixir':'ink',n:c?c.n:ink.name,l,dc,volume:VOLUME(l),prog:0,marks:0,hitch:0,def:0,t0:ST.T,last:ST.T,log:[],ess:ink?ink.essT:'',spell:ink?ink.spell:''};
+    vols().push(c?stampCardReference(project):project);
     logx(`Начата долгая варка «${c?c.n:ink.name}» (объём ${VOLUME(l)}). Расход: ${spent||'—'}`)});
   return {started:!cracked,spent};
 }
@@ -2010,7 +2011,7 @@ function renderVol(){
       body.innerHTML=`<p class="note" style="margin:6px 0">Объём набран. Завершающая проверка — СЛ ${v.dc}, модификатор ${mod>=0?'+':''}${mod} (метки − дефекты, от −2 до +2); с помощником — ещё +2. Бонусы 5+ и 20, дефекты и осечка — только по ней.</p><div class="vfin"></div>`;
       const fin=body.querySelector('.vfin');
       {const B=(+$('b').value||0)+mod, ch=chancesTxt(v.dc,B);body.querySelector('p').insertAdjacentHTML('beforeend',` Шансы при бонусе ${B>=0?'+':''}${B}: успех ${pct(ch.n20+ch.hi+ch.ok)} (5+ ${pct(ch.hi)}, нат. 20 5%), нестабильный ${pct(ch.un)}, провал ${pct(ch.fl)}.`)}
-      if(v.kind==='elixir'){const card=byName(v.n);recForm(fin,{name:v.n,lvl:v.l,card,noUse:true,single:true,finish:()=>{ST.vol=vols().filter(x=>x.id!==v.id);logx(`Долгая варка «${v.n}» завершена`)},onDone:msg=>{VOLMSG=`«${v.n}»: ${msg}`;if(!$('tab-jour').hidden)renderVol()},guard:()=>guard('finish')||(!byName(v.n)?'Карточка рецепта отсутствует; сверить каталог перед завершением.':'')})}
+      if(v.kind==='elixir'){const card=cardForRecord(v);recForm(fin,{name:v.n,lvl:v.l,card,noUse:true,single:true,finish:()=>{ST.vol=vols().filter(x=>x.id!==v.id);logx(`Долгая варка «${v.n}» завершена`)},onDone:msg=>{VOLMSG=`«${v.n}»: ${msg}`;if(!$('tab-jour').hidden)renderVol()},guard:()=>guard('finish')||(!card||card.l!==v.l?'Карточка или уровень проекта расходятся с каталогом.':'')})}
       else{fin.innerHTML=`<div class="chips">${[['n20','нат. 20'],['hi','успех 5+'],['ok','успех'],['un','провал 1–4'],['fl','провал 5+'],['n1','нат. 1']].map(([k,t])=>`<button type="button" class="chip" data-o="${k}">${t}</button>`).join('')}</div>`;
         const status=document.createElement('p');status.className='note vmsg';fin.append(status);
         fin.querySelectorAll('.chip').forEach(b=>b.onclick=async()=>{const blocked=guard('finish');if(blocked){b.title=blocked;return}const o=b.dataset.o,M=Math.max(1,Math.min(10,+$('m').value||1));
