@@ -132,6 +132,23 @@ class CheckAllTests(unittest.TestCase):
         _, checks, _, _ = scoped_plan('session', Path('.'), {file})
         self.assertIn(('scripts/test_session_kit.py',), checks)
 
+    def test_historical_migration_fixtures_have_lightweight_check_route(self):
+        paths = ('scripts/cards/check_architecture_fixtures.cjs',
+                 'docs/architecture/party-profile-migration.json',
+                 'docs/architecture/recipe-knowledge-migration.json',
+                 'docs/architecture/session19-replay.json')
+        command = ('scripts/cards/check_architecture_fixtures.cjs',)
+        for file in paths:
+            with self.subTest(file=file):
+                self.assertEqual(select_scope({file}), 'checks')
+                builders, checks, browsers, outputs = scoped_plan('checks', Path('.'), {file})
+                self.assertEqual(builders, [])
+                self.assertEqual(browsers, [])
+                self.assertFalse(outputs)
+                self.assertIn(command, checks)
+        _, checks, _, _ = scoped_plan('inventory', Path('.'))
+        self.assertIn(command, checks)
+
     def test_mixed_log_and_document_keep_both_addressed_routes(self):
         from campaign_library import LOGS
         document = 'Талис — тактическая памятка.md'
