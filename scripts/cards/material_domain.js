@@ -75,6 +75,57 @@ function createMaterialDomain(ROM){
     const deficits=needs.map((need,j)=>({...need,need_index:j,q:Math.max(0,need.q-covered[j])})).filter(x=>x.q>eps);
     return {allocations,deficits,ready:!deficits.length};
   }
-  return {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences};
+  // Проверка именно выбранных запасов, без автоматической подмены выбора.
+  // Недостаток в одной строке не резервирует часть порции; пригодные строки
+  // можно записать отдельно как расход при подтверждённом внешнем событии.
+  function reviewMaterialUse(plan,mat,selection,now,config){
+    const eps=1e-8,issues=[],essenceDebits=[];
+    const issue=(code,message)=>issues.push({code,message});
+    if(!plan)return {ready:true,issues,essenceDebits};
+    if(!mat){issue('missing_stock','Нет снимка материалов');return {ready:false,issues,essenceDebits}}
+    if(plan.herbs){
+      const have=mat.herbs.filter(h=>h.k===plan.kind&&h.l===plan.herbs.l).reduce((s,h)=>s+h.q,0);
+      if(have+eps<plan.herbs.q)issue('herbs_count','Не хватает трав нужного уровня');
+    }else if(plan.value){
+      const pools=mat.pools??['heal','poison'].filter(k=>mat.pool?.[k]).map(k=>({k,min:1,v:mat.pool[k]}));
+      const have=mat.herbs.filter(h=>h.k===plan.kind&&h.l>=plan.lvl).reduce((s,h)=>s+h.q*config.herbPrices[h.l],0)
+        +pools.filter(p=>p.k===plan.kind&&p.min>=plan.lvl).reduce((s,p)=>s+p.v,0);
+      if(have+eps<plan.value)issue('herbs_value','Не хватает трав по ценности');
+    }
+    const byId=new Map(),ambiguous=new Set(),used=new Map();
+    for(const e of mat.ess){
+      if(byId.has(e.id))ambiguous.add(e.id);
+      byId.set(e.id,e);
+    }
+    (plan.ess||[]).forEach((need,i)=>{
+      const id=selection.essIds?.[i],e=byId.get(id);
+      const label='Эссенция '+need.type+' '+(ROM[need.l]||'');
+      if(!id){issue('essence_unselected',label+': не выбрана');return}
+      if(!e||ambiguous.has(id)){issue('essence_unknown',label+': выбранный остаток не найден или неоднозначен');return}
+      if(!essMatch(e,need.type)||e.l<need.l){issue('essence_ineligible',label+': выбран неподходящий или удержанный трофей «'+e.n+'»');return}
+      if(e.exp!=null&&now>=e.exp){issue('essence_expired',label+': «'+e.n+'» просрочена; требуется разрешение мастера и отдельная сверка');return}
+      if(e.q-(used.get(id)||0)+eps<need.q){issue('essence_short',label+': не хватает общего остатка «'+e.n+'»');return}
+      used.set(id,(used.get(id)||0)+need.q);
+      essenceDebits.push({need_index:i,stock_id:id,q:need.q});
+    });
+    if(plan.cat){
+      const matching=mat.cat.filter(x=>x.id===selection.catId);
+      const x=matching.length===1?matching[0]:null;
+      if(!x||x.o!==plan.cat.o)issue('catalyst_unselected','Не выбран подходящий катализатор');
+      else if((x.stable||config.catStable)+(x.risk??config.instabilityCount)-x.used<plan.cat.q)
+        issue('catalyst_short','Не хватает применений выбранного катализатора');
+    }
+    if(plan.cm){
+      const have=mat.other.find(o=>o.q>0&&o.n.toLowerCase().includes(plan.cm.k));
+      if(!plan.cm.use){if(!have)issue('tool_missing','Нет инструмента рецепта: '+plan.cm.t)}
+      else if(selection.componentMode==='other'){
+        if(!have||have.q+eps<plan.cm.q)issue('component_short','Не хватает выбранного компонента: '+plan.cm.t);
+      }else if(selection.componentMode==='gold'){
+        if((mat.gold||0)+eps<plan.cm.gp*plan.cm.q)issue('gold_short','Не хватает монет на компонент: '+plan.cm.t);
+      }else issue('component_unselected','Не выбран расход компонента: '+plan.cm.t);
+    }
+    return {ready:!issues.length,issues,essenceDebits};
+  }
+  return {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createMaterialDomain};
