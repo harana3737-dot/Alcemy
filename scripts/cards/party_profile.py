@@ -73,3 +73,44 @@ def render_talis_profile(sheet, profile, mastery_bonuses):
                    f'Интеллект {alchemy["intelligence"]:+d}, инструменты {alchemy["tools"]:+d}, '
                    f'мастерство {alchemy["mastery_bonus"]:+d}, лаборатория {alchemy["laboratory"]:+d}. '
                    f'За обычным рабочим местом {alchemy["ordinary_bonus"]:+d}. Предел токсичности')
+
+
+def render_faenon_craft_reference(sheet, profile, mastery_bonuses):
+    """Обновить только текущую таблицу и строку ремесленных бонусов.
+
+    Рабочие места ювелира здесь соответствуют подписанным колонкам v0.2,
+    а не выбранному месту кузнеца. Наличие инструментов/допуск не выводим.
+    Датированные подтверждения, боевые числа и историю не пересчитываем.
+    """
+    forge = profile['faenon']['forge']
+    attrs = forge['attributes']
+    training = forge['proficiency'] + mastery_bonuses[forge['mastery']]
+    labels = (('str', 'Сила', ' (с поясом)'), ('dex', 'Ловкость', ''),
+              ('int', 'Интеллект', ''), ('wis', 'Мудрость', ''))
+    start = sheet.index('**Ремёсла горна Фаэнона')
+    end = sheet.index('\n\n**Боевой заклинатель.**', start)
+    section = sheet[start:end]
+    # Пока ювелирный модуль не введён, не заводим второй прайс/набор правил.
+    header = '| Характеристика | Инструменты (+0) | Ювелирный стол (+1) | Хорошая ювелирная мастерская (+3) |'
+    if section.count(header) != 1:
+        raise ValueError('Изменены колонки ювелирной справки: нужна сверка правила v0.2')
+    places = tuple(int(value) for value in re.findall(r'\(\+(\d+)\)', header))
+
+    def replace_once(text, pattern, value):
+        result, count = re.subn(pattern, lambda _: value, text, flags=re.M)
+        if count != 1:
+            raise ValueError('Неоднозначная строка ремесленного профиля: ' + pattern)
+        return result
+
+    bonuses = []
+    for key, label, suffix in labels:
+        base = attrs[key] + training
+        row = '| ' + f'{label} {attrs[key]:+d}{suffix} | ' + ' | '.join(
+            f'{base + place:+d}' for place in places) + ' |'
+        section = replace_once(section,
+            rf'^\| {label} [+-]\d+{re.escape(suffix)} \| [+-]\d+ \| [+-]\d+ \| [+-]\d+ \|$', row)
+        bonuses.append(f'{label} {base:+d}/{base + forge["workplace"]:+d}')
+    prefix = 'Для кузнечного дела соответствующие бонусы на инструментах / в хорошей кузнице: '
+    section = replace_once(section, '^' + re.escape(prefix) + r'[^.]+\.',
+                           prefix + ', '.join(bonuses) + '.')
+    return sheet[:start] + section + sheet[end:]

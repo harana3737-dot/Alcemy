@@ -124,26 +124,20 @@ def quick_reference(root, sheet, snapshot, profile):
 
 
 def talis(root):
-    from cards.party_profile import alchemy_values, load_profile
+    from cards.party_profile import alchemy_values, load_profile, render_faenon_craft_reference
     from rules_data import MB
 
     profile = load_profile(root)
     name = json.loads((root / POINTER).read_text())['snapshot']
     snapshot = load(root, snapshot=name)
     state = (root / TALIS_STATE).read_text()
-    sheet = render_sheet((root / SHEET).read_text(), root, data=snapshot)
+    sheet = render_faenon_craft_reference(
+        render_sheet((root / SHEET).read_text(), root, data=snapshot), profile, MB)
     mat = snapshot['state']['mat']
     materials = sheet.split('<!-- current-materials:start -->')[1].split('<!-- current-materials:end -->')[0].strip()
     bag = sheet.split('<!-- current-bag:start -->')[1].split('<!-- current-bag:end -->')[0].strip()
-    forge_tail = next(line for line in sheet.splitlines()
-                      if line.startswith('Для кузнечного дела соответствующие бонусы')).partition('. ')[2]
-    forge_profile = profile['faenon']['forge']
-    training = forge_profile['proficiency'] + MB[forge_profile['mastery']]
-    forge_bonuses = ', '.join(f'{label} {bonus:+d}/{bonus + forge_profile["workplace"]:+d}'
-                            for key, label in (('str', 'Сила'), ('dex', 'Ловкость'),
-                                               ('int', 'Интеллект'), ('wis', 'Мудрость'))
-                            for bonus in (forge_profile['attributes'][key] + training,))
-    forge = 'Для кузнечного дела соответствующие бонусы на инструментах / в хорошей кузнице: ' + forge_bonuses + '. ' + forge_tail
+    forge = next(line for line in sheet.splitlines()
+                 if line.startswith('Для кузнечного дела соответствующие бонусы'))
     plan = (root / PLAN).read_text()
     latest = next(line for line in plan.splitlines() if line.startswith('## '))
     current = section(state,'## Текущее положение').split('\n\n')
