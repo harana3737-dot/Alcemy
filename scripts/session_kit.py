@@ -123,10 +123,10 @@ def quick_reference(root, sheet, work, snapshot):
 
 
 def talis(root):
-    snapshot = load(root)
     name = json.loads((root / POINTER).read_text())['snapshot']
+    snapshot = load(root, snapshot=name)
     state = (root / TALIS_STATE).read_text()
-    sheet = render_sheet((root / SHEET).read_text(), root)
+    sheet = render_sheet((root / SHEET).read_text(), root, data=snapshot)
     mat = snapshot['state']['mat']
     materials = sheet.split('<!-- current-materials:start -->')[1].split('<!-- current-materials:end -->')[0].strip()
     bag = sheet.split('<!-- current-bag:start -->')[1].split('<!-- current-bag:end -->')[0].strip()
