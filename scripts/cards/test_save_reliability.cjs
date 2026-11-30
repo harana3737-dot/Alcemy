@@ -48,6 +48,43 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   assert.equal(await follower.locator('#localTabConflict').isVisible(),false);
   assert.equal(await follower.evaluate(()=>ST.mat.gold),15);
   await follower.close();
+  const cloud=await open();
+  await cloud.evaluate(()=>{
+   window.cloudWrites=[];
+   window.cloudReleases=[];
+   DOC={set:payload=>new Promise((resolve,reject)=>{
+    window.cloudWrites.push(payload);
+    window.cloudReleases.push(ok=>ok?resolve():reject(Error('Нет связи')));
+   })};
+   mutate(()=>{ST.mat.gold=21});
+  });
+  await cloud.waitForFunction(()=>window.cloudWrites.length===1);
+  await cloud.evaluate(()=>mutate(()=>{ST.mat.gold=22}));
+  // Дожидаемся, когда вторая запись встанет в очередь, при первой без ответа.
+  await cloud.waitForFunction(()=>saveT===null);
+  assert.equal(await cloud.evaluate(()=>window.cloudWrites.length),1);
+  await cloud.evaluate(()=>window.cloudReleases[0](false));
+  await cloud.waitForFunction(()=>window.cloudWrites.length===2);
+  assert.deepEqual(await cloud.evaluate(()=>window.cloudWrites.map(x=>JSON.parse(x.s).mat.gold)),[21,22]);
+  assert.doesNotMatch(await cloud.locator('#savest').textContent(),/не сохранилось/);
+  await cloud.evaluate(()=>{
+   const remote={...ST,u:ST.u+1,mat:{...ST.mat,gold:99}};
+   window.remoteBelt={exists:true,data:()=>({u:remote.u,s:JSON.stringify(remote)})};
+   acceptCloudState(window.remoteBelt);
+  });
+  assert.equal(await cloud.evaluate(()=>ST.mat.gold),22);
+  await cloud.evaluate(()=>window.cloudReleases[1](false));
+  await cloud.waitForFunction(()=>$('savest').textContent.includes('осталось в этом браузере'));
+  await cloud.evaluate(()=>acceptCloudState(window.remoteBelt));
+  assert.equal(await cloud.evaluate(()=>JSON.parse(localStorage.getItem('belt')).mat.gold),22);
+  assert.equal(await cloud.evaluate(()=>ST.mat.gold),22);
+  await cloud.evaluate(()=>save());
+  await cloud.waitForFunction(()=>window.cloudWrites.length===3);
+  await cloud.evaluate(()=>window.cloudReleases[2](true));
+  await cloud.waitForFunction(()=>$('savest').textContent==='сохранено в аккаунте');
+  await cloud.evaluate(()=>acceptCloudState(window.remoteBelt));
+  assert.equal(await cloud.evaluate(()=>ST.mat.gold),99);
+  await cloud.close();
   const page=await open();
   await page.evaluate(async()=>{await JDB.collection('tracks').doc('quota-test').set({name:'Проверка',group:'project',target:10,current:1,log:[]})});
   await failWrites(page,'tracks');
