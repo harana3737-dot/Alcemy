@@ -26,6 +26,8 @@ const key='test-cloud-brewing';
        n:kind==='long-ink'?inkName(level):D.find(c=>c.k==='eff'&&c.l===level).n,l:level,
        dc:19,volume:90,prog:90,marks:0,hitch:0,def:0,t0:ST.T,last:ST.T,log:[]}]:[];
       hrs().clock=true;
+      matInit(); // Снимок уже прошёл штатные миграции, не создаём лишнюю запись при старте.
+      delete ST.ledger; // Старый формат без учёта по дням.
      });
      // Обычная варка создаёт первый трек; остальные используют существующий.
      const row=kind==='brew'?null:{...masteryTrackData(level),current:2};
@@ -80,6 +82,8 @@ const key='test-cloud-brewing';
     };
     await prepare();
     const before=await read();
+    assert.equal(await page.evaluate(()=>sameCloudState(cloudBase,researchPayload(ST))),true,'открытие журнала не меняет снимок');
+    assert.equal(Object.hasOwn(before.state,'ledger'),false,'просмотр не создаёт ledger');
     if(kind==='brew'){
      // Кэшированное «нет документа» не разрешает создать трек.
      await page.evaluate(()=>{window.cachedTrack=true});
