@@ -92,7 +92,15 @@ const key='test-cloud-brewing';
     await page.evaluate(()=>{window.rejectTrackReply=true});
     await submit();
     if(!await page.locator('#cloudResearchRecovery').isVisible())await submit();
-    await page.locator('#cloudResearchRecovery').waitFor({state:'visible'});
+    const failureDiagnostic=await page.evaluate(()=>({
+      status:$('jstat').textContent,save:$('savest').textContent,
+      messages:[...document.querySelectorAll('.rmsg,.imsg,.amsg,.vmsg')].map(x=>x.textContent),
+      baseMatches:sameCloudState(cloudBase,researchPayload(ST)),dirty:cloudDirty,
+      differences:Object.keys(ST).filter(k=>JSON.stringify(ST[k])!==JSON.stringify(JSON.parse(cloudBase?.s||'{}')[k])),
+      master:$('m').value,track:TR.map(x=>[x.id,x.current]),
+      visible:$('cloudResearchRecovery').open
+    }));
+    assert.equal(failureDiagnostic.visible,true,kind+': '+JSON.stringify(failureDiagnostic));
     const failed=await read(),delta=kind==='brew'||kind==='long-elixir'?1:0.5;
     assert.deepEqual(failed.state,before.state,kind);
     assert.equal(failed.server.row.current,(before.server.row?.current||0)+delta,kind);
