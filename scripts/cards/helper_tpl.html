@@ -427,7 +427,7 @@ const D=cardData.rows.map(row=>Object.fromEntries(row.map((value,index)=>[cardDa
 const ORDER=["eff","chg","psn","rea","fl","oilw","oils","salve"];
 const ROM=__RULE_ROM__;
 __MATERIAL_DOMAIN__
-const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse}=createMaterialDomain(ROM);
+const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences}=createMaterialDomain(ROM);
 const DC=__RULE_DC__;
 const MB=__RULE_MB__;
 const $=id=>document.getElementById(id);
