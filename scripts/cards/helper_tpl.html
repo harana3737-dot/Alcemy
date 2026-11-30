@@ -588,7 +588,15 @@ function render(keepSit){
   if(c.l>=6){const cb=$('crec');cb.innerHTML=`<div class="sect">Долгая варка — объём ${VOLUME(c.l)} (6.3)</div><div class="rres"></div><button type="button" class="btn soft vstart">Начать долгую варку</button> <span class="note vsm"></span>`;
     resArea(cb,c.n,c.l,c,{n20:0,hi:0,ok:1,un:0,fl:0});
     if(vols().some(v=>v.n===c.n)){const vb=cb.querySelector('.vstart');vb.disabled=true;vb.textContent='Уже начата — подходы на вкладке «Журнал»'}
-    cb.querySelector('.vstart').onclick=()=>{const sp=volStart(cb,c,null);cb.querySelector('.vsm').textContent=`Начата: подходы — на вкладке «Журнал». Расход: ${sp||'—'}.`;cb.querySelector('.vstart').disabled=true}}
+    cb.querySelector('.vstart').onclick=()=>{
+      if((ST.vol||[]).some(v=>v.n===c.n))return;
+      cb._plan=planUse(c.n,c.l,c,{n20:0,hi:0,ok:1,un:0,fl:0},cb);
+      const review=reviewSelectedUse(cb);
+      if(!confirmSpecialExpense(cb,review,{kind:'elixir-long',n:c.n,plan:cb._plan},'.vsm'))return;
+      const result=volStart(cb,c,null,review);
+      cb.querySelector('.vsm').textContent=(result.started?'Начата: подходы — на вкладке «Журнал».':'Начало не удалось: катализатор треснул.')+` Расход: ${result.spent||'—'}.`;
+      cb.querySelector('.vstart').disabled=result.started;
+    }}
   else recForm($('crec'),{name:c.n,lvl:c.l,card:c});
   $('toBag').onclick=()=>{addBag(c.n,r.n);$('toBag').textContent='Добавлено ✓'};
   if($('toDrink'))$('toDrink').onclick=()=>{tab('belt');$('dq').value=c.n;DM={};BAGPICK=null;fillDrink();$('dq').scrollIntoView({block:'center'})};
@@ -1503,7 +1511,7 @@ function inkForm(box){
     box.querySelector('.ifacts').innerHTML=`СЛ <b>${dc}</b>${over?` (выше мастерства: +5 + ${l-M})`:''} · бонус ${B>=0?'+':''}${B} · ${INK.time[l]} · катализатор ${ord?ROM[ord]+' порядка':'не нужен'} · место: ${INK.place[l]}.<br>Шансы: отличные ${pct(ch.n20)}, качественные ${pct(ch.hi)}, стандартные ${pct(ch.ok)}, нестабильные ${pct(ch.un)}, испорчены ${pct(ch.fl)}.${ink&&!ink.done?` <span style="color:var(--warn)">Рецепт чернил ещё не исследован (${ink.current}/${ink.target}).</span>`:''}`;
     if(!ST.mat){box.querySelector('.ires').innerHTML='';return}
     const plan=inkMaterialPlan(l,INK.price[l]),half=plan.value,minL=plan.lvl,ess=ST.mat.ess.filter(e=>e.q>0&&!e.held).sort((a,b)=>a.l-b.l),need=plan.ess.q;
-    const fit=ess.filter(e=>e.l>=minL&&e.q>=need-1e-9&&!essExpired(e));
+    const fit=ess.filter(e=>e.l>=minL&&e.q>=need-1e-9&&!(e.exp!=null&&ST.T>=e.exp));
     const keep=box.querySelector('.ie')?.value;
     const cat=ord?ST.mat.cat.filter(x=>x.o===ord&&x.used<cmax(x)):[];
     const rows=[['heal','Лечебные'],['poison','Ядовитые']].map(([k,t])=>{const have=herbValue(k,minL);return `${t} травы ур. ${minL}+ на <b>${fmtZ(half)} зм</b> из ${fmtZ(have)}${have<half-1e-9?' <span class="bad">не хватает</span>':''}`});
@@ -1524,8 +1532,8 @@ function inkForm(box){
     if(l<6)return;
     const review=specialExpense(plan,box,'.ie','.ic');
     if(!confirmSpecialExpense(box,review,{kind:'ink-long',l,sp},'.imsg'))return;
-    const s2=volStart(null,null,{l,name:inkName(l),spell:sp,essT:review.essType,spend:()=>applySpecialExpense(review,box)});
-    box.querySelector('.imsg').textContent=`Начата долгая варка: подходы — ниже, в «Долгой варке». Расход: ${s2}.`;upd()
+    const result=volStart(null,null,{l,name:inkName(l),spell:sp,essT:review.essType,spend:()=>applySpecialExpense(review,box),cracked:!!box.querySelector('.cat-crack')?.checked});
+    box.querySelector('.imsg').textContent=(result.started?'Начата долгая варка: подходы — ниже, в «Долгой варке».':'Начало не удалось: катализатор треснул.')+` Расход: ${result.spent||'—'}.`;upd()
   };
   box.querySelectorAll('.iout .chip').forEach(b=>b.onclick=async()=>{
     const o=b.dataset.o,l=+il.value,M=Math.max(1,Math.min(10,+$('m').value||1));
@@ -1744,14 +1752,15 @@ const vols=()=>{if(!ST.vol)ST.vol=[];return ST.vol};
 function volIdle(v){const idle=ST.T-v.last;return {weeks:Math.floor(idle/WEEK),def:Math.max(0,Math.floor(idle/WEEK)-1),ruined:idle>=MONTH}}
 function volMod(v){const d=v.def+volIdle(v).def;return Math.max(-2,Math.min(2,v.marks-d))}
 // старт: материалы одной попытки тратятся сразу
-function volStart(box,c,ink){ // c — карточка эликсира, или ink={l,name,spend()}
+function volStart(box,c,ink,review){ // c — карточка эликсира, или ink={l,name,spend()}
   const l=c?c.l:ink.l, M=Math.max(1,Math.min(10,+$('m').value||1));
   let dc=c?DC[l-1]:INK.dc[l];if(l>M)dc+=5+(l-M);if(c&&S.t.first)dc+=2;if(c&&S.t.ess)dc+=2;if(c&&S.t.metamagic&&c.k!=='psn')dc+=2;
-  let spent='';
-  mutate(()=>{spent=c?applyUse(box):ink.spend();
+  let spent='';const cracked=c?!!box.querySelector('.res-crack')?.checked:!!ink.cracked;
+  mutate(()=>{spent=c?applyUse(box,review):ink.spend();
+    if(cracked){logx(`Неудачное начало долгой варки «${c?c.n:ink.name}»: катализатор треснул (5.2, 6.3). Расход: ${spent||'—'}. Нат. 1 — осечку записать отдельно.`);return}
     vols().push({id:uid(),kind:c?'elixir':'ink',n:c?c.n:ink.name,l,dc,volume:VOLUME(l),prog:0,marks:0,hitch:0,def:0,t0:ST.T,last:ST.T,log:[],ess:ink?ink.essT:'',spell:ink?ink.spell:''});
     logx(`Начата долгая варка «${c?c.n:ink.name}» (объём ${VOLUME(l)}). Расход: ${spent||'—'}`)});
-  return spent;
+  return {started:!cracked,spent};
 }
 const d20ok=x=>Number.isInteger(x)&&x>=1&&x<=20;
 function volApproach(v,face,total,help,minus){
