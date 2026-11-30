@@ -1099,7 +1099,6 @@ function createMaterialDomain(ROM){
   }
   return {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse,planProbeUse,inkMaterialPlan,antidoteMaterialPlan,reviewSpecialMaterialUse,catalystOutcome,reviewRefinement,refinementOutcome,sameRefinedStock};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={createMaterialDomain};
 
 const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse,planProbeUse,inkMaterialPlan,antidoteMaterialPlan,reviewSpecialMaterialUse,catalystOutcome,reviewRefinement,refinementOutcome,sameRefinedStock}=createMaterialDomain(ROM);
 const DC=[12,12,13,15,17,19,21,23,25,27];
@@ -1435,7 +1434,6 @@ function createEffectDomain(){
   }
   return {DRINK,isChg,toxVars,durMin,flaskProfile,flaskNote,checkCombo,endOf,isActive,toxLive};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={createEffectDomain};
 
 const {DRINK,isChg,toxVars,durMin,flaskProfile,flaskNote,checkCombo:checkEffectCombo,endOf,isActive:effectActive,toxLive:effectToxicity}=createEffectDomain();
 const toxOf=c=>{const V=toxVars(c);return (V[DM.tv||0]||V[0]).t};
@@ -1801,7 +1799,6 @@ function createCombatDomain({HEAL_R,HEAL_F,HEAL_D}){
   }
   return {healLvl,healMods,healRound,healingStep,sorceryTotal,sorceryChange,damageResult};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={createCombatDomain};
 
 // ===== Бой: «Мой ход» раз в раунд; лечение зелий по раундам (7.2, Ж-91), яд на оружии (7.5, 8.6). Чужие ходы и цели — у мастера =====
 const HEAL_R=[0,1,1,1,2,2,3,3,4,4,6], HEAL_F=[0,0,1,-1,0,1,2,1,0,0,0];
@@ -3267,7 +3264,6 @@ function createRecipeDomain(){
   }
   return {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,knows,basicResearchTarget,basicResearchBlock,unknownEffectVariants,variantRollTable,resolveVariantRoll};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={createRecipeDomain};
 
 // Доступная варка и перенос полного сохранения. Встраивается в HTML генератором.
 const {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,knows:recipeKnown,basicResearchTarget,basicResearchBlock}=createRecipeDomain();
@@ -3723,6 +3719,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка cff47a14e494</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка ffa2e70788cc</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>

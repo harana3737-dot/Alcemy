@@ -79,6 +79,15 @@ def validate_seed(sheet, seed):
         raise ValueError('Сборка помощника остановлена: проверь названия и количества в исходниках')
 
 
+def browser_domain(path):
+    """Встроить расчёты без экспорта фабрики для тестов Node.js."""
+    source = path.read_text(encoding="utf-8")
+    lines = source.splitlines(keepends=True)
+    if lines[-1].startswith("if(typeof module!=='undefined'&&module.exports)"):
+        lines.pop()
+    return "".join(lines)
+
+
 def build():
     import hashlib, json, pathlib
     HERE = pathlib.Path(__file__).resolve().parent
@@ -137,17 +146,17 @@ def build():
     from rules_data import NEED, RULES, helper_values
     brew_tables = {k: v for k, v in RULES['tables'].items()
                    if k in ('P_SL', 'WORK_VOLUME') or k.startswith(('ELIXIR_BATCH_', 'POTION_BATCH_'))}
-    html = html.replace("__EFFECT_DOMAIN__", (HERE / "effect_domain.js").read_text(encoding="utf-8"))
-    html = html.replace("__MATERIAL_DOMAIN__", (HERE / "material_domain.js").read_text(encoding="utf-8"))
-    html = html.replace("__BREW_DOMAIN__", (HERE / "brew_domain.js").read_text(encoding="utf-8"))
+    html = html.replace("__EFFECT_DOMAIN__", browser_domain(HERE / "effect_domain.js"))
+    html = html.replace("__MATERIAL_DOMAIN__", browser_domain(HERE / "material_domain.js"))
+    html = html.replace("__BREW_DOMAIN__", browser_domain(HERE / "brew_domain.js"))
     html = html.replace("__BREW_TABLES__", json.dumps(brew_tables, separators=(",", ":")))
     for marker, name in [('STORAGE', 'table_storage.js'), ('COMBAT', 'table_combat.js'), ('MATERIALS', 'table_materials.js')]:
-        prefix = (HERE / "combat_domain.js").read_text(encoding="utf-8") + "\n" if marker == "COMBAT" else ""
+        prefix = browser_domain(HERE / "combat_domain.js") + "\n" if marker == "COMBAT" else ""
         html = html.replace("__TABLE_" + marker + "__\n", prefix + (HERE / name).read_text(encoding="utf-8"))
     html = html.replace("__MASTERY_GROWTH__", json.dumps(NEED, separators=(",", ":")))
     html = html.replace("__TABLE_COMBINATIONS__", (HERE / "table_combinations.js").read_text(encoding="utf-8"))
     html = html.replace("__SNAPSHOT_CONTRACT__", (HERE / "snapshot_contract.js").read_text(encoding="utf-8"))
-    recipe_domain = (HERE / "recipe_domain.js").read_text(encoding="utf-8")
+    recipe_domain = browser_domain(HERE / "recipe_domain.js")
     html = html.replace("__TABLE_TOOLS__", recipe_domain + "\n" + (HERE / "table_tools.js").read_text(encoding="utf-8")).replace("__CRAFTS__", CRAFTS)
     for marker, value in helper_values().items():
         html = html.replace(marker, value)
