@@ -200,7 +200,7 @@ def select_scope(files):
     from session_kit import PAGES, PLAN, TALIS_STATE
     areas = set()
     for name in files:
-        if name in {PLAN, TALIS_STATE, str(PAGES['talis']), str(PAGES['talis'].with_suffix('.json'))}:
+        if name in {'scripts/session_kit.py', 'scripts/test_session_kit.py', PLAN, TALIS_STATE, str(PAGES['talis']), str(PAGES['talis'].with_suffix('.json'))}:
             areas.add('session')
         elif name.startswith('scripts/cards/crafts/') or name in {'scripts/cards/craft_embed.py','Шпаргалка кузнеца.html','Шпаргалка свитков.html'}:
             areas.add('crafts')
@@ -291,13 +291,18 @@ def scoped_plan(scope, root, files=()):
     if scope in {'inventory', 'helper', 'economy', 'master'} or book_inputs.intersection(files):
         builders.append(('scripts/player_book.py',))
         outputs.add('Для игрока — книга алхимии.html')
-    from session_kit import outputs as kit_outputs
-    if scope in {'session', 'inventory', 'helper', 'shaerra'}:
+    from session_kit import SCROLL_VIEW, SESSION19_LOG, outputs as kit_outputs
+    needs_talis_kit = (scope in {'session', 'inventory', 'helper'}
+                       or scope == 'library' and SESSION19_LOG in files
+                       or scope == 'crafts' and (not files or str(SCROLL_VIEW) in files))
+    if needs_talis_kit or scope == 'shaerra':
         campaign = 'shaerra' if scope == 'shaerra' else 'talis'
         command = ('scripts/session_kit.py', '--campaign', campaign)
         builders.append(command)
         checks.append((*command, '--check'))
         outputs.update(str(path) for path in kit_outputs(campaign))
+        if campaign == 'talis':
+            checks.append(('scripts/test_session_kit.py',))
     return builders, checks, browsers, outputs
 
 
