@@ -94,6 +94,26 @@ const assert=require('node:assert/strict');
  await page.locator('#backupFile').setInputFiles({name:'rollback.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rollback))});await page.locator('#restoreApply').click();
  await page.waitForFunction(()=>document.getElementById('restoreSummary').textContent.includes('Предыдущее состояние возвращено'));assert.equal(await page.evaluate(()=>ST.mat.gold),77.25);await page.locator('#restoreCancel').click();await page.evaluate(()=>{JDB=oldJDB});
  // Ж-153: проверяем запрет до любых расходов, независимо от отображения кнопок.
+ // Проверка реальных адаптеров исследования на отдельной копии состояния.
+ const researchExpenseCheck=await page.evaluate(()=>{
+  const old=ST;
+  try{
+   ST=JSON.parse(JSON.stringify(old));
+   ST.mat.herbs=[{k:'heal',l:2,q:1}];
+   ST.mat.pools=[];ST.mat.gold=20;ST.mat.reagents=3;
+   ST.mat.ess=[{id:'common-test',n:'Общая',types:['Тело','Разум'],l:2,q:1},
+    {id:'mind-test',n:'Разум',types:['Разум'],l:2,q:1}];
+   const t={cost:{type:'probe',k:'heal',l:2,herbs:.5,ess:{type:'Тело',l:2},ess2:{type:'Разум',l:2},gold:5}};
+   const before=JSON.stringify(ST), normal=costShort(t,1), double=costShort(t,2);
+   const pure=JSON.stringify(ST)===before;
+   const spent=spendProbe(t,1);
+   return {normal,pure,doubleShort:double.some(x=>x.includes('Не хватает эссенции')),
+     herbs:ST.mat.herbs[0].q,essences:ST.mat.ess.length,reagents:ST.mat.reagents,gold:ST.mat.gold,
+     spent:spent.includes('реактивы монетами')};
+  }finally{ST=old}
+ });
+ assert.deepEqual(researchExpenseCheck,{normal:[],pure:true,doubleShort:true,herbs:.5,
+  essences:0,reagents:0,gold:18,spent:true});
  const research=await page.evaluate(async()=>{
   const oldKeys=ST.knownRecipes, oldMastery=$('m').value;
   ST.knownRecipes=['Зелье лечения 1.1'];$('m').value='3';
