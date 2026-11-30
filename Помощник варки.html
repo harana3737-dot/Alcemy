@@ -3481,6 +3481,8 @@ function validateSnapshotContract(data, limits, brewingNeeds){
     c.risk!=null&&(!Number.isInteger(c.risk)||c.risk<0||c.risk>5))fail();
   for(const o of s.mat.other)if(typeof o.n!=='string'||!Number.isFinite(o.q)||o.q<0)fail();
   if(s.knownRecipes&&(!Array.isArray(s.knownRecipes)||s.knownRecipes.some(k=>typeof k!=='string')))fail();
+  if(s.recipeReferences?.version===1&&(!Array.isArray(s.recipeReferences.ids)||
+    s.recipeReferences.ids.some(id=>typeof id!=='string')))fail();
   if(s.mat.pools&&(!Array.isArray(s.mat.pools)||s.mat.pools.some(p=>!['heal','poison'].includes(p.k)||!Number.isInteger(p.min)||p.min<1||p.min>10||!Number.isFinite(p.v)||p.v<0)))fail();
   if(data.plans!=null){
     const c=data.plans.combo,b=data.plans.brewing;
@@ -3524,6 +3526,41 @@ function createRecipeDomain(){
     if(c.k==='basic'||!c.f||c.l===10)return c.n;
     if(['chg','rea','fl','psn','oilw','salve','oils'].includes(c.k))return c.f;
     return c.f+' · '+({2:'обычная',5:'необычная',7:'редкая',9:'очень редкая'})[tier(c.l)];
+  }
+  function createRecipeReferences(cards){
+    const families={'Тела':'body','Разума':'mind','Чувств':'senses','Движения':'motion',
+      'Стихии':'element','Покрова':'ward','Воды/дыхания':'water','Смерти/души':'death',
+      'Эфира':'aether','Сноровки':'skill'};
+    const kinds={'Эликсир':'elixir','Заряд':'charge','Склянка':'flask'};
+    const byKey=new Map(),byId=new Map();
+    for(const c of [...BASIC,...cards,INK_RECIPE]){
+      const key=recipeKey(c);
+      let id;
+      if(c.k==='basic')id='basic:'+(c.b==='лечебная'?'heal':'poison')+':'+c.l;
+      else if(c.k==='ink')id='ink';
+      else if(key==='Масла и мази')id='shared:oils';
+      else if(key===c.n&&c.id)id='individual:'+c.id;
+      else{
+        const [kind,family]=c.f.split(' ');
+        if(Object.hasOwn(kinds,kind)&&Object.hasOwn(families,family))
+          id='formula:'+kinds[kind]+':'+families[family]+(c.k==='eff'?':'+tier(c.l):'');
+      }
+      if(!id)continue;
+      if((byKey.has(key)&&byKey.get(key)!==id)||(byId.has(id)&&byId.get(id)!==key))throw Error('Неоднозначная ссылка на рецепт: '+key);
+      byKey.set(key,id);byId.set(id,key);
+    }
+    function read(state){
+      if(Array.isArray(state.knownRecipes))return state.knownRecipes;
+      if(state.recipeReferences?.version===1&&Array.isArray(state.recipeReferences.ids))
+        return state.recipeReferences.ids.map(id=>byId.get(id)).filter(Boolean);
+      return knownRecipeKeys();
+    }
+    function stamp(state){
+      if(!Array.isArray(state.knownRecipes)||state.recipeReferences&&state.recipeReferences.version!==1)return;
+      const unresolved=(state.recipeReferences?.ids||[]).filter(id=>!byId.has(id));
+      state.recipeReferences={version:1,ids:[...new Set([...state.knownRecipes.map(key=>byKey.get(key)).filter(Boolean),...unresolved])]};
+    }
+    return {read,stamp};
   }
   function knownRecipeKeys(keys){return keys||['Зелье лечения 1.1']}
   function knows(c, keys, tracks){
@@ -3585,15 +3622,16 @@ function createRecipeDomain(){
       throw new RangeError('Результат броска вне таблицы вариантов');
     return {...table[roll-1]};
   }
-  return {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,knows,basicResearchTarget,basicResearchBlock,unknownEffectVariants,variantRollTable,resolveVariantRoll};
+  return {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,createRecipeReferences,knows,basicResearchTarget,basicResearchBlock,unknownEffectVariants,variantRollTable,resolveVariantRoll};
 }
 
 // Доступная варка и перенос полного сохранения. Встраивается в HTML генератором.
-const {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,knows:recipeKnown,basicResearchTarget,basicResearchBlock}=createRecipeDomain();
+const {BASIC,INK_RECIPE,tier,recipeKey,createRecipeReferences,knows:recipeKnown,basicResearchTarget,basicResearchBlock}=createRecipeDomain();
 const RECIPES = [...BASIC,...D,INK_RECIPE];
+const recipeReferences=createRecipeReferences(D);
 // Адаптеры состояния: доменный модуль не читает и не меняет ST/TR.
-function knownRecipes(){return knownRecipeKeys(ST.knownRecipes)}
-function knows(c){return recipeKnown(c,ST.knownRecipes,TR)}
+function knownRecipes(){return recipeReferences.read(ST)}
+function knows(c){return recipeKnown(c,knownRecipes(),TR)}
 function researchBlock(t){
   const current=TR.find(x=>x.id===t.id)||t;
   return basicResearchBlock(current,+$('m').value||1,knownRecipes(),TR);
@@ -3682,7 +3720,7 @@ function renderAvailability(){
   if($('avShowAll'))$('avShowAll').onclick=()=>{$('avMode').value='all';$('avMode').dispatchEvent(new Event('change'))};
   $('avRecipe').onchange=e=>chooseAvailableRecipe(RECIPES.find(c=>c.n===e.target.value));
   $('avQty').onchange=e=>{AV.q=Math.max(1,Math.min(100,+e.target.value||1));renderAvailability()};
-  $('avKnown').onchange=e=>{const on=e.target.checked;mutate(()=>{const keys=knownRecipes().filter(k=>k!==recipeKey(c));if(on)keys.push(recipeKey(c));ST.knownRecipes=keys;logx('Известные рецепты: '+recipeKey(c)+' — '+(on?'да':'нет'))})};
+  $('avKnown').onchange=e=>{const on=e.target.checked;mutate(()=>{const keys=knownRecipes().filter(k=>k!==recipeKey(c));if(on)keys.push(recipeKey(c));ST.knownRecipes=keys;recipeReferences.stamp(ST);logx('Известные рецепты: '+recipeKey(c)+' — '+(on?'да':'нет'))})};
   $('avCopy').onclick=async()=>{try{await navigator.clipboard.writeText('Докупка для '+c.n+' ×'+AV.q+'\n'+check.deficits.map(d=>`${d.n}: ${fmtZ(d.q)}${d.price==null?' — цена у мастера':' — '+fmtZ(d.price)+' зм'}`).join('\n'));$('avCopy').textContent='Скопировано'}catch(e){$('avCopy').textContent='Не скопировалось'}};
   $('avOpen').onclick=()=>{if(ink){openInkRecipe();return}if(c.k==='basic'){tab('jour');const el=$('jrec');el.querySelector('.rn').value=c.n;el.querySelector('.rn').dispatchEvent(new Event('input'));el.scrollIntoView({block:'center'})}else{S.sel=D.indexOf(c);render();$('out').scrollIntoView({block:'center'})}};
 }
@@ -3756,6 +3794,7 @@ $('restoreApply').onclick=async()=>{
     for(const t of next.tracks){const {id,...data}=t;await col.doc(id).set(data)}
     for(const t of old.tracks)if(!next.tracks.some(n=>n.id===t.id))await col.doc(t.id).delete();
     const restored=JSON.parse(JSON.stringify(next.state));restored.u=Math.max(Date.now(),(ST.u||0)+1);
+    recipeReferences.stamp(restored);
     for(const records of [restored.bag,restored.ent,restored.plan?.items])records?.forEach(stampCardReference);
     if(Array.isArray(restored.vol))restored.vol.filter(v=>v?.kind==='elixir'&&cardForRecord(v)?.l===v.l).forEach(stampCardReference);
     next.plans?.combo.items.forEach(stampCardReference);
@@ -4054,6 +4093,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка a72239917d74</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка f35faa797f30</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>

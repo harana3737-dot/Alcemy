@@ -48,6 +48,8 @@ function validateSnapshotContract(data, limits, brewingNeeds){
     c.risk!=null&&(!Number.isInteger(c.risk)||c.risk<0||c.risk>5))fail();
   for(const o of s.mat.other)if(typeof o.n!=='string'||!Number.isFinite(o.q)||o.q<0)fail();
   if(s.knownRecipes&&(!Array.isArray(s.knownRecipes)||s.knownRecipes.some(k=>typeof k!=='string')))fail();
+  if(s.recipeReferences?.version===1&&(!Array.isArray(s.recipeReferences.ids)||
+    s.recipeReferences.ids.some(id=>typeof id!=='string')))fail();
   if(s.mat.pools&&(!Array.isArray(s.mat.pools)||s.mat.pools.some(p=>!['heal','poison'].includes(p.k)||!Number.isInteger(p.min)||p.min<1||p.min>10||!Number.isFinite(p.v)||p.v<0)))fail();
   if(data.plans!=null){
     const c=data.plans.combo,b=data.plans.brewing;
