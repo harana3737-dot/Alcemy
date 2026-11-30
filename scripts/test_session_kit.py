@@ -1,4 +1,5 @@
 """Пользовательские ответы и маршрутизация справки Талиса."""
+import json
 import unittest
 
 from check_all import scoped_plan, select_scope
@@ -66,6 +67,18 @@ class SessionKitTest(unittest.TestCase):
         self.assertEqual(matching_blocks(kit, 'Какие руны сейчас у Шаэрры?')[0]['id'], 'runes')
         self.assertEqual(matching_blocks(kit, 'Кто сейчас хранит железную флягу?')[0]['id'], 'party')
         self.assertEqual(matching_blocks(kit, 'Лаэль чернила'), [])
+
+    def test_query_benchmark(self):
+        fixture = json.loads((ROOT / 'docs/architecture/session-query-benchmark.json').read_text())
+        kits = {'talis': self.kit, 'shaerra': shaerra(ROOT)}
+        new_blocks = {'jewelry-natural': 'jewelry', 'levitate-natural': 'levitation',
+                      'heal-next': 'recipe-knowledge', 'save-natural': 'talis-saves'}
+        for case in fixture['cases']:
+            with self.subTest(case=case['id']):
+                matches = matching_blocks(kits[case['campaign']], case['query'])
+                self.assertTrue(matches)
+                expected = new_blocks.get(case['id'], case['expected_block'])
+                self.assertEqual(matches[0]['id'], expected)
 
     def test_routes_for_source_changes(self):
         for path in (SESSION19_LOG, str(SCROLL_VIEW)):
