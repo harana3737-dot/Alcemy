@@ -30,6 +30,21 @@ async function main() {
         outside:ST.bag.find(b=>b.n==='Аптечка')?.card_id??null};
     });
     assert.deepEqual(restoredCardLinks,{id:'e037',version:1,lookup:'e037',outside:null});
+    const recipeLinks=await page.evaluate(()=>{
+      const older={knownRecipes:['Зелье лечения 3.3','Рецепт из старой записи']};
+      recipeReferences.stamp(older);
+      const explicitEmpty={knownRecipes:[],recipeReferences:{version:1,ids:['basic:heal:1']}};
+      recipeReferences.stamp(explicitEmpty);
+      return {saved:ST.recipeReferences,legacy:ST.knownRecipes,older,
+        empty:recipeReferences.read(explicitEmpty),
+        idsOnly:recipeReferences.read({recipeReferences:{version:1,ids:['basic:heal:3']}})};
+    });
+    assert.deepEqual(recipeLinks.saved,{version:1,ids:['basic:heal:1','formula:elixir:mind:2','formula:elixir:motion:2']});
+    assert.deepEqual(recipeLinks.legacy,['Зелье лечения 1.1','Эликсир Разума · обычная','Эликсир Движения · обычная']);
+    assert.deepEqual(recipeLinks.older,{knownRecipes:['Зелье лечения 3.3','Рецепт из старой записи'],
+      recipeReferences:{version:1,ids:['basic:heal:3']}});
+    assert.deepEqual(recipeLinks.empty,[]);
+    assert.deepEqual(recipeLinks.idsOnly,['Зелье лечения 3.3']);
     await page.locator('[data-tab="jour"]').click();
 
     const form = page.locator('#jrec');

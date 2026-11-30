@@ -1,9 +1,10 @@
 // Доступная варка и перенос полного сохранения. Встраивается в HTML генератором.
-const {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,knows:recipeKnown,basicResearchTarget,basicResearchBlock}=createRecipeDomain();
+const {BASIC,INK_RECIPE,tier,recipeKey,createRecipeReferences,knows:recipeKnown,basicResearchTarget,basicResearchBlock}=createRecipeDomain();
 const RECIPES = [...BASIC,...D,INK_RECIPE];
+const recipeReferences=createRecipeReferences(D);
 // Адаптеры состояния: доменный модуль не читает и не меняет ST/TR.
-function knownRecipes(){return knownRecipeKeys(ST.knownRecipes)}
-function knows(c){return recipeKnown(c,ST.knownRecipes,TR)}
+function knownRecipes(){return recipeReferences.read(ST)}
+function knows(c){return recipeKnown(c,knownRecipes(),TR)}
 function researchBlock(t){
   const current=TR.find(x=>x.id===t.id)||t;
   return basicResearchBlock(current,+$('m').value||1,knownRecipes(),TR);
@@ -92,7 +93,7 @@ function renderAvailability(){
   if($('avShowAll'))$('avShowAll').onclick=()=>{$('avMode').value='all';$('avMode').dispatchEvent(new Event('change'))};
   $('avRecipe').onchange=e=>chooseAvailableRecipe(RECIPES.find(c=>c.n===e.target.value));
   $('avQty').onchange=e=>{AV.q=Math.max(1,Math.min(100,+e.target.value||1));renderAvailability()};
-  $('avKnown').onchange=e=>{const on=e.target.checked;mutate(()=>{const keys=knownRecipes().filter(k=>k!==recipeKey(c));if(on)keys.push(recipeKey(c));ST.knownRecipes=keys;logx('Известные рецепты: '+recipeKey(c)+' — '+(on?'да':'нет'))})};
+  $('avKnown').onchange=e=>{const on=e.target.checked;mutate(()=>{const keys=knownRecipes().filter(k=>k!==recipeKey(c));if(on)keys.push(recipeKey(c));ST.knownRecipes=keys;recipeReferences.stamp(ST);logx('Известные рецепты: '+recipeKey(c)+' — '+(on?'да':'нет'))})};
   $('avCopy').onclick=async()=>{try{await navigator.clipboard.writeText('Докупка для '+c.n+' ×'+AV.q+'\n'+check.deficits.map(d=>`${d.n}: ${fmtZ(d.q)}${d.price==null?' — цена у мастера':' — '+fmtZ(d.price)+' зм'}`).join('\n'));$('avCopy').textContent='Скопировано'}catch(e){$('avCopy').textContent='Не скопировалось'}};
   $('avOpen').onclick=()=>{if(ink){openInkRecipe();return}if(c.k==='basic'){tab('jour');const el=$('jrec');el.querySelector('.rn').value=c.n;el.querySelector('.rn').dispatchEvent(new Event('input'));el.scrollIntoView({block:'center'})}else{S.sel=D.indexOf(c);render();$('out').scrollIntoView({block:'center'})}};
 }
@@ -166,6 +167,7 @@ $('restoreApply').onclick=async()=>{
     for(const t of next.tracks){const {id,...data}=t;await col.doc(id).set(data)}
     for(const t of old.tracks)if(!next.tracks.some(n=>n.id===t.id))await col.doc(t.id).delete();
     const restored=JSON.parse(JSON.stringify(next.state));restored.u=Math.max(Date.now(),(ST.u||0)+1);
+    recipeReferences.stamp(restored);
     for(const records of [restored.bag,restored.ent,restored.plan?.items])records?.forEach(stampCardReference);
     if(Array.isArray(restored.vol))restored.vol.filter(v=>v?.kind==='elixir'&&cardForRecord(v)?.l===v.l).forEach(stampCardReference);
     next.plans?.combo.items.forEach(stampCardReference);

@@ -11,6 +11,41 @@ function createRecipeDomain(){
     if(['chg','rea','fl','psn','oilw','salve','oils'].includes(c.k))return c.f;
     return c.f+' · '+({2:'обычная',5:'необычная',7:'редкая',9:'очень редкая'})[tier(c.l)];
   }
+  function createRecipeReferences(cards){
+    const families={'Тела':'body','Разума':'mind','Чувств':'senses','Движения':'motion',
+      'Стихии':'element','Покрова':'ward','Воды/дыхания':'water','Смерти/души':'death',
+      'Эфира':'aether','Сноровки':'skill'};
+    const kinds={'Эликсир':'elixir','Заряд':'charge','Склянка':'flask'};
+    const byKey=new Map(),byId=new Map();
+    for(const c of [...BASIC,...cards,INK_RECIPE]){
+      const key=recipeKey(c);
+      let id;
+      if(c.k==='basic')id='basic:'+(c.b==='лечебная'?'heal':'poison')+':'+c.l;
+      else if(c.k==='ink')id='ink';
+      else if(key==='Масла и мази')id='shared:oils';
+      else if(key===c.n&&c.id)id='individual:'+c.id;
+      else{
+        const [kind,family]=c.f.split(' ');
+        if(Object.hasOwn(kinds,kind)&&Object.hasOwn(families,family))
+          id='formula:'+kinds[kind]+':'+families[family]+(c.k==='eff'?':'+tier(c.l):'');
+      }
+      if(!id)continue;
+      if((byKey.has(key)&&byKey.get(key)!==id)||(byId.has(id)&&byId.get(id)!==key))throw Error('Неоднозначная ссылка на рецепт: '+key);
+      byKey.set(key,id);byId.set(id,key);
+    }
+    function read(state){
+      if(Array.isArray(state.knownRecipes))return state.knownRecipes;
+      if(state.recipeReferences?.version===1&&Array.isArray(state.recipeReferences.ids))
+        return state.recipeReferences.ids.map(id=>byId.get(id)).filter(Boolean);
+      return knownRecipeKeys();
+    }
+    function stamp(state){
+      if(!Array.isArray(state.knownRecipes)||state.recipeReferences&&state.recipeReferences.version!==1)return;
+      const unresolved=(state.recipeReferences?.ids||[]).filter(id=>!byId.has(id));
+      state.recipeReferences={version:1,ids:[...new Set([...state.knownRecipes.map(key=>byKey.get(key)).filter(Boolean),...unresolved])]};
+    }
+    return {read,stamp};
+  }
   function knownRecipeKeys(keys){return keys||['Зелье лечения 1.1']}
   function knows(c, keys, tracks){
     if(c.k==='ink')return tracks.some(t=>t.id==='research-ink'&&t.done);
@@ -71,6 +106,6 @@ function createRecipeDomain(){
       throw new RangeError('Результат броска вне таблицы вариантов');
     return {...table[roll-1]};
   }
-  return {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,knows,basicResearchTarget,basicResearchBlock,unknownEffectVariants,variantRollTable,resolveVariantRoll};
+  return {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,createRecipeReferences,knows,basicResearchTarget,basicResearchBlock,unknownEffectVariants,variantRollTable,resolveVariantRoll};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createRecipeDomain};
