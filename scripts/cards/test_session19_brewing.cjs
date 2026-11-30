@@ -8,6 +8,51 @@ const replay = require('../../docs/architecture/session19-replay.json');
 const openingSave = path.resolve(__dirname, '../..', replay.sources.before);
 const save = path.resolve(__dirname, '../../Источники/Сохранения/alcemy-save-2026-11-29-session19-material-history.json');
 
+async function checkRefinement(page) {
+  const operation = replay.operations.find(item => item.id === 'refine');
+  const read = () => page.evaluate(() => ({
+    hours:hrs().total, essences:ST.mat.ess, other:ST.mat.other,
+    practice:TR.find(t=>t.id==='mastery-2-3').current,
+  }));
+  const before = await read();
+  const grain = operation.result_essences.find(item=>item.source_name);
+  await page.locator('#mat .bagi').filter({hasText:grain.source_name})
+    .getByRole('button',{name:'Меньше'}).click();
+  await page.locator('#men').fill(grain.source_name);
+  await page.locator('#met').fill(grain.type);
+  await page.locator('#mel').selectOption(String(grain.level));
+  await page.locator('#mef').check();
+  await page.locator('#mea').click();
+  await page.locator('[data-tab="jour"]').click();
+  const form=page.locator('#jess');
+  const names = [];
+  // Выбираем по известным результатам. Связь отдельных бросков с трофеями неизвестна.
+  for (const expected of operation.result_essences) {
+    const source = (await read()).essences.find(e=>expected.source_id
+      ? e.id===expected.source_id
+      : e.n===expected.source_name && e.st==='fresh');
+    assert.ok(source, expected.source_id||expected.source_name);
+    await form.locator('.er').selectOption(source.id);
+    await form.locator('.eout [data-o="' + (expected.quality==='excellent'?'hi':'ok') + '"]').click();
+    const after = await read();
+    assert.equal(after.essences.some(e=>e.id===source.id),false);
+    const refined = after.essences.find(e=>e.n===source.n&&e.st!=='fresh'&&e.id!==source.id);
+    assert.ok(refined, source.n);
+    assert.equal(refined.q,1);
+    assert.equal(refined.l,expected.level);
+    assert.deepEqual(refined.types,[expected.type]);
+    assert.equal(refined.st,expected.quality==='excellent'?'good':'stable');
+    names.push(refined.n);
+  }
+  const after = await read();
+  assert.equal(after.hours,before.hours+operation.hours);
+  assert.equal(after.practice,before.practice);
+  assert.equal(after.other.find(o=>o.n===grain.source_name)?.q||0,0);
+  assert.equal(operation.association_between_rolls_and_trophies,null);
+  await page.locator('[data-tab="belt"]').click();
+  return names[0];
+}
+
 async function checkInkSettlement(page) {
   await page.locator('#backupFile').setInputFiles(openingSave);
   const backup = page.waitForEvent('download');
@@ -28,6 +73,7 @@ async function checkInkSettlement(page) {
   };
   const ink = replay.operations.find(item => item.id === 'ink-batch');
   assert.equal(await wallet(), replay.opening.gold_copper);
+  const fireEssence=await checkRefinement(page);
   await recordMoney('lael-herb-funding');
   await recordMoney('ink-herbs');
   await recordMoney('ink-essences');
@@ -42,8 +88,8 @@ async function checkInkSettlement(page) {
     await page.locator('#mhq').fill(String(matrix * (ink.output.good + ink.output.ordinary)));
     await page.locator('#mha').click();
   }
-  const essences = ['Стихия: огонь', 'Тип покупки 1 не уточнён', 'Тип покупки 2 не уточнён'];
-  for (const type of essences) {
+  const purchased = ['Тип покупки 1 не уточнён', 'Тип покупки 2 не уточнён'];
+  for (const type of purchased) {
     await page.locator('#men').fill('Сценарий сессии 19 · ' + type);
     await page.locator('#met').fill(type);
     await page.locator('#mel').selectOption(String(ink.output.level));
@@ -61,10 +107,11 @@ async function checkInkSettlement(page) {
   await form.locator('.il').selectOption(String(ink.output.level));
   await form.locator('.isp').fill('Приёмка сессии 19');
   // Журнал подтверждает количества по качеству. Порядок трёх варок неизвестен.
+  const essences = [fireEssence,...purchased.map(type=>'Сценарий сессии 19 · '+type)];
   const outcomes = [...Array(ink.output.good).fill('hi'), ...Array(ink.output.ordinary).fill('ok')];
   for (const [index, outcome] of outcomes.entries()) {
     await form.locator('.ie').selectOption({label:await form.locator('.ie option')
-      .filter({hasText:'Сценарий сессии 19 · ' + essences[index]}).textContent()});
+      .filter({hasText:essences[index]}).textContent()});
     await form.locator('.iout [data-o="' + outcome + '"]').click();
     await form.getByText(/В рост мастерства 2 → 3: \+0,5/).waitFor();
   }
@@ -74,6 +121,7 @@ async function checkInkSettlement(page) {
   assert.deepEqual(brewed.herbs, before.herbs);
   assert.equal(brewed.pool, before.pool - matrix * 2 * outcomes.length);
   assert.equal(brewed.ess, 0);
+  assert.equal(await page.evaluate(name=>ST.mat.ess.some(e=>e.n===name),fireEssence),false);
 
   await page.locator('[data-tab="belt"]').click();
   await page.locator('#bag').getByRole('button', {name:/^Талис(?: ·|$)/}).click();
