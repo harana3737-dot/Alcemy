@@ -1,6 +1,9 @@
 """Пользовательские ответы и маршрутизация справки Талиса."""
 import json
+import subprocess
+import sys
 import unittest
+from unittest.mock import patch
 
 from check_all import scoped_plan, select_scope
 from session_kit import ROOT, SCROLL_VIEW, SESSION19_LOG, matching_blocks, shaerra, talis
@@ -10,6 +13,27 @@ class SessionKitTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.kit = talis(ROOT)
+
+    def test_prebuilt_search_does_not_import_catalog_or_rules(self):
+        code = (
+            "import sys, runpy; "
+            "sys.argv = ['session_kit', '--campaign', 'shaerra', '--find', 'руны']; "
+            "try_code = 'try:\\n runpy.run_module(\\"session_kit\\", run_name=\\"__main__\\")\\nexcept SystemExit as e:\\n assert e.code == 0'; "
+            "exec(try_code); "
+            "assert 'cards.cards_data' not in sys.modules; "
+            "assert 'rules_data' not in sys.modules"
+        )
+        result = subprocess.run([sys.executable, '-B', '-c', code],
+                                cwd=ROOT / 'scripts', capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Текущие руны', result.stdout)
+
+    def test_build_uses_one_loaded_snapshot(self):
+        from current_inventory import load
+        with patch('session_kit.load', wraps=load) as read, \
+                patch('current_inventory.load', side_effect=AssertionError('повторное чтение')):
+            self.assertEqual(talis(ROOT), self.kit)
+        read.assert_called_once()
 
     def test_recipe_by_alias(self):
         match, = matching_blocks(self.kit, 'ПАУЧЬЕ лазание')
