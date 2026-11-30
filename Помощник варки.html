@@ -1557,13 +1557,14 @@ $('undo').onclick=async()=>{
   if(action.journal.length)document.body.inert=true;
   renderUndo();
   try{
-    if(action.localResearch&&JDB.commitResearch&&!DOC){
+    if(action.localTrack&&JDB.commitBeltAndTrack&&!DOC){
       const {id,d,extra,fields,note}=action.journal[0];
       const restored=JSON.parse(action.before);
       restored.u=Math.max(Date.now(),(ST.u||0)+1);
-      JDB.commitResearch(id,restored,t=>t&&trackProgress(t,-d,note===null?null:'отмена',-extra,fields,true));
+      JDB.commitBeltAndTrack(id,restored,t=>t&&trackProgress(t,-d,note===null?null:'отмена',-extra,fields,true));
       UNDO.pop();
       OD=null;
+      renderBelt();
       return;
     }
     while(action.journal.length){
@@ -2063,7 +2064,7 @@ function localDB(){
       notify();
     }
   };
-  function commitResearch(id,state,patchFor){
+  function commitBeltAndTrack(id,state,patchFor){
     if((readLocalBelt()?.u||0)>(ST.u||0))throw Error('Состояние изменилось в другой вкладке');
     const tracks=readLocalTracks(), patch=patchFor(tracks[id]);
     if(patch)tracks[id]={...tracks[id],...patch};
@@ -2080,9 +2081,8 @@ function localDB(){
     }catch(e){}
     setSave('сохранено в этом браузере');
     notify();
-    renderBelt();
   }
-  return {collection:()=>col,commitResearch};
+  return {collection:()=>col,commitBeltAndTrack};
 }
 const JG=[["mastery","Мастерство"],["recipe","Рецепты"],["research","Исследования"],["project","Сюжетные проекты"]];
 const JQ={marks:[[1,"успех +1"],[2,"на 5+ +2"],[3,"нат. 20 +3"]],count:[[1,"успех +1"],[2,"нат. 20 +2"]],roll:[]};
@@ -2096,12 +2096,17 @@ function jUpdate(id,patch){
 let journalQueue=Promise.resolve();
 const pendingTracks=new Map();
 const trackBusy=id=>JBUSY.has(id)||pendingTracks.has(id);
+function journalErrorMessage(error){
+  return error?.code==='quota_exceeded'||error?.name==='QuotaExceededError'
+    ?'Не сохранено: хранилище переполнено. Скачай сохранение перед освобождением места.'
+    :'Журнал не сохранён. Проверь связь и попробуй ещё раз.';
+}
 function queueJournal(write,id){
   journalWrites++;
   if(id)pendingTracks.set(id,(pendingTracks.get(id)||0)+1);
   renderUndo();
   const result=journalQueue.then(write).catch(error=>{
-    jstat(error?.code==='quota_exceeded'||error?.name==='QuotaExceededError'?'Не сохранено: хранилище переполнено. Скачай сохранение перед освобождением места.':'Журнал не сохранён. Проверь связь и попробуй ещё раз.',true);
+    jstat(journalErrorMessage(error),true);
     return false;
   }).finally(()=>{
     journalWrites--;
@@ -2166,9 +2171,26 @@ async function masteryTrack(M){
   const id=`mastery-${M}-${M+1}`, doc=JDB.collection('tracks').doc(id);
   const saved=await doc.get();
   if(saved.exists)return {id,...saved.data()};
-  const data={name,group:'mastery',mode:'count',target:MGOAL(M),current:0,done:false,log:[],order:M,
-    rule:`Успешные зелья ${M}.${M} (каждая доза партии), натуральная 20 = 2. Эликсир ${ROM[M]} = зелье ${M}.`};
+  const data=masteryTrackData(M);
   await doc.set(data);return {id,...data};
+}
+function masteryTrackData(M){
+  return {name:`Мастерство ${M} → ${M+1}`,group:'mastery',mode:'count',target:MGOAL(M),current:0,done:false,log:[],order:M,
+    rule:`Успешные зелья ${M}.${M} (каждая доза партии), натуральная 20 = 2. Эликсир ${ROM[M]} = зелье ${M}.`};
+}
+function recordLocalPractice(M,d,note,apply){
+  if(journalWrites||undoing)return 'Дождись сохранения журнала и повтори запись.';
+  const initial=masteryTrackData(M);
+  const track=TR.find(t=>t.group==='mastery'&&t.name===initial.name);
+  try{
+    commitLocalProgress(track?.id||`mastery-${M}-${M+1}`,d,()=>{
+      apply();
+      return note;
+    },{initial:track?null:initial});
+  }catch(error){
+    return 'Варка не сохранена. '+journalErrorMessage(error);
+  }
+  return '';
 }
 function renderJournal(){
   const root=$('jgroups');
@@ -2415,7 +2437,7 @@ function recForm(box,opts){
         doses.push({n,note:[...new Set([a,b])].filter(x=>x&&!KEEP_OFF.has(x)).join(' + ')})}
       else doses.push({n,note:v})});
     let spent='';
-    const action=mutate(()=>{
+    const apply=()=>{
       const add=(nm,q,note,card)=>{if(!q)return;const b=ST.bag.find(b=>b.who==='p1'&&b.n===nm&&(b.note||'')===(note||''));if(b)b.q+=q;else ST.bag.push({n:nm,q,who:'p1',...(note?{note}:{}),...(card?{card}:{})})};
       doses.forEach(d=>add(d.n,1,d.note));
       const dfs=[...box.querySelectorAll('.dfs')].map(x=>x.value);for(let i=0;i<k.un;i++){const d=dfs[i];add(n+' (нестабильное)',1,d?'дефект: '+defShort(d):'дефект: ещё не назначен',c?c.n:null)}
@@ -2424,14 +2446,22 @@ function recForm(box,opts){
       box.querySelectorAll('.mis').forEach((s2,i)=>logx(`Осечка №${i+1} («${n}»): ${s2.value||'мастер ещё не назначил'}`));
       logx(`Сварено «${n}»: ${doses.length} годных${k.un?`, ${k.un} нестабильных`:''}${k.fl?`, провалов ${k.fl}`:''}${spent?'. Расход: '+spent:''}`);
       opts.finish?.();
-    });
+    };
+    const grow=k.ok+k.hi+2*k.n20;
+    const practice=grow&&lvl===M;
+    const practiceNote=`${n}: ${good} успешных${k.n20?`, нат. 20 ×${k.n20}`:''}`;
+    const atomic=practice&&!opts.finish&&JDB?.commitBeltAndTrack&&!DOC;
+    let action;
+    if(atomic){
+      const error=recordLocalPractice(M,grow,practiceNote,apply);
+      if(error){box.querySelector('.rmsg').textContent=error;return}
+    }else action=mutate(apply);
     box.querySelectorAll('[data-k]').forEach(i=>i.value=0);
     box.querySelector('.rn1').value=0;
     if(!opts.finish)upd();
     const notes=doses.filter(d=>d.note||d.n!==n).map(d=>d.n!==n?d.n:d.note);
     let msg=(spent?`Расход: ${spent}. `:'')+`В сумку Талиса: ${doses.length}${k.un?` + ${k.un} нестабильных`:''}${notes.length?` (${notes.join(', ')})`:''}.`;
-    const grow=k.ok+k.hi+2*k.n20;
-    if(lvl===M&&grow){if(await addPractice(action,M,grow,`${n}: ${good} успешных${k.n20?`, нат. 20 ×${k.n20}`:''}`))msg+=` В рост мастерства ${M} → ${M+1}: +${grow}.`;else if(!JDB)msg+=' Журнал ещё не загрузился.'}
+    if(practice){if(atomic||await addPractice(action,M,grow,practiceNote))msg+=` В рост мастерства ${M} → ${M+1}: +${grow}.`;else if(!JDB)msg+=' Журнал ещё не загрузился.'}
     else if(grow)msg+=` В рост мастерства не идёт: уровень ${lvl}, мастерство ${M}.`;
     box.querySelector('.rmsg').textContent=msg;
     opts.onDone?.(msg);
@@ -2690,30 +2720,32 @@ function spendProbe(t,mult){ // внутри mutate; расчёт на теку�
   return out.join(', ');
 }
 const probeHours=t=>{const c=t.cost,l=c&&c.l||1;return c&&c.type==='probe'&&(c.ess||c.gold)?(l>=10?12:l>=8?6:2):2};
-function localResearch(t,d,apply,{fields={},requireUnusedSample=false}={}){
-  return queueJournal(()=>{
-    if(!researchAllowed(t))return false;
-    const previous=ST, action={before:JSON.stringify(ST),journal:[],localResearch:true};
-    const state=JSON.parse(action.before);
-    let note;
-    try{
-      ST=state;
-      note=apply();
-      if(note===null)return false;
-      tidy();
-      state.u=Math.max(Date.now(),(previous.u||0)+1);
-    }finally{ST=previous}
-    JDB.commitResearch(t.id,state,row=>{
-      if(!row||(requireUnusedSample&&row.sampleUsed))throw Error('Запись исследования изменилась');
-      const previousFields=Object.fromEntries(Object.keys(fields).map(key=>[key,row[key]??false]));
-      action.journal.push({id:t.id,d,extra:0,note,fields:previousFields});
-      return trackProgress(row,d,note,0,fields);
-    });
-    UNDO.push(action);
-    if(UNDO.length>30)UNDO.shift();
-    jstat('Сохранено в этом браузере');
-    return true;
-  },t.id);
+function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSample=false}={}){
+  const previous=ST, action={before:JSON.stringify(ST),journal:[],localTrack:true};
+  const state=JSON.parse(action.before);
+  let note;
+  try{
+    ST=state;
+    note=apply();
+    if(note===null)return false;
+    tidy();
+    state.u=Math.max(Date.now(),(previous.u||0)+1);
+  }finally{ST=previous}
+  JDB.commitBeltAndTrack(id,state,stored=>{
+    const row=stored||initial;
+    if(!row||(requireUnusedSample&&row.sampleUsed))throw Error('Запись журнала изменилась');
+    const previousFields=Object.fromEntries(Object.keys(fields).map(key=>[key,row[key]??false]));
+    action.journal.push({id,d,extra:0,note,fields:previousFields});
+    return {...row,...trackProgress(row,d,note,0,fields)};
+  });
+  UNDO.push(action);
+  if(UNDO.length>30)UNDO.shift();
+  jstat('Сохранено в этом браузере');
+  renderBelt();
+  return true;
+}
+function localResearch(t,d,apply,options){
+  return queueJournal(()=>researchAllowed(t)&&commitLocalProgress(t.id,d,apply,options),t.id);
 }
 function probe(t,d,label,mult=1){
   if(trackBusy(t.id)||!researchAllowed(t))return;
@@ -2724,7 +2756,7 @@ function probe(t,d,label,mult=1){
     logx(`Проба «${t.name}»: ${label}${spent?'. Расход: '+spent:''}`);
     return label+(spent?' · '+spent:'');
   };
-  if(JDB?.commitResearch&&!DOC)return localResearch(t,d,apply);
+  if(JDB?.commitBeltAndTrack&&!DOC)return localResearch(t,d,apply);
   let note;
   const action=mutate(()=>{note=apply()});
   return jAdd(t,d,note,action);
@@ -2754,7 +2786,7 @@ function sampleBtn(t){
       return `образец «${s}» разобран`;
     };
     const fields={sampleUsed:true};
-    if(JDB?.commitResearch&&!DOC)return localResearch(t,1,apply,{fields,requireUnusedSample:true});
+    if(JDB?.commitBeltAndTrack&&!DOC)return localResearch(t,1,apply,{fields,requireUnusedSample:true});
     if(!ST.bag.includes(b)||b.q<=0)return;
     const action=mutate(apply);
     return jAdd(t,1,`образец «${s}» разобран`,action,{fields});
@@ -3814,6 +3846,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 5005a5b0bc86</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка de3ec1bb32ba</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>
