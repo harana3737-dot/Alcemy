@@ -15,6 +15,8 @@ const aliases={
   "отношения": "attachment",
   "автономия": "autonomy",
   "эмоции": "emotion",
+  "вспыльчивость": "temperament",
+  "темперамент": "temperament",
   "асимметрия": "asymmetry",
   "драконья природа": "dragon-nature",
   "собор": "cathedral",
