@@ -1,0 +1,1673 @@
+{
+  "schema_version": 1,
+  "status": "historical_reference_not_canon",
+  "notes": [
+    "Separate original reconstruction, author review, revised analysis and followups; same number may have different wording.",
+    "Editorial labels reflect historical review, not independent evaluation. Read exact author statement and question.",
+    "References valid only on specified revision and blob."
+  ],
+  "sources": [
+    {
+      "path": "Талис — анализ персонажа/03 — Анализ интервью/17 — Вопросы 791–890.md",
+      "kind": "reviewed",
+      "revision": "e5aec5c8a30a92dfea40dc49796dfd1c7ec5bbee",
+      "blob_sha": "45ff0671e5a1f3c58f43c9368403e5da9b83178c",
+      "blocks": [
+        {
+          "question": "791",
+          "start_line": 11,
+          "end_line": 16
+        },
+        {
+          "question": "792",
+          "start_line": 17,
+          "end_line": 24
+        },
+        {
+          "question": "793",
+          "start_line": 25,
+          "end_line": 30
+        },
+        {
+          "question": "794",
+          "start_line": 31,
+          "end_line": 36
+        },
+        {
+          "question": "795",
+          "start_line": 37,
+          "end_line": 42
+        },
+        {
+          "question": "796",
+          "start_line": 43,
+          "end_line": 48
+        },
+        {
+          "question": "797",
+          "start_line": 49,
+          "end_line": 54
+        },
+        {
+          "question": "798",
+          "start_line": 55,
+          "end_line": 60
+        },
+        {
+          "question": "799",
+          "start_line": 61,
+          "end_line": 70
+        },
+        {
+          "question": "800",
+          "start_line": 71,
+          "end_line": 76
+        },
+        {
+          "question": "801",
+          "start_line": 79,
+          "end_line": 90
+        },
+        {
+          "question": "802",
+          "start_line": 91,
+          "end_line": 98
+        },
+        {
+          "question": "803",
+          "start_line": 99,
+          "end_line": 104
+        },
+        {
+          "question": "804",
+          "start_line": 105,
+          "end_line": 110
+        },
+        {
+          "question": "805",
+          "start_line": 111,
+          "end_line": 120
+        },
+        {
+          "question": "806",
+          "start_line": 121,
+          "end_line": 130
+        },
+        {
+          "question": "807",
+          "start_line": 131,
+          "end_line": 136
+        },
+        {
+          "question": "808",
+          "start_line": 137,
+          "end_line": 142
+        },
+        {
+          "question": "809",
+          "start_line": 143,
+          "end_line": 152
+        },
+        {
+          "question": "810",
+          "start_line": 153,
+          "end_line": 158
+        },
+        {
+          "question": "811",
+          "start_line": 159,
+          "end_line": 168
+        },
+        {
+          "question": "812",
+          "start_line": 169,
+          "end_line": 178
+        },
+        {
+          "question": "813",
+          "start_line": 179,
+          "end_line": 188
+        },
+        {
+          "question": "814",
+          "start_line": 189,
+          "end_line": 194
+        },
+        {
+          "question": "815",
+          "start_line": 195,
+          "end_line": 206
+        },
+        {
+          "question": "816",
+          "start_line": 207,
+          "end_line": 212
+        },
+        {
+          "question": "817",
+          "start_line": 215,
+          "end_line": 222
+        },
+        {
+          "question": "818",
+          "start_line": 223,
+          "end_line": 232
+        },
+        {
+          "question": "819",
+          "start_line": 233,
+          "end_line": 238
+        },
+        {
+          "question": "820",
+          "start_line": 239,
+          "end_line": 244
+        },
+        {
+          "question": "821",
+          "start_line": 245,
+          "end_line": 250
+        },
+        {
+          "question": "822",
+          "start_line": 251,
+          "end_line": 260
+        },
+        {
+          "question": "823",
+          "start_line": 261,
+          "end_line": 266
+        },
+        {
+          "question": "824",
+          "start_line": 267,
+          "end_line": 272
+        },
+        {
+          "question": "825",
+          "start_line": 273,
+          "end_line": 278
+        },
+        {
+          "question": "826",
+          "start_line": 279,
+          "end_line": 290
+        },
+        {
+          "question": "827",
+          "start_line": 291,
+          "end_line": 300
+        },
+        {
+          "question": "828",
+          "start_line": 301,
+          "end_line": 306
+        },
+        {
+          "question": "829",
+          "start_line": 307,
+          "end_line": 312
+        },
+        {
+          "question": "830",
+          "start_line": 313,
+          "end_line": 318
+        },
+        {
+          "question": "831",
+          "start_line": 321,
+          "end_line": 326
+        },
+        {
+          "question": "832",
+          "start_line": 327,
+          "end_line": 336
+        },
+        {
+          "question": "833",
+          "start_line": 337,
+          "end_line": 346
+        },
+        {
+          "question": "834",
+          "start_line": 347,
+          "end_line": 352
+        },
+        {
+          "question": "835",
+          "start_line": 353,
+          "end_line": 358
+        },
+        {
+          "question": "836",
+          "start_line": 359,
+          "end_line": 370
+        },
+        {
+          "question": "837",
+          "start_line": 371,
+          "end_line": 376
+        },
+        {
+          "question": "838",
+          "start_line": 377,
+          "end_line": 382
+        },
+        {
+          "question": "839",
+          "start_line": 383,
+          "end_line": 394
+        },
+        {
+          "question": "840",
+          "start_line": 395,
+          "end_line": 400
+        },
+        {
+          "question": "841",
+          "start_line": 401,
+          "end_line": 406
+        },
+        {
+          "question": "842",
+          "start_line": 407,
+          "end_line": 412
+        },
+        {
+          "question": "843",
+          "start_line": 413,
+          "end_line": 424
+        },
+        {
+          "question": "844",
+          "start_line": 425,
+          "end_line": 430
+        },
+        {
+          "question": "845",
+          "start_line": 433,
+          "end_line": 442
+        },
+        {
+          "question": "846",
+          "start_line": 443,
+          "end_line": 450
+        },
+        {
+          "question": "847",
+          "start_line": 451,
+          "end_line": 456
+        },
+        {
+          "question": "848",
+          "start_line": 457,
+          "end_line": 462
+        },
+        {
+          "question": "849",
+          "start_line": 463,
+          "end_line": 472
+        },
+        {
+          "question": "850",
+          "start_line": 473,
+          "end_line": 478
+        },
+        {
+          "question": "851",
+          "start_line": 479,
+          "end_line": 488
+        },
+        {
+          "question": "852",
+          "start_line": 489,
+          "end_line": 498
+        },
+        {
+          "question": "853",
+          "start_line": 501,
+          "end_line": 506
+        },
+        {
+          "question": "854",
+          "start_line": 507,
+          "end_line": 512
+        },
+        {
+          "question": "855",
+          "start_line": 513,
+          "end_line": 518
+        },
+        {
+          "question": "856",
+          "start_line": 519,
+          "end_line": 524
+        },
+        {
+          "question": "857",
+          "start_line": 525,
+          "end_line": 534
+        },
+        {
+          "question": "858",
+          "start_line": 535,
+          "end_line": 540
+        },
+        {
+          "question": "859",
+          "start_line": 541,
+          "end_line": 546
+        },
+        {
+          "question": "860",
+          "start_line": 547,
+          "end_line": 552
+        },
+        {
+          "question": "861",
+          "start_line": 555,
+          "end_line": 560
+        },
+        {
+          "question": "862",
+          "start_line": 561,
+          "end_line": 566
+        },
+        {
+          "question": "863",
+          "start_line": 567,
+          "end_line": 572
+        },
+        {
+          "question": "864",
+          "start_line": 573,
+          "end_line": 578
+        },
+        {
+          "question": "865",
+          "start_line": 579,
+          "end_line": 590
+        },
+        {
+          "question": "866",
+          "start_line": 591,
+          "end_line": 596
+        },
+        {
+          "question": "867",
+          "start_line": 597,
+          "end_line": 602
+        },
+        {
+          "question": "868",
+          "start_line": 603,
+          "end_line": 608
+        },
+        {
+          "question": "869",
+          "start_line": 609,
+          "end_line": 614
+        },
+        {
+          "question": "870",
+          "start_line": 615,
+          "end_line": 620
+        },
+        {
+          "question": "871",
+          "start_line": 621,
+          "end_line": 626
+        },
+        {
+          "question": "872",
+          "start_line": 629,
+          "end_line": 636
+        },
+        {
+          "question": "873",
+          "start_line": 637,
+          "end_line": 648
+        },
+        {
+          "question": "874",
+          "start_line": 649,
+          "end_line": 654
+        },
+        {
+          "question": "875",
+          "start_line": 655,
+          "end_line": 660
+        },
+        {
+          "question": "876",
+          "start_line": 661,
+          "end_line": 666
+        },
+        {
+          "question": "877",
+          "start_line": 667,
+          "end_line": 672
+        },
+        {
+          "question": "878",
+          "start_line": 673,
+          "end_line": 678
+        },
+        {
+          "question": "879",
+          "start_line": 679,
+          "end_line": 684
+        },
+        {
+          "question": "880",
+          "start_line": 685,
+          "end_line": 690
+        },
+        {
+          "question": "881",
+          "start_line": 691,
+          "end_line": 696
+        },
+        {
+          "question": "882",
+          "start_line": 697,
+          "end_line": 702
+        },
+        {
+          "question": "883",
+          "start_line": 705,
+          "end_line": 710
+        },
+        {
+          "question": "884",
+          "start_line": 711,
+          "end_line": 716
+        },
+        {
+          "question": "885",
+          "start_line": 717,
+          "end_line": 722
+        },
+        {
+          "question": "886",
+          "start_line": 723,
+          "end_line": 728
+        },
+        {
+          "question": "887",
+          "start_line": 729,
+          "end_line": 734
+        },
+        {
+          "question": "888",
+          "start_line": 735,
+          "end_line": 740
+        },
+        {
+          "question": "889",
+          "start_line": 741,
+          "end_line": 758
+        },
+        {
+          "question": "890",
+          "start_line": 759,
+          "end_line": 764
+        }
+      ]
+    },
+    {
+      "path": "Талис — анализ персонажа/03 — Анализ интервью/17б — Исходные ответы ассистента.md",
+      "kind": "reconstruction",
+      "revision": "e5aec5c8a30a92dfea40dc49796dfd1c7ec5bbee",
+      "blob_sha": "5e1ff5cec79e63e3a717254241ee76cea30928b3",
+      "blocks": [
+        {
+          "question": "791",
+          "start_line": 7,
+          "end_line": 10
+        },
+        {
+          "question": "792",
+          "start_line": 11,
+          "end_line": 14
+        },
+        {
+          "question": "793",
+          "start_line": 15,
+          "end_line": 18
+        },
+        {
+          "question": "794",
+          "start_line": 19,
+          "end_line": 22
+        },
+        {
+          "question": "795",
+          "start_line": 23,
+          "end_line": 26
+        },
+        {
+          "question": "796",
+          "start_line": 27,
+          "end_line": 30
+        },
+        {
+          "question": "797",
+          "start_line": 31,
+          "end_line": 34
+        },
+        {
+          "question": "798",
+          "start_line": 35,
+          "end_line": 38
+        },
+        {
+          "question": "799",
+          "start_line": 39,
+          "end_line": 42
+        },
+        {
+          "question": "800",
+          "start_line": 43,
+          "end_line": 46
+        },
+        {
+          "question": "801",
+          "start_line": 49,
+          "end_line": 52
+        },
+        {
+          "question": "802",
+          "start_line": 53,
+          "end_line": 56
+        },
+        {
+          "question": "803",
+          "start_line": 57,
+          "end_line": 60
+        },
+        {
+          "question": "804",
+          "start_line": 61,
+          "end_line": 64
+        },
+        {
+          "question": "805",
+          "start_line": 65,
+          "end_line": 68
+        },
+        {
+          "question": "806",
+          "start_line": 69,
+          "end_line": 72
+        },
+        {
+          "question": "807",
+          "start_line": 73,
+          "end_line": 76
+        },
+        {
+          "question": "808",
+          "start_line": 77,
+          "end_line": 82
+        },
+        {
+          "question": "809",
+          "start_line": 83,
+          "end_line": 86
+        },
+        {
+          "question": "810",
+          "start_line": 87,
+          "end_line": 92
+        },
+        {
+          "question": "811",
+          "start_line": 93,
+          "end_line": 96
+        },
+        {
+          "question": "812",
+          "start_line": 97,
+          "end_line": 102
+        },
+        {
+          "question": "813",
+          "start_line": 103,
+          "end_line": 106
+        },
+        {
+          "question": "814",
+          "start_line": 107,
+          "end_line": 112
+        },
+        {
+          "question": "815",
+          "start_line": 113,
+          "end_line": 116
+        },
+        {
+          "question": "816",
+          "start_line": 117,
+          "end_line": 122
+        },
+        {
+          "question": "817",
+          "start_line": 125,
+          "end_line": 128
+        },
+        {
+          "question": "818",
+          "start_line": 129,
+          "end_line": 132
+        },
+        {
+          "question": "819",
+          "start_line": 133,
+          "end_line": 136
+        },
+        {
+          "question": "820",
+          "start_line": 137,
+          "end_line": 140
+        },
+        {
+          "question": "821",
+          "start_line": 141,
+          "end_line": 144
+        },
+        {
+          "question": "822",
+          "start_line": 145,
+          "end_line": 148
+        },
+        {
+          "question": "823",
+          "start_line": 149,
+          "end_line": 152
+        },
+        {
+          "question": "824",
+          "start_line": 153,
+          "end_line": 156
+        },
+        {
+          "question": "825",
+          "start_line": 157,
+          "end_line": 160
+        },
+        {
+          "question": "826",
+          "start_line": 161,
+          "end_line": 166
+        },
+        {
+          "question": "827",
+          "start_line": 167,
+          "end_line": 172
+        },
+        {
+          "question": "828",
+          "start_line": 173,
+          "end_line": 176
+        },
+        {
+          "question": "829",
+          "start_line": 177,
+          "end_line": 180
+        },
+        {
+          "question": "830",
+          "start_line": 181,
+          "end_line": 184
+        },
+        {
+          "question": "831",
+          "start_line": 187,
+          "end_line": 190
+        },
+        {
+          "question": "832",
+          "start_line": 191,
+          "end_line": 194
+        },
+        {
+          "question": "833",
+          "start_line": 195,
+          "end_line": 198
+        },
+        {
+          "question": "834",
+          "start_line": 199,
+          "end_line": 202
+        },
+        {
+          "question": "835",
+          "start_line": 203,
+          "end_line": 208
+        },
+        {
+          "question": "836",
+          "start_line": 209,
+          "end_line": 214
+        },
+        {
+          "question": "837",
+          "start_line": 215,
+          "end_line": 218
+        },
+        {
+          "question": "838",
+          "start_line": 219,
+          "end_line": 222
+        },
+        {
+          "question": "839",
+          "start_line": 223,
+          "end_line": 226
+        },
+        {
+          "question": "840",
+          "start_line": 227,
+          "end_line": 232
+        },
+        {
+          "question": "841",
+          "start_line": 233,
+          "end_line": 236
+        },
+        {
+          "question": "842",
+          "start_line": 237,
+          "end_line": 242
+        },
+        {
+          "question": "843",
+          "start_line": 243,
+          "end_line": 248
+        },
+        {
+          "question": "844",
+          "start_line": 249,
+          "end_line": 252
+        },
+        {
+          "question": "845",
+          "start_line": 255,
+          "end_line": 258
+        },
+        {
+          "question": "846",
+          "start_line": 259,
+          "end_line": 262
+        },
+        {
+          "question": "847",
+          "start_line": 263,
+          "end_line": 266
+        },
+        {
+          "question": "848",
+          "start_line": 267,
+          "end_line": 272
+        },
+        {
+          "question": "849",
+          "start_line": 273,
+          "end_line": 276
+        },
+        {
+          "question": "850",
+          "start_line": 277,
+          "end_line": 280
+        },
+        {
+          "question": "851",
+          "start_line": 281,
+          "end_line": 284
+        },
+        {
+          "question": "852",
+          "start_line": 285,
+          "end_line": 288
+        },
+        {
+          "question": "853",
+          "start_line": 291,
+          "end_line": 294
+        },
+        {
+          "question": "854",
+          "start_line": 295,
+          "end_line": 298
+        },
+        {
+          "question": "855",
+          "start_line": 299,
+          "end_line": 302
+        },
+        {
+          "question": "856",
+          "start_line": 303,
+          "end_line": 306
+        },
+        {
+          "question": "857",
+          "start_line": 307,
+          "end_line": 310
+        },
+        {
+          "question": "858",
+          "start_line": 311,
+          "end_line": 314
+        },
+        {
+          "question": "859",
+          "start_line": 315,
+          "end_line": 318
+        },
+        {
+          "question": "860",
+          "start_line": 319,
+          "end_line": 324
+        },
+        {
+          "question": "861",
+          "start_line": 327,
+          "end_line": 330
+        },
+        {
+          "question": "862",
+          "start_line": 331,
+          "end_line": 334
+        },
+        {
+          "question": "863",
+          "start_line": 335,
+          "end_line": 340
+        },
+        {
+          "question": "864",
+          "start_line": 341,
+          "end_line": 344
+        },
+        {
+          "question": "865",
+          "start_line": 345,
+          "end_line": 350
+        },
+        {
+          "question": "866",
+          "start_line": 351,
+          "end_line": 354
+        },
+        {
+          "question": "867",
+          "start_line": 355,
+          "end_line": 360
+        },
+        {
+          "question": "868",
+          "start_line": 361,
+          "end_line": 366
+        },
+        {
+          "question": "869",
+          "start_line": 367,
+          "end_line": 370
+        },
+        {
+          "question": "870",
+          "start_line": 371,
+          "end_line": 374
+        },
+        {
+          "question": "871",
+          "start_line": 375,
+          "end_line": 380
+        },
+        {
+          "question": "872",
+          "start_line": 383,
+          "end_line": 388
+        },
+        {
+          "question": "873",
+          "start_line": 389,
+          "end_line": 394
+        },
+        {
+          "question": "874",
+          "start_line": 395,
+          "end_line": 398
+        },
+        {
+          "question": "875",
+          "start_line": 399,
+          "end_line": 402
+        },
+        {
+          "question": "876",
+          "start_line": 403,
+          "end_line": 406
+        },
+        {
+          "question": "877",
+          "start_line": 407,
+          "end_line": 410
+        },
+        {
+          "question": "878",
+          "start_line": 411,
+          "end_line": 414
+        },
+        {
+          "question": "879",
+          "start_line": 415,
+          "end_line": 420
+        },
+        {
+          "question": "880",
+          "start_line": 421,
+          "end_line": 426
+        },
+        {
+          "question": "881",
+          "start_line": 427,
+          "end_line": 432
+        },
+        {
+          "question": "882",
+          "start_line": 433,
+          "end_line": 438
+        },
+        {
+          "question": "883",
+          "start_line": 441,
+          "end_line": 446
+        },
+        {
+          "question": "884",
+          "start_line": 447,
+          "end_line": 454
+        },
+        {
+          "question": "885",
+          "start_line": 455,
+          "end_line": 460
+        },
+        {
+          "question": "886",
+          "start_line": 461,
+          "end_line": 464
+        },
+        {
+          "question": "887",
+          "start_line": 465,
+          "end_line": 470
+        },
+        {
+          "question": "888",
+          "start_line": 471,
+          "end_line": 478
+        },
+        {
+          "question": "889",
+          "start_line": 479,
+          "end_line": 486
+        },
+        {
+          "question": "890",
+          "start_line": 487,
+          "end_line": 492
+        }
+      ]
+    },
+    {
+      "path": "Талис — анализ персонажа/03 — Анализ интервью/17в — Полная сверка ответов.md",
+      "kind": "author_review",
+      "revision": "e5aec5c8a30a92dfea40dc49796dfd1c7ec5bbee",
+      "blob_sha": "4864825bced49d7fb6c74fe862a1f195a081eb9a",
+      "blocks": [
+        {
+          "question": "791",
+          "start_line": 7,
+          "end_line": 15,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "792",
+          "start_line": 16,
+          "end_line": 26,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "793",
+          "start_line": 27,
+          "end_line": 35,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "794",
+          "start_line": 36,
+          "end_line": 44,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "795",
+          "start_line": 45,
+          "end_line": 53,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "796",
+          "start_line": 54,
+          "end_line": 62,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "797",
+          "start_line": 63,
+          "end_line": 71,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "798",
+          "start_line": 72,
+          "end_line": 84,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "799",
+          "start_line": 85,
+          "end_line": 97,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "800",
+          "start_line": 98,
+          "end_line": 110,
+          "editorial_label": "other"
+        },
+        {
+          "question": "801",
+          "start_line": 113,
+          "end_line": 125,
+          "editorial_label": "other"
+        },
+        {
+          "question": "802",
+          "start_line": 126,
+          "end_line": 142,
+          "editorial_label": "other"
+        },
+        {
+          "question": "803",
+          "start_line": 143,
+          "end_line": 155,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "804",
+          "start_line": 156,
+          "end_line": 164,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "805",
+          "start_line": 165,
+          "end_line": 173,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "806",
+          "start_line": 174,
+          "end_line": 182,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "807",
+          "start_line": 183,
+          "end_line": 191,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "808",
+          "start_line": 192,
+          "end_line": 202,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "809",
+          "start_line": 203,
+          "end_line": 211,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "810",
+          "start_line": 212,
+          "end_line": 222,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "811",
+          "start_line": 223,
+          "end_line": 231,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "812",
+          "start_line": 232,
+          "end_line": 242,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "813",
+          "start_line": 243,
+          "end_line": 251,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "814",
+          "start_line": 252,
+          "end_line": 261,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "815",
+          "start_line": 262,
+          "end_line": 269,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "816",
+          "start_line": 270,
+          "end_line": 279,
+          "editorial_label": "other"
+        },
+        {
+          "question": "817",
+          "start_line": 282,
+          "end_line": 289,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "818",
+          "start_line": 290,
+          "end_line": 297,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "819",
+          "start_line": 298,
+          "end_line": 305,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "820",
+          "start_line": 306,
+          "end_line": 313,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "821",
+          "start_line": 314,
+          "end_line": 321,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "822",
+          "start_line": 322,
+          "end_line": 329,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "823",
+          "start_line": 330,
+          "end_line": 337,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "824",
+          "start_line": 338,
+          "end_line": 345,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "825",
+          "start_line": 346,
+          "end_line": 354,
+          "editorial_label": "other"
+        },
+        {
+          "question": "826",
+          "start_line": 355,
+          "end_line": 364,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "827",
+          "start_line": 365,
+          "end_line": 378,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "828",
+          "start_line": 379,
+          "end_line": 390,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "829",
+          "start_line": 391,
+          "end_line": 402,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "830",
+          "start_line": 403,
+          "end_line": 414,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "831",
+          "start_line": 417,
+          "end_line": 424,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "832",
+          "start_line": 425,
+          "end_line": 432,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "833",
+          "start_line": 433,
+          "end_line": 440,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "834",
+          "start_line": 441,
+          "end_line": 448,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "835",
+          "start_line": 449,
+          "end_line": 458,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "836",
+          "start_line": 459,
+          "end_line": 468,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "837",
+          "start_line": 469,
+          "end_line": 476,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "838",
+          "start_line": 477,
+          "end_line": 484,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "839",
+          "start_line": 485,
+          "end_line": 492,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "840",
+          "start_line": 493,
+          "end_line": 502,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "841",
+          "start_line": 503,
+          "end_line": 510,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "842",
+          "start_line": 511,
+          "end_line": 520,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "843",
+          "start_line": 521,
+          "end_line": 530,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "844",
+          "start_line": 531,
+          "end_line": 538,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "845",
+          "start_line": 541,
+          "end_line": 548,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "846",
+          "start_line": 549,
+          "end_line": 558,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "847",
+          "start_line": 559,
+          "end_line": 566,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "848",
+          "start_line": 567,
+          "end_line": 576,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "849",
+          "start_line": 577,
+          "end_line": 584,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "850",
+          "start_line": 585,
+          "end_line": 592,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "851",
+          "start_line": 593,
+          "end_line": 600,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "852",
+          "start_line": 601,
+          "end_line": 608,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "853",
+          "start_line": 611,
+          "end_line": 618,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "854",
+          "start_line": 619,
+          "end_line": 626,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "855",
+          "start_line": 627,
+          "end_line": 634,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "856",
+          "start_line": 635,
+          "end_line": 642,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "857",
+          "start_line": 643,
+          "end_line": 650,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "858",
+          "start_line": 651,
+          "end_line": 658,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "859",
+          "start_line": 659,
+          "end_line": 666,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "860",
+          "start_line": 667,
+          "end_line": 676,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "861",
+          "start_line": 679,
+          "end_line": 686,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "862",
+          "start_line": 687,
+          "end_line": 694,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "863",
+          "start_line": 695,
+          "end_line": 704,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "864",
+          "start_line": 705,
+          "end_line": 712,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "865",
+          "start_line": 713,
+          "end_line": 722,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "866",
+          "start_line": 723,
+          "end_line": 730,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "867",
+          "start_line": 731,
+          "end_line": 740,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "868",
+          "start_line": 741,
+          "end_line": 750,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "869",
+          "start_line": 751,
+          "end_line": 758,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "870",
+          "start_line": 759,
+          "end_line": 766,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "871",
+          "start_line": 767,
+          "end_line": 776,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "872",
+          "start_line": 779,
+          "end_line": 790,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "873",
+          "start_line": 791,
+          "end_line": 800,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "874",
+          "start_line": 801,
+          "end_line": 808,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "875",
+          "start_line": 809,
+          "end_line": 816,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "876",
+          "start_line": 817,
+          "end_line": 824,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "877",
+          "start_line": 825,
+          "end_line": 832,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "878",
+          "start_line": 833,
+          "end_line": 840,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "879",
+          "start_line": 841,
+          "end_line": 850,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "880",
+          "start_line": 851,
+          "end_line": 860,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "881",
+          "start_line": 861,
+          "end_line": 870,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "882",
+          "start_line": 871,
+          "end_line": 880,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "883",
+          "start_line": 883,
+          "end_line": 892,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "884",
+          "start_line": 893,
+          "end_line": 904,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "885",
+          "start_line": 905,
+          "end_line": 914,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "886",
+          "start_line": 915,
+          "end_line": 922,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "887",
+          "start_line": 923,
+          "end_line": 932,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "888",
+          "start_line": 933,
+          "end_line": 944,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "889",
+          "start_line": 945,
+          "end_line": 956,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "890",
+          "start_line": 957,
+          "end_line": 966,
+          "editorial_label": "partial"
+        }
+      ]
+    },
+    {
+      "path": "Талис — анализ персонажа/03 — Анализ интервью/17а — Ответы на уточняющие вопросы.md",
+      "kind": "author_followup",
+      "revision": "e5aec5c8a30a92dfea40dc49796dfd1c7ec5bbee",
+      "blob_sha": "75180a91de15d2ae3c81a029e93f0014016048bb",
+      "blocks": [
+        {
+          "question": "815а",
+          "start_line": 5,
+          "end_line": 14
+        },
+        {
+          "question": "836а",
+          "start_line": 15,
+          "end_line": 24
+        },
+        {
+          "question": "839а",
+          "start_line": 25,
+          "end_line": 34
+        },
+        {
+          "question": "873а",
+          "start_line": 35,
+          "end_line": 44
+        },
+        {
+          "question": "889а",
+          "start_line": 45,
+          "end_line": 54
+        },
+        {
+          "question": "889б",
+          "start_line": 55,
+          "end_line": 63
+        }
+      ]
+    }
+  ]
+}
