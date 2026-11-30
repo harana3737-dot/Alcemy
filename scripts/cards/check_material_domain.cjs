@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {createMaterialDomain}=require('./material_domain.js');
 const tables=JSON.parse(fs.readFileSync(path.join(__dirname,'../rules.json'),'utf8')).tables;
-const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse:plan,allocateEssences,reviewMaterialUse}=createMaterialDomain(tables.ROM);
+const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse:plan,allocateEssences,reviewMaterialUse,planProbeUse}=createMaterialDomain(tables.ROM);
 const result=(n20=0,hi=0,ok=0,un=0,fl=0)=>({n20,hi,ok,un,fl});
 const card={n:'Паук',l:2,k:'eff',e:'Движение II',b:'лечебная',p:'25'};
 assert.equal(plan('Паук',2,card,result(),0),null);
@@ -140,3 +140,42 @@ assert.equal(review({cm},cmStock,{}).issues[0].code,'component_unselected');
 assert.equal(review({cm:{...cm,use:false}},cmStock,{}).ready,true);
 assert.equal(review({cm:{...cm,use:false}},useStock,{}).issues[0].code,'tool_missing');
 console.log('Проверка выбранного расхода: общий остаток, ручной выбор, срок, held, травы, катализатор, компоненты и монеты.');
+
+// Исследование: один план для предупреждения и фактического расхода.
+const researchMat={herbs:[{k:'heal',l:2,q:1},{k:'poison',l:2,q:2}],ess:[
+ {id:'common',n:'Общая',types:['Тело','Разум'],l:2,q:1},
+ {id:'mind',n:'Разум',types:['Разум'],l:2,q:1}],
+ gold:9,reagents:3};
+const researchCost={type:'probe',k:'heal',l:2,herbs:.5,ess:{type:'Тело',l:2},ess2:{type:'Разум',l:2},gold:5};
+const research=(c,m,mult=1,now=0)=>planProbeUse(c,m,mult,now,tables.HERB);
+const frozenResearch=JSON.stringify(researchMat);
+const normal=research(researchCost,researchMat);
+assert.deepEqual(normal.issues,[]);
+assert.deepEqual(normal.herbDebits,[{mode:'count',kind:'heal',l:2,q:.5}]);
+assert.equal(normal.essenceDebits.reduce((s,x)=>s+x.q,0),2);
+assert.equal(normal.reagents,3);assert.equal(normal.gold,2);
+assert.equal(JSON.stringify(researchMat),frozenResearch);
+const twice=research(researchCost,researchMat,2);
+assert.equal(twice.herbDebits[0].q,1);assert.equal(twice.essenceDebits.length,0);
+assert.ok(twice.issues.some(x=>x.includes('Не хватает эссенции')));
+assert.equal(twice.reagents,3);assert.equal(twice.gold,7);
+assert.equal(research(researchCost,{...researchMat,ess:[researchMat.ess[0]]}).essenceDebits.length,0);
+assert.equal(research(researchCost,{...researchMat,ess:[{...researchMat.ess[0],held:true},researchMat.ess[1]]}).essenceDebits.length,0);
+assert.equal(research(researchCost,{...researchMat,ess:[{...researchMat.ess[0],exp:10},researchMat.ess[1]]},1,10).essenceDebits.length,0);
+const missingMoney=research(researchCost,{...researchMat,gold:1});
+assert.ok(missingMoney.issues.some(x=>x.includes('реактивов')));assert.equal(missingMoney.gold,0);assert.equal(missingMoney.reagents,0);
+const noCost={issues:[],herbDebits:[],essenceDebits:[],reagents:0,gold:0};
+assert.deepEqual(research(researchCost,researchMat,0),noCost);
+assert.deepEqual(research({type:'stage',gold:100},researchMat),noCost);
+assert.deepEqual(research(null,researchMat),noCost);
+const combined=research({type:'probe',k:'heal',l:2,herbs:1,hv:tables.HERB[2]},researchMat);
+assert.equal(combined.herbDebits.length,1);assert.ok(combined.issues.some(x=>x.includes('Не хватает трав на')));
+const pooled=research({type:'herbval',k:'any',value:5},{...researchMat,herbs:[],pool:{heal:2,poison:3}});
+assert.deepEqual(pooled.issues,[]);assert.deepEqual(pooled.herbDebits,[{mode:'value',kind:'any',l:1,q:5}]);
+const split=research({...researchCost,ess2:undefined},{...researchMat,ess:[
+ {id:'a',types:['Тело'],l:2,q:1},{id:'b',types:['Тело'],l:2,q:1}]},2);
+assert.equal(split.essenceDebits.length,2);assert.equal(split.essenceDebits.reduce((s,x)=>s+x.q,0),2);
+const preference=research({...researchCost,ess2:undefined},{...researchMat,ess:[
+ {id:'higher',types:['Тело'],l:3,q:1},{id:'lower',types:['Тело','Разум'],l:2,q:1}]});
+assert.equal(preference.essenceDebits[0].stock_id,'lower');
+console.log('Исследования: целевые сценарии обычного и двойного расхода, общих остатков, сроков, трав, реактивов и монет.');
