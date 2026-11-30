@@ -161,13 +161,6 @@
         "wis",
         "cha"
       ],
-      "skill_proficiencies": [
-        "athletics",
-        "survival",
-        "nature",
-        "insight",
-        "persuasion"
-      ],
       "limits": {
         "hp": 53,
         "hit_dice": {
@@ -219,11 +212,18 @@
         "hearth": 2
       },
       "feats": {
-        "tough": false
+        "tough": null
       },
       "features": {
         "extra_attack": true,
         "aura_of_protection": false
+      },
+      "confirmed_skill_bonuses": {
+        "athletics": 8,
+        "survival": 4,
+        "nature": 5,
+        "insight": 4,
+        "persuasion": 6
       }
     },
     "pL": {
@@ -253,12 +253,6 @@
       "saving_throw_proficiencies": [
         "int",
         "wis"
-      ],
-      "skill_proficiencies": [
-        "investigation",
-        "arcana",
-        "perception",
-        "performance"
       ],
       "limits": {
         "hp": 33,
@@ -302,12 +296,10 @@
       ],
       "tools": {
         "alchemist": {
-          "proficient": true,
-          "bonus": 3
+          "proficient": true
         },
         "herbalism": {
-          "proficient": true,
-          "bonus": 3
+          "proficient": true
         },
         "calligrapher": {
           "proficient": true,
@@ -323,6 +315,12 @@
       },
       "features": {
         "luck_recovery": "long_rest"
+      },
+      "confirmed_skill_bonuses": {
+        "investigation": 8,
+        "arcana": 8,
+        "perception": 3,
+        "performance": 3
       }
     }
   },
@@ -385,10 +383,10 @@
         "calligraphy": 1
       },
       "ink_quality_bonus": {
-        "unstable": -2,
         "ordinary": 0,
         "good": 2,
-        "excellent": 4
+        "excellent": 4,
+        "cheap_or_improvised": -2
       },
       "fatigue_per_previous_fast_scroll": 2,
       "scope_note": "Обычный домашний контекст с книгой и каллиграфией; качество и ситуативные поправки применяются отдельно."
@@ -414,6 +412,14 @@
     {
       "id": "activation_state",
       "detail": "Не переносить остаток чешуйки, бесплатного Осторожного, удачи и иных расходуемых способностей из профиля в актуальный снимок автоматически."
+    },
+    {
+      "id": "cheap_vs_unstable_ink",
+      "detail": "Калькулятор явно даёт −2 дешёвым и импровизированным чернилам. Отдельное соответствие нестабильных алхимических чернил этому варианту проверить в правилах качества; не считать два названия взаимозаменяемыми без сверки."
+    },
+    {
+      "id": "faenon_tough",
+      "detail": "43/50 в листе, завершение не подтверждено. Текущий максимум 53; статус не считать окончательно установленным."
     }
   ],
   "acceptance_examples": {
@@ -464,10 +470,10 @@
         ]
       },
       "inscription": {
-        "unstable": 9,
         "ordinary": 11,
         "good": 13,
-        "excellent": 15
+        "excellent": 15,
+        "cheap_or_improvised": 9
       },
       "constitution_saves": {
         "p1": 6,
