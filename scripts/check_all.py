@@ -201,7 +201,7 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
 
 
 # Источники запасов и ремёсел собираются до зависимых представлений.
-BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'text', 'library',
+BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'text', 'library', 'book',
                      'session', 'shaerra', 'economy', 'master-pack', 'checks')
 LATE_BUILDERS = ('scripts/session_kit.py', 'scripts/player_book.py', 'scripts/master_pack.py')
 BUILD_AFTER = {
@@ -264,6 +264,14 @@ def select_scope(files):
             areas.add('shaerra')
         elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_campaign_library.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
             areas.add('checks')
+        elif name in {'scripts/player_book_tpl.html', 'scripts/test_player_book.cjs', BOOK + '.html'}:
+            areas.add('book')
+        elif name == 'scripts/player_book.py':
+            # Библиотека заимствует Renderer из сборщика книги.
+            areas.update(('book', 'library'))
+        elif name in {'scripts/campaign_library.py', 'scripts/campaign_library_tpl.html',
+                       'scripts/test_campaign_library.cjs'}:
+            areas.add('library')
         elif name in pack_inputs and name.endswith('.md'):
             areas.add('master-pack')
         elif name in library_inputs or name == PAGE:
@@ -358,6 +366,15 @@ def single_scope_plan(scope, root, files):
         builders = [('scripts/campaign_library.py',)]
         checks = [('scripts/campaign_library.py', '--check')]
         outputs.add(PAGE)
+        if set(files).intersection({'scripts/player_book.py', 'scripts/campaign_library.py',
+                                    'scripts/campaign_library_tpl.html', 'scripts/test_campaign_library.cjs'}):
+            checks.append(('scripts/test_campaign_library.py',))
+            browsers.append('scripts/test_campaign_library.cjs')
+    elif scope == 'book':
+        builders = [('scripts/player_book.py',)]
+        checks = [('scripts/player_book.py', '--check')]
+        browsers = ['scripts/test_player_book.cjs']
+        outputs.add('Для игрока — книга алхимии.html')
     elif scope == 'checks':
         checks = [('scripts/test_check_all.py',), ('scripts/test_campaign_library.py',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/test_catalog_identity.py',)]
     elif scope == 'text':
