@@ -108,11 +108,11 @@ const charEntities={
 const safeViews={
   "aelius-belief-early": {
     "as_of": "до с1",
-    "statement": "Считает Аэлиуса погибшим, помнит его как полевого лекаря и близкого друга."
+    "statement": "Считает Аэлиуса погибшим; помнит его как полевого лекаря, сильного мага и близкого друга."
   },
   "aelius-identity": {
     "as_of": "конец с19",
-    "statement": "Считает Аэлиуса погибшим лекарем; допускает, что тот скрывал свою силу."
+    "statement": "Считает Аэлиуса погибшим; помнит его как полевого лекаря, сильного мага и близкого друга."
   },
   "dragon-transformation": {
     "as_of": "конец с19",
@@ -364,5 +364,6 @@ test("unknown topic no candidates",()=>characterKnowledge(d,"неизвестн�
 test("entity inflections match without cross-identity or substring",()=>matchesEntity("Рассказ Аэлиуса.",entityVariants("Аэлиусом"))&&!matchesEntity("Аэлитриакс и псевдоАэлиус",entityVariants("Аэлиус")));
 test("raw source search denied in character mode",()=>{try{enforceMode("--find",null,"talis");return false}catch{return true}});
 test("changed time fails closed in character projection",()=>{const clone={knowledge:{...d.knowledge,entries:d.knowledge.entries.map(x=>x.id==="aelius-identity"?{...x,as_of:"с1"}:x)}};return characterKnowledge(clone,"Аэлиус",1).results.length===1});
+test("Aelius death belief and known magic do not imply a change",()=>{const early=characterKnowledge(d,"Аэлиус",1).results,late=characterKnowledge(d,"Аэлиус",19).results;return early.length===1&&late.length===2&&late.every(x=>x.statement===early[0].statement)&&!late.some(x=>x.statement.includes("скрывал"))});
 return results}
 export {resolveTopic,snapshot,validSession,entityVariants,matchesEntity,knowledgeCandidates,historicalTopic,characterKnowledge,parseOptions,enforceMode,temporalTests};
