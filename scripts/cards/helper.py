@@ -142,7 +142,8 @@ def build():
     html = html.replace("__BREW_DOMAIN__", (HERE / "brew_domain.js").read_text(encoding="utf-8"))
     html = html.replace("__BREW_TABLES__", json.dumps(brew_tables, separators=(",", ":")))
     for marker, name in [('STORAGE', 'table_storage.js'), ('COMBAT', 'table_combat.js'), ('MATERIALS', 'table_materials.js')]:
-        html = html.replace("__TABLE_" + marker + "__\n", (HERE / name).read_text(encoding="utf-8"))
+        prefix = (HERE / "combat_domain.js").read_text(encoding="utf-8") + "\n" if marker == "COMBAT" else ""
+        html = html.replace("__TABLE_" + marker + "__\n", prefix + (HERE / name).read_text(encoding="utf-8"))
     html = html.replace("__MASTERY_GROWTH__", json.dumps(NEED, separators=(",", ":")))
     html = html.replace("__TABLE_COMBINATIONS__", (HERE / "table_combinations.js").read_text(encoding="utf-8"))
     html = html.replace("__SNAPSHOT_CONTRACT__", (HERE / "snapshot_contract.js").read_text(encoding="utf-8"))
@@ -154,7 +155,7 @@ def build():
     html = html.replace("__DATA__", js).replace("__CLS__", json.dumps(CLS, ensure_ascii=False)).replace("__N__", str(len(data)))
     html = html.replace("__SEED__", json.dumps(dict(id=seed_id, items=seed, mat=MAT, mid=hashlib.sha1(json.dumps(MAT, ensure_ascii=False).encode()).hexdigest()[:10]), ensure_ascii=False).replace("</", "<\\/"))
     out = pathlib.Path(ROOT) / "Помощник варки.html"
-    html = generated_html(html, "scripts/cards/helper.py", "scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js", version=True)
+    html = generated_html(html, "scripts/cards/helper.py", "scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js", version=True)
     out.write_text(html, encoding="utf-8")
     print(out, len(data), len(html), seed_id)
 
