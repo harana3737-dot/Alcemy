@@ -64,43 +64,70 @@ function researchIntent(){
   const p=JSON.parse(cloudResearchRaw()||'null');
   const brew=p?.version===2&&p.operation==='brew'&&Number.isFinite(p.delta)&&p.delta>0;
   const missing=brew&&p.kind==='apply'&&p.beforeRow===null;
-  if(!p||!(p.version===1||brew)||p.account!==cloudAccount||!p.id||(!p.beforeRow&&!missing)||!p.afterRow||!p.before||!p.after||
-      !['apply','undo'].includes(p.kind))throw Error('Намерение не распознано или принадлежит другому аккаунту.');
+  const multi=p?.version===3&&p.operation==='stage-payment'&&Array.isArray(p.rows)&&p.rows.length===2&&
+    p.rows.every((r,i)=>r&&typeof r.id==='string'&&r.id&&r.id!=='.belt'&&r.afterRow&&typeof r.afterRow==='object'&&
+      !Array.isArray(r.afterRow)&&(r.beforeRow&&typeof r.beforeRow==='object'&&!Array.isArray(r.beforeRow)||
+        i===1&&p.kind==='apply'&&r.beforeRow===null))&&p.rows[0].id===p.id&&p.rows[0].id!==p.rows[1].id;
+  if(!p||p.account!==cloudAccount||!p.id||!p.before||!p.after||!['apply','undo'].includes(p.kind)||
+      !(multi||(p.version===1||brew)&&((p.beforeRow||missing)&&p.afterRow)))
+    throw Error('Намерение не распознано или принадлежит другому аккаунту.');
   return p;
 }
+function intentRows(p){
+  return p.version===3?p.rows:[{id:p.id,beforeRow:p.beforeRow,afterRow:p.afterRow}];
+}
+function rebaseEarlierCloudUndo(id,expected,replacement){
+  const earlier=UNDO.findLast(a=>a.cloudResearch?.id===id||a.cloudResearch?.rows?.some(r=>r.id===id))?.cloudResearch;
+  if(!earlier)return;
+  if(earlier.rows){
+    const r=earlier.rows.find(r=>r.id===id);
+    if(sameResearchRow(r.afterRow,expected))r.afterRow=replacement;
+  }else if(sameResearchRow(earlier.after,expected))earlier.after=replacement;
+}
 async function finishResearchIntent(){
-  const p=researchIntent(),doc=JDB.collection('tracks').doc(p.id);
-  const [row,belt]=await Promise.all([researchRead(doc,p.beforeRow===null),researchRead(DOC)]);
-  const rowBefore=sameResearchRow(row,p.beforeRow),rowAfter=sameResearchRow(row,p.afterRow);
+  const p=researchIntent(),rows=intentRows(p).map(r=>({...r,doc:JDB.collection('tracks').doc(r.id)}));
+  const readRow=r=>researchRead(r.doc,r.beforeRow===null);
+  const [belt,...actual]=await Promise.all([researchRead(DOC),...rows.map(readRow)]);
   const beltBefore=sameCloudState(belt,p.before),beltAfter=sameCloudState(belt,p.after);
-  if((!rowBefore&&!rowAfter)||(!beltBefore&&!beltAfter)||(beltAfter&&!rowAfter))throw cloudConflict();
-  if(!rowAfter){
-    await doc.set(p.afterRow);
-    if(!sameResearchRow(await researchRead(doc),p.afterRow))throw cloudConflict();
+  const valid=(r,row)=>sameResearchRow(row,r.beforeRow)||sameResearchRow(row,r.afterRow);
+  if((!beltBefore&&!beltAfter)||rows.some((r,i)=>!valid(r,actual[i])||
+      beltAfter&&!sameResearchRow(actual[i],r.afterRow)))throw cloudConflict();
+  for(const r of rows){
+    // Перепроверка непосредственно перед записью уменьшает окно гонки,
+    // но не заменяет отсутствующую серверную CAS.
+    const current=await readRow(r);
+    if(sameResearchRow(current,r.afterRow))continue;
+    if(!sameResearchRow(current,r.beforeRow)||!sameCloudState(await researchRead(DOC),p.before))throw cloudConflict();
+    await r.doc.set(r.afterRow);
+    if(!sameResearchRow(await readRow(r),r.afterRow))throw cloudConflict();
   }
   if(!beltAfter){
-    if(!sameCloudState(await researchRead(DOC),p.before))throw cloudConflict();
+    const current=await Promise.all(rows.map(readRow));
+    if(rows.some((r,i)=>!sameResearchRow(current[i],r.afterRow))||
+       !sameCloudState(await researchRead(DOC),p.before))throw cloudConflict();
     await DOC.set(p.after);
   }
-  const [finalRow,finalBelt]=await Promise.all([researchRead(doc),researchRead(DOC)]);
-  if(!sameResearchRow(finalRow,p.afterRow)||!sameCloudState(finalBelt,p.after))throw cloudConflict();
+  const [finalBelt,...finalRows]=await Promise.all([researchRead(DOC),...rows.map(readRow)]);
+  if(!sameCloudState(finalBelt,p.after)||rows.some((r,i)=>!sameResearchRow(finalRows[i],r.afterRow)))throw cloudConflict();
   // После отказа зеркала или потерянного ответа intent остаётся на диске.
   if(!ls.set('belt',p.after.s))throw Error('Версия аккаунта записана, но зеркало не сохранено.');
   localStorage.removeItem(CLOUD_RESEARCH_PENDING);
   ST=JSON.parse(p.after.s);cloudBase=p.after;cloudBootConflict=false;markCloudSaved();
-  TR=TR.map(t=>t.id===p.id?{id:p.id,...p.afterRow}:t);
-  if(!TR.some(t=>t.id===p.id))TR.push({id:p.id,...p.afterRow});
+  for(const r of rows){
+    TR=TR.map(t=>t.id===r.id?{id:r.id,...r.afterRow}:t);
+    if(!TR.some(t=>t.id===r.id))TR.push({id:r.id,...r.afterRow});
+  }
   if(p.kind==='apply'){
-    UNDO.push({before:p.before.s,journal:[],cloudResearch:{id:p.id,before:p.beforeRow,after:p.afterRow,
-      ...(p.version===2?{delta:p.delta}:{})}});
+    const cloudResearch=p.version===3?{id:p.id,rows:p.rows}:
+      {id:p.id,before:p.beforeRow,after:p.afterRow,...(p.version===2?{delta:p.delta}:{})};
+    UNDO.push({before:p.before.s,journal:[],cloudResearch});
     if(UNDO.length>30)UNDO.shift();
   }else if(UNDO.at(-1)?.cloudResearch?.id===p.id){
     const reverted=UNDO.pop().cloudResearch;
-    if(p.version===2){
-      // Обратная отметка меняет историю трека. Переносим точное ожидание
-      // предыдущей варки только если до отменяемой записи оно совпадало.
-      const earlier=UNDO.findLast(action=>action.cloudResearch?.id===p.id)?.cloudResearch;
-      if(earlier?.delta!==undefined&&sameResearchRow(earlier.after,reverted.before))earlier.after=p.afterRow;
+    if(p.version===2)rebaseEarlierCloudUndo(p.id,reverted.before,p.afterRow);
+    if(p.version===3)for(const r of p.rows){
+      const original=reverted.rows?.find(x=>x.id===r.id);
+      if(original)rebaseEarlierCloudUndo(r.id,original.beforeRow,r.afterRow);
     }
   }else UNDO=[];
   setSave('сохранено в аккаунте');jstat('Сохранено');
@@ -169,9 +196,32 @@ async function cloudBrew(id,track,initial,d,note,apply,onRecovered){
   if(!result&&cloudResearchRaw())cloudOperationRecoveryReset=onRecovered||null;
   return result;
 }
+function cloudStagePayment(t,id,track,initial){
+  return queueJournal(()=>runCloudResearch(async before=>{
+    const [stage,mastery]=await Promise.all([
+      researchRead(JDB.collection('tracks').doc(t.id)),
+      researchRead(JDB.collection('tracks').doc(id),!track)
+    ]);
+    if(!sameResearchRow(mastery,track?researchRow(track):null))throw Error('Трек мастерства изменился.');
+    const state=JSON.parse(before.s),rows=stagePaymentPlan(t,id,stage,mastery,initial,state);
+    for(const r of rows)r.afterRow.alcemyResearchOperation=uid()+uid()+'-'+state.u;
+    return {version:3,operation:'stage-payment',kind:'apply',account:cloudAccount,id:t.id,
+      before,after:researchPayload(state),rows};
+  }),t.id);
+}
 function undoCloudResearch(action){
   const r=action.cloudResearch;
   return runCloudResearch(async before=>{
+    if(r.rows){
+      const state=JSON.parse(action.before);state.u=Math.max(Date.now(),(ST.u||0)+1);
+      const current=await Promise.all(r.rows.map(x=>researchRead(JDB.collection('tracks').doc(x.id))));
+      if(r.rows.some((x,i)=>!sameResearchRow(current[i],x.afterRow)))throw Error('Трек изменился после оплаты; нужна сверка.');
+      const rows=r.rows.map((x,i)=>({id:x.id,beforeRow:current[i],
+        afterRow:i===0?x.beforeRow:{...current[i],...trackProgress(current[i],-1,'отмена',0,{},true),
+          alcemyResearchOperation:uid()+uid()+'-'+state.u}}));
+      return {version:3,operation:'stage-payment',kind:'undo',account:cloudAccount,id:r.id,
+        before,after:researchPayload(state),rows};
+    }
     const row=await researchRead(JDB.collection('tracks').doc(r.id));
     if(!sameResearchRow(row,r.after))throw Error('Трек изменился после операции; нужна сверка.');
     const state=JSON.parse(action.before);state.u=Math.max(Date.now(),(ST.u||0)+1);

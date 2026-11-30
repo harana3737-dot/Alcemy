@@ -745,6 +745,19 @@ $('undo').onclick=async()=>{
   renderUndo();
   try{
     if(action.cloudResearch){await undoCloudResearch(action);return}
+    if(action.localStage&&JDB.commitBeltAndTracks&&!DOC){
+      const restored=JSON.parse(action.before);
+      restored.u=Math.max(Date.now(),(ST.u||0)+1);
+      JDB.commitBeltAndTracks(restored,tracks=>{
+        const [stage,mastery]=action.localStage;
+        if(!sameResearchRow(tracks[stage.id],stage.afterRow)||!tracks[mastery.id])
+          throw Error('Этап или трек мастерства изменился; нужна сверка.');
+        tracks[stage.id]=stage.beforeRow;
+        const row=tracks[mastery.id];
+        tracks[mastery.id]={...row,...trackProgress(row,-1,'отмена',0,{},true)};
+      });
+      UNDO.pop();OD=null;renderBelt();return;
+    }
     if(action.localTrack&&JDB.commitBeltAndTrack&&!DOC){
       const {id,d,extra,fields,note}=action.journal[0];
       const restored=JSON.parse(action.before);
@@ -1110,10 +1123,16 @@ function localDB(){
     }
   };
   function commitBeltAndTrack(id,state,patchFor){
+    return commitBeltAndTracks(state,tracks=>{
+      const patch=patchFor(tracks[id]);
+      if(patch)tracks[id]={...tracks[id],...patch};
+    });
+  }
+  function commitBeltAndTracks(state,patchFor){
     if((readLocalBelt()?.u||0)>(ST.u||0))throw Error('Состояние изменилось в другой вкладке');
-    const tracks=readLocalTracks(), patch=patchFor(tracks[id]);
-    if(patch)tracks[id]={...tracks[id],...patch};
-    // Точка записи обоих изменений. «.belt» не может быть ID трека.
+    const tracks=readLocalTracks();
+    patchFor(tracks);
+    // Одна запись ресурсов и всех изменённых треков. «.belt» — контрольная копия.
     tracks['.belt']=state;
     localStorage.setItem('tracks',JSON.stringify(tracks));
     ST=state;
@@ -1127,7 +1146,7 @@ function localDB(){
     setSave('сохранено в этом браузере');
     notify();
   }
-  return {collection:()=>col,commitBeltAndTrack};
+  return {collection:()=>col,commitBeltAndTrack,commitBeltAndTracks};
 }
 const JG=[["mastery","Мастерство"],["recipe","Рецепты"],["research","Исследования"],["project","Сюжетные проекты"]];
 const JQ={marks:[[1,"успех +1"],[2,"на 5+ +2"],[3,"нат. 20 +3"]],count:[[1,"успех +1"],[2,"нат. 20 +2"]],roll:[]};
@@ -1222,6 +1241,52 @@ async function masteryTrack(M){
 function masteryTrackData(M){
   return {name:`Мастерство ${M} → ${M+1}`,group:'mastery',mode:'count',target:MGOAL(M),current:0,done:false,log:[],order:M,
     rule:`Успешные зелья ${M}.${M} (каждая доза партии), натуральная 20 = 2. Эликсир ${ROM[M]} = зелье ${M}.`};
+}
+// План оплаты использует только подтверждённые треки и копию ресурсов.
+// При повторе готовое намерение, а не этот расчёт, завершает запись.
+function stagePaymentPlan(t,id,stage,mastery,initial,state){
+  if(!stage||!sameResearchRow(stage,researchRow(t))||!stage.done||stage.paid||stage.cost?.type!=='stage')
+    throw Error('Этап изменился или уже оплачен.');
+  if(id===t.id||!id||id==='.belt'||t.id==='.belt')throw Error('Некорректные ID этапа.');
+  if(mastery&&mastery.group!=='mastery')throw Error('ID занят другим треком.');
+  const it=stage.cost.matItem&&state.mat.other.find(o=>o.q>0&&o.n===stage.cost.matItem);
+  const need=(it?0:Number(stage.cost.mat))+(+stage.extra||0);
+  if(!Number.isFinite(need)||need<0)throw Error('Стоимость этапа не распознана.');
+  if((state.mat.gold||0)<need)throw Error('Не хватает монет: нужно '+need+' зм.');
+  const previous=ST;
+  try{
+    ST=state;
+    if(it)it.q--;
+    if(need)spendGold(need,'этап '+stage.name);
+    const spent=[it?`«${it.n}»`:'',need?`${need} зм`:''].filter(Boolean).join(' + ');
+    logx(`${stage.name} завершён: списано ${spent}`);
+    tidy();state.u=Math.max(Date.now(),(previous.u||0)+1);
+  }finally{ST=previous}
+  const base=mastery||initial;
+  return [
+    {id:t.id,beforeRow:stage,afterRow:{...stage,...trackProgress(stage,0,null,0,{paid:true})}},
+    {id,beforeRow:mastery,afterRow:{...base,...trackProgress(base,1,`${stage.name} завершён — практика`)}}
+  ];
+}
+function recordStagePayment(t,M){
+  if(journalWrites||undoing||trackBusy(t.id)||cloudResearchUnfinished())return Promise.resolve(false);
+  const initial=masteryTrackData(M),track=TR.find(x=>x.group==='mastery'&&x.name===initial.name);
+  const id=track?.id||`mastery-${M}-${M+1}`;
+  if(trackBusy(id))return Promise.resolve(false);
+  if(DOC)return cloudStagePayment(t,id,track,initial);
+  if(!JDB?.commitBeltAndTracks){jstat('Согласованное хранилище недоступно.',true);return Promise.resolve(false)}
+  return queueJournal(()=>{
+    const action={before:JSON.stringify(ST),journal:[],localStage:null},state=JSON.parse(action.before);
+    JDB.commitBeltAndTracks(state,tracks=>{
+      const row=tracks[id]||null;
+      if(!sameResearchRow(row,track?researchRow(track):null))throw Error('Трек мастерства изменился.');
+      const rows=stagePaymentPlan(t,id,tracks[t.id],row,initial,state);
+      for(const change of rows)tracks[change.id]=change.afterRow;
+      action.localStage=rows;
+    });
+    UNDO.push(action);if(UNDO.length>30)UNDO.shift();
+    jstat('Сохранено в этом браузере');renderBelt();return true;
+  },t.id);
 }
 async function recordBrewResult(M,d,note,apply,onRecovered){
   if(DOC&&cloudResearchUnfinished())return {error:'Варка ожидает завершения облачной записи. Не повторяй её.'};
@@ -1333,23 +1398,7 @@ function jCard(t){
     if(t.done&&!t.paid){const it=t.cost.matItem&&ST.mat&&ST.mat.other.find(o=>o.q>0&&o.n===t.cost.matItem);
       const pb=document.createElement('button');pb.type='button';pb.className='btn sm soft';pb.disabled=trackBusy(t.id);
       pb.textContent=`Завершить этап: ${it?`«${it.n}»`:`${t.cost.mat} зм`}${ex?` + ${ex} зм потерь`:''}`;
-      pb.onclick=()=>{
-        if(trackBusy(t.id))return;
-        const need=(it?0:t.cost.mat)+ex;
-        if((ST.mat.gold||0)<need){jstat('не хватает монет: нужно '+need+' зм',true);return}
-        const mastery=Math.max(1,Math.min(10,+$('m').value||1));
-        const action=mutate(()=>{
-          if(it)it.q--;
-          if(need)spendGold(need,'этап '+t.name);
-          const spent=[it?`«${it.n}»`:'',need?`${need} зм`:''].filter(Boolean).join(' + ');
-          logx(`${t.name} завершён: списано ${spent}`);
-        });
-        return queueJournal(async()=>{
-          if(!await recordProgress(t.id,0,null,action,{fields:{paid:true}}))return false;
-          const track=await masteryTrack(mastery);
-          return track?recordProgress(track.id,1,`${t.name} завершён — практика`,action):false;
-        },t.id);
-      };
+      pb.onclick=()=>recordStagePayment(t,Math.max(1,Math.min(10,+$('m').value||1)));
       const r3=document.createElement('div');r3.className='btns';r3.appendChild(pb);c.appendChild(r3)}}
   const log=Array.isArray(t.log)?t.log.slice(-5).reverse():[];
   if(log.length){const l=document.createElement('div');l.className='log';l.style.marginTop='8px';

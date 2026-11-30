@@ -258,5 +258,112 @@ const key='test-cloud-brewing';
     assert.deepEqual(errors,[]);
    }finally{await context.close()}
   }
+  for(const mode of ['local','cloud']){
+   const context=await browser.newContext({viewport:{width:390,height:844}});
+   try{
+    const page=await context.newPage(),errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.route('https://**/*',r=>r.abort());
+    await page.goto(base+'/'+encodeURIComponent('Помощник варки.html'));
+    await page.waitForFunction(()=>JDB&&ST.mat&&!document.body.inert);
+    await page.evaluate(({key,mode})=>{
+      $('m').value='2';ls.set('m','2');
+      mutate(()=>{ST.mat.gold=100;ST.mat.other=[{n:'Материал этапа',q:2}];matInit();hrs()});
+      const rows={'paid-test':{name:'Этап',group:'project',mode:'roll',target:10,current:10,done:true,
+        extra:5,log:[],cost:{type:'stage',mat:50,matItem:'Материал этапа',loss:[5,10,15]}}};
+      // В облаке мастерство создаётся впервые, локально — уже существующий трек.
+      if(mode==='local')rows['mastery-2-3']={...masteryTrackData(2),current:4};
+      localStorage.setItem('tracks',JSON.stringify(rows));
+      localStorage.setItem(key,JSON.stringify({rows,belt:researchPayload(ST),writes:{},beltWrites:0}));
+    },{key,mode});
+    if(mode==='cloud')await page.addInitScript(key=>{
+      const read=()=>JSON.parse(localStorage.getItem(key)),write=s=>localStorage.setItem(key,JSON.stringify(s));
+      const snap=x=>({exists:x!==undefined,data:()=>x});
+      let notify=()=>{};
+      const db={collection:name=>name==='tracks'?{doc:id=>({
+        get:async()=>snap(read().rows[id]),
+        set:async row=>{
+          if(window.rejectMastery&&id==='mastery-2-3')throw Error('Мастерство не записано');
+          const s=read();s.rows[id]=row;s.writes[id]=(s.writes[id]||0)+1;write(s);notify();
+          if(window.loseMastery&&id==='mastery-2-3')throw Error('Потерян ответ мастерства');
+        }
+      }),onSnapshot(fn){notify=()=>fn({docs:Object.entries(read().rows).map(([id,row])=>({id,data:()=>row}))});notify()}
+      }:{doc:()=>({get:async()=>snap(read().belt),set:async belt=>{const s=read();s.belt=belt;s.beltWrites++;write(s)},onSnapshot(){}})}};
+      window.claude={use:async name=>name==='db'?db:name==='user'?{id:async()=> 'cloud-stage-test'}:null};
+    },key);
+    await page.reload();
+    await page.waitForFunction(()=>JDB&&ST.mat&&!document.body.inert);
+    if(mode==='cloud')await page.waitForFunction(()=>DOC&&cloudAccount==='cloud-stage-test'&&!cloudDirty);
+    await page.evaluate(()=>{$('m').value='2';tab('jour')});
+    const read=()=>page.evaluate(key=>({state:JSON.parse(JSON.stringify(ST)),tracks:TR,
+      pending:cloudResearchRaw(),undo:UNDO.length,server:JSON.parse(localStorage.getItem(key))}),key);
+    const before=await read();
+    const submit=()=>page.evaluate(()=>{
+      const card=$('jgroups').querySelector('[data-id="paid-test"]');
+      return [...card.querySelectorAll('button')].find(b=>b.textContent.startsWith('Завершить этап')).onclick();
+    });
+    if(mode==='local')await page.evaluate(()=>{
+      window.oldSet=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(k,v){if(k==='tracks')throw Error('quota');return window.oldSet.call(this,k,v)};
+    });
+    else await page.evaluate(()=>{window.rejectMastery=true});
+    assert.equal(await submit(),false);
+    const failed=await read();
+    assert.deepEqual(failed.state,before.state);
+    if(mode==='local'){
+      assert.deepEqual(failed.tracks,before.tracks);
+      await page.evaluate(()=>{Storage.prototype.setItem=window.oldSet});
+      assert.equal(await submit(),true);
+    }else{
+      assert.equal(JSON.parse(failed.pending).version,3);
+      assert.equal(failed.server.rows['paid-test'].paid,true);
+      assert.equal(failed.server.rows['mastery-2-3'],undefined);
+      assert.equal(failed.server.beltWrites,0);
+      await page.reload();
+      await page.locator('#cloudResearchRecovery').waitFor({state:'visible'});
+      await page.evaluate(()=>{window.loseMastery=true});
+      await page.locator('#cloudResearchRetry').click();
+      await page.waitForFunction(()=>$('cloudResearchStatus').textContent.includes('Потерян ответ мастерства'));
+      await page.evaluate(()=>{window.loseMastery=false});
+      await page.locator('#cloudResearchRetry').click();
+      await page.locator('#cloudResearchRecovery').waitFor({state:'hidden'});
+    }
+    const after=await read();
+    const mastery=mode==='local'?4:0;
+    assert.equal(after.pending,null);assert.equal(after.undo,1);
+    assert.equal(after.state.mat.gold,95);
+    assert.equal(after.state.mat.other.find(o=>o.n==='Материал этапа').q,1);
+    assert.equal(after.tracks.find(x=>x.id==='paid-test').paid,true);
+    assert.equal(after.tracks.find(x=>x.id==='mastery-2-3').current,mastery+1);
+    assert.equal(await page.locator('[data-id="paid-test"]').getByRole('button',{name:/Завершить этап/}).count(),0);
+    if(mode==='cloud'){
+      assert.deepEqual(after.server.writes,{'paid-test':1,'mastery-2-3':1});assert.equal(after.server.beltWrites,1);
+      await page.evaluate(()=>{window.rejectMastery=true});
+    }else await page.evaluate(()=>{
+      window.oldSet=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(k,v){if(k==='tracks')throw Error('quota');return window.oldSet.call(this,k,v)};
+    });
+    await page.evaluate(()=>$('undo').onclick());
+    const undoFailed=await read();assert.deepEqual(undoFailed.state,after.state);
+    if(mode==='cloud'){
+      assert.ok(undoFailed.pending);assert.equal(undoFailed.server.beltWrites,1);
+      await page.evaluate(()=>{window.rejectMastery=false});
+      await page.locator('#cloudResearchRetry').click();
+      await page.locator('#cloudResearchRecovery').waitFor({state:'hidden'});
+    }else{
+      assert.deepEqual(undoFailed.tracks,after.tracks);
+      await page.evaluate(()=>{Storage.prototype.setItem=window.oldSet});
+      await page.evaluate(()=>$('undo').onclick());
+    }
+    const undone=await read();
+    assert.equal(undone.pending,null);assert.equal(undone.undo,0);
+    assert.deepEqual({...undone.state,u:before.state.u},before.state);
+    assert.equal(!!undone.tracks.find(x=>x.id==='paid-test').paid,false);
+    assert.equal(undone.tracks.find(x=>x.id==='mastery-2-3').current,mastery);
+    if(mode==='cloud'){assert.deepEqual(undone.server.writes,{'paid-test':2,'mastery-2-3':2});assert.equal(undone.server.beltWrites,2)}
+    assert.deepEqual(errors,[]);
+    console.log('PASS '+mode+' stage payment: two tracks, one expense, retry, undo');
+   }finally{await context.close()}
+  }
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
