@@ -124,15 +124,39 @@ if (!candidate) throw Error('Chromium не найден');
     await page.locator('#font-larger').click();
     await page.locator('#font-larger').click();
     await page.locator('#font-larger').click();
+    // При падении сохраняем геометрию элементов, а не только ширину страницы.
+    // Внутренние прокручиваемые таблицы допустимы: проверяем прежний инвариант documentElement.
+    async function assertPageWidth(label) {
+      const geometry=await page.evaluate(()=>{
+        const width=innerWidth, scrollWidth=document.documentElement.scrollWidth;
+        if(scrollWidth<=width+1)return {width,scrollWidth,overflow:[]};
+        const overflow=Array.from(document.querySelectorAll('body *')).map(el=>{
+          const r=el.getBoundingClientRect();
+          if(!r.width||!r.height||r.right<=width+1)return null;
+          const style=getComputedStyle(el);
+          if(style.visibility==='hidden'||style.display==='none')return null;
+          const clipped=[];
+          for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){
+            if(['auto','scroll','hidden','clip'].includes(getComputedStyle(p).overflowX)){
+              const pr=p.getBoundingClientRect();
+              if(pr.right<=width+1){clipped.push(p.id||p.className||p.tagName);break;}
+            }
+          }
+          return {tag:el.tagName,id:el.id,classes:typeof el.className==='string'?el.className:'',right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,clipped};
+        }).filter(Boolean).sort((a,b)=>b.right-a.right);
+        return {width,scrollWidth,overflow:overflow.filter(x=>!x.clipped.length).slice(0,15),clippedCount:overflow.filter(x=>x.clipped.length).length};
+      });
+      assert.ok(geometry.scrollWidth<=geometry.width+1,`${label}: ${JSON.stringify(geometry)}`);
+    }
     for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `Переполнение страницы ${width}`);
+      await assertPageWidth(`Переполнение страницы ${width}`);
       assert.equal(await page.locator('#chapter-02 table[data-columns="3"] td').first().evaluate(el => getComputedStyle(el).display), width < 650 ? 'grid' : 'table-cell', 'Широкие таблицы должны превращаться в карточки на телефоне');
       assert.equal(await page.locator('#chapter-03 table[data-columns="2"] td').first().evaluate(el => getComputedStyle(el).display), 'table-cell', 'Короткая справка сохраняет две колонки без повторения подписей');
       // Проверяем открытый рабочий раздел, не только свёрнутую обложку.
       await page.evaluate(() => { location.hash = 'chapter-02'; });
       await page.waitForFunction(() => document.getElementById('chapter-02').open);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+      await assertPageWidth(`Переполнение открытой главы ${width}`);
       assert.ok(await page.locator('#chapter-02 > summary').isVisible());
     }
     await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
