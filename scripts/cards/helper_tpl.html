@@ -427,7 +427,7 @@ const D=cardData.rows.map(row=>Object.fromEntries(row.map((value,index)=>[cardDa
 const ORDER=["eff","chg","psn","rea","fl","oilw","oils","salve"];
 const ROM=__RULE_ROM__;
 __MATERIAL_DOMAIN__
-const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences}=createMaterialDomain(ROM);
+const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse}=createMaterialDomain(ROM);
 const DC=__RULE_DC__;
 const MB=__RULE_MB__;
 const $=id=>document.getElementById(id);
@@ -1312,9 +1312,21 @@ function recForm(box,opts){
     const {n,c,lvl,k}=cur();if(!n)return rn.focus();
     const good=k.n20+k.hi+k.ok, M=Math.max(1,Math.min(10,+$('m').value||1));
     if(!good&&!k.un&&!k.fl)return;
-    const short=!opts.noUse&&box.querySelector('.rres .bad');
-    if(short&&box.dataset.armed!=='1'){box.dataset.armed='1';box.querySelector('.rmsg').textContent='Материалов не хватает (отмечено красным): недостающее не спишется. Нажми «Записать» ещё раз, если варка всё же была.';return}
-    box.dataset.armed='';
+    // Подтверждение относится к конкретным исходам, выборам и текущим остаткам.
+    // Перед записью повторно проверяем живой снимок, а не старые CSS-предупреждения.
+    let review=null;
+    if(!opts.noUse){
+      box._plan=planUse(n,lvl,c,k,box);
+      review=reviewSelectedUse(box);
+      const confirmation=JSON.stringify({n,lvl,k,sale,plan:box._plan,selection:resourceSelection(box),mat:ST.mat,T:ST.T,
+        details:[...box.querySelectorAll('select,input')].map(e=>[e.value,e.checked])});
+      if(!review.ready&&box._expenseConfirmation!==confirmation){
+        box._expenseConfirmation=confirmation;
+        box.querySelector('.rmsg').textContent=review.issues.map(x=>x.message).join('; ')+'. Нажми «Записать» ещё раз без изменений, только если варка действительно состоялась. Отклонения будут в журнале.';
+        return;
+      }
+    }
+    box._expenseConfirmation=null;
     const doses=[]; // [{name, note}]
     for(let i=0;i<k.ok;i++)doses.push({n,note:''});
     box.querySelectorAll('.b5s').forEach(s=>doses.push({n,note:KEEP_OFF.has(s.value)?'':s.value}));
@@ -1329,7 +1341,7 @@ function recForm(box,opts){
       const add=(nm,q,note,card)=>{if(!q)return;const b=ST.bag.find(b=>b.who==='p1'&&b.n===nm&&(b.note||'')===(note||''));if(b)b.q+=q;else ST.bag.push({n:nm,q,who:'p1',...(note?{note}:{}),...(card?{card}:{})})};
       doses.forEach(d=>add(d.n,1,d.note));
       const dfs=[...box.querySelectorAll('.dfs')].map(x=>x.value);for(let i=0;i<k.un;i++){const d=dfs[i];add(n+' (нестабильное)',1,d?'дефект: '+defShort(d):'дефект: ещё не назначен',c?c.n:null)}
-      spent=opts.noUse?'':applyUse(box);
+      spent=opts.noUse?'':applyUse(box,review);
       if(!opts.noUse)addHours(brewHours(n,lvl,c,k.n20+k.hi+k.ok+k.un+k.fl,M),`варка «${n}»`);
       box.querySelectorAll('.mis').forEach((s2,i)=>logx(`Осечка №${i+1} («${n}»): ${s2.value||'мастер ещё не назначил'}`));
       logx(`Сварено «${n}»: ${doses.length} годных${k.un?`, ${k.un} нестабильных`:''}${k.fl?`, провалов ${k.fl}`:''}${spent?'. Расход: '+spent:''}`);
