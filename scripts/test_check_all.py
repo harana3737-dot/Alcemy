@@ -256,6 +256,28 @@ class CheckAllTests(unittest.TestCase):
         self.assertLess(builders.index(('scripts/master_html.py', document)),
                         builders.index(('scripts/master_pack.py',)))
 
+    def test_combined_crafts_build_before_helper_and_master_panel(self):
+        builders, _, _, outputs = scoped_plan(
+            'helper+crafts', Path('.'), {'scripts/cards/helper.py', 'scripts/cards/craft_embed.py'})
+        names = [command[0] for command in builders]
+        self.assertEqual(names.count('scripts/cards/helper.py'), 1)
+        self.assertLess(names.index('scripts/cards/craft_embed.py'), names.index('scripts/cards/helper.py'))
+        self.assertLess(names.index('scripts/cards/craft_embed.py'), names.index('scripts/cards/master_panel.py'))
+        self.assertLess(names.index('scripts/cards/master_panel.py'), names.index('scripts/master_pack.py'))
+        self.assertIn('Материалы мастера — актуальный комплект.zip', outputs)
+
+    def test_master_package_uses_its_allowlisted_inputs(self):
+        from master_pack import ARCHIVE, FILES
+        document = next(filename for filename in FILES if filename.endswith('.md'))
+        self.assertEqual(select_scope({document}), 'master-pack')
+        self.assertEqual(scoped_plan('master-pack', Path('.'), {document}),
+                         ([('scripts/master_pack.py',)], [('scripts/master_pack.py', '--check')], [], {ARCHIVE}))
+        text = 'Экономика алхимии — для мастера'
+        builders, _, _, outputs = scoped_plan(select_scope({text + '.md'}), Path('.'), {text + '.md'})
+        self.assertLess(builders.index(('scripts/master_html.py', text)),
+                        builders.index(('scripts/master_pack.py',)))
+        self.assertIn(ARCHIVE, outputs)
+
     def test_sheet_changes_rebuild_master_panel(self):
         builders, _, browsers, outputs = scoped_plan(
             'inventory', Path('.'), {'Талис — лист персонажа.md'})
