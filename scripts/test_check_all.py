@@ -120,6 +120,113 @@ class CheckAllTests(unittest.TestCase):
             with self.subTest(files=files):
                 self.assertEqual(select_scope(files), expected)
 
+    def test_helper_only_sources_do_not_trigger_full_project(self):
+        for filename in ('table_storage.js', 'table_combat.js', 'table_materials.js',
+                         'table_combinations.js', 'table_tools.js', 'talis_resources.json'):
+            path = 'scripts/cards/' + filename
+            with self.subTest(path=path):
+                self.assertEqual(select_scope({path}), 'helper')
+                builders, checks, _, outputs = scoped_plan('helper', Path('.'), {path})
+                self.assertIn(('scripts/cards/helper.py',), builders)
+                self.assertIn(('scripts/cards/test_import_snapshot.cjs',), checks)
+                self.assertIn('Помощник варки.html', outputs)
+        self.assertEqual(select_scope({'scripts/cards/cards_data.py'}), 'full')
+        self.assertEqual(select_scope({'scripts/rules.json'}), 'full')
+
+    def test_brew_domain_routes_to_helper_with_pure_checks(self):
+        for path in ('scripts/cards/brew_domain.js', 'scripts/cards/check_brew_domain.cjs'):
+            with self.subTest(path=path):
+                self.assertEqual(select_scope({path}), 'helper')
+                builders, checks, _, outputs = scoped_plan('helper', Path('.'), {path})
+                self.assertIn(('scripts/cards/helper.py',), builders)
+                self.assertIn(('scripts/cards/check_brew_domain.cjs',), checks)
+                self.assertIn('Помощник варки.html', outputs)
+
+    def test_material_domain_routes_to_helper_with_pure_checks(self):
+        for path in ('scripts/cards/material_domain.js', 'scripts/cards/check_material_domain.cjs'):
+            with self.subTest(path=path):
+                self.assertEqual(select_scope({path}), 'helper')
+                builders, checks, _, outputs = scoped_plan('helper', Path('.'), {path})
+                self.assertIn(('scripts/cards/helper.py',), builders)
+                self.assertIn(('scripts/cards/check_material_domain.cjs',), checks)
+                self.assertIn('Помощник варки.html', outputs)
+
+    def test_effect_domain_routes_to_helper_with_pure_checks(self):
+        for path in ('scripts/cards/effect_domain.js', 'scripts/cards/check_effect_domain.cjs'):
+            with self.subTest(path=path):
+                self.assertEqual(select_scope({path}), 'helper')
+                builders, checks, _, outputs = scoped_plan('helper', Path('.'), {path})
+                self.assertIn(('scripts/cards/helper.py',), builders)
+                self.assertIn(('scripts/cards/check_effect_domain.cjs',), checks)
+                self.assertIn('Помощник варки.html', outputs)
+
+    def test_combat_domain_routes_to_helper_with_pure_checks(self):
+        for path in ('scripts/cards/combat_domain.js', 'scripts/cards/check_combat_domain.cjs'):
+            with self.subTest(path=path):
+                self.assertEqual(select_scope({path}), 'helper')
+                builders, checks, _, outputs = scoped_plan('helper', Path('.'), {path})
+                self.assertIn(('scripts/cards/helper.py',), builders)
+                self.assertIn(('scripts/cards/check_combat_domain.cjs',), checks)
+                self.assertIn('Помощник варки.html', outputs)
+
+    def test_text_scope_resolves_relocated_html_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = 'Бонусы качества по карточкам.md'
+            output = 'Дополнительные материалы/Бонусы качества по карточкам.html'
+            (root / source).write_text('Источник')
+            (root / output).parent.mkdir()
+            (root / output).write_text('HTML')
+            with patch('check_all.ROOT', root):
+                self.assertEqual(select_scope({output}), 'text')
+            builders, _, _, outputs = scoped_plan('text', root, {output})
+            self.assertIn(('scripts/master_html.py', 'Бонусы качества по карточкам'), builders)
+            self.assertIn(output, outputs)
+
+    def test_checks_plan_requires_node_without_browser(self):
+        output = io.StringIO()
+        with patch('sys.argv', ['check_all', '--quick', '--browser', '--plan',
+                                '--files', 'docs/architecture/recipe-price-impact.json']), \
+                contextlib.redirect_stdout(output):
+            self.assertEqual(main(), 0)
+        plan = json.loads(output.getvalue())
+        self.assertEqual(plan['scope'], 'checks')
+        self.assertTrue(plan['node'])
+        self.assertFalse(plan['browser'])
+
+    def test_architecture_acceptance_fixtures_have_addressed_routes(self):
+        for file in ('docs/architecture/basic-recipe-progression-tests.json',
+                     'scripts/cards/check_basic_recipe_progression.cjs',
+                     'scripts/cards/recipe_domain.js'):
+            with self.subTest(file=file):
+                self.assertEqual(select_scope({file}), 'helper')
+                _, checks, _, _ = scoped_plan('helper', Path('.'), {file})
+                self.assertIn(('scripts/cards/check_basic_recipe_progression.cjs',), checks)
+        file = 'docs/architecture/session-query-benchmark.json'
+        self.assertEqual(select_scope({file}), 'session')
+        _, checks, _, _ = scoped_plan('session', Path('.'), {file})
+        self.assertIn(('scripts/test_session_kit.py',), checks)
+
+    def test_historical_migration_fixtures_have_lightweight_check_route(self):
+        paths = ('scripts/cards/check_architecture_fixtures.cjs',
+                 'docs/architecture/party-profile-migration.json',
+                 'docs/architecture/recipe-knowledge-migration.json',
+                 'docs/architecture/session19-replay.json',
+                 'docs/architecture/catalog-identity-baseline.json',
+                 'docs/architecture/recipe-price-impact.json')
+        command = ('scripts/cards/check_architecture_fixtures.cjs',)
+        for file in paths:
+            with self.subTest(file=file):
+                self.assertEqual(select_scope({file}), 'checks')
+                builders, checks, browsers, outputs = scoped_plan('checks', Path('.'), {file})
+                self.assertEqual(builders, [])
+                self.assertEqual(browsers, [])
+                self.assertFalse(outputs)
+                self.assertIn(command, checks)
+                self.assertIn(('scripts/cards/check_basic_recipe_progression.cjs',), checks)
+        _, checks, _, _ = scoped_plan('inventory', Path('.'))
+        self.assertIn(command, checks)
+
     def test_mixed_log_and_document_keep_both_addressed_routes(self):
         from campaign_library import LOGS
         document = 'Талис — тактическая памятка.md'
@@ -142,6 +249,25 @@ class CheckAllTests(unittest.TestCase):
         self.assertIn(('scripts/session_kit.py', '--campaign', 'shaerra', '--check'), checks)
         self.assertIn('scripts/test_shaerra.cjs', browsers)
         self.assertIn('Шаэрра/На игре.json', outputs)
+
+    def test_master_package_runs_after_rendering_inputs(self):
+        document = 'Экономика алхимии — для мастера'
+        builders, _, _, _ = scoped_plan('master+text', Path('.'), {document + '.md'})
+        self.assertLess(builders.index(('scripts/master_html.py', document)),
+                        builders.index(('scripts/master_pack.py',)))
+
+    def test_sheet_changes_rebuild_master_panel(self):
+        builders, _, browsers, outputs = scoped_plan(
+            'inventory', Path('.'), {'Талис — лист персонажа.md'})
+        self.assertIn(('scripts/cards/master_panel.py',), builders)
+        self.assertIn('Пульт мастера.html', outputs)
+        self.assertIn('scripts/test_master_panel.cjs', browsers)
+
+    def test_snapshot_contract_runs_without_a_browser(self):
+        _, checks, browsers, _ = scoped_plan('helper', Path('.'))
+        contract = 'scripts/cards/test_import_snapshot.cjs'
+        self.assertIn((contract,), checks)
+        self.assertNotIn(contract, browsers)
 
     def test_scope_selection_does_not_read_campaign_texts(self):
         from campaign_library import INPUTS
@@ -190,7 +316,8 @@ class CheckAllTests(unittest.TestCase):
                 self.assertEqual(main(), 0)
                 run.assert_not_called()
             self.assertEqual(json.loads(output.getvalue()), dict(scope=scope, automatic=automatic,
-                                                               browser=browser, python=python, files=files))
+                                                               browser=browser, python=python,
+                                                               node=browser or scope == 'checks', files=files))
 
     def test_inventory_plan_excludes_unrelated_campaign_and_master(self):
         builders, checks, browsers, outputs = scoped_plan('inventory', Path('.'))

@@ -1,0 +1,1375 @@
+{
+  "schema_version": 1,
+  "status": "migration_candidate",
+  "campaign": "talis",
+  "source": {
+    "path": "Источники/Ювелирное дело v0.2 (текст).txt",
+    "version": "0.2",
+    "revision": "9e927c3eb8fa4d6e6cd9dbd65b95f326179eff3a",
+    "note": "Извлечённый текст PDF мастера. Диапазоны [min,max]; null — не задано. Не действующий источник до интеграции. Исходные формулировки с «примерно», «обычно», «до» и «по проекту» сохраняют условный характер."
+  },
+  "units": {
+    "metal_unit_g": 10,
+    "carat_g": 0.2,
+    "electrum_coin_gold": 0.5,
+    "consumable_unit_approx_gold": 1
+  },
+  "hearth": {
+    "section": 2,
+    "branches": [
+      "smith",
+      "jewelry",
+      "glass",
+      "pottery"
+    ],
+    "bonus_by_rank": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5
+    ],
+    "practice_to_next": {
+      "0": null,
+      "1": 10,
+      "2": 15,
+      "3": 20,
+      "4": 25,
+      "5": 25,
+      "6": 25,
+      "7": 25,
+      "8": 25,
+      "9": 25
+    },
+    "access": [
+      [
+        [
+          0
+        ],
+        "Помощь мастеру, сортировка, чистка, простая полировка; самостоятельная работа рискованна"
+      ],
+      [
+        [
+          1
+        ],
+        "Простые украшения, мелкий ремонт, переплавка обычных металлов, грубая оценка"
+      ],
+      [
+        [
+          2,
+          3
+        ],
+        "Базовая огранка, извлечение и установка обычных камней, простые оправы, серебро и золото"
+      ],
+      [
+        [
+          4,
+          5
+        ],
+        "Платина, сложные оправы, несколько инкрустаций, специальные технологии, основы первых слабых магических украшений"
+      ],
+      [
+        [
+          6,
+          7
+        ],
+        "Редкие камни, трофейные вставки, сложные композиции, особые материалы"
+      ],
+      [
+        [
+          8,
+          9
+        ],
+        "Магические металлы, исключительная точность, сложные резонансные изделия"
+      ],
+      [
+        [
+          10
+        ],
+        "Уникальные конструкции, легендарные проекты только по сюжету"
+      ]
+    ],
+    "practice_rule": "Успешная достаточно сложная работа текущего уровня; простая работа обычно не даёт рост или даёт уменьшенный по решению мастера. Дополнительная практика по решению мастера.",
+    "branch_training": "Отдельное обучение; цена и длительность не установлены."
+  },
+  "checks": {
+    "section": 3,
+    "formula": "d20 + ability modifier + tool proficiency + hearth bonus + place + situational",
+    "abilities": {
+      "dex": "Пайка, плетение, мелкие детали, установка камней",
+      "int": "Оценка, расчёт огранки, анализ, планирование",
+      "wis": "Необычные природные материалы, органические трофеи",
+      "str": "Редко: грубая обработка, массивная заготовка"
+    },
+    "master_may_change_ability": true
+  },
+  "places": {
+    "section": 4,
+    "kit_price_approx_gold": 25,
+    "columns": [
+      "id",
+      "name",
+      "bonus",
+      "scope"
+    ],
+    "rows": [
+      [
+        "kit",
+        "Набор ювелира",
+        0,
+        "Оценка, ремонт, извлечение, полировка, простейшая работа"
+      ],
+      [
+        "table",
+        "Ювелирный стол",
+        1,
+        "Обычные украшения, огранка, стандартная инкрустация"
+      ],
+      [
+        "workshop",
+        "Хорошая ювелирная мастерская",
+        3,
+        "Дорогие камни, платина, многокаменные изделия, сложные технологии"
+      ],
+      [
+        "precision",
+        "Мастерская высокой точности",
+        5,
+        "Особые материалы, магические оправы, редкие и уникальные проекты"
+      ]
+    ],
+    "forge_substitution": "Только источник жара для отдельных операций; не замена мастерской для огранки или инкрустации."
+  },
+  "project": {
+    "section": 5,
+    "approach_hours": 2,
+    "success": {
+      "progress": "total",
+      "marks": 0
+    },
+    "success_5_plus": {
+      "progress": "total",
+      "marks": 1
+    },
+    "success_10_plus": {
+      "progress": "total",
+      "marks": 2
+    },
+    "failure_1_to_4": {
+      "progress": "total/2",
+      "rounding": null,
+      "delays": 1
+    },
+    "failure_5_plus": {
+      "progress": 0,
+      "defects": 1
+    },
+    "natural_20": {
+      "progress_multiplier": 2,
+      "extra_marks": 1,
+      "below_dc_policy": null,
+      "base_progress_policy": null
+    },
+    "natural_1": {
+      "progress": 0,
+      "subtract_separate_d20": true,
+      "defects": 1,
+      "progress_floor": 0
+    },
+    "delays_per_defect": 3,
+    "finishing": {
+      "separate_check": true,
+      "dc": "project_dc",
+      "mark_bonus": 1,
+      "defect_penalty": -1,
+      "adjustment_range": [
+        -5,
+        5
+      ],
+      "quality_by_margin": [
+        [
+          null,
+          -5,
+          "poor"
+        ],
+        [
+          -4,
+          -1,
+          "ordinary_possible_flaw"
+        ],
+        [
+          0,
+          4,
+          "ordinary"
+        ],
+        [
+          5,
+          9,
+          "good"
+        ],
+        [
+          10,
+          null,
+          "excellent"
+        ]
+      ],
+      "natural_20": "raise_one_if_appropriate",
+      "natural_1": "lower_one_if_appropriate",
+      "time_hours": null
+    }
+  },
+  "bases": {
+    "section": 6,
+    "columns": [
+      "id",
+      "name",
+      "volume",
+      "dc",
+      "metal_g"
+    ],
+    "rows": [
+      [
+        "ring",
+        "Кольцо",
+        30,
+        10,
+        10
+      ],
+      [
+        "earrings_pair",
+        "Серьги, пара",
+        30,
+        10,
+        10
+      ],
+      [
+        "bracelet",
+        "Браслет",
+        30,
+        10,
+        30
+      ],
+      [
+        "chain",
+        "Цепочка",
+        30,
+        10,
+        40
+      ],
+      [
+        "necklace",
+        "Ожерелье",
+        30,
+        10,
+        60
+      ],
+      [
+        "large_medallion",
+        "Крупный медальон",
+        45,
+        11,
+        [
+          40,
+          80
+        ]
+      ],
+      [
+        "diadem",
+        "Диадема",
+        80,
+        13,
+        [
+          80,
+          120
+        ]
+      ],
+      [
+        "crown",
+        "Корона",
+        120,
+        15,
+        [
+          150,
+          250
+        ]
+      ],
+      [
+        "artistic",
+        "Сложное художественное изделие",
+        [
+          100,
+          160
+        ],
+        [
+          14,
+          17
+        ],
+        null
+      ],
+      [
+        "unique",
+        "Уникальная основа",
+        null,
+        [
+          17,
+          null
+        ],
+        null
+      ]
+    ]
+  },
+  "economy": {
+    "sections": [
+      6,
+      8,
+      9
+    ],
+    "labor_formula": "volume/30 * 1 gold * difficulty_multiplier * quality_multiplier",
+    "difficulty": [
+      [
+        10,
+        11,
+        1
+      ],
+      [
+        12,
+        13,
+        1.25
+      ],
+      [
+        14,
+        15,
+        1.5
+      ],
+      [
+        16,
+        17,
+        2
+      ],
+      [
+        18,
+        null,
+        2.5
+      ]
+    ],
+    "difficulty_18_plus_note": "×2,5 или по проекту",
+    "quality_multipliers": {
+      "poor": 0.5,
+      "ordinary": 1,
+      "good": 1.5,
+      "excellent": 2.5
+    },
+    "market_formula": "current_material_value + labor_value",
+    "sale_fraction": null,
+    "optional_round_gold": 0.1,
+    "cutting_labor_included": true,
+    "extra_hours_increase_market_value": false
+  },
+  "inlay": {
+    "sections": [
+      7,
+      8
+    ],
+    "slots": {
+      "poor": 0,
+      "ordinary": 1,
+      "good": 2,
+      "excellent": 3
+    },
+    "normal_slot_cost": 1,
+    "large_slot_cost": [
+      2,
+      3
+    ],
+    "columns": [
+      "id",
+      "source_label",
+      "price_gold",
+      "volume",
+      "dc"
+    ],
+    "rows": [
+      [
+        "ordinary",
+        "Обычная вставка до 25 зм",
+        [
+          null,
+          25
+        ],
+        15,
+        10
+      ],
+      [
+        "25_50",
+        "Камень 25–50 зм",
+        [
+          25,
+          50
+        ],
+        20,
+        12
+      ],
+      [
+        "100_500",
+        "Дорогой камень 100–500 зм",
+        [
+          100,
+          500
+        ],
+        25,
+        14
+      ],
+      [
+        "unusual",
+        "Очень дорогой / необычный",
+        null,
+        [
+          30,
+          40
+        ],
+        16
+      ],
+      [
+        "trophy",
+        "Трофейная или магически активная",
+        null,
+        null,
+        [
+          15,
+          null
+        ]
+      ]
+    ],
+    "trophy_dc_note": "15–20+",
+    "batch_allowed": false,
+    "changes_base_slots": false,
+    "changes_base_quality": false,
+    "impregnation_extra_slots": 0,
+    "structural_filigrane_extra_slots": 0,
+    "market_formula": "current_base_value + current_insert_value + inlay_labor_value",
+    "magic_automatically": false
+  },
+  "cutting": {
+    "section": 9,
+    "columns": [
+      "id",
+      "source_label",
+      "price_gold",
+      "volume",
+      "dc"
+    ],
+    "rows": [
+      [
+        "decorative",
+        "Декоративный / до 10 зм",
+        [
+          null,
+          10
+        ],
+        15,
+        10
+      ],
+      [
+        "25_50",
+        "25–50 зм",
+        [
+          25,
+          50
+        ],
+        20,
+        12
+      ],
+      [
+        "100_500",
+        "100–500 зм",
+        [
+          100,
+          500
+        ],
+        30,
+        14
+      ],
+      [
+        "unusual",
+        "1000+ зм или необычный",
+        [
+          1000,
+          null
+        ],
+        [
+          40,
+          null
+        ],
+        [
+          16,
+          null
+        ]
+      ]
+    ],
+    "unusual_note": "Необычный камень может быть дешевле 1000.",
+    "value_factors": {
+      "raw": 0.75,
+      "minor_final_failure": [
+        0.8,
+        0.9
+      ],
+      "ordinary": 1,
+      "good": 1.25,
+      "excellent_max": 1.5,
+      "severe_final_failure": null
+    },
+    "integrity_factors": {
+      "intact": 1,
+      "damaged_approx": 0.8,
+      "severely_damaged_approx": 0.5,
+      "destroyed": null
+    },
+    "integrity_order": [
+      "intact",
+      "damaged",
+      "severely_damaged",
+      "destroyed"
+    ],
+    "integrity_triggers": null,
+    "track_only_during_risky_work": true,
+    "optional_tags": [
+      "Простая",
+      "Точная",
+      "Резонансная",
+      "Фокусирующая"
+    ]
+  },
+  "appraisal": {
+    "section": 10,
+    "accuracy": [
+      [
+        0,
+        0,
+        null,
+        "Очевидный металл, грубая оценка"
+      ],
+      [
+        1,
+        1,
+        0.5,
+        "Распространённые материалы"
+      ],
+      [
+        2,
+        3,
+        0.25,
+        "Большинство обычных камней"
+      ],
+      [
+        4,
+        5,
+        0.1,
+        "Видимые дефекты и качество огранки"
+      ],
+      [
+        6,
+        7,
+        null,
+        "Почти точная цена, подделки, сложные дефекты"
+      ],
+      [
+        8,
+        9,
+        null,
+        "Редкие камни, происхождение, необычные структуры"
+      ],
+      [
+        10,
+        10,
+        null,
+        "Экспертная оценка почти всего немагического сырья"
+      ]
+    ],
+    "known_material_may_need_no_roll": true,
+    "rare_sample_dc": "master",
+    "hidden_inclusion_predefined_by_master": true,
+    "repeated_rolls_create_inclusion": false
+  },
+  "repair": {
+    "section": 11,
+    "columns": [
+      "id",
+      "name",
+      "volume",
+      "dc"
+    ],
+    "rows": [
+      [
+        "clasp",
+        "Починить застёжку",
+        10,
+        10
+      ],
+      [
+        "chain",
+        "Починить цепочку",
+        15,
+        10
+      ],
+      [
+        "bent_base",
+        "Исправить погнутую основу",
+        20,
+        11
+      ],
+      [
+        "setting",
+        "Восстановить повреждённую оправу",
+        20,
+        12
+      ],
+      [
+        "complex",
+        "Восстановить сложное украшение",
+        [
+          30,
+          60
+        ],
+        [
+          13,
+          16
+        ]
+      ],
+      [
+        "bad_work",
+        "Исправить плохую работу другого мастера",
+        null,
+        null
+      ]
+    ],
+    "bad_work_dc_add": 2
+  },
+  "extraction": {
+    "section": 11,
+    "columns": [
+      "source_label",
+      "minutes",
+      "dc"
+    ],
+    "rows": [
+      [
+        "Дешёвый",
+        30,
+        10
+      ],
+      [
+        "25–50 зм",
+        [
+          30,
+          60
+        ],
+        11
+      ],
+      [
+        "100–500 зм",
+        60,
+        13
+      ],
+      [
+        "Очень дорогой",
+        [
+          60,
+          120
+        ],
+        15
+      ],
+      [
+        "Трофейный / магически активный",
+        null,
+        [
+          15,
+          20
+        ]
+      ]
+    ],
+    "success": "извлечён без потери целостности",
+    "failure_1_to_4": "не закончено; повтор после дополнительного времени",
+    "failure_5_plus": "−1 ступень целостности",
+    "natural_1": "может испортить оправу помимо риска для камня"
+  },
+  "salvage": {
+    "section": 11,
+    "quick_disassembly_material_value_factor_approx": 0.5,
+    "metal_remelt_factor_approx": 0.5,
+    "extracted_stone_preserves_current_value": true,
+    "returns_labor_value": false
+  },
+  "casting": {
+    "section": 12,
+    "requires_technology": true,
+    "requires_matching_mold": true,
+    "batch_size_typical_max": 5,
+    "material_factor_per_piece": 1,
+    "blank_volume_factor_approx": 0.5,
+    "individual_finishing": true,
+    "inlay_batch_allowed": false,
+    "finishing_volume": null,
+    "finishing_hours": null,
+    "mold_lifetime": null
+  },
+  "knowledge": {
+    "section": 13,
+    "basic_after_training": [
+      "кольцо",
+      "браслет",
+      "цепочка",
+      "ожерелье",
+      "серьги",
+      "простая оправа",
+      "базовая огранка",
+      "ремонт",
+      "переплавка",
+      "извлечение камня"
+    ],
+    "blueprint_fields": [
+      "volume",
+      "dc",
+      "materials",
+      "requirements"
+    ],
+    "technology_columns": [
+      "id",
+      "name",
+      "effect"
+    ],
+    "technologies": [
+      [
+        "casting",
+        "Литьё в форму",
+        "Серийные простые основы"
+      ],
+      [
+        "replaceable_setting",
+        "Сменная оправа",
+        "Проще извлечение и замена, без нового слота"
+      ],
+      [
+        "hidden_inlay",
+        "Скрытая инкрустация",
+        "Спрятать вставку, обычный слот"
+      ],
+      [
+        "filigree",
+        "Филигрань",
+        "Декоративные и проводящие линии"
+      ],
+      [
+        "multi_stone",
+        "Многокаменная композиция",
+        "Единая резонансная система без дополнительных слотов"
+      ],
+      [
+        "trophy_inlay",
+        "Трофейная инкрустация",
+        "Обработанные части монстров вместо камней"
+      ],
+      [
+        "resonant_geometry",
+        "Резонансная геометрия",
+        "Проект под магический тип или взаимодействие"
+      ],
+      [
+        "alchemical_impregnation",
+        "Алхимическая пропитка",
+        "Обработка эссенциями, растворами, реагентами"
+      ]
+    ],
+    "research": {
+      "attempt_hours": 2,
+      "successes_required": {
+        "simple": 2,
+        "advanced": 3,
+        "rare": 4,
+        "unique": null
+      },
+      "unique_unlock": "сюжет, наставник, специальный проект",
+      "dc": null,
+      "cost": null,
+      "progress_reset_on_failure": false,
+      "failure_5_plus": "обычно дополнительный расход",
+      "natural_1": "может испортить заготовку",
+      "extra_progress": "решение мастера"
+    }
+  },
+  "stones": {
+    "section": 14,
+    "price_basis": "1 карат нормально огранённого камня обычного качества",
+    "columns": [
+      "id",
+      "name",
+      "color",
+      "gold_per_carat",
+      "primary",
+      "secondary",
+      "directions",
+      "alchemical_note"
+    ],
+    "rows": [
+      [
+        "agate",
+        "Агат",
+        "разноцветный",
+        15,
+        "Покров",
+        "Чувства",
+        "Иллюзии, сокрытие, маскировка, обнаружение скрытого",
+        "Смешанные и маскирующие воздействия; связующий для Покрова и Чувств"
+      ],
+      [
+        "ruby",
+        "Рубин",
+        "красный",
+        15,
+        "Стихия: огонь",
+        "Тело",
+        "Огонь, жар, дыхание, жизненная энергия",
+        "Огонь и Тело; холод и вода часто требуют обработки"
+      ],
+      [
+        "topaz",
+        "Топаз",
+        "розовый",
+        50,
+        "Разум",
+        "Покров",
+        "Эмоции, очарование, храбрость, успокоение, сны",
+        "Ментальные воздействия, сон, страх, успокоение"
+      ],
+      [
+        "pearl",
+        "Жемчуг",
+        "белый",
+        45,
+        "Вода/дыхание",
+        "Тело",
+        "Вода, очищение, дыхание, восстановление, адаптация",
+        "Органический материал; не любит грубую кислотную и высокотемпературную обработку"
+      ],
+      [
+        "sapphire",
+        "Сапфир",
+        "синий",
+        20,
+        "Чувства",
+        "Стихия: холод",
+        "Зрение, прорицание, магическое чутьё, холод",
+        "Восприятие, наведение, прорицание, холод"
+      ],
+      [
+        "amber",
+        "Янтарь",
+        "жёлтый",
+        35,
+        "Движение",
+        "Стихия: молния",
+        "Скорость, реакция, перемещение, молния",
+        "Органические включения; составные вставки после стабилизации трофея"
+      ],
+      [
+        "hyacinth",
+        "Гиацинт",
+        "коричневый",
+        25,
+        "Тело",
+        "Минеральный",
+        "Сила, стойкость, плотность, физическое изменение",
+        "Минеральные порошки, костная пыль, плотные телесные трофеи"
+      ],
+      [
+        "aquamarine",
+        "Аквамарин",
+        "голубой",
+        15,
+        "Вода/дыхание",
+        "Движение",
+        "Плавание, водное дыхание, текучесть, движение",
+        "Жидкие среды, водная адаптация и движение"
+      ],
+      [
+        "emerald",
+        "Изумруд",
+        "зелёный",
+        45,
+        "Тело",
+        "Смерть/душа",
+        "Жизнь, лечение, яд, болезнь, регенерация",
+        "Лечение, регенерация, яд, болезнь, истощение"
+      ],
+      [
+        "amethyst",
+        "Аметист",
+        "фиолетовый",
+        35,
+        "Смерть/душа",
+        "Разум",
+        "Души, некротика, сны, воля, память",
+        "Духовные, некротические, ментальные воздействия, память, сон, защита души"
+      ],
+      [
+        "dragon_stone",
+        "Драконий камень",
+        "по происхождению",
+        [
+          100,
+          null
+        ],
+        "по дракону",
+        "обычно Тело",
+        "Драконья природа, дыхание, сопротивления, трансформация",
+        "Определить происхождение; редкие образцы — отдельный проект"
+      ]
+    ],
+    "dragon_price": {
+      "ordinary": 100,
+      "strong_or_rare": [
+        150,
+        250
+      ],
+      "ancient_dragon": null,
+      "unique": "сюжетный материал"
+    },
+    "resonance_meaning": {
+      "primary": "идеальная",
+      "secondary": "хорошая",
+      "foreign": "без тематической поддержки",
+      "opposite": "обычно требует специальной обработки/технологии"
+    },
+    "mineral_theme_is_essence": false,
+    "grants_automatic_bonus": false
+  },
+  "metals": {
+    "section": 15,
+    "columns": [
+      "id",
+      "name",
+      "gold_per_g",
+      "gold_per_10g",
+      "resonance",
+      "role"
+    ],
+    "rows": [
+      [
+        "copper",
+        "Медь",
+        0.001,
+        0.01,
+        "Нейтральный",
+        "Дешёвая практика, экспериментальные детали"
+      ],
+      [
+        "silver",
+        "Серебро",
+        0.01,
+        0.1,
+        "Слабый духовный",
+        "Ритуальные, очищающие, защитные конструкции, без автоматического бонуса"
+      ],
+      [
+        "electrum",
+        "Электрум",
+        0.05,
+        0.5,
+        "Смешанный, слабый",
+        "Экспериментальные конструкции"
+      ],
+      [
+        "gold",
+        "Золото",
+        0.1,
+        1,
+        "Нейтральный",
+        "Пластичная универсальная основа"
+      ],
+      [
+        "platinum",
+        "Платина",
+        1,
+        10,
+        "Нейтральный, стабильный",
+        "Дорогая основа"
+      ],
+      [
+        "mithril",
+        "Мифрил",
+        5,
+        50,
+        "Проводит магию",
+        "Филигрань, контуры, связь компонентов, фокусы"
+      ],
+      [
+        "orichalcum",
+        "Орихалк",
+        5,
+        50,
+        "Поглощает и гасит магию",
+        "Изоляция, подавление, защита, барьеры"
+      ],
+      [
+        "adamant",
+        "Адамант",
+        25,
+        250,
+        "Преимущественно физический",
+        "Прочность, оружие, инструменты, конструкция"
+      ]
+    ],
+    "mithril_small_jewelry_g_example": [
+      1,
+      3
+    ],
+    "mithril_generates_essence": false,
+    "rare_metals_typically_partial_mass": true
+  },
+  "preparation": {
+    "section": 16,
+    "methods": {
+      "cleaning": "очистка примесей",
+      "stabilization": "подготовка нестабильного трофея к хранению",
+      "essence_tuning": "тематическая подготовка, не магический предмет",
+      "etching": "тонкие каналы и структуры",
+      "orichalcum_isolation": "гашение утечки",
+      "mithril_conduction": "перенос резонанса"
+    },
+    "trophy_uses": {
+      "кристалл": "огранка и вставка",
+      "зуб / коготь": "полировка, вырезание вставки",
+      "кость": "пластина, бусина, оправа",
+      "рог": "твёрдый органический материал",
+      "панцирь / чешуя": "пластина или инкрустация",
+      "минеральный нарост": "исследование, огранка, измельчение",
+      "магический орган": "стабилизация или выделение устойчивой части",
+      "кровь / слизь / жидкость": "алхимически, обычно не напрямую в слот",
+      "эссенция": "настройка или пропитка",
+      "порошок / пыль": "реагент, покрытие, связующее"
+    },
+    "specialist_substitution": "Подходящий специалист или заклинание может заменить часть этапов, если логично; параметры по проекту."
+  },
+  "composition": {
+    "section": 17,
+    "requires_technology": true,
+    "extra_slots": 0,
+    "columns": [
+      "stones",
+      "link",
+      "direction"
+    ],
+    "rows": [
+      [
+        [
+          "ruby",
+          "hyacinth"
+        ],
+        "Огонь + Тело",
+        "Жар тела, физическое усиление, огненное дыхание"
+      ],
+      [
+        [
+          "ruby",
+          "emerald"
+        ],
+        "Огонь + жизнь",
+        "Восстановление через пламя"
+      ],
+      [
+        [
+          "sapphire",
+          "aquamarine"
+        ],
+        "Холод + вода",
+        "Лёд, подводная адаптация, холодная среда"
+      ],
+      [
+        [
+          "sapphire",
+          "agate"
+        ],
+        "Чувства + Покров",
+        "Поиск скрытого, противодействие иллюзиям"
+      ],
+      [
+        [
+          "topaz",
+          "amethyst"
+        ],
+        "Разум + душа",
+        "Сны, воля, ментальная и духовная защита"
+      ],
+      [
+        [
+          "pearl",
+          "emerald"
+        ],
+        "Вода + жизнь",
+        "Очищение, лечение, восстановление"
+      ],
+      [
+        [
+          "amber",
+          "sapphire"
+        ],
+        "Движение + восприятие",
+        "Рефлексы, реакция, предчувствие движения"
+      ],
+      [
+        [
+          "agate",
+          "amethyst"
+        ],
+        "Покров + душа",
+        "Духовная маскировка, защита от обнаружения"
+      ],
+      [
+        [
+          "dragon_stone",
+          "thematic_stone"
+        ],
+        "Драконий резонанс + тема",
+        "Конкретное направление драконьей природы"
+      ]
+    ],
+    "numeric_effects_defined": false
+  },
+  "future_magic": {
+    "section": 18,
+    "recipes_defined": false,
+    "first_projects_orientational_rank": [
+      4,
+      5
+    ],
+    "requires_recipe": true,
+    "requires_suitable_insertions": true,
+    "requires_relevant_craft_help": true
+  },
+  "consumables": {
+    "section": "Приложение, с.17",
+    "values": {
+      "simple_series_up_to_5": [
+        0,
+        1
+      ],
+      "large_base": [
+        2,
+        5
+      ],
+      "ordinary_inlay": 1,
+      "complex_inlay": 2,
+      "cutting": [
+        0,
+        2
+      ],
+      "repair": [
+        0,
+        2
+      ],
+      "complex_project": null
+    },
+    "complex_inlay_note": "2 ед. или по проекту",
+    "expensive_components_separate": true
+  },
+  "acceptance": {
+    "note": "Примеры правил и контрольные ожидания, не игровые операции. Последние шесть сценариев ещё требуют тестов.",
+    "examples": [
+      {
+        "kind": "base_value",
+        "metal": "copper",
+        "grams": 30,
+        "volume": 30,
+        "dc": 10,
+        "quality": "ordinary",
+        "expected_gold": 1.03,
+        "source": "§6, с.7"
+      },
+      {
+        "kind": "base_value",
+        "metal": "copper",
+        "grams": 30,
+        "volume": 30,
+        "dc": 10,
+        "quality": "good",
+        "expected_gold": 1.53,
+        "source": "§6, с.7"
+      },
+      {
+        "kind": "base_value",
+        "metal": "gold",
+        "grams": 30,
+        "volume": 30,
+        "dc": 10,
+        "quality": "ordinary",
+        "expected_gold": 4,
+        "source": "§6, с.7"
+      },
+      {
+        "kind": "base_value",
+        "metal": "gold",
+        "grams": 30,
+        "volume": 30,
+        "dc": 10,
+        "quality": "good",
+        "expected_gold": 4.5,
+        "source": "§6, с.7"
+      },
+      {
+        "kind": "base_value",
+        "metal": "gold",
+        "grams": 30,
+        "volume": 30,
+        "dc": 10,
+        "quality": "excellent",
+        "expected_gold": 5.5,
+        "source": "§6, с.7"
+      },
+      {
+        "kind": "inlay_value",
+        "base_gold": 4,
+        "insert_gold": 20,
+        "volume": 15,
+        "dc": 10,
+        "quality": "ordinary",
+        "expected_gold": 24.5,
+        "source": "§8, с.8"
+      },
+      {
+        "kind": "inlay_value",
+        "base_gold": 4,
+        "insert_gold": 20,
+        "volume": 15,
+        "dc": 10,
+        "quality": "good",
+        "expected_gold": 24.75,
+        "source": "§8, с.8"
+      },
+      {
+        "kind": "cutting_value",
+        "stone": "sapphire",
+        "carats": 1,
+        "quality": "raw",
+        "expected_gold": 15,
+        "extra_labor_gold": 0
+      },
+      {
+        "kind": "cutting_value",
+        "stone": "sapphire",
+        "carats": 1,
+        "quality": "ordinary",
+        "expected_gold": 20,
+        "extra_labor_gold": 0
+      },
+      {
+        "kind": "cutting_value",
+        "stone": "sapphire",
+        "carats": 1,
+        "quality": "good",
+        "expected_gold": 25,
+        "extra_labor_gold": 0
+      },
+      {
+        "kind": "cutting_value",
+        "stone": "sapphire",
+        "carats": 1,
+        "quality": "excellent_max",
+        "expected_gold": 30,
+        "extra_labor_gold": 0
+      },
+      {
+        "kind": "faenon_bonus",
+        "ability": "str",
+        "expected_by_place": [
+          9,
+          10,
+          12,
+          14
+        ],
+        "condition": "Пояс настроен; ветвь, набор и место доступны."
+      },
+      {
+        "kind": "faenon_bonus",
+        "ability": "dex",
+        "expected_by_place": [
+          7,
+          8,
+          10,
+          12
+        ],
+        "condition": "Пояс настроен; ветвь, набор и место доступны."
+      },
+      {
+        "kind": "faenon_bonus",
+        "ability": "int",
+        "expected_by_place": [
+          6,
+          7,
+          9,
+          11
+        ],
+        "condition": "Пояс настроен; ветвь, набор и место доступны."
+      },
+      {
+        "kind": "faenon_bonus",
+        "ability": "wis",
+        "expected_by_place": [
+          5,
+          6,
+          8,
+          10
+        ],
+        "condition": "Пояс настроен; ветвь, набор и место доступны."
+      },
+      {
+        "kind": "casting",
+        "count": 5,
+        "base_volume_each": 30,
+        "expected_blank_volume_approx": 75,
+        "metal_g_each": 10,
+        "expected_metal_g": 50,
+        "individual_finishing_checks": 5,
+        "note": "Объём и время доводки неизвестны."
+      },
+      {
+        "kind": "slot_limit",
+        "quality": "excellent",
+        "slots": 3,
+        "occupied": 3,
+        "allow_fourth": false,
+        "composition_extra_slots": 0
+      },
+      {
+        "kind": "remelt",
+        "metal": "gold",
+        "grams": 30,
+        "expected_metal_value_return_approx_gold": 1.5
+      },
+      {
+        "kind": "natural_1",
+        "progress_before": 8,
+        "secondary_d20": 13,
+        "expected_progress": 0,
+        "expected_defects": 1
+      },
+      {
+        "kind": "delays",
+        "prior": 2,
+        "new": 1,
+        "expected_defects_added": 1,
+        "expected_delays_remaining": 0
+      },
+      {
+        "kind": "finish_modifier",
+        "marks": 9,
+        "defects": 1,
+        "expected": 5
+      }
+    ]
+  }
+}

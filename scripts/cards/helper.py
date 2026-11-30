@@ -79,6 +79,15 @@ def validate_seed(sheet, seed):
         raise ValueError('Сборка помощника остановлена: проверь названия и количества в исходниках')
 
 
+def browser_domain(path):
+    """Встроить расчёты без экспорта фабрики для тестов Node.js."""
+    source = path.read_text(encoding="utf-8")
+    lines = source.splitlines(keepends=True)
+    if lines[-1].startswith("if(typeof module!=='undefined'&&module.exports)"):
+        lines.pop()
+    return "".join(lines)
+
+
 def build():
     import hashlib, json, pathlib
     HERE = pathlib.Path(__file__).resolve().parent
@@ -89,7 +98,7 @@ def build():
     data = []
     for c in ordered_cards(prepare_cards()):
         b5, b20 = quality(c)
-        data.append(dict(n=c["name"], l=c["lvl"], k=c["cls"], f=c["fam"] or "", e=c["ess"], t=c["tox"], d=c["dur"],
+        data.append(dict(id=c["id"], n=c["name"], l=c["lvl"], k=c["cls"], f=c["fam"] or "", e=c["ess"], t=c["tox"], d=c["dur"],
                          p=c["price"], b=c["base"], a=c["stacks_8_9"], s=saves(c), ar=area(c) or "", tk=c["tasks"],
                          cc=c["concentration"], up=UPCAST.get(c["name"], "none"), b5=b5, b20=b20, eff=c["eff"]))
 
@@ -134,20 +143,28 @@ def build():
     js = compressed_json(pack_records(data))
     html = (HERE / "helper_tpl.html").read_text(encoding="utf-8")
     html = html.replace("__HTML_PAYLOAD_READER__", payload_reader())
-    from rules_data import NEED, helper_values
+    from rules_data import NEED, RULES, helper_values
+    brew_tables = {k: v for k, v in RULES['tables'].items()
+                   if k in ('P_SL', 'WORK_VOLUME') or k.startswith(('ELIXIR_BATCH_', 'POTION_BATCH_'))}
+    html = html.replace("__EFFECT_DOMAIN__", browser_domain(HERE / "effect_domain.js"))
+    html = html.replace("__MATERIAL_DOMAIN__", browser_domain(HERE / "material_domain.js"))
+    html = html.replace("__BREW_DOMAIN__", browser_domain(HERE / "brew_domain.js"))
+    html = html.replace("__BREW_TABLES__", json.dumps(brew_tables, separators=(",", ":")))
     for marker, name in [('STORAGE', 'table_storage.js'), ('COMBAT', 'table_combat.js'), ('MATERIALS', 'table_materials.js')]:
-        html = html.replace("__TABLE_" + marker + "__\n", (HERE / name).read_text(encoding="utf-8"))
+        prefix = browser_domain(HERE / "combat_domain.js") + "\n" if marker == "COMBAT" else ""
+        html = html.replace("__TABLE_" + marker + "__\n", prefix + (HERE / name).read_text(encoding="utf-8"))
     html = html.replace("__MASTERY_GROWTH__", json.dumps(NEED, separators=(",", ":")))
     html = html.replace("__TABLE_COMBINATIONS__", (HERE / "table_combinations.js").read_text(encoding="utf-8"))
     html = html.replace("__SNAPSHOT_CONTRACT__", (HERE / "snapshot_contract.js").read_text(encoding="utf-8"))
-    html = html.replace("__TABLE_TOOLS__", (HERE / "table_tools.js").read_text(encoding="utf-8")).replace("__CRAFTS__", CRAFTS)
+    recipe_domain = browser_domain(HERE / "recipe_domain.js")
+    html = html.replace("__TABLE_TOOLS__", recipe_domain + "\n" + (HERE / "table_tools.js").read_text(encoding="utf-8")).replace("__CRAFTS__", CRAFTS)
     for marker, value in helper_values().items():
         html = html.replace(marker, value)
     html = html.replace("__COMBAT_LIMITS__", json.dumps(limits, ensure_ascii=False))
     html = html.replace("__DATA__", js).replace("__CLS__", json.dumps(CLS, ensure_ascii=False)).replace("__N__", str(len(data)))
     html = html.replace("__SEED__", json.dumps(dict(id=seed_id, items=seed, mat=MAT, mid=hashlib.sha1(json.dumps(MAT, ensure_ascii=False).encode()).hexdigest()[:10]), ensure_ascii=False).replace("</", "<\\/"))
     out = pathlib.Path(ROOT) / "Помощник варки.html"
-    html = generated_html(html, "scripts/cards/helper.py", "scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js", version=True)
+    html = generated_html(html, "scripts/cards/helper.py", "scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js", version=True)
     out.write_text(html, encoding="utf-8")
     print(out, len(data), len(html), seed_id)
 

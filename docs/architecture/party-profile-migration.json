@@ -1,0 +1,489 @@
+{
+  "schema_version": 1,
+  "status": "migration_candidate",
+  "campaign": "talis",
+  "source_revision": "9e927c3eb8fa4d6e6cd9dbd65b95f326179eff3a",
+  "as_of": {
+    "session": 19,
+    "date": "2026-11-29"
+  },
+  "sources": {
+    "sheet": "Талис — лист персонажа.md",
+    "snapshot_pointer": "Источники/Сохранения/current.json",
+    "snapshot": "Источники/Сохранения/alcemy-save-2026-11-29-session19-material-history.json",
+    "rules": "Алхимия Талиса — полные правила v0.3.md",
+    "rule_tables": "scripts/rules.json",
+    "spell_slots": "scripts/cards/talis_resources.json",
+    "smith_modifiers": "scripts/cards/crafts/faenon.json",
+    "smith_view": "scripts/cards/crafts/smith.html",
+    "scroll_view": "scripts/cards/crafts/scroll.html",
+    "jewelry": "Источники/Ювелирное дело v0.2 (текст).txt",
+    "decisions": "Журнал решений.md"
+  },
+  "characters": {
+    "p1": {
+      "name": "Талис",
+      "level": 5,
+      "class_id": "sorcerer",
+      "subclass": "Наследие драконьей крови: серебряный дракон",
+      "proficiency_bonus": 3,
+      "abilities": {
+        "scores": {
+          "str": 8,
+          "dex": 14,
+          "con": 16,
+          "int": 10,
+          "wis": 12,
+          "cha": 18
+        },
+        "modifiers": {
+          "str": -1,
+          "dex": 2,
+          "con": 3,
+          "int": 0,
+          "wis": 1,
+          "cha": 4
+        }
+      },
+      "saving_throw_proficiencies": [
+        "con",
+        "cha"
+      ],
+      "skill_proficiencies": [
+        "perception",
+        "insight",
+        "arcana",
+        "intimidation",
+        "persuasion"
+      ],
+      "limits": {
+        "hp": 52,
+        "hit_dice": {
+          "count": 5,
+          "sides": 6
+        },
+        "slots": {
+          "1": 4,
+          "2": 3,
+          "3": 2
+        },
+        "sorcery_points": {
+          "class": 5,
+          "feat": 2
+        },
+        "toxicity": 8
+      },
+      "defense": {
+        "ac": 15,
+        "initiative": 2,
+        "passive_perception": 14
+      },
+      "spellcasting": {
+        "ability": "cha",
+        "save_dc": 15,
+        "attack_bonus": 7
+      },
+      "tools": {
+        "alchemist": {
+          "proficient": true,
+          "bonus": 3
+        }
+      },
+      "mastery": {
+        "alchemy": 2
+      },
+      "feats": {
+        "tough": true,
+        "war_caster": false,
+        "metamagic_adept": true,
+        "alternative_adept": true
+      },
+      "features": {
+        "magical_guidance": {
+          "cost": 1,
+          "applies_to": "failed_ability_check",
+          "allows_saving_throw": false,
+          "allows_attack_roll": false,
+          "reroll_must_be_used": true
+        },
+        "sorcery_pool": {
+          "feat_points_usable_for_all_costs": true,
+          "decision": "Ж-145"
+        },
+        "careful_spell_free_use": {
+          "maximum": 1,
+          "recovery": [
+            "short_rest",
+            "long_rest"
+          ]
+        },
+        "silver_scale": {
+          "maximum_charges": 1,
+          "recovery": "long_rest",
+          "requires_attunement": false,
+          "shared_charge": true,
+          "options": [
+            "fear_save_reroll",
+            "dex_con_wis_save_advantage",
+            "remain_at_1_hp",
+            "death_save_reroll"
+          ],
+          "source_section": "Серебряная чешуя Аэлитриакса"
+        }
+      }
+    },
+    "pF": {
+      "name": "Фаэнон Каослана",
+      "level": 5,
+      "class_id": "paladin",
+      "subclass": "Клятва милосердия",
+      "proficiency_bonus": 3,
+      "abilities": {
+        "scores": {
+          "str": 20,
+          "dex": null,
+          "con": null,
+          "int": null,
+          "wis": null,
+          "cha": null
+        },
+        "modifiers": {
+          "str": 5,
+          "dex": 3,
+          "con": 2,
+          "int": 2,
+          "wis": 1,
+          "cha": 3
+        }
+      },
+      "saving_throw_proficiencies": [
+        "str",
+        "wis",
+        "cha"
+      ],
+      "limits": {
+        "hp": 53,
+        "hit_dice": {
+          "count": 5,
+          "sides": 10
+        },
+        "slots": {
+          "1": 4,
+          "2": 2
+        },
+        "lay_on_hands": 25,
+        "toxicity": 7
+      },
+      "defense": {
+        "ac": 16,
+        "initiative": 3,
+        "passive_perception": 11,
+        "speed_ft": 30
+      },
+      "spellcasting": {
+        "ability": "cha",
+        "save_dc": 14,
+        "attack_bonus": 6
+      },
+      "equipment_modifiers": [
+        {
+          "id": "strength_belt",
+          "ability": "str",
+          "score_bonus": 2,
+          "attuned": true,
+          "applied_in_current_scores": true,
+          "applied_in_current_modifiers": true,
+          "source_note": "Настройка после кузнечных подходов сессии 19; прежние подходы без пояса"
+        }
+      ],
+      "tools": {
+        "smith": {
+          "proficient": true,
+          "bonus": 3
+        },
+        "jeweler": {
+          "proficient": true,
+          "bonus": 3,
+          "kit_owned": null,
+          "branch_training_complete": null
+        }
+      },
+      "mastery": {
+        "hearth": 2
+      },
+      "feats": {
+        "tough": null
+      },
+      "features": {
+        "extra_attack": true,
+        "aura_of_protection": false
+      },
+      "confirmed_skill_bonuses": {
+        "athletics": 8,
+        "survival": 4,
+        "nature": 5,
+        "insight": 4,
+        "persuasion": 6
+      }
+    },
+    "pL": {
+      "name": "Лаэль Алари",
+      "level": 5,
+      "class_id": "wizard",
+      "subclass": "Песнь клинка",
+      "proficiency_bonus": 3,
+      "abilities": {
+        "scores": {
+          "str": null,
+          "dex": null,
+          "con": null,
+          "int": 20,
+          "wis": null,
+          "cha": null
+        },
+        "modifiers": {
+          "str": -1,
+          "dex": 3,
+          "con": 2,
+          "int": 5,
+          "wis": 0,
+          "cha": 0
+        }
+      },
+      "saving_throw_proficiencies": [
+        "int",
+        "wis"
+      ],
+      "limits": {
+        "hp": 33,
+        "hit_dice": {
+          "count": 5,
+          "sides": 6
+        },
+        "slots": {
+          "1": 4,
+          "2": 3,
+          "3": 2
+        },
+        "luck_points": 3,
+        "bladesong": 3,
+        "sorcery_points": {
+          "total": 2
+        },
+        "toxicity": 7
+      },
+      "defense": {
+        "ac": 13,
+        "ac_mage_armor": 16,
+        "initiative": 3,
+        "passive_perception": 13,
+        "speed_ft": 30
+      },
+      "spellcasting": {
+        "ability": "int",
+        "save_dc": null,
+        "attack_bonus": null
+      },
+      "equipment_modifiers": [
+        {
+          "id": "intellect_diadem",
+          "ability": "int",
+          "score_bonus": 2,
+          "applied_in_current_scores": true,
+          "applied_in_current_modifiers": true,
+          "source_note": "Диадема +2; итоговый Интеллект 20 прямо указан в исходнике шпаргалки свитков"
+        }
+      ],
+      "tools": {
+        "alchemist": {
+          "proficient": true
+        },
+        "herbalism": {
+          "proficient": true
+        },
+        "calligrapher": {
+          "proficient": true,
+          "inscription_additional_bonus": 1
+        }
+      },
+      "mastery": {
+        "alchemy": null
+      },
+      "feats": {
+        "war_caster": true,
+        "lucky_2014": true
+      },
+      "features": {
+        "luck_recovery": "long_rest"
+      },
+      "confirmed_skill_bonuses": {
+        "investigation": 8,
+        "arcana": 8,
+        "perception": 3,
+        "performance": 3
+      }
+    }
+  },
+  "work_contexts": {
+    "alchemy": {
+      "character_id": "p1",
+      "ability": "int",
+      "tool": "alchemist",
+      "mastery": "alchemy",
+      "places": {
+        "tools_only": 0,
+        "ordinary": 1,
+        "restored_lab": 3
+      },
+      "default_extra_bonus": 0,
+      "scope_note": "Параметры стандартной варки; не подставлять автоматически в переработку или специальный проект."
+    },
+    "smith": {
+      "character_id": "pF",
+      "abilities": [
+        "str",
+        "dex",
+        "int",
+        "wis"
+      ],
+      "tool": "smith",
+      "mastery": "hearth",
+      "places": {
+        "tools_only": 0,
+        "ordinary_forge": 1,
+        "good_forge": 3,
+        "master_forge": 5
+      }
+    },
+    "jewelry": {
+      "character_id": "pF",
+      "abilities": [
+        "str",
+        "dex",
+        "int",
+        "wis"
+      ],
+      "tool": "jeweler",
+      "mastery": "hearth",
+      "places": {
+        "tools_only": 0,
+        "jeweler_table": 1,
+        "good_jeweler_workshop": 3,
+        "precision_workshop": 5
+      },
+      "scope_note": "Бонусы условны при доступе к инструментам, месту и известной технологии; не начислять обучение или покупку."
+    },
+    "inscription": {
+      "character_id": "pL",
+      "ability": "int",
+      "skill": "arcana",
+      "home": {
+        "desk": 1,
+        "book_or_formula": 1,
+        "calligraphy": 1
+      },
+      "ink_quality_bonus": {
+        "ordinary": 0,
+        "good": 2,
+        "excellent": 4,
+        "cheap_or_improvised": -2
+      },
+      "fatigue_per_previous_fast_scroll": 2,
+      "scope_note": "Обычный домашний контекст с книгой и каллиграфией; качество и ситуативные поправки применяются отдельно."
+    }
+  },
+  "unresolved": [
+    {
+      "id": "lael_spellcasting_dc",
+      "detail": "В текущем разделе союзников явно приведён Интеллект +5, но СЛ/атака Лаэля не указаны. В конце scroll.html остались СЛ 15 и атака +7; по обычной формуле при Инт +5 и владении +3 были бы 16/+8. Не заменять автоматически, сверить актуальный лист Vortex и правило СЛ свитка."
+    },
+    {
+      "id": "ally_scores",
+      "detail": "У Фаэнона и Лаэля большинство полных значений характеристик не приведены в актуальном разделе листа, только модификаторы. Не восстанавливать баллы из модификатора."
+    },
+    {
+      "id": "jewelry_access",
+      "detail": "Владение ювелирными инструментами подтверждено, покупка набора и завершение ветви обучения — нет."
+    },
+    {
+      "id": "talis_refining_bonus",
+      "detail": "Не считать бонус варки универсальным бонусом переработки. В сессии 19 фактически применялся +5. Сверить §9.3 и условия следующей проверки."
+    },
+    {
+      "id": "activation_state",
+      "detail": "Не переносить остаток чешуйки, бесплатного Осторожного, удачи и иных расходуемых способностей из профиля в актуальный снимок автоматически."
+    },
+    {
+      "id": "cheap_vs_unstable_ink",
+      "detail": "Калькулятор явно даёт −2 дешёвым и импровизированным чернилам. Отдельное соответствие нестабильных алхимических чернил этому варианту проверить в правилах качества; не считать два названия взаимозаменяемыми без сверки."
+    },
+    {
+      "id": "faenon_tough",
+      "detail": "43/50 в листе, завершение не подтверждено. Текущий максимум 53; статус не считать окончательно установленным."
+    }
+  ],
+  "acceptance_examples": {
+    "kind": "fixed_historical_expectations_not_live_defaults",
+    "array_place_order": {
+      "smith": ["tools_only", "good_forge"],
+      "jewelry": ["tools_only", "jeweler_table", "good_jeweler_workshop"]
+    },
+    "expected": {
+      "alchemy": {
+        "ordinary": 5,
+        "restored_lab": 7
+      },
+      "smith": {
+        "str": [
+          9,
+          12
+        ],
+        "dex": [
+          7,
+          10
+        ],
+        "int": [
+          6,
+          9
+        ],
+        "wis": [
+          5,
+          8
+        ]
+      },
+      "jewelry": {
+        "str": [
+          9,
+          10,
+          12
+        ],
+        "dex": [
+          7,
+          8,
+          10
+        ],
+        "int": [
+          6,
+          7,
+          9
+        ],
+        "wis": [
+          5,
+          6,
+          8
+        ]
+      },
+      "inscription": {
+        "ordinary": 11,
+        "good": 13,
+        "excellent": 15,
+        "cheap_or_improvised": 9
+      },
+      "constitution_saves": {
+        "p1": 6,
+        "pF": 2,
+        "pL": 2
+      }
+    }
+  }
+}

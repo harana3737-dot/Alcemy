@@ -426,6 +426,8 @@ const cardData=readCompressedJson('data');
 const D=cardData.rows.map(row=>Object.fromEntries(row.map((value,index)=>[cardData.fields[index],value]))), CLS=__CLS__;
 const ORDER=["eff","chg","psn","rea","fl","oilw","oils","salve"];
 const ROM=__RULE_ROM__;
+__MATERIAL_DOMAIN__
+const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse,planProbeUse,inkMaterialPlan,antidoteMaterialPlan,reviewSpecialMaterialUse,catalystOutcome,reviewRefinement,refinementOutcome,sameRefinedStock}=createMaterialDomain(ROM);
 const DC=__RULE_DC__;
 const MB=__RULE_MB__;
 const $=id=>document.getElementById(id);
@@ -524,28 +526,8 @@ function sitList(c){
     const i=l.querySelector('input');i.checked=!!S.t[k];i.onchange=()=>{S.t[k]=i.checked;render(true)};g.appendChild(l)});
 }
 
-const batchable=c=>['eff','oilw','salve'].includes(c.k)&&c.l<=5;
-function brew(c,M,B,t){
-  let dc=DC[c.l-1], add=[];
-  if(c.l>M){dc+=5+(c.l-M);add.push(`выше мастерства: +5 + ${c.l-M}`)}
-  if(t.first){dc+=2;add.push('не освоен +2')}
-  if(t.metamagic&&!['basic','psn'].includes(c.k)){dc+=2;add.push('метамагия при варке +2')}
-  if(t.ess){dc+=2;add.push('эссенция +2')}
-  const bonus=B+(t.help?2:0);
-  let n=1, nwhy='';
-  if(!batchable(c))nwhy=c.l>=6?'VI+ — одной дозой':'заряды, склянки и масла кары партиями не варятся';
-  else if(c.l>M)nwhy='выше мастерства — одной дозой';
-  else if(t.first)nwhy='рецепт ещё не освоен';
-  else{n=Math.min(__RULE_ELIXIR_T__);nwhy='(мастерство − уровень) + 2'}
-  const time=__RULE_TIME__;
-  const tnote=c.l<=5?'':c.l<=7?'≈5 подходов по 2 часа':c.l<=9?'≈12 подходов по 2 часа':'≈24 подхода, сюжетные условия';
-  const cat=c.l<=2?'не нужен':c.l<=5?'I порядка':c.l<=7?'II порядка':c.l<=9?'III порядка':'IV порядка';
-  // шансы одной проверки
-  const p={n20:.05,hi:0,ok:0,un:0,fail:.05};
-  for(let r=2;r<=19;r++){const x=r+bonus;
-    if(x>=dc+5)p.hi+=.05;else if(x>=dc)p.ok+=.05;else if(x>=dc-4)p.un+=.05;else p.fail+=.05}
-  return {dc,add,bonus,n,nwhy,time,tnote,cat,p};
-}
+__BREW_DOMAIN__
+const {batchable,brew,batchInfo,d20ok,volumeIdle,volumeModifier,volumeApproach,volumeActionBlock}=createBrewDomain(__BREW_TABLES__);
 
 function pickBonuses(c,t){
   const r={b5:null,w5:'',b20:null,w20:'',alt5:[],alt20:[]};
@@ -606,7 +588,15 @@ function render(keepSit){
   if(c.l>=6){const cb=$('crec');cb.innerHTML=`<div class="sect">Долгая варка — объём ${VOLUME(c.l)} (6.3)</div><div class="rres"></div><button type="button" class="btn soft vstart">Начать долгую варку</button> <span class="note vsm"></span>`;
     resArea(cb,c.n,c.l,c,{n20:0,hi:0,ok:1,un:0,fl:0});
     if(vols().some(v=>v.n===c.n)){const vb=cb.querySelector('.vstart');vb.disabled=true;vb.textContent='Уже начата — подходы на вкладке «Журнал»'}
-    cb.querySelector('.vstart').onclick=()=>{const sp=volStart(cb,c,null);cb.querySelector('.vsm').textContent=`Начата: подходы — на вкладке «Журнал». Расход: ${sp||'—'}.`;cb.querySelector('.vstart').disabled=true}}
+    cb.querySelector('.vstart').onclick=()=>{
+      if((ST.vol||[]).some(v=>v.n===c.n))return;
+      cb._plan=planUse(c.n,c.l,c,{n20:0,hi:0,ok:1,un:0,fl:0},cb);
+      const review=reviewSelectedUse(cb);
+      if(!confirmSpecialExpense(cb,review,{kind:'elixir-long',n:c.n,plan:cb._plan},'.vsm'))return;
+      const result=volStart(cb,c,null,review);
+      cb.querySelector('.vsm').textContent=(result.started?'Начата: подходы — на вкладке «Журнал».':'Начало не удалось: катализатор треснул.')+` Расход: ${result.spent||'—'}.`;
+      cb.querySelector('.vstart').disabled=result.started;
+    }}
   else recForm($('crec'),{name:c.n,lvl:c.l,card:c});
   $('toBag').onclick=()=>{addBag(c.n,r.n);$('toBag').textContent='Добавлено ✓'};
   if($('toDrink'))$('toDrink').onclick=()=>{tab('belt');$('dq').value=c.n;DM={};BAGPICK=null;fillDrink();$('dq').scrollIntoView({block:'center'})};
@@ -619,18 +609,9 @@ function render(keepSit){
 function bar(t,x,col){return `<div class="bar"><span>${t}</span><span class="track"><span class="fill" style="display:block;width:${x*100}%;background:${col}"></span></span><span class="pct">${pct(x)}</span></div>`}
 
 // ===== Пояс: сумка, выпитое, токсичность (8.7), алхимическая концентрация (8.9), отдых =====
-const DRINK=c=>['eff','chg','rea'].includes(c.k);
-const isChg=c=>c.k==='chg'||c.k==='rea';
-const toxVars=c=>{const s=String(c.t),r=[{v:'основной',t:+((s.match(/^(\d+)/)||[0,0])[1])}];for(const m of s.matchAll(/вариант «([^»]+)» — (\d+)/g))r.push({v:m[1],t:+m[2]});return r};
+__EFFECT_DOMAIN__
+const {DRINK,isChg,toxVars,durMin,flaskProfile,flaskNote,checkCombo:checkEffectCombo,endOf,isActive:effectActive,toxLive:effectToxicity}=createEffectDomain();
 const toxOf=c=>{const V=toxVars(c);return (V[DM.tv||0]||V[0]).t};
-function durMin(d){
-  if(/^мгновенно/.test(d))return 0;
-  if(/^до (конца|начала)/.test(d))return 1;
-  if(/^сутки/.test(d))return 1440;
-  const m=d.match(/(\d+)(?:к(\d+))?\s*(минут|час|сут|дн|ден)/);
-  if(m){const v=+m[1]*(+m[2]||1);return m[3]==='минут'?v:m[3]==='час'?v*60:v*1440}
-  return 60;
-}
 const byName=n=>D.find(c=>c.n===n);
 const CAT_DC=__RULE_CAT_DC__;
 const CAT_PRICES=__RULE_CAT_PRICES__,PLACE_LIMIT=__RULE_PLACE_LIMIT__;
@@ -652,17 +633,8 @@ const dayOf=T=>Math.floor(T/1440)+1+(ST.dayOff||0);
 const fmtT=T=>`День ${dayOf(T)} · ${pad(Math.floor(T%1440/60))}:${pad(T%60)}`;
 const fmtD=m=>m>=1440?(Math.round(m/144)/10+' сут'):m>=60?(Math.floor(m/60)+' ч'+(m%60?' '+m%60+' мин':'')):m+' мин';
 const lastLR=()=>ST.lrs.length?ST.lrs[ST.lrs.length-1]:-1;
-const endOf=e=>Math.min(e.stopped??Infinity,e.t0+(e.k==='chg'?e.win:e.dur));
-const isActive=e=>ST.T<endOf(e);
-function toxLive(e){
-  if(lastLR()>e.t0&&endOf(e)<=lastLR())return 0; // долгий отдых снимает только закончившиеся (Ж-98)
-  if(isActive(e))return e.tox;
-  const end=endOf(e), ref=e.k==='chg'?end:e.t0;
-  // эффект: пока действует или до короткого отдыха — что дольше; заряд: после применения или окна — до короткого отдыха
-  if(ST.rests.some(r=>r>=ref&&r>e.t0))return 0;
-  if(e.clean&&ST.r10.concat(ST.rests).some(r=>r>=end&&r>e.t0))return 0;
-  return e.tox;
-}
+const isActive=e=>effectActive(e,ST.T);
+function toxLive(e){return effectToxicity(e,{now:ST.T,lastLongRest:lastLR(),rests:ST.rests,shortBreaks:ST.r10})}
 // триггер после последнего долгого отдыха: по номеру события (в одну минуту), у старых записей — по времени
 const afterLR=t=>t.n!=null?(ST.lrN==null||t.n>ST.lrN):t.T>lastLR();
 function trigCount(pid){return ST.trig.filter(t=>t.who===pid&&afterLR(t)&&!ST.rests.some(r=>r>t.T)).length}
@@ -1178,20 +1150,21 @@ function jExpect(t){
   return ''}
 function jCard(t){
   const c=document.createElement('div');c.className='card jc'+(t.done?' done':'');c.dataset.id=t.id;
-  const cur=+t.current||0, tgt=Math.max(1,+t.target||1), dis=trackBusy(t.id);
+  const cur=+t.current||0, tgt=Math.max(1,+t.target||1), dis=trackBusy(t.id), blocked=!t.done&&researchBlock(t);
   c.innerHTML=`<div class="phead"><b class="jn"></b><span class="tox">${t.done?'готово':fmtZ(cur)+' / '+tgt}</span></div>
    <div class="track" style="margin:8px 0"><span class="fill" style="display:block;width:${Math.min(100,cur/tgt*100)}%;background:${t.done?'var(--gold)':'var(--acc)'}"></span></div>
    <p class="note jr" style="margin:0 0 6px"></p>`;
   c.querySelector('.jn').textContent=t.name||'Без названия';c.querySelector('.jr').textContent=t.rule||'';
   if(!t.done){
     const row=document.createElement('div');row.className='btns';
+    if(blocked){const p=document.createElement('p');p.className='note';p.textContent=blocked;c.appendChild(p)}
     const quick=t.cost&&t.mode==='marks'?PROBE_OUT:(JQ[t.mode]||[]);
-    quick.forEach(([d,lab])=>{const b=document.createElement('button');b.type='button';b.className='btn sm'+(d?'':' ghost');b.textContent=lab;b.disabled=dis;
-      b.onclick=()=>{if(t.cost&&lab==='нат. 1')return n1Pick(c,t);t.cost?probe(t,d,lab):jAdd(t,d,'')};row.appendChild(b)});
+    quick.forEach(([d,lab])=>{const b=document.createElement('button');b.type='button';b.className='btn sm'+(d?'':' ghost');b.textContent=lab;b.disabled=dis||!!blocked;
+      b.onclick=()=>{if(!researchAllowed(t))return;if(t.cost&&lab==='нат. 1')return n1Pick(c,t);t.cost?probe(t,d,lab):jAdd(t,d,'')};row.appendChild(b)});
     const hv=t.cost&&t.cost.type==='herbval', stg=t.cost&&t.cost.type==='stage';
     row.insertAdjacentHTML('beforeend',`<input type="number" placeholder="${t.mode==='roll'?'бросок':'число'}" aria-label="Сколько добавить" style="width:84px;padding:4px 8px">${hv?'<select aria-label="Исход" style="width:auto;padding:4px 6px;font-size:13px"><option value="1">обычный</option><option value="0">нат. 20</option><option value="2">нат. 1</option></select>':''}${stg?'<select aria-label="Исход подхода" style="width:auto;padding:4px 6px;font-size:13px"><option value="ok">успех</option><option value="hi">успех 5+</option><option value="un">провал 1–4</option><option value="fl">провал 5+</option><option value="n20">нат. 20</option><option value="n1">нат. 1</option></select>':''}<input type="search" placeholder="заметка" aria-label="Заметка" style="flex:1;min-width:90px;width:auto;padding:4px 8px"><button type="button" class="btn sm soft">Добавить</button>`);
-    const ins=row.querySelectorAll('input'), n=ins[0], m=ins[ins.length-1], ms=row.querySelector('select'), go=row.lastElementChild;go.disabled=dis;
-    go.onclick=()=>{if(trackBusy(t.id))return;const v=+n.value;if(!n.value||!isFinite(v))return n.focus();
+    const ins=row.querySelectorAll('input'), n=ins[0], m=ins[ins.length-1], ms=row.querySelector('select'), go=row.lastElementChild;go.disabled=dis||!!blocked;
+    go.onclick=()=>{if(trackBusy(t.id)||!researchAllowed(t))return;const v=+n.value;if(!n.value||!isFinite(v))return n.focus();
       if(hv){const mult=+ms.value;let spent='';const action=mutate(()=>{spent=spendProbe(t,mult);addHours(2,`попытка «${t.name}»`);logx(`Попытка «${t.name}»: +${v}${spent?'. Расход: '+spent:''}`)});
         jAdd(t,v,[m.value.trim(),mult===0?'нат. 20, травы не тратились':'',spent].filter(Boolean).join(' · '),action)}
       else if(stg){const o=ms.value,L=t.cost.loss||[0,0,0];const add=o==='ok'?v:o==='hi'?v+5:o==='un'?v/2:o==='n20'?2*v:0;const loss=o==='un'?L[0]:o==='fl'?L[1]:o==='n1'?L[2]:0;
@@ -1264,7 +1237,6 @@ $('jfAdd').onclick=async()=>{
 // ===== Запись варки: сумка + журнал =====
 // ===== Бонусы 5+ и 20 при записи варки (7.7 зелья и яды, 8.12 эликсиры) =====
 const KEEP_OFF=new Set(['Экономия трав','Ещё одно','Ещё одна доза','Выше уровнем','Два бонуса']);
-function potKind(n){return /^Яд(\s|$)/.test(n)?'poison':/лечени/i.test(n)?'heal':'potion'}
 function bonusLists(n,lvl,c){
   if(c){ // эликсир по классу (8.12)
     const k=c.k, L5=['Экономия трав'], L20=['Ещё одна доза','Два бонуса'];
@@ -1345,12 +1317,32 @@ function recForm(box,opts){
   upd();
   box.querySelector('.rgo').onclick=async()=>{
     if(opts.guard){const g=opts.guard();if(g){box.querySelector('.rmsg').textContent=g;return}}
+    if(opts.single){
+      const counts=[...box.querySelectorAll('[data-k]')].map(i=>+i.value);
+      const failures=+box.querySelector('[data-k="fl"]').value,n1=+box.querySelector('.rn1').value;
+      if(counts.some(x=>!Number.isInteger(x)||x<0||x>1)||counts.reduce((a,b)=>a+b,0)!==1||
+        !Number.isInteger(n1)||n1<0||n1>failures){
+        box.querySelector('.rmsg').textContent='Завершающая проверка: отметь ровно один исход; нат. 1 только внутри провала.';return;
+      }
+    }
     const {n,c,lvl,k}=cur();if(!n)return rn.focus();
     const good=k.n20+k.hi+k.ok, M=Math.max(1,Math.min(10,+$('m').value||1));
     if(!good&&!k.un&&!k.fl)return;
-    const short=!opts.noUse&&box.querySelector('.rres .bad');
-    if(short&&box.dataset.armed!=='1'){box.dataset.armed='1';box.querySelector('.rmsg').textContent='Материалов не хватает (отмечено красным): недостающее не спишется. Нажми «Записать» ещё раз, если варка всё же была.';return}
-    box.dataset.armed='';
+    // Подтверждение относится к конкретным исходам, выборам и текущим остаткам.
+    // Перед записью повторно проверяем живой снимок, а не старые CSS-предупреждения.
+    let review=null;
+    if(!opts.noUse){
+      box._plan=planUse(n,lvl,c,k,box);
+      review=reviewSelectedUse(box);
+      const confirmation=JSON.stringify({n,lvl,k,sale,plan:box._plan,selection:resourceSelection(box),mat:ST.mat,T:ST.T,
+        details:[...box.querySelectorAll('select,input')].map(e=>[e.value,e.checked])});
+      if(!review.ready&&box._expenseConfirmation!==confirmation){
+        box._expenseConfirmation=confirmation;
+        box.querySelector('.rmsg').textContent=review.issues.map(x=>x.message).join('; ')+'. Нажми «Записать» ещё раз без изменений, только если варка действительно состоялась. Отклонения будут в журнале.';
+        return;
+      }
+    }
+    box._expenseConfirmation=null;
     const doses=[]; // [{name, note}]
     for(let i=0;i<k.ok;i++)doses.push({n,note:''});
     box.querySelectorAll('.b5s').forEach(s=>doses.push({n,note:KEEP_OFF.has(s.value)?'':s.value}));
@@ -1365,7 +1357,7 @@ function recForm(box,opts){
       const add=(nm,q,note,card)=>{if(!q)return;const b=ST.bag.find(b=>b.who==='p1'&&b.n===nm&&(b.note||'')===(note||''));if(b)b.q+=q;else ST.bag.push({n:nm,q,who:'p1',...(note?{note}:{}),...(card?{card}:{})})};
       doses.forEach(d=>add(d.n,1,d.note));
       const dfs=[...box.querySelectorAll('.dfs')].map(x=>x.value);for(let i=0;i<k.un;i++){const d=dfs[i];add(n+' (нестабильное)',1,d?'дефект: '+defShort(d):'дефект: ещё не назначен',c?c.n:null)}
-      spent=opts.noUse?'':applyUse(box);
+      spent=opts.noUse?'':applyUse(box,review);
       if(!opts.noUse)addHours(brewHours(n,lvl,c,k.n20+k.hi+k.ok+k.un+k.fl,M),`варка «${n}»`);
       box.querySelectorAll('.mis').forEach((s2,i)=>logx(`Осечка №${i+1} («${n}»): ${s2.value||'мастер ещё не назначил'}`));
       logx(`Сварено «${n}»: ${doses.length} годных${k.un?`, ${k.un} нестабильных`:''}${k.fl?`, провалов ${k.fl}`:''}${spent?'. Расход: '+spent:''}`);
@@ -1400,48 +1392,44 @@ function costText(t){
   [c.ess,c.ess2].filter(Boolean).forEach(E=>p.push(`эссенция ${E.type} ${ROM[E.l]}`));if(c.gold)p.push(`реактивы ${c.gold} зм`);
   return 'Проба: '+p.join(', ')+'.';
 }
-function costShort(t,mult=1){ // чего не хватает
-  const c=t.cost;if(!c||!ST.mat)return [];const w=[];if(c.type==='stage')return w;
-  if(c.type==='herbval'){if(herbValue(c.k,c.l||1)<c.value*mult)w.push(`трав на ${c.value*mult} зм нет (есть на ${fmtZ(herbValue(c.k,c.l||1))})`);return w}
-  if(c.herbs){const hv=herbCount(c.k,c.l);if(hv<c.herbs*mult)w.push(`трав ур. ${c.l} мало (есть ${fmtZ(hv)})`)}
-  if(c.hv&&herbValue(c.k,c.l)<c.hv*mult)w.push(`трав ур. ${c.l}+ на ${fmtZ(c.hv*mult)} зм нет (есть на ${fmtZ(herbValue(c.k,c.l))})`);
-  [c.ess,c.ess2].filter(Boolean).forEach(E=>{if(!ST.mat.ess.some(e=>e.q>0&&essMatch(e,E.type)&&e.l>=E.l))w.push(`нет эссенции ${E.type} ${ROM[E.l]}`)});
-  if(c.gold&&(ST.mat.gold+ (ST.mat.reagents||0))<c.gold*mult)w.push('не хватает запаса реактивов и монет');
-  return w;
+function researchExpense(t,mult=1){
+  if(!ST.mat)return {issues:[],herbDebits:[],essenceDebits:[],reagents:0,gold:0};
+  return planProbeUse(t.cost,ST.mat,mult,ST.T,HERB_P);
 }
-function spendProbe(t,mult){ // внутри mutate; возвращает текст расхода
-  const c=t.cost, out=[];if(!c||!mult)return '';
-  if(c.type==='herbval'&&herbValue(c.k,c.l||1)<c.value*mult-1e-9)out.push(`травы не списаны: нужно на ${c.value*mult} зм, было на ${fmtZ(herbValue(c.k,c.l||1))}`);
-  else if(c.type==='herbval'){out.push(`травы на ${c.value*mult} зм: ${takeValue(c.k,c.value*mult,c.l||1)}`)}
-  else{
-    if(c.herbs){const had=herbCount(c.k,c.l),need=c.herbs*mult;
-      if(had>=need-1e-9)out.push(`травы ${takeCount(c.k,need,c.l)}`);else out.push(`травы ур. ${c.l} не списаны: нужно ${fmtZ(need)}, было ${fmtZ(had)}`)}
-    if(c.hv){const need=c.hv*mult;if(herbValue(c.k,c.l)>=need-1e-9)out.push(`травы на ${fmtZ(need)} зм: ${takeValue(c.k,need,c.l)}`);else out.push(`травы ур. ${c.l}+ не списаны: нужно на ${fmtZ(need)} зм`)}
-    [c.ess,c.ess2].filter(Boolean).forEach(E=>{const e=ST.mat.ess.filter(e=>e.q>0&&essMatch(e,E.type)&&e.l>=E.l).sort((a,b)=>a.l-b.l)[0];
-      if(e&&e.q>=mult-1e-9){e.q-=mult;out.push(`эссенция «${e.n}» −${mult}`)}else out.push(`эссенция ${E.type} не списана: ${e?'мало':'нет'}`)});
-    if(c.gold){
-      const need=c.gold*mult, stock=Math.min(need,ST.mat.reagents||0), payment=+(need-stock).toFixed(2);
-      if(ST.mat.gold>=payment){
-        if(stock){ST.mat.reagents=+(ST.mat.reagents-stock).toFixed(2);out.push(`реактивы из запаса −${fmtZ(stock)} зм`)}
-        if(payment){spendGold(payment,'реактивы');out.push(`реактивы монетами −${fmtZ(payment)} зм`)}
-      }else out.push(`реактивы ${fmtZ(need)} зм не списаны: не хватает запаса и монет`);
-    }
+function costShort(t,mult=1){ // тот же расчёт, что и при записи
+  return researchExpense(t,mult).issues;
+}
+function spendProbe(t,mult){ // внутри mutate; расчёт на текущем снимке
+  const p=researchExpense(t,mult),out=[];
+  for(const h of p.herbDebits){
+    const used=h.mode==='value'?takeValue(h.kind,h.q,h.l):takeCount(h.kind,h.q,h.l);
+    out.push(h.mode==='value'?`травы на ${fmtZ(h.q)} зм: ${used}`:`травы ${used}`);
   }
-  ST.mat.herbs=ST.mat.herbs.filter(h=>h.q>1e-9);ST.mat.ess=ST.mat.ess.filter(e=>e.q>0);
+  // Сводим назначения по ID, чтобы округление не происходило на каждом ребре.
+  const totals=new Map();
+  for(const a of p.essenceDebits)totals.set(a.stock_id,(totals.get(a.stock_id)||0)+a.q);
+  for(const [id,q] of totals){
+    const e=ST.mat.ess.find(x=>x.id===id);
+    e.q=+(e.q-q).toFixed(2);out.push(`эссенция «${e.n}» −${fmtZ(q)}`);
+  }
+  if(p.reagents){ST.mat.reagents=+(ST.mat.reagents-p.reagents).toFixed(2);out.push(`реактивы из запаса −${fmtZ(p.reagents)} зм`)}
+  if(p.gold){spendGold(p.gold,'реактивы');out.push(`реактивы монетами −${fmtZ(p.gold)} зм`)}
+  if(p.issues.length)out.push('Отклонения учёта пробы: '+p.issues.join('; '));
+  if(t.cost&&mult){ST.mat.herbs=ST.mat.herbs.filter(h=>h.q>1e-9);ST.mat.ess=ST.mat.ess.filter(e=>e.q>0)}
   return out.join(', ');
 }
 const probeHours=t=>{const c=t.cost,l=c&&c.l||1;return c&&c.type==='probe'&&(c.ess||c.gold)?(l>=10?12:l>=8?6:2):2};
 function probe(t,d,label,mult=1){
-  if(trackBusy(t.id))return;
+  if(trackBusy(t.id)||!researchAllowed(t))return;
   let spent='',action;
   if(t.cost&&ST.mat)action=mutate(()=>{spent=spendProbe(t,mult);addHours(probeHours(t),`проба «${t.name}»`);logx(`Проба «${t.name}»: ${label}${spent?'. Расход: '+spent:''}`)});
   return jAdd(t,d,label+(spent?' · '+spent:''),action);
 }
 // натуральная 1 на пробе (8.4): проба потеряна, мастер выбирает одно из трёх
 function n1Pick(card,t){
-  if(card.querySelector('.n1p'))return;const d=document.createElement('div');d.className='btns n1p';d.style.marginTop='6px';
+  if(card.querySelector('.n1p')||!researchAllowed(t))return;const d=document.createElement('div');d.className='btns n1p';d.style.marginTop='6px';
   d.innerHTML='<span class="note" style="flex-basis:100%">Нат. 1: проба потеряна, мастер выбирает:</span><button type="button" class="btn sm" data-x="m">−1 отметка</button><button type="button" class="btn sm" data-x="o">осечка</button><button type="button" class="btn sm" data-x="d">двойная трата</button>';
-  d.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const x=b.dataset.x;d.remove();
+  d.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const x=b.dataset.x;d.remove();if(!researchAllowed(t))return;
     if(x==='m')await probe(t,(+t.current||0)>0?-1:0,'нат. 1: −1 отметка');
     else if(x==='d')await probe(t,0,'нат. 1: двойная трата материалов',2);
     else{await probe(t,0,'нат. 1: осечка');const host=document.querySelector(`#jgroups .jc[data-id="${t.id}"]`)||card;mishapPicker(host,`проба «${t.name}»`)}});
@@ -1451,9 +1439,9 @@ function sampleBtn(t){
   const s=t.cost&&t.cost.sample;if(!s||t.sampleUsed)return null;
   const b=ST.bag.find(x=>x.who==='p1'&&x.n===s&&x.q>0);
   const btn=document.createElement('button');btn.type='button';btn.className='btn sm soft';
-  btn.textContent=b?`Разобрать образец «${s}» (+1)`:`Образца «${s}» нет в сумке`;btn.disabled=!b||trackBusy(t.id);
+  btn.textContent=b?`Разобрать образец «${s}» (+1)`:`Образца «${s}» нет в сумке`;btn.disabled=!b||trackBusy(t.id)||!!researchBlock(t);
   btn.onclick=()=>{
-    if(!b||trackBusy(t.id))return;
+    if(!b||trackBusy(t.id)||!researchAllowed(t))return;
     const action=mutate(()=>{b.q--;logx(`Разобран образец «${s}» для «${t.name}»`)});
     return jAdd(t,1,`образец «${s}» разобран`,action,{fields:{sampleUsed:true}});
   };
@@ -1470,6 +1458,47 @@ const INKQ={n20:['отличные','+4'],hi:['качественные','+2'],o
 function wireCat(box,sel){const s=box.querySelector(sel);if(!s)return;const f=()=>{const w=box.querySelector('.cw');if(!w)return;const x=ST.mat.cat.find(y=>y.id===s.value);
   w.innerHTML=x&&x.used>=stab(x)?` <span class="wr">проверка нестабильности, СЛ ${instDC(x,x.used+1)} (5.2)</span><label class="tg" style="padding:4px 0 0"><input type="checkbox" class="cat-crack"><span>Проверка провалена — катализатор треснул (предмет испорчен: отметь провал; на нат. 1 — ещё и осечка)</span></label>`:''};s.onchange=f;f()}
 function crackCat(box,x,out){const cr=box.querySelector('.cat-crack');if(cr&&cr.checked){ST.mat.cat=ST.mat.cat.filter(y=>y!==x);out.push(`катализатор ${ROM[x.o]} треснул (5.2)`);return true}return false}
+// Общая проверка и расход специальных форм. Один план на текущем снимке.
+function specialExpense(plan,box,essSelector,catSelector){
+  const selection={essId:essSelector?box.querySelector(essSelector)?.value||'':'',
+    catId:catSelector?box.querySelector(catSelector)?.value||'':''};
+  return reviewSpecialMaterialUse(plan,ST.mat,selection,ST.T,
+    {herbPrices:HERB_P,catStable:CAT_STABLE,instabilityCount:INSTAB_DCS.length});
+}
+function applySpecialExpense(review,box){
+  const out=[];
+  for(const h of review.herbDebits)out.push(`${KIND[h.kind].toLowerCase()} ${takeValue(h.kind,h.q,h.l)}`);
+  for(const debit of review.essenceDebits){
+    const e=ST.mat.ess.find(x=>x.id===debit.stock_id);
+    e.q=+(e.q-debit.q).toFixed(2);out.push(`эссенция «${e.n}» −${fmtZ(debit.q)}`);
+  }
+  if(review.catDebit){
+    const x=ST.mat.cat.find(y=>y.id===review.catDebit.stock_id);
+    x.used+=review.catDebit.q;
+    if(!crackCat(box,x,out))out.push(`катализатор ${ROM[x.o]} — ${x.used}/${cmax(x)}`);
+  }
+  ST.mat.ess=ST.mat.ess.filter(e=>e.q>1e-9);
+  if(!review.ready)out.push('Отклонения учёта: '+review.issues.map(x=>x.message).join('; '));
+  return out.join(', ');
+}
+function confirmSpecialExpense(box,review,request,msgSelector){
+  const key=JSON.stringify({request,mat:ST.mat,T:ST.T,
+    fields:[...box.querySelectorAll('select,input')].map(e=>[e.value,e.checked])});
+  if(!review.ready&&box._specialConfirmation!==key){
+    box._specialConfirmation=key;
+    box.querySelector(msgSelector).textContent=review.issues.map(x=>x.message).join('; ')+
+      '. Если варка действительно состоялась, повтори действие без изменений: расход с отклонениями будет записан в журнал.';
+    return false;
+  }
+  box._specialConfirmation=null;return true;
+}
+function specialSummary(box,area,review){
+  const summary=box.querySelector(area+' .special-review')||document.createElement('p');
+  summary.className='note special-review'+(review.ready?'':' bad');
+  summary.textContent=review.ready?'Выбранные материалы подходят по текущему учёту.':
+    'Проверка выбранного расхода: '+review.issues.map(x=>x.message).join('; ');
+  if(!summary.parentNode)box.querySelector(area).appendChild(summary);
+}
 function inkForm(box){
   box.innerHTML=`<div class="row" style="flex-wrap:wrap">
      <div style="flex:0 0 120px"><label class="f">Уровень</label><select class="il">${INK.dc.map((_,l)=>`<option value="${l}">${l?ROM[l]:'заговор'}</option>`).join('')}</select></div>
@@ -1489,8 +1518,8 @@ function inkForm(box){
     const ord=ORD(Math.max(1,l));const ink=TR.find(t=>t.id==='research-ink');
     box.querySelector('.ifacts').innerHTML=`СЛ <b>${dc}</b>${over?` (выше мастерства: +5 + ${l-M})`:''} · бонус ${B>=0?'+':''}${B} · ${INK.time[l]} · катализатор ${ord?ROM[ord]+' порядка':'не нужен'} · место: ${INK.place[l]}.<br>Шансы: отличные ${pct(ch.n20)}, качественные ${pct(ch.hi)}, стандартные ${pct(ch.ok)}, нестабильные ${pct(ch.un)}, испорчены ${pct(ch.fl)}.${ink&&!ink.done?` <span style="color:var(--warn)">Рецепт чернил ещё не исследован (${ink.current}/${ink.target}).</span>`:''}`;
     if(!ST.mat){box.querySelector('.ires').innerHTML='';return}
-    const half=INK.price[l]/6, minL=Math.max(1,l), ess=ST.mat.ess.filter(e=>e.q>0&&!e.held).sort((a,b)=>a.l-b.l), need=l?1:0.5;
-    const fit=ess.filter(e=>e.l>=Math.max(1,l));
+    const plan=inkMaterialPlan(l,INK.price[l]),half=plan.value,minL=plan.lvl,ess=ST.mat.ess.filter(e=>e.q>0&&!e.held).sort((a,b)=>a.l-b.l),need=plan.ess.q;
+    const fit=ess.filter(e=>e.l>=minL&&e.q>=need-1e-9&&!(e.exp!=null&&ST.T>=e.exp));
     const keep=box.querySelector('.ie')?.value;
     const cat=ord?ST.mat.cat.filter(x=>x.o===ord&&x.used<cmax(x)):[];
     const rows=[['heal','Лечебные'],['poison','Ядовитые']].map(([k,t])=>{const have=herbValue(k,minL);return `${t} травы ур. ${minL}+ на <b>${fmtZ(half)} зм</b> из ${fmtZ(have)}${have<half-1e-9?' <span class="bad">не хватает</span>':''}`});
@@ -1500,27 +1529,29 @@ function inkForm(box){
     box.querySelector('.ires').innerHTML=`<div class="sect">Расход на набор</div><div class="resb">${rows.map(r=>`<div>${r}</div>`).join('')}</div>`;
     const ie=box.querySelector('.ie');if(keep!==undefined&&[...ie.options].some(o=>o.value===keep))ie.value=keep;
     const ic=box.querySelector('.ic');if(ic&&keepC!==undefined&&[...ic.options].some(o=>o.value===keepC))ic.value=keepC;wireCat(box,'.ic');
+    const refresh=()=>specialSummary(box,'.ires',specialExpense(plan,box,'.ie','.ic'));
+    box.querySelectorAll('.ires select').forEach(e=>e.addEventListener('change',refresh));refresh();
   };
   il.onchange=upd;lael.onchange=upd;box._upd=upd;upd();
   const vb=document.createElement('button');vb.type='button';vb.className='btn soft ivol';vb.textContent='Начать долгую варку';vb.hidden=true;box.querySelector('.iout').after(vb);
   const syncV=()=>{const big=+il.value>=6;box.querySelector('.iout').hidden=big;vb.hidden=!big};il.addEventListener('change',syncV);syncV();
-  vb.onclick=()=>{const l=+il.value,half=INK.price[l]/6,minL=Math.max(1,l),sp=box.querySelector('.isp').value.trim(),ieV=box.querySelector('.ie')?.value,icV=box.querySelector('.ic')?.value;let essT='';
-    const s2=volStart(null,null,{l,name:inkName(l),spell:sp,get essT(){return essT},spend:()=>{const out=[];
-      ['heal','poison'].forEach(k=>{if(herbValue(k,minL)>=half-1e-9)out.push(`${KIND[k].toLowerCase()} ${takeValue(k,half,minL)}`);else out.push(`${KIND[k].toLowerCase()} не списаны: нужно на ${fmtZ(half)} зм`)});
-      if(ieV){const e=ST.mat.ess.find(x=>x.id===ieV);if(e){e.q=+(e.q-1).toFixed(2);essT=e.types[0];out.push(`эссенция «${e.n}» −1`)}}
-      if(icV){const x=ST.mat.cat.find(y=>y.id===icV);if(x){x.used=Math.min(cmax(x),x.used+1);if(!crackCat(box,x,out))out.push(`катализатор ${ROM[x.o]} — ${x.used}/${cmax(x)}`)}}
-      ST.mat.ess=ST.mat.ess.filter(e=>e.q>1e-9);return out.join(', ')}});
-    const v=vols()[vols().length-1];if(v)v.ess=essT;box.querySelector('.imsg').textContent=`Начата долгая варка: подходы — ниже, в «Долгой варке». Расход: ${s2}.`;upd()};
+  vb.onclick=()=>{
+    const l=+il.value,sp=box.querySelector('.isp').value.trim(),plan=inkMaterialPlan(l,INK.price[l]);
+    if(l<6)return;
+    const review=specialExpense(plan,box,'.ie','.ic');
+    if(!confirmSpecialExpense(box,review,{kind:'ink-long',l,sp},'.imsg'))return;
+    const result=volStart(null,null,{l,name:inkName(l),spell:sp,essT:review.essType,spend:()=>applySpecialExpense(review,box),cracked:!!box.querySelector('.cat-crack')?.checked});
+    box.querySelector('.imsg').textContent=(result.started?'Начата долгая варка: подходы — ниже, в «Долгой варке».':'Начало не удалось: катализатор треснул.')+` Расход: ${result.spent||'—'}.`;upd()
+  };
   box.querySelectorAll('.iout .chip').forEach(b=>b.onclick=async()=>{
-    const o=b.dataset.o, l=+il.value, M=Math.max(1,Math.min(10,+$('m').value||1)), half=INK.price[l]/6, minL=Math.max(1,l);
-    const sp=box.querySelector('.isp').value.trim(), ieV=box.querySelector('.ie')?.value, icV=box.querySelector('.ic')?.value;
-    let spent='', res='';
-    const action=mutate(()=>{const out=[];
-      ['heal','poison'].forEach(k=>{if(herbValue(k,minL)>=half-1e-9)out.push(`${KIND[k].toLowerCase()} ${takeValue(k,half,minL)}`);else out.push(`${KIND[k].toLowerCase()} не списаны: нужно на ${fmtZ(half)} зм`)});
-      let essT='';if(ieV){const e=ST.mat.ess.find(x=>x.id===ieV);if(e){const t=Math.min(e.q,l?1:0.5);e.q=+(e.q-t).toFixed(2);essT=e.types[0];out.push(`эссенция «${e.n}» −${fmtZ(t)}`)}}
-      if(icV){const x=ST.mat.cat.find(y=>y.id===icV);if(x){x.used=Math.min(cmax(x),x.used+1);if(!crackCat(box,x,out))out.push(`катализатор ${ROM[x.o]} — ${x.used}/${cmax(x)}`)}}
-      ST.mat.ess=ST.mat.ess.filter(e=>e.q>1e-9);
-      spent=out.join(', ');
+    const o=b.dataset.o,l=+il.value,M=Math.max(1,Math.min(10,+$('m').value||1));
+    if(l>=6)return;
+    const sp=box.querySelector('.isp').value.trim(),plan=inkMaterialPlan(l,INK.price[l]),review=specialExpense(plan,box,'.ie','.ic');
+    if(!confirmSpecialExpense(box,review,{kind:'ink',l,o,sp},'.imsg'))return;
+    let spent='',res='';
+    const action=mutate(()=>{
+      const essT=review.essType;
+      spent=applySpecialExpense(review,box);
       if(INKQ[o]){const [q,mod]=INKQ[o];const nm=`${inkName(l)} — ${q} (${mod})`;const note=[essT?`эссенция: ${essT}`:'',sp?`для «${sp}»`:''].filter(Boolean).join(' · ');
         const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===note);if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})});res=`В сумку: «${nm}».`}
       else res=o==='n1'?'Осечка (таблица раздела 2), материалы испорчены.':'Набор не создан, материалы потеряны.';
@@ -1605,21 +1636,23 @@ function antiForm(box){
     const ch={n20:.05,hi:0,ok:0,un:0,fl:.05};for(let r=2;r<=19;r++){const x=r+B;if(x>=dc+5)ch.hi+=.05;else if(x>=dc)ch.ok+=.05;else if(x>=dc-4)ch.un+=.05;else ch.fl+=.05}
     box.querySelector('.afacts').innerHTML=`СЛ <b>${dc}</b>${over?` (с мастерства ${a.m}; выше мастерства: +5 + ${a.m-M})`:''} · бонус ${B>=0?'+':''}${B} · 2 часа · катализатор ${ROM[a.o]} порядка · эссенция не нужна · цена ${a.p} зм.<br>Шансы: успех ${pct(ch.n20+ch.hi+ch.ok)}, нестабильное ${pct(ch.un)}, провал ${pct(ch.fl)}. <span style="color:var(--warn)">Рецепт — отдельный на ступень (купить или восстановить по образцу).</span>`;
     if(!ST.mat){box.querySelector('.ares').innerHTML='';return}
-    const half=a.p/6, cat=ST.mat.cat.filter(x=>x.o===a.o&&x.used<cmax(x)), keep=box.querySelector('.ac')?.value;
+    const plan=antidoteMaterialPlan(a),half=plan.value,cat=ST.mat.cat.filter(x=>x.o===a.o&&x.used<cmax(x)),keep=box.querySelector('.ac')?.value;
     const rows=[['heal','Лечебные'],['poison','Ядовитые']].map(([k,t])=>{const h=herbValue(k,a.m);return `${t} травы ур. ${a.m}+ на <b>${fmtZ(half)} зм</b> из ${fmtZ(h)}${h<half-1e-9?' <span class="bad">не хватает</span>':''}`});
     rows.push(`Катализатор ${ROM[a.o]} порядка: <select class="ac" aria-label="Катализатор">${cat.map(x=>`<option value="${x.id}">${x.used}/${cmax(x)}</option>`).join('')}<option value="">не списывать</option></select>${cat.length?'<span class="cw"></span>':' <span class="bad">нет катализатора</span>'}`);
     box.querySelector('.ares').innerHTML=`<div class="sect">Расход</div><div class="resb">${rows.map(r=>`<div>${r}</div>`).join('')}</div>`;
     const ac=box.querySelector('.ac');if(keep!==undefined&&[...ac.options].some(o=>o.value===keep))ac.value=keep;wireCat(box,'.ac');
+    const refresh=()=>specialSummary(box,'.ares',specialExpense(plan,box,null,'.ac'));
+    ac.addEventListener('change',refresh);refresh();
   };
   al.onchange=upd;box._upd=upd;upd();
   box.querySelectorAll('.aout .chip').forEach(b=>b.onclick=async()=>{
-    const o=b.dataset.o, a=ANTI[+al.value], M=Math.max(1,Math.min(10,+$('m').value||1)), half=a.p/6, acV=box.querySelector('.ac')?.value;
+    const o=b.dataset.o,a=ANTI[+al.value],M=Math.max(1,Math.min(10,+$('m').value||1));
+    const B0=box.querySelector('.abon')?.value,save=(o==='hi'&&B0==='Экономия трав')||(o==='n20'&&(B0==='Экономия трав'||(B0==='Два бонуса'&&[box.querySelector('.abon2').value,box.querySelector('.abon3').value].includes('Экономия трав'))));
+    const plan=antidoteMaterialPlan(a,save),review=specialExpense(plan,box,null,'.ac');
+    if(!confirmSpecialExpense(box,review,{kind:'antidote',tier:+al.value,o,save},'.amsg'))return;
     let spent='',res='';
-    const action=mutate(()=>{const out=[];
-      const B0=box.querySelector('.abon')?.value, save=(o==='hi'&&B0==='Экономия трав')||(o==='n20'&&(B0==='Экономия трав'||(B0==='Два бонуса'&&[box.querySelector('.abon2').value,box.querySelector('.abon3').value].includes('Экономия трав'))));
-      ['heal','poison'].forEach(k=>{if(save){out.push(`${KIND[k].toLowerCase()}: экономия — тратится половина`)}if(herbValue(k,a.m)>=(save?half/2:half)-1e-9)out.push(`${KIND[k].toLowerCase()} ${takeValue(k,save?half/2:half,a.m)}`);else out.push(`${KIND[k].toLowerCase()} ур. ${a.m}+ не списаны: нужно на ${fmtZ(save?half/2:half)} зм`)});
-      if(acV){const x=ST.mat.cat.find(y=>y.id===acV);if(x){x.used=Math.min(cmax(x),x.used+1);if(!crackCat(box,x,out))out.push(`катализатор ${ROM[x.o]} — ${x.used}/${cmax(x)}`)}}
-      spent=out.join(', ');
+    const action=mutate(()=>{
+      spent=(save?'Экономия трав: половина матрицы. ':'')+applySpecialExpense(review,box);
       const put=(nm,note)=>{const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===(note||''));if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})})};
       const bon0=box.querySelector('.abon')?.value||'', bon=o==='hi'&&['Ещё одно','Два бонуса'].includes(bon0)?'':bon0, two=bon==='Два бонуса'?[box.querySelector('.abon2').value,box.querySelector('.abon3').value]:[bon], def=box.querySelector('.adef')?.value||'';
       if(o==='ok'){put(antiName(a),'');res=`В сумку: «${antiName(a)}».`}
@@ -1651,20 +1684,30 @@ function catForm(box){
    <div class="chips cout">${OUT6.map(([k,t])=>`<button type="button" class="chip" data-o="${k}">${t}</button>`).join('')}</div><span class="note cmsg"></span>`;
   const cr=box.querySelector('.cr'), co=box.querySelector('.co');
   const upd=()=>{
-    const keep=cr.value, items=ST.mat?ST.mat.other.filter(o=>o.q>0):[];
-    cr.innerHTML=items.map((o,i)=>`<option value="${i}">${esc(o.n)} (${o.q})</option>`).join('')||'<option value="">нет сырья</option>';
-    const auto=items.findIndex(o=>/катализ/i.test(o.n));if(keep!==''&&+keep<items.length)cr.value=keep;else if(auto>=0)cr.value=String(auto);
-    const it=items[+cr.value];if(it&&box._auto!==it.n){const m=it.n.match(/\b(IV|III|II|I) порядка/);if(m)co.value=String(ROM.indexOf(m[1]));box._auto=it.n}
+    const previous=box._rawItems, keep=cr.value!==''?previous?.[+cr.value]:null,
+      items=ST.mat?ST.mat.other.filter(o=>o.q>=1):[];
+    box._rawItems=items;
+    cr.innerHTML='<option value="">— выбрать сырьё</option>'+items.map((o,i)=>`<option value="${i}">${esc(o.n)} (${fmtZ(o.q)})</option>`).join('');
+    const matches=keep?items.map((o,i)=>({o,i})).filter(x=>x.o.n===keep.n&&(x.o.note||'')===(keep.note||'')):[];
+    const same=keep?items.indexOf(keep):-1;
+    const auto=items.findIndex(o=>/катализ/i.test(o.n));
+    if(same>=0)cr.value=String(same);
+    else if(matches.length===1)cr.value=String(matches[0].i);
+    else if(!previous&&auto>=0)cr.value=String(auto);
+    else cr.value='';
+    const it=cr.value!==''?items[+cr.value]:null;if(it&&box._auto!==it.n){const m=it.n.match(/\b(IV|III|II|I) порядка/);if(m)co.value=String(ROM.indexOf(m[1]));box._auto=it.n}
     const o=+co.value, B=+$('b').value||0, dc=CAT_DC[o], ch=chancesTxt(dc,B);
     box.querySelector('.cfacts').innerHTML=`СЛ <b>${dc}</b> (СЛ зелья младшего уровня, для которого он нужен) · бонус ${B>=0?'+':''}${B}. Шансы: готов ${pct(ch.n20+ch.hi+ch.ok)}, нестабильный ${pct(ch.un)}, сырьё потеряно ${pct(ch.fl)}.${o===4?' <span style="color:var(--warn)">IV — только из сюжетного сырья, только себе.</span>':''} Время — 2 часа (5.3). Успех на 5+ — 6 стабильных применений, натуральная 20 — 7 (предложение).`;
   };
   co.onchange=upd;cr.onchange=()=>{box._auto=null;upd()};box._upd=upd;upd();
   box.querySelectorAll('.cout .chip').forEach(b=>b.onclick=()=>{
-    const items=ST.mat.other.filter(o=>o.q>0), it=items[+cr.value];if(!it)return;const o=+co.value, r=b.dataset.o;let res='';
+    const it=cr.value!==''?box._rawItems?.[+cr.value]:null;
+    if(!it||!ST.mat?.other.includes(it)||it.q<1){box.querySelector('.cmsg').textContent='Выбранное сырьё отсутствует или остаток изменился. Выбери его заново.';upd();return}
+    const o=+co.value,r=b.dataset.o,result=catalystOutcome(o,r,CAT_STABLE,INSTAB_DCS.length);let res='';
     mutate(()=>{it.q--;
-      if(['n20','hi','ok'].includes(r)){const sb=CAT_STABLE+(r==='n20'?2:r==='hi'?1:0);ST.mat.cat.push({id:uid(),o,used:0,stable:sb,...(sb>5?{note:r==='n20'?'отличный (нат. 20)':'качественный (5+)'}:{})});res=`Готов катализатор ${ROM[o]} порядка: ${sb} стабильных применений, всего до ${sb+5}.`}
-      else if(r==='un'){ST.mat.cat.push({id:uid(),o,used:0,stable:CAT_STABLE-1,note:'нестабильный (5.3)'});res=`Нестабильный катализатор ${ROM[o]}: 4 стабильных применения, затем до 5 рискованных (СЛ 10–18), всего до 9.`}
-      else res=r==='n1'?'Сырьё потеряно и осечка (таблица раздела 2).':'Сырьё потеряно.';
+      if(result.item){ST.mat.cat.push({id:uid(),...result.item});
+        res=`${r==='un'?'Нестабильный':'Готов'} катализатор ${ROM[o]} порядка: ${result.item.stable} стабильных применений, всего до ${result.total}.`}
+      else res=result.mishap?'Сырьё потеряно и осечка (таблица раздела 2).':'Сырьё потеряно.';
       addHours(Math.max(0,+box.querySelector('.ch').value||0),`катализатор ${ROM[o]} из сырья`);
       logx(`Катализатор из «${it.n}»: ${b.textContent}. ${res}`)});
     if(r==='n1')setTimeout(()=>mishapPicker(box,'катализатор'),0);
@@ -1673,7 +1716,6 @@ function catForm(box){
 }
 const ESS_ST={fresh:'трофей, не переработан',stable:'',good:'отличная: +1 к проверке варки',bad:'нестабильная: +2 к СЛ варки, 24 часа'};
 // срок хранения (9.3, Ж-96): переработанная 30 дней, с нат. 20 — 60, нестабильная 24 часа; у старых записей срок не выдумывается
-const ESS_DAYS={n20:60,hi:30,ok:30,un:1};
 function essExp(e){if(e.exp==null)return e.st&&e.st!=='fresh'?'срок не указан':'';const left=e.exp-ST.T;
   return left<=0?'ПРОСРОЧЕНА — только с разрешения мастера':`годна до ${fmtT(e.exp)}`+(left<3*1440?` (осталось ${fmtD(left)})`:'')}
 const essExpired=e=>e.exp!=null&&ST.T>=e.exp;
@@ -1688,32 +1730,38 @@ function essForm(box){
   eb.placeholder=String(estB());eb.oninput=()=>upd();eb.onchange=()=>mutate(()=>{ST.essB=eb.value===''?null:(+eb.value||0)});
   const upd=()=>{
     if(document.activeElement!==eb)eb.value=ST.essB??'';eb.placeholder=String(estB());
-    const keep=er.value, items=ST.mat?ST.mat.ess.filter(e=>e.q>0&&!e.held&&(e.st==='fresh'||e.st==='bad')):[];
-    er.innerHTML=items.map(e=>`<option value="${e.id}">${esc(e.n)} — ${e.types.map(esc).join(' / ')} ${ROM[e.l]} (${fmtZ(e.q)})${e.st==='bad'?' · нестабильная':''}${essExpired(e)?' · ПРОСРОЧЕНА':''}</option>`).join('')||'<option value="">нечего перерабатывать</option>';
+    const keep=er.value, first=!box._refineRendered,items=ST.mat?ST.mat.ess.filter(e=>e.q>0&&!e.held&&(e.st==='fresh'||e.st==='bad')):[];
+    box._refineRendered=true;
+    er.innerHTML='<option value="">— выбрать трофей</option>'+items.map(e=>`<option value="${esc(e.id)}">${esc(e.n)} — ${e.types.map(esc).join(' / ')} ${ROM[e.l]} (${fmtZ(e.q)})${e.st==='bad'?' · нестабильная':''}${essExpired(e)?' · ПРОСРОЧЕНА':''}</option>`).join('');
     if(keep&&items.some(e=>e.id===keep))er.value=keep;
+    else if(first&&items.length)er.value=items[0].id;
+    else er.value='';
     const e=items.find(x=>x.id===er.value);
-    if(!e){box.querySelector('.efacts').textContent='Все эссенции стабильны. Новый трофей добавь в «Материалах» с отметкой «трофей».';return}
+    if(!e){box.querySelector('.efacts').textContent=items.length?'Выбери трофей или нестабильную эссенцию.':'Нет доступных трофеев для переработки. Новый трофей добавь в «Материалах» с отметкой «трофей».';return}
     const dc=10+e.l, ch=chancesTxt(dc,EB());
     // просроченное — только с отметкой «мастер разрешил»; дробный остаток даёт столько же эссенции
-    const ok=box.querySelector('.eok'),okv=ok&&ok.dataset.id===e.id&&ok.checked;
-    box.querySelector('.efacts').innerHTML=(essExpired(e)?`<label style="display:block;color:var(--bad);margin-bottom:4px"><input type="checkbox" class="eok" data-id="${e.id}"${okv?' checked':''}> Срок хранения вышел — мастер разрешил переработать</label>`:'')+(e.q<1?`<b>Остаток ${fmtZ(e.q)}</b> — получится ${fmtZ(e.q)} эссенции. `:'')+`1 час на одну единицу · СЛ <b>${dc}</b> (10 + уровень) · Интеллект + инструменты, без мастерства и места${eb.value===''?' (бонус — оценка: бонус варки без мастерства и места; с помощником введи Инт + инструменты вручную)':''}. Шансы: стабильная ${pct(ch.ok)}, отличная ${pct(ch.hi+ch.n20)}, ${e.st==='bad'?`испорчена ${pct(ch.un+ch.fl)} — повторная переработка, одна попытка: любой провал портит (Ж-99)`:`нестабильная ${pct(ch.un)}, испорчен ${pct(ch.fl)}`}.${e.note?`<br><small>${esc(e.note)}</small>`:''}`;
+    const ok=box.querySelector('.eok'),okv=ok&&ok.dataset.id===e.id&&ok.dataset.exp===String(e.exp)&&ok.checked;
+    box.querySelector('.efacts').innerHTML=(essExpired(e)?`<label style="display:block;color:var(--bad);margin-bottom:4px"><input type="checkbox" class="eok" data-id="${esc(e.id)}" data-exp="${esc(String(e.exp))}"${okv?' checked':''}> Срок хранения вышел — мастер разрешил переработать</label>`:'')+(e.q<1?`<b>Остаток ${fmtZ(e.q)}</b> — получится ${fmtZ(e.q)} эссенции. `:'')+`1 час на одну единицу · СЛ <b>${dc}</b> (10 + уровень) · Интеллект + инструменты, без мастерства и места${eb.value===''?' (бонус — оценка: бонус варки без мастерства и места; с помощником введи Инт + инструменты вручную)':''}. Шансы: стабильная ${pct(ch.ok)}, отличная ${pct(ch.hi+ch.n20)}, ${e.st==='bad'?`испорчена ${pct(ch.un+ch.fl)} — повторная переработка, одна попытка: любой провал портит (Ж-99)`:`нестабильная ${pct(ch.un)}, испорчен ${pct(ch.fl)}`}.${e.note?`<br><small>${esc(e.note)}</small>`:''}`;
   };
   er.onchange=upd;box._upd=upd;upd();
   box.querySelectorAll('.eout .chip').forEach(b=>b.onclick=()=>{
-    const e=ST.mat.ess.find(x=>x.id===er.value);if(!e)return;const r=b.dataset.o;let res='';
-    if(essExpired(e)){const ok=box.querySelector('.eok');if(!ok||!ok.checked){box.querySelector('.emsg').textContent='Срок хранения вышел: отметь, что мастер разрешил, — или убери в «Материалах».';return}}
+    const e=ST.mat.ess.find(x=>x.id===er.value),ok=box.querySelector('.eok');
+    const permission=!!(e&&ok?.checked&&ok.dataset.id===e.id&&ok.dataset.exp===String(e.exp));
+    const review=reviewRefinement(ST.mat.ess,er.value,ST.T,permission);
+    if(!review.ready){box.querySelector('.emsg').textContent=review.reason;return}
+    const r=b.dataset.o;let res='';
     mutate(()=>{
       addHours(1,`переработка «${e.n}»`); // сначала час работы: срок хранения считается от готовой эссенции
       // повторная переработка нестабильной — одна попытка, любой провал портит (9.3, Ж-99)
-      const re=e.st==='bad', st=r==='ok'?'stable':(r==='hi'||r==='n20')?'good':r==='un'&&!re?'bad':null;
-      const amt=Math.min(1,e.q),one={...e,id:uid(),q:amt};delete one.expW;e.q=+(e.q-amt).toFixed(2);
-      if(st){one.st=st;one.exp=ST.T+ESS_DAYS[r]*1440;one.note=[ESS_ST[st],r==='n20'?'нат. 20: срок 60 дней':'','переработана'].filter(Boolean).join(' · ');
+      const outcome=refinementOutcome(review,r,ST.T),re=outcome.repeat,st=outcome.st,amt=outcome.amount;
+      const one={...e,id:uid(),q:amt};delete one.expW;e.q=+(e.q-amt).toFixed(2);
+      if(st){one.st=st;one.exp=outcome.exp;one.note=[ESS_ST[st],r==='n20'?'нат. 20: срок 60 дней':'','переработана'].filter(Boolean).join(' · ');
         // одна запись — один срок: разные дни истечения не сливаются
-        const same=ST.mat.ess.find(x=>x!==e&&x.n===one.n&&x.l===one.l&&x.st===st&&x.types.join()===one.types.join()&&x.exp!=null&&dayOf(x.exp)===dayOf(one.exp));if(same){same.q=+(same.q+amt).toFixed(2);same.exp=Math.min(same.exp,one.exp)}else ST.mat.ess.push(one);
+        const same=ST.mat.ess.find(x=>x!==e&&sameRefinedStock(x,one)&&x.exp!=null&&dayOf(x.exp)===dayOf(one.exp));if(same){same.q=+(same.q+amt).toFixed(2);same.exp=Math.min(same.exp,one.exp)}else ST.mat.ess.push(one);
         res=`«${e.n}»${amt<1?' ('+fmtZ(amt)+')':''} → ${st==='stable'?'стабильная эссенция':ESS_ST[st]}.`}
       else res=`«${e.n}» испорчен${re?'а при повторной переработке':''}${r==='n1'?' и осечка (таблица раздела 2)':''}.`;
       ST.mat.ess=ST.mat.ess.filter(x=>x.q>1e-9);
-      logx(`Переработка: ${b.textContent}. ${res}`)});
+      logx(`Переработка: ${b.textContent}. ${res}${permission?' Просроченный трофей: разрешение мастера отмечено.':''}`)});
     if(r==='n1')setTimeout(()=>mishapPicker(box,'переработка'),0);
     box.querySelector('.emsg').textContent=res+' Время: 1 час.';upd();
   });
@@ -1724,36 +1772,23 @@ catForm($('jcat'));essForm($('jess'));
 const VOLUME=__RULE_VOLUME__;
 const WEEK=7*1440, MONTH=30*1440;
 const vols=()=>{if(!ST.vol)ST.vol=[];return ST.vol};
-function volIdle(v){const idle=ST.T-v.last;return {weeks:Math.floor(idle/WEEK),def:Math.max(0,Math.floor(idle/WEEK)-1),ruined:idle>=MONTH}}
-function volMod(v){const d=v.def+volIdle(v).def;return Math.max(-2,Math.min(2,v.marks-d))}
+const volIdle=v=>volumeIdle(v,ST.T,WEEK,MONTH);
+const volMod=v=>volumeModifier(v,ST.T,WEEK,MONTH);
 // старт: материалы одной попытки тратятся сразу
-function volStart(box,c,ink){ // c — карточка эликсира, или ink={l,name,spend()}
+function volStart(box,c,ink,review){ // c — карточка эликсира, или ink={l,name,spend()}
   const l=c?c.l:ink.l, M=Math.max(1,Math.min(10,+$('m').value||1));
   let dc=c?DC[l-1]:INK.dc[l];if(l>M)dc+=5+(l-M);if(c&&S.t.first)dc+=2;if(c&&S.t.ess)dc+=2;if(c&&S.t.metamagic&&c.k!=='psn')dc+=2;
-  let spent='';
-  mutate(()=>{spent=c?applyUse(box):ink.spend();
+  let spent='';const cracked=c?!!box.querySelector('.res-crack')?.checked:!!ink.cracked;
+  mutate(()=>{spent=c?applyUse(box,review):ink.spend();
+    if(cracked){logx(`Неудачное начало долгой варки «${c?c.n:ink.name}»: катализатор треснул (5.2, 6.3). Расход: ${spent||'—'}. Нат. 1 — осечку записать отдельно.`);return}
     vols().push({id:uid(),kind:c?'elixir':'ink',n:c?c.n:ink.name,l,dc,volume:VOLUME(l),prog:0,marks:0,hitch:0,def:0,t0:ST.T,last:ST.T,log:[],ess:ink?ink.essT:'',spell:ink?ink.spell:''});
     logx(`Начата долгая варка «${c?c.n:ink.name}» (объём ${VOLUME(l)}). Расход: ${spent||'—'}`)});
-  return spent;
+  return {started:!cracked,spent};
 }
-const d20ok=x=>Number.isInteger(x)&&x>=1&&x<=20;
 function volApproach(v,face,total,help,minus){
-  if(!d20ok(face)||(face===1&&!d20ok(minus))||(face!==1&&!Number.isInteger(total)))return null;
-  if(volIdle(v).ruined||v.prog>=v.volume)return null; // испорчена или объём уже набран
-  const dc=v.dc;let add=0,txt='';if(help&&face!==1)total+=2; // помощник: +2 к проверке подхода (Ж-96)
-  if(face===20){add=2*total;v.marks++;txt='нат. 20: прогресс ×2, +1 метка'}
-  else if(face===1){add=-minus;v.def++;txt=`нат. 1: −${minus} прогресса, +1 дефект`}
-  else if(total>=dc+10){add=total;v.marks+=2;txt='успех на 10+: +2 метки'}
-  else if(total>=dc+5){add=total;v.marks++;txt='успех на 5+: +1 метка'}
-  else if(total>=dc){add=total;txt='успех'}
-  else if(total>=dc-4){add=Math.floor(total/2);v.hitch++;txt='провал на 1–4: половина, +1 заминка'}
-  else{add=0;v.def++;txt='провал на 5+: +1 дефект'}
-  if(help&&face!==1)txt+=', помощник +2 к проверке';
-  if(v.hitch>=3){v.hitch-=3;v.def++;txt+='; три заминки → дефект'}
-  const idl=volIdle(v);if(idl.def){v.def+=idl.def;txt+=`; простой — +${idl.def} дефект`}
-  v.prog=Math.max(0,v.prog+add);v.last=ST.T;
-  v.log.unshift({T:ST.T,t:`к20 ${face}, итог ${total}: ${txt} (${add>=0?'+':''}${add})`});v.log=v.log.slice(0,12);
-  return txt;
+  const next=volumeApproach(v,face,total,help,minus,ST.T,WEEK,MONTH);
+  if(!next)return null;
+  Object.assign(v,next.project);return next.text;
 }
 let VOLMSG='';
 function renderVol(){
@@ -1762,7 +1797,8 @@ function renderVol(){
   const list=ST.vol||[];
   if(!list.length){box.insertAdjacentHTML('beforeend','<p class="note">Нет начатых. Эликсир VI+ начинается кнопкой «Начать долгую варку» в карточке рецепта на вкладке «Варка», чернила VI+ — в «Варке чернил».</p>');return}
   list.forEach(v=>{
-    const id=volIdle(v), mod=volMod(v), done=v.prog>=v.volume;
+    const id=volIdle(v), mod=volMod(v), done=v.prog>=v.volume,version=JSON.stringify(v);
+    const guard=phase=>volumeActionBlock(ST.vol||[],v,version,phase,ST.T,WEEK,MONTH);
     const c=document.createElement('div');c.className='card jc';
     c.innerHTML=`<div class="phead"><b class="vn"></b><span class="tox">${fmtZ(v.prog)} / ${v.volume}</span></div>
       <div class="track" style="margin:8px 0"><span class="fill" style="display:block;width:${Math.min(100,v.prog/v.volume*100)}%;background:${done?'var(--gold)':'var(--acc)'}"></span></div>
@@ -1787,21 +1823,24 @@ function renderVol(){
         if(!d20ok(f)){msg.textContent='к20 — целое от 1 до 20.';return vf.focus()}
         if(f===1&&!d20ok(m)){msg.textContent='Натуральная 1: впиши второй к20 (целое от 1 до 20) — столько вычесть из прогресса.';return vm.focus()}
         if(f!==1&&!Number.isInteger(t)){msg.textContent='Итог — целое число.';return vt.focus()}
-        const help=body.querySelector('.vh').checked;let txt='';
-        mutate(()=>{const r=volApproach(v,f,t,help,m);if(r===null)return;addHours(2,`подход «${v.n}»`);txt=r;logx(`Долгая варка «${v.n}»: ${txt}`)})};
+        const blocked=guard('approach');if(blocked){msg.textContent=blocked;return}
+        const help=body.querySelector('.vh').checked,next=volumeApproach(v,f,t,help,m,ST.T,WEEK,MONTH);
+        if(!next){msg.textContent='Подход недопустим.';return}
+        mutate(()=>{Object.assign(v,next.project);addHours(2,`подход «${v.n}»`);logx(`Долгая варка «${v.n}»: ${next.text}`)})};
     }else if(done){
       body.innerHTML=`<p class="note" style="margin:6px 0">Объём набран. Завершающая проверка — СЛ ${v.dc}, модификатор ${mod>=0?'+':''}${mod} (метки − дефекты, от −2 до +2); с помощником — ещё +2. Бонусы 5+ и 20, дефекты и осечка — только по ней.</p><div class="vfin"></div>`;
       const fin=body.querySelector('.vfin');
       {const B=(+$('b').value||0)+mod, ch=chancesTxt(v.dc,B);body.querySelector('p').insertAdjacentHTML('beforeend',` Шансы при бонусе ${B>=0?'+':''}${B}: успех ${pct(ch.n20+ch.hi+ch.ok)} (5+ ${pct(ch.hi)}, нат. 20 5%), нестабильный ${pct(ch.un)}, провал ${pct(ch.fl)}.`)}
-      if(v.kind==='elixir'){const card=byName(v.n);recForm(fin,{name:v.n,lvl:v.l,card,noUse:true,single:true,finish:()=>{ST.vol=vols().filter(x=>x!==v);logx(`Долгая варка «${v.n}» завершена`)},onDone:msg=>{VOLMSG=`«${v.n}»: ${msg}`;if(!$('tab-jour').hidden)renderVol()},guard:()=>volIdle(v).ruined?'Варка испорчена (месяц простоя) — завершить нельзя.':''})}
+      if(v.kind==='elixir'){const card=byName(v.n);recForm(fin,{name:v.n,lvl:v.l,card,noUse:true,single:true,finish:()=>{ST.vol=vols().filter(x=>x!==v);logx(`Долгая варка «${v.n}» завершена`)},onDone:msg=>{VOLMSG=`«${v.n}»: ${msg}`;if(!$('tab-jour').hidden)renderVol()},guard:()=>guard('finish')||(!byName(v.n)?'Карточка рецепта отсутствует; сверить каталог перед завершением.':'')})}
       else{fin.innerHTML=`<div class="chips">${[['n20','нат. 20'],['hi','успех 5+'],['ok','успех'],['un','провал 1–4'],['fl','провал 5+'],['n1','нат. 1']].map(([k,t])=>`<button type="button" class="chip" data-o="${k}">${t}</button>`).join('')}</div>`;
-        fin.querySelectorAll('.chip').forEach(b=>b.onclick=async()=>{if(volIdle(v).ruined)return;const o=b.dataset.o,M=Math.max(1,Math.min(10,+$('m').value||1));
+        fin.querySelectorAll('.chip').forEach(b=>b.onclick=async()=>{const blocked=guard('finish');if(blocked){b.title=blocked;return}const o=b.dataset.o,M=Math.max(1,Math.min(10,+$('m').value||1));
           const action=mutate(()=>{if(INKQ[o]){const [q,md]=INKQ[o];const nm=`${inkName(v.l)} — ${q} (${md})`;const note=[v.ess?`эссенция: ${v.ess}`:'',v.spell?`для «${v.spell}»`:''].filter(Boolean).join(' · ');
               const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===note);if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})})}
-            ST.vol=vols().filter(x=>x!==v);logx(`Долгая варка «${v.n}» завершена: ${b.textContent}`)});
+            ST.vol=vols().filter(x=>x!==v);logx(`Долгая варка «${v.n}» завершена: ${b.textContent}${o==='n1'?'; осечка — мастер ещё не назначил':''}`)});
+          if(o==='n1')mishapPicker($('jvol'),`завершение «${v.n}»`);
           const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;if(g&&v.l===M){await addPractice(action,M,g,`${inkName(v.l)}: ${b.textContent}`)}})}
     }
-    c.querySelector('.vdel').onclick=()=>{if(c.querySelector('.vdel').dataset.sure){mutate(()=>{ST.vol=vols().filter(x=>x!==v);logx(`Долгая варка «${v.n}» брошена`)})}else{c.querySelector('.vdel').dataset.sure=1;c.querySelector('.vdel').textContent='Точно бросить? Материалы не вернутся'}};
+    c.querySelector('.vdel').onclick=()=>{const blocked=guard('abandon');if(blocked){c.querySelector('.vdel').textContent=blocked;return}if(c.querySelector('.vdel').dataset.sure){mutate(()=>{ST.vol=vols().filter(x=>x!==v);logx(`Долгая варка «${v.n}» брошена`)})}else{c.querySelector('.vdel').dataset.sure=1;c.querySelector('.vdel').textContent='Точно бросить? Материалы не вернутся'}};
     box.appendChild(c);
   });
 }
@@ -1842,16 +1881,6 @@ function renderHours(){
   box.querySelector('.hadd').onclick=()=>{const v=+box.querySelector('.hn').value;if(!v)return;const w=box.querySelector('.hw').value.trim()||'вручную';mutate(()=>{const H=hrs(),c=H.clock;H.clock=c&&v>0;addHours(v,w);H.clock=c;logx(`Часы на алхимию: ${v>0?'+':''}${fmtZ(v)} — ${w}`)})};
 }
 // размер партии (6.2) и время (6.1)
-function batchInfo(n,lvl,c,M,lab){
-  if(!c){ if(lvl>=6)return {size:1,why:'зелья 6.6+ партиями не варятся',t:2};
-    if(lvl>M)return {size:1,why:'выше мастерства — одной дозой (3.1)',t:2};
-    const sz=__RULE_POTION_BATCH__;return {size:sz,why:`партия зелий до ${sz} (6.2)`,t:2,batch:true}}
-  const t=c.l<=2?2:4;
-  if(c.l>=6)return {size:1,why:'VI+ — объём работы',t:0};
-  if(!['eff','oilw','salve'].includes(c.k))return {size:1,why:'заряды, склянки и масла кары партиями не варятся',t};
-  if(c.l>M)return {size:1,why:'выше мастерства — одной дозой',t};
-  const sz=Math.min(__RULE_ELIXIR_LAB__);return {size:sz,why:`партия эликсиров до ${sz} (6.2)`,t,batch:true};
-}
 function brewHours(n,lvl,c,att,M){const b=batchInfo(n,lvl,c,M,S.t.lab);if(!att)return 0;if(S.t.first&&b.batch)return att*b.t;return b.batch?Math.ceil(att/b.size)*b.t:att*b.t}
 // осечка (раздел 2)
 const MISHAP=['1. Ожог: 1к6 огнём или кислотой за порядок катализатора (не меньше 1к6) — тому, кто варит','2. Едкий дым: все в 10 фт — спасбросок Телосложения СЛ 12 или отравлены на 1 час','3. Посуда треснула: −1 к проверкам на этом месте, пока не починить (2 часа или 5 зм)','4. Катализатор треснул: следующая проверка нестабильности — с помехой; без катализатора — испорчены травы для следующей варки','5. Шум и вонь: соседи, стража, Гильдия; в Соборе — случайное событие','6. Странный результат: дебафф по усмотрению мастера'];

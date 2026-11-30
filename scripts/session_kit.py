@@ -4,8 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from cards.cards_data import C
-from rules_data import CARD_TIME, ELIXIR_DC
+from session_search import block_references, matching_blocks
 
 from current_inventory import POINTER, ROOT, SHEET, load, number, render_sheet
 
@@ -37,7 +36,11 @@ RULES_PAGE = 'Алхимия Талиса — полные правила v0.3.m
 SESSION19_LOG = 'Источники/Сессия 19 — алхимия Талиса.md'
 
 
-def quick_reference(root, sheet, work):
+def quick_reference(root, sheet, work, snapshot):
+    # Поиск по готовому JSON и сборка Шаэрры не загружают каталог Талиса.
+    from cards.cards_data import C
+    from rules_data import CARD_TIME, ELIXIR_DC
+
     alchemy_bonus = int(re.search(r'общий бонус алхимии \*\*\+(\d+)', work)[1])
     inscription_bonus = int(re.search(r'Начертание дома \+(\d+) до качества', sheet)[1])
     scroll = (root / SCROLL_VIEW).read_text()
@@ -52,16 +55,32 @@ def quick_reference(root, sheet, work):
     refining = re.search(r'Переработка в стабильную эссенцию \| (\d+ час); .*?СЛ = (\d+) \+ уровень эссенции', rules)
     dc = int(refining[2]) + 3
     yield block('essence-refining', 'Переработка трофея · фиолетовый узел Чувства III',
-                f'СЛ **{dc}**, {refining[1]}. Проверка Интеллекта с инструментами алхимика. '
+                f'СЛ **{dc}**, {refining[1]}. Общая СЛ = {refining[2]} + уровень эссенции. '
+                f'Для II уровня СЛ {int(refining[2]) + 2}. Проверка Интеллекта с инструментами алхимика. '
                 'Порог на к20 зависит от бонуса этой проверки. '
                 f'[§9.3](<{RULES_PAGE}#93-переработка-и-хранение>).')
 
+    log = (root / SESSION19_LOG).read_text()
+    known = snapshot['state'].get('knownRecipes')
+    mastered_ids = {t['id'] for t in snapshot.get('tracks', []) if t.get('done')}
+    variant_tracks = {'spider': 'session19-variant-spider-climb',
+                      'kinetic-surge': 'session19-variant-kinetic-jaunt',
+                      'watchful-rest': 'session19-variant-watchful-rest'}
     for key, name, synonym in [('spider', 'Паук', 'Паучье лазание'),
                                ('kinetic-surge', 'Кинетический рывок', 'Kinetic Jaunt'),
-                               ('watchful-rest', 'Бдительный отдых', 'Watchful Rest')]:
+                               ('watchful-rest', 'Бдительный отдых', 'Watchful Rest'),
+                               ('levitation', 'Левитация', 'Levitate')]:
         card = next(item for item in C if item['name'] == name and item['lvl'] == 2)
         level = card['lvl']
         dc = ELIXIR_DC[level]
+        mastery_note = ('Вариант освоен по снимку. ' if variant_tracks.get(key) in mastered_ids
+                        else 'Освоение конкретного варианта не подтверждено этим снимком. ')
+        historical = ''
+        if key == 'kinetic-surge':
+            row = next(line for line in log.splitlines()
+                       if line.startswith('| Кинетический рывок II |'))
+            historical = 'Сессия 19: ' + row.split('|')[2].strip() + '. '
+        effect = f"Эффект: {card['eff']} Алхимическая концентрация (§8.9): {card['a89']}. Токсичность: {card['tox']}. "
         yield block(key, f'{name} II',
                     f"Обычная варка освоенного варианта — **СЛ {dc}**, "
                     f"попытка варки неосвоенного варианта — **СЛ {dc + 2}**. "
@@ -71,29 +90,43 @@ def quick_reference(root, sheet, work):
                     f"Натуральные 1 и 20 — [особые исходы](<{RULES_PAGE}#812-успех-на-5-и-натуральная-20-для-эликсиров>). "
                     f"{level} {card['base'][:-2]}ых трав II, 1 эссенция ({card['ess']}), "
                     f"{CARD_TIME[level]}. "
-                    f"[Варка в сессии 19](<{SESSION19_LOG}>).", aliases=(synonym,))
-    log = (root / SESSION19_LOG).read_text()
+                    + mastery_note + effect + historical + '[Карточки эликсиров](<Карточки эликсиров.md>).',
+                    aliases=(synonym,))
+    # Do not infer mastery of an individual variant from an unlocked formula.
+    if known is not None:
+        yield block('recipe-knowledge', 'Известные рецепты и исследование лечения и ядов',
+                    'В снимке явно отмечены: ' + (', '.join(known) or 'нет') + '. '
+                    + next((line[2:] for line in rules.splitlines()
+                            if line.startswith('- **Порядок открытия (Ж-153')),
+                           'Порядок открытия сверять с актуальной редакцией §8.4.')
+                    + f' [Полные правила](<{RULES_PAGE}>).',
+                    aliases=('зелье лечения', 'обычный яд', '3.3', '2.2', 'исследовать рецепт'))
+    saves = next(line for line in sheet.splitlines() if line.startswith('- Спасброски:'))
+    scale = section(sheet, '## Серебряная чешуя Аэлитриакса')
+    recharge = next(line for line in scale.splitlines() if line.startswith('Уникальный чудесный предмет'))
+    survival = next(line for line in scale.splitlines() if line.startswith('2. Инстинкт выжившего'))
+    yield block('talis-saves', 'Талис · Спасброски и чешуйка',
+                saves.split(' Навыки')[0] + '\n\n' + recharge + '\n\n' + survival
+                + '\n\nТекущий остаток заряда сверять с последними действиями игрока. '
+                + '[Лист персонажа](<Талис — лист персонажа.md>).',
+                aliases=('спас Тела', 'Телосложение', 'преимущество', 'Инстинкт выжившего'))
+    lines = sheet.splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith('**Ремёсла горна Фаэнона'))
+    end = next(i for i in range(start + 1, len(lines))
+               if lines[i].startswith('Для кузнечного дела соответствующие бонусы'))
+    yield block('jewelry', 'Фаэнон · Ювелирное дело',
+                '\n'.join(lines[start:end]).strip(),
+                aliases=('огранка', 'инкрустация', 'ювелирный стол', 'набор ювелира'))
     grip = next(line for line in log.splitlines() if line.startswith('От лекаря-травника получен пергамент'))
     yield block('clinging-grip', 'Цепкая хватка II', grip)
 
 
-def matching_blocks(data, query):
-    def words(text):
-        return set(re.findall(r'\w+', text.casefold().replace('ё', 'е')))
-
-    terms = words(query)
-    if not terms:
-        return []
-    return [item for item in data['blocks']
-            if all(any(word.startswith(term) for word in words(' '.join([item['id'], item['title'], *item.get('aliases', [])])))
-                   for term in terms)]
-
 
 def talis(root):
-    snapshot = load(root)
     name = json.loads((root / POINTER).read_text())['snapshot']
+    snapshot = load(root, snapshot=name)
     state = (root / TALIS_STATE).read_text()
-    sheet = render_sheet((root / SHEET).read_text(), root)
+    sheet = render_sheet((root / SHEET).read_text(), root, data=snapshot)
     mat = snapshot['state']['mat']
     materials = sheet.split('<!-- current-materials:start -->')[1].split('<!-- current-materials:end -->')[0].strip()
     bag = sheet.split('<!-- current-bag:start -->')[1].split('<!-- current-bag:end -->')[0].strip()
@@ -102,7 +135,7 @@ def talis(root):
     latest = next(line for line in plan.splitlines() if line.startswith('## '))
     current = section(state,'## Текущее положение').split('\n\n')
     return dict(campaign='talis', source=str(POINTER.parent / name), created=snapshot['created'],
-                blocks=[*quick_reference(root, sheet, current[1]),
+                blocks=[*quick_reference(root, sheet, current[1], snapshot),
                         block('party', 'После отдыха', current[0]),
                         block('work', 'Рабочие места и практика', current[1]),
                         block('forge', 'Кузня Фаэнона', forge),
@@ -123,17 +156,23 @@ def outputs(campaign):
     return (page, page.with_suffix('.json'))
 
 
-def build(root, campaign, check):
-    page, index = outputs(campaign)
-    data = talis(root) if campaign == 'talis' else shaerra(root)
+def render_page(data):
+    campaign = data['campaign']
     title = 'Талис' if campaign == 'talis' else 'Шаэрра'
+    _, index = outputs(campaign)
     parts = [f'# На игре — {title}', f"[Источник среза](<{data['source']}>) · [Структурированные блоки](<{index.name}>)"]
     if 'created' in data:
         parts.append('Время выгрузки: '+data['created'])
     for item in data['blocks']:
         parts.extend([f"## {item['title']}", item['text']])
     parts.append('[Открыть помощник](<Помощник варки.html>)' if campaign == 'talis' else '[Открыть тетрадь](<Руны Шаэрры.html>)')
-    for path, text in ((page,'\n\n'.join(parts)+'\n'), (index,json.dumps(data,ensure_ascii=False,indent=2)+'\n')):
+    return '\n\n'.join(parts) + '\n'
+
+
+def build(root, campaign, check):
+    page, index = outputs(campaign)
+    data = talis(root) if campaign == 'talis' else shaerra(root)
+    for path, text in ((page, render_page(data)), (index,json.dumps(data,ensure_ascii=False,indent=2)+'\n')):
         if check:
             if not (root/path).exists() or (root/path).read_text() != text:
                 raise SystemExit(f'Устарел оперативный комплект: {path}')
@@ -146,8 +185,34 @@ if __name__ == '__main__':
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--campaign',choices=PAGES)
     parser.add_argument('--block', help='Прочитать один готовый блок по ID, без сборки')
-    parser.add_argument('--find', help='Поиск по ID и заголовкам готовых блоков')
+    parser.add_argument('--find', help='Поиск подходящих блоков по названию или вопросу (не готовый ответ)')
+    parser.add_argument('--refs', action='store_true', help='Адреса и размеры готовых блоков без их текста; можно с --find или --block')
     args = parser.parse_args()
+    if args.refs:
+        if not args.campaign or args.check or (args.find is not None and args.block):
+            parser.error('--refs требует --campaign, без --check; допустим один из --find и --block')
+        page, index = outputs(args.campaign)
+        data = json.loads((ROOT / index).read_text())
+        items = data['blocks']
+        if args.find is not None:
+            items = matching_blocks(data, args.find)
+        elif args.block:
+            items = [item for item in items if item['id'] == args.block]
+        if not items:
+            raise SystemExit('Подходящих блоков нет')
+        try:
+            markdown = (ROOT / page).read_text()
+            if data['campaign'] != args.campaign or markdown != render_page(data):
+                raise ValueError('Markdown и JSON оперативной справки расходятся; пересоберите комплект')
+            refs = block_references(data, markdown, items)
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
+        result = dict(campaign=args.campaign, path=page.as_posix(),
+                      source=data['source'], blocks=refs)
+        if 'created' in data:
+            result['created'] = data['created']
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        raise SystemExit(0)
     if args.find is not None:
         if not args.campaign or args.check or args.block:
             parser.error('--find требует --campaign и отдельного запуска от --block и --check')

@@ -1,44 +1,13 @@
 // План сочетаний: проверка не расходует предметы и не меняет действующие эффекты.
 let COMBO={who:'p1',catalog:false,items:[],concentration:''};
 try{const saved=JSON.parse(ls.get('combo')||'null');if(saved&&Array.isArray(saved.items))COMBO={...COMBO,...saved,items:saved.items.filter(x=>x&&typeof x.n==='string').slice(0,5).map(x=>({...x,n:x.n,q:Math.max(1,Math.min(5,Math.floor(+x.q||1)))}))}}catch(e){}
-// Та же арифметика флакона используется в форме фактического выпивания.
-function flaskProfile(c,mods={},variant=0){
-  const variants=toxVars(c),v=variants[Math.max(0,Math.min(variants.length-1,Math.floor(+variant||0)))];
-  const charge=isChg(c),base=durMin(c.d);
-  let duration=charge?(mods.short?10:mods.lwin?240:60):base;
-  if(!charge){if(mods.long)duration=Math.min(Math.round(base*1.5),base+60);if(mods.dbl)duration=Math.min(base*2,base+480);if(mods.short)duration=Math.round(duration/2)}
-  return {variant:v.v,tox:v.t+(mods.heavy?1:0),duration,uses:charge&&mods.twin?2:1,clean:!charge&&!!mods.clean};
-}
-const FLASK_NAMES={'Долгое действие':'long','Двойной срок':'dbl','Чистый':'clean','Долгое окно':'lwin','Двойной заряд':'twin','дефект: Короткое':'short','дефект: Тяжёлое':'heavy'};
-function flaskNote(note){const mods={};String(note||'').split(' + ').forEach(x=>{if(FLASK_NAMES[x.trim()])mods[FLASK_NAMES[x.trim()]]=true});return mods}
 const COMBO_KITS={
   'Защита':['Доспехи мага','Щит веры'],
   'Разведка':['Видение невидимого','Паук'],
   'Урон и реакция':['Психическая плеть','Щит']
 };
 function comboMatches(c){return (!COMBO.search||c.n.toLocaleLowerCase('ru').includes(COMBO.search.toLocaleLowerCase('ru')))&&(!COMBO.filter||COMBO.filter==='soft'&&toxVars(c).some(v=>v.t===0)||COMBO.filter==='alchemy'&&c.a||COMBO.filter==='normal'&&c.cc||COMBO.filter==='none'&&!c.a&&!c.cc)}
-function checkCombo(items,context){
-  const rows=items.map(item=>{
-    const c=byName(item.n),q=Math.max(1,Math.min(5,Math.floor(+item.q||1)));
-    const profile=c&&flaskProfile(c,item.mods||{},item.variant);if(profile)profile.other=item.other||[];return c&&DRINK(c)?{c,q,profile,note:item.note||'',tox:profile.tox*q}:null;
-  }).filter(Boolean);
-  const warnings=[],alchemy=[...(context.alchemy||[])],normal=[];
-  const names=new Set(context.names||[]);
-  for(const row of rows){
-    if(row.c.a)alchemy.push(...Array(row.q).fill(row.c.n));
-    if(row.c.cc)normal.push(...Array(row.q).fill(row.c.n));
-    if(!isChg(row.c)&&(names.has(row.c.n)||row.q>1))warnings.push(`«${row.c.n}»: одноимённые эффекты не складываются, токсичность каждой дозы сохраняется.`);
-    names.add(row.c.n);
-  }
-  if(alchemy.length>1)warnings.push(`Алхимическая концентрация: одновременно один эффект. Новый прекратит предыдущий: ${alchemy.join(' → ')}.`);
-  const concentration=(context.concentration||'').trim();
-  if(normal.length+(concentration?1:0)>1)warnings.push(`Обычная концентрация: одновременно один эффект. После применения заряда прежний прекратится: ${[concentration,...normal].filter(Boolean).join(' → ')}.`);
-  for(const item of items){const qualities=Object.entries(item.mods||{}).filter(([k,v])=>v&&['long','dbl','clean','lwin','twin'].includes(k)).length+(item.other||[]).length;if(qualities>2||qualities>1&&(item.mods?.dbl||item.mods?.twin||(item.other||[]).some(n=>['Крепкая привязка','Полное усиление'].includes(n))))warnings.push('Качество одного флакона: натуральная 20 даёт один бонус 20 либо два разных бонуса 5+; проверь выбранное сочетание бонусов.');if((item.other||[]).includes('Сильная привязка')&&(item.other||[]).includes('Крепкая привязка'))warnings.push('Привязка одного флакона: выбери +1 или +2; вместе они не складываются.')}
-  const added=rows.reduce((sum,row)=>sum+row.tox,0),total=context.tox+added,excess=Math.max(0,total-context.limit);
-  if(excess&&added)warnings.push(`Передозировка: превышение ${excess}, спасбросок Телосложения СЛ ${10+2*excess}. При провале — интоксикация и ${excess}к6 урона без типа${excess>=3?', также 1 истощение':''}.`);
-  else if(excess)warnings.push('Текущая токсичность уже выше предела; план не добавляет токсичности.');
-  return {rows,added,total,excess,warnings};
-}
+function checkCombo(items,context){return checkEffectCombo(items,context,byName)}
 function comboStock(pid){
   const stock=new Map();
   for(const b of myBag(pid)){const c=bagCard(b);if(c&&DRINK(c)&&b.q>0)stock.set(c.n,(stock.get(c.n)||0)+b.q)}

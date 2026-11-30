@@ -1,21 +1,17 @@
 // Доступная варка и перенос полного сохранения. Встраивается в HTML генератором.
-const BASIC = ['heal','poison'].flatMap(kind=>Array.from({length:10},(_,i)=>({
-  n:(kind==='heal'?'Зелье лечения ':'Яд ')+(i+1)+'.'+(i+1),l:i+1,k:'basic',b:kind==='heal'?'лечебная':'ядовитая',e:'',f:''
-})));
-const INK_RECIPE = {n:'Чернила',k:'ink',l:1,f:''};
+const {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,knows:recipeKnown,basicResearchTarget,basicResearchBlock}=createRecipeDomain();
 const RECIPES = [...BASIC,...D,INK_RECIPE];
-const tier=l=>l<=2?2:l<=5?5:l<=7?7:9;
-function recipeKey(c){
-  if(c.k==='basic'||!c.f||c.l===10)return c.n;
-  if(['chg','rea','fl','psn','oilw','salve','oils'].includes(c.k))return c.f;
-  return c.f+' · '+({2:'обычная',5:'необычная',7:'редкая',9:'очень редкая'})[tier(c.l)];
+// Адаптеры состояния: доменный модуль не читает и не меняет ST/TR.
+function knownRecipes(){return knownRecipeKeys(ST.knownRecipes)}
+function knows(c){return recipeKnown(c,ST.knownRecipes,TR)}
+function researchBlock(t){
+  const current=TR.find(x=>x.id===t.id)||t;
+  return basicResearchBlock(current,+$('m').value||1,knownRecipes(),TR);
 }
-function knownRecipes(){return ST.knownRecipes||['Зелье лечения 1.1']}
-function knows(c){
-  if(c.k==='ink')return TR.some(t=>t.id==='research-ink'&&t.done);
-  if(knownRecipes().includes(recipeKey(c)))return true;
-  if(c.k==='eff'&&c.f&&c.l<10)return [2,5,7,9].filter(l=>l>tier(c.l)).some(l=>knownRecipes().includes(recipeKey({...c,l})));
-  return false;
+function researchAllowed(t){
+  const reason=researchBlock(t);
+  if(reason){jstat(reason,true);return false}
+  return true;
 }
 function supply(c,q=1){
   if(c.k==='ink')return {deficits:[],warnings:['Уровень, резонанс и материалы выбери в форме варки чернил.'],ready:false};
@@ -34,15 +30,19 @@ function supply(c,q=1){
     const lack=Math.max(0,c.l*q-herbCount(kind,c.l));
     if(lack)deficits.push({n:KIND[kind]+' травы ур. '+c.l,q:lack,price:lack*HERB_P[c.l]});
   }
-  // Общий остаток: трофей с двумя типами нельзя потратить дважды.
-  const stock=mat.ess.map(e=>({...e,q:essExpired(e)?0:e.q}));
+  // Один общий остаток всех подходящих трофеев; допустимо распределить
+  // потребность между несколькими запасами. Форма списания пока отдельная.
   const needs=c.e?essParseAll(c).map(e=>({...e,q})):[];
-  needs.sort((a,b)=>stock.filter(e=>essMatch(e,a.type)&&e.l>=a.l).length-stock.filter(e=>essMatch(e,b.type)&&e.l>=b.l).length);
-  for(const need of needs){
-    let left=need.q;
-    const candidates=stock.filter(e=>essMatch(e,need.type)&&e.l>=need.l&&e.q>0).sort((a,b)=>a.types.length-b.types.length||a.l-b.l);
-    for(const e of candidates){const take=Math.min(left,e.q);e.q-=take;left-=take;if(e.st==='bad'&&take)warnings.push('нестабильная эссенция: +2 к СЛ');}
-    if(left>1e-8)deficits.push({n:'Эссенция '+need.type+' '+ROM[need.l],q:left,price:need.l<=6?left*HERB_P[need.l]:null});
+  let allocation;
+  try{allocation=allocateEssences(needs,mat.ess,ST.T)}
+  catch(e){warnings.push('Проверь учёт эссенций: '+e.message);deficits.push({n:'Сверка остатков эссенций',q:1,price:null})}
+  if(allocation){
+    for(const need of allocation.deficits)
+      deficits.push({n:'Эссенция '+need.type+' '+ROM[need.l],q:need.q,price:need.l<=6?need.q*HERB_P[need.l]:null});
+    if(allocation.allocations.some(a=>mat.ess.find(e=>e.id===a.stock_id)?.st==='bad'))
+      warnings.push('нестабильная эссенция: +2 к СЛ');
+    if(needs.some((_,i)=>allocation.allocations.filter(a=>a.need_index===i).length>1))
+      warnings.push('Предпросмотр распределяет эссенции между запасами; в форме расхода пока один трофей на требование. Сверь списание или разбей варку на подходы.');
   }
   if(c.l>=3){
     const order=ORD(c.l),cats=mat.cat.filter(x=>x.o===order),remaining=cats.reduce((s,x)=>s+Math.max(0,cmax(x)-x.used),0);

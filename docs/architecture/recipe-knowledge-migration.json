@@ -1,0 +1,516 @@
+{
+  "schema_version": 1,
+  "kind": "historical_migration_fixture",
+  "status": "not_live_data",
+  "campaign": "talis",
+  "source_revision": "9e927c3eb8fa4d6e6cd9dbd65b95f326179eff3a",
+  "snapshot": "Источники/Сохранения/alcemy-save-2026-11-29-session19-material-history.json",
+  "catalog": "Реестр эликсиров.csv",
+  "rules": {
+    "path": "Алхимия Талиса — полные правила v0.3.md",
+    "sections": [
+      "8.3",
+      "8.4"
+    ],
+    "decisions": [
+      "Ж-100",
+      "Ж-104",
+      "Ж-148"
+    ]
+  },
+  "technical_log": "Источники/Сессия 19 — алхимия Талиса.md",
+  "legacy": {
+    "knownRecipes": [
+      "Зелье лечения 1.1",
+      "Эликсир Разума · обычная",
+      "Эликсир Движения · обычная"
+    ],
+    "completed_variant_tracks": {
+      "session19-variant-watchful-rest": {
+        "card_id": "e027",
+        "current": 1,
+        "target": 1
+      },
+      "session19-variant-kinetic-jaunt": {
+        "card_id": "e039",
+        "current": 1,
+        "target": 1
+      },
+      "session19-variant-spider-climb": {
+        "card_id": "e037",
+        "current": 1,
+        "target": 1
+      }
+    },
+    "research": [
+      {
+        "id": "formula-body-common",
+        "name": "Формула «Эликсир Тела», обычная — исследование, цель Щит веры",
+        "current": 0,
+        "target": 3
+      },
+      {
+        "id": "formula-element-uncommon",
+        "name": "Формула «Эликсир Смерти/души», необычная — по образцу Сопротивления (некротика)",
+        "current": 0,
+        "target": 4
+      },
+      {
+        "id": "formula-mind-common",
+        "name": "Формула «Эликсир Разума», обычная — исследование, цель Бдительный отдых",
+        "current": 3,
+        "target": 3
+      },
+      {
+        "id": "formula-move-common",
+        "name": "Формула «Эликсир Движения», обычная — исследование, цель Шаг сквозь туман",
+        "current": 4,
+        "target": 3
+      },
+      {
+        "id": "formula-water-uncommon",
+        "name": "Формула «Эликсир Воды/дыхания», необычная — по образцу Водного дыхания",
+        "current": 0,
+        "target": 4
+      },
+      {
+        "id": "recipe-heal-11",
+        "name": "Рецепт: зелье лечения 1.1",
+        "current": 3,
+        "target": 3
+      },
+      {
+        "id": "recipe-heal-22",
+        "name": "Рецепт: зелье лечения 2.2 по образцу",
+        "current": 0,
+        "target": 3
+      },
+      {
+        "id": "recipe-poison-11",
+        "name": "Рецепт: яд 1.1 по образцу",
+        "current": 0,
+        "target": 3
+      },
+      {
+        "id": "research-ink",
+        "name": "Исследование чернил",
+        "current": 100,
+        "target": 100
+      },
+      {
+        "id": "research-oils",
+        "name": "Исследование масел и мазей",
+        "current": 0,
+        "target": 100
+      }
+    ],
+    "separate_recipe_item": {
+      "n": "Пергамент «Цепкая хватка»",
+      "q": 1,
+      "note": "Отдельный рецепт от лекаря-травника. Эффект в книге по сообщению мастера. Формула Тела не открыта"
+    }
+  },
+  "expected": {
+    "open_effect_formulas": [
+      {
+        "essence": "mind",
+        "tier": "common",
+        "source_key": "Эликсир Разума · обычная",
+        "track": "formula-mind-common"
+      },
+      {
+        "essence": "movement",
+        "tier": "common",
+        "source_key": "Эликсир Движения · обычная",
+        "track": "formula-move-common"
+      }
+    ],
+    "known_basic_recipes": [
+      "Зелье лечения 1.1"
+    ],
+    "ink_recipe_open": true,
+    "mastered_effect_card_ids": [
+      "e027",
+      "e039",
+      "e037"
+    ],
+    "available_common_effects": [
+      {
+        "card_id": "e001",
+        "name": "Лазание",
+        "level": 1,
+        "formula": "Эликсир Движения",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e003",
+        "name": "Скороход",
+        "level": 1,
+        "formula": "Эликсир Движения",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e004",
+        "name": "Прыжок",
+        "level": 1,
+        "formula": "Эликсир Движения",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e006",
+        "name": "Падение пёрышком",
+        "level": 1,
+        "formula": "Эликсир Движения",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e018",
+        "name": "Святилище",
+        "level": 1,
+        "formula": "Эликсир Разума",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e023",
+        "name": "Понимание языков",
+        "level": 1,
+        "formula": "Эликсир Разума",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e025",
+        "name": "Разговор с животными",
+        "level": 1,
+        "formula": "Эликсир Разума",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e027",
+        "name": "Бдительный отдых",
+        "level": 2,
+        "formula": "Эликсир Разума",
+        "status": "mastered",
+        "first_brew_surcharge": 0
+      },
+      {
+        "card_id": "e030",
+        "name": "Эликсир правды",
+        "level": 2,
+        "formula": "Эликсир Разума",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e031",
+        "name": "Благословение",
+        "level": 1,
+        "formula": "Эликсир Разума",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e034",
+        "name": "Поспешное отступление",
+        "level": 1,
+        "formula": "Эликсир Движения",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e035",
+        "name": "Удар зефира",
+        "level": 1,
+        "formula": "Эликсир Движения",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e036",
+        "name": "Шаг сквозь туман",
+        "level": 2,
+        "formula": "Эликсир Движения",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e037",
+        "name": "Паук",
+        "level": 2,
+        "formula": "Эликсир Движения",
+        "status": "mastered",
+        "first_brew_surcharge": 0
+      },
+      {
+        "card_id": "e038",
+        "name": "Левитация",
+        "level": 2,
+        "formula": "Эликсир Движения",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e039",
+        "name": "Кинетический рывок",
+        "level": 2,
+        "formula": "Эликсир Движения",
+        "status": "mastered",
+        "first_brew_surcharge": 0
+      },
+      {
+        "card_id": "e058",
+        "name": "Дружба с животными",
+        "level": 2,
+        "formula": "Эликсир Разума",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      },
+      {
+        "card_id": "e203",
+        "name": "Владение: Магия",
+        "level": 2,
+        "formula": "Эликсир Разума",
+        "status": "formula_available_mastery_unconfirmed",
+        "first_brew_surcharge": 2
+      }
+    ],
+    "separate_recipe": {
+      "proposed_id": "personal-clinging-grip-ii",
+      "name": "Цепкая хватка",
+      "level": 2,
+      "knowledge": "separate_recipe_received",
+      "mastery_confirmed": false,
+      "opens_body_formula": false,
+      "source_reported_dc": 12,
+      "first_brew_surcharge": null,
+      "source_reported_mastery": 2,
+      "time_hours": 2,
+      "herbs": {
+        "kind": "heal",
+        "level": 2,
+        "quantity": 2
+      },
+      "essence": {
+        "type": "Тело",
+        "level": 2,
+        "quantity": 1
+      },
+      "catalyst": null,
+      "requires_tools": "alchemist",
+      "reported_effect": {
+        "duration_minutes": 10,
+        "climb_speed_ft": 20,
+        "free_hands_required": true,
+        "ceilings": false,
+        "smooth_glass": false,
+        "concentration": false
+      },
+      "note": "Эффект в техжурнале назван предложенным мастером. СЛ 12 передана для отдельного рецепта; не начислять ещё +2 автоматически без уточнения применимости общего правила первой варки. Нужна отдельная карточка/ссылка на запись, не открывать формулу Тела."
+    }
+  },
+  "acceptance_cases": [
+    {
+      "id": "known-not-mastered",
+      "card_id": "e038",
+      "name": "Левитация",
+      "known_formula": true,
+      "mastered": false,
+      "base_dc": 12,
+      "first_brew_dc": 14,
+      "bonus": 7,
+      "minimum_die": 7,
+      "minimum_die_for_5_plus": 12
+    },
+    {
+      "id": "known-mastered",
+      "card_id": "e037",
+      "name": "Паук",
+      "known_formula": true,
+      "mastered": true,
+      "base_dc": 12,
+      "dc": 12,
+      "bonus": 7,
+      "minimum_die": 5,
+      "minimum_die_for_5_plus": 10
+    },
+    {
+      "id": "natural20-masters",
+      "card_id": "e039",
+      "name": "Кинетический рывок",
+      "historical_doses": 2,
+      "mastered": true,
+      "note": "Обе обычные, без дополнительного качества; не ретконить исторический исход."
+    },
+    {
+      "id": "separate-no-family",
+      "recipe_id": "personal-clinging-grip-ii",
+      "body_formula_open": false,
+      "known_separate_recipe": true,
+      "not_ready_reason": "Два образца Тела II находятся у Анариэль; не считать их доступными автоматически."
+    },
+    {
+      "id": "new-variant",
+      "rule": "При добавлении карточки открытой ступени она доступна по формуле, но не освоена; ручное изменение списка session_kit не требуется."
+    },
+    {
+      "id": "higher-tier",
+      "rule": "Ступень необычная Движения не открыта; открытие обычной не даёт III–V. Открытие старшей ступени даёт младшие, но не отмечает варианты освоенными."
+    },
+    {
+      "id": "shared-charge-recipe",
+      "rule": "Ж-100: заряд, реакция, склянка и контрольный яд одной эссенции используют общий рецепт. Не распространять на эликсир-эффект той же эссенции."
+    },
+    {
+      "id": "historical-state",
+      "rule": "Отсутствующее поле старого сохранения не значит, что игрок разучился варить. Не переносить состояние S19 в более ранние снимки, не выводить освоение из наличия купленной дозы."
+    },
+    {
+      "id": "undo",
+      "rule": "Первая подтверждённая успешная варка фиксирует освоение вместе с ресурсами; отмена возвращает прежний статус, если до неё вариант не был освоен. Предпросмотр и провал не открывают вариант."
+    }
+  ],
+  "variant_roll_examples": {
+    "decision": "Ж-154",
+    "status": "historical_exact_level_examples_not_live_state",
+    "assumptions": [
+      "Примеры на сохранении сессии 19; неизвестные = варианты без подтверждённого освоения в этом срезе. Не выводить автоматически статус после неудачной попытки.",
+      "Уточнение игрока: ингредиенты под конкретный уровень; варка заявляется для одной формулы и одного уровня. Не объединять I и II одной ступени.",
+      "Не фильтровать по наличию материалов без подтверждённого правила. Бросок делает мастер; результат и проверка варки — разные события."
+    ],
+    "alphabetical_order": "Русский алфавит по отображаемому названию карточки; номер 1 соответствует первой. Сохранить выданный список на момент броска, не вычислять старый результат по изменившемуся каталогу.",
+    "groups": [
+      {
+        "formula": "Эликсир Разума",
+        "levels": [
+          1
+        ],
+        "die_faces": 4,
+        "candidates": [
+          {
+            "roll": 1,
+            "card_id": "e031",
+            "name": "Благословение",
+            "level": 1
+          },
+          {
+            "roll": 2,
+            "card_id": "e023",
+            "name": "Понимание языков",
+            "level": 1
+          },
+          {
+            "roll": 3,
+            "card_id": "e025",
+            "name": "Разговор с животными",
+            "level": 1
+          },
+          {
+            "roll": 4,
+            "card_id": "e018",
+            "name": "Святилище",
+            "level": 1
+          }
+        ]
+      },
+      {
+        "formula": "Эликсир Разума",
+        "levels": [
+          2
+        ],
+        "die_faces": 3,
+        "candidates": [
+          {
+            "roll": 1,
+            "card_id": "e203",
+            "name": "Владение: Магия",
+            "level": 2
+          },
+          {
+            "roll": 2,
+            "card_id": "e058",
+            "name": "Дружба с животными",
+            "level": 2
+          },
+          {
+            "roll": 3,
+            "card_id": "e030",
+            "name": "Эликсир правды",
+            "level": 2
+          }
+        ]
+      },
+      {
+        "formula": "Эликсир Движения",
+        "levels": [
+          1
+        ],
+        "die_faces": 6,
+        "candidates": [
+          {
+            "roll": 1,
+            "card_id": "e001",
+            "name": "Лазание",
+            "level": 1
+          },
+          {
+            "roll": 2,
+            "card_id": "e006",
+            "name": "Падение пёрышком",
+            "level": 1
+          },
+          {
+            "roll": 3,
+            "card_id": "e034",
+            "name": "Поспешное отступление",
+            "level": 1
+          },
+          {
+            "roll": 4,
+            "card_id": "e004",
+            "name": "Прыжок",
+            "level": 1
+          },
+          {
+            "roll": 5,
+            "card_id": "e003",
+            "name": "Скороход",
+            "level": 1
+          },
+          {
+            "roll": 6,
+            "card_id": "e035",
+            "name": "Удар зефира",
+            "level": 1
+          }
+        ]
+      },
+      {
+        "formula": "Эликсир Движения",
+        "levels": [
+          2
+        ],
+        "die_faces": 2,
+        "candidates": [
+          {
+            "roll": 1,
+            "card_id": "e038",
+            "name": "Левитация",
+            "level": 2
+          },
+          {
+            "roll": 2,
+            "card_id": "e036",
+            "name": "Шаг сквозь туман",
+            "level": 2
+          }
+        ]
+      }
+    ]
+  }
+}
