@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {createMaterialDomain}=require('./material_domain.js');
 const tables=JSON.parse(fs.readFileSync(path.join(__dirname,'../rules.json'),'utf8')).tables;
-const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse:plan,allocateEssences,reviewMaterialUse,planProbeUse,inkMaterialPlan,antidoteMaterialPlan,reviewSpecialMaterialUse}=createMaterialDomain(tables.ROM);
+const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse:plan,allocateEssences,reviewMaterialUse,planProbeUse,inkMaterialPlan,antidoteMaterialPlan,reviewSpecialMaterialUse,catalystOutcome,reviewRefinement,refinementOutcome,sameRefinedStock}=createMaterialDomain(tables.ROM);
 const result=(n20=0,hi=0,ok=0,un=0,fl=0)=>({n20,hi,ok,un,fl});
 const card={n:'Паук',l:2,k:'eff',e:'Движение II',b:'лечебная',p:'25'};
 assert.equal(plan('Паук',2,card,result(),0),null);
@@ -220,3 +220,42 @@ for(const a of [{m:4,o:1,p:50},{m:6,o:2,p:250},{m:8,o:3,p:1500},{m:10,o:4,p:4000
   }
 }
 console.log('Специальные формы: '+specialCases+' базовых конфигураций и проверки недостатка, срока, held, уровня и катализатора.');
+
+// Изготовление и переработка: результат броска вводится, а не генерируется.
+let catalystCases=0;
+for(let o=1;o<=4;o++)for(const r of ['n20','hi','ok','un','fl','n1']){
+  const p=catalystOutcome(o,r,tables.CAT_STABLE,5),stable={n20:7,hi:6,ok:5,un:4}[r];
+  assert.equal(p.mishap,r==='n1');
+  if(stable!==undefined){assert.equal(p.item.o,o);assert.equal(p.item.used,0);assert.equal(p.item.stable,stable);assert.equal(p.total,stable+5)}
+  else{assert.equal(p.item,null);assert.equal(p.total,0)}
+  catalystCases++;
+}
+assert.throws(()=>catalystOutcome(0,'ok',5,5),/Некорректный/);
+assert.throws(()=>catalystOutcome(1,'unknown',5,5),/Некорректный/);
+let refiningCases=0;
+for(let l=1;l<=10;l++)for(const st of ['fresh','bad'])for(const q of [.25,.5,1,2.5])for(const r of ['n20','hi','ok','un','fl','n1']){
+  const e={id:'raw',n:'Трофей',types:['Разум'],l,q,st};
+  const before=JSON.stringify(e),review=reviewRefinement([e],'raw',1000);
+  assert.equal(review.ready,true);
+  const p=refinementOutcome(review,r,1060);
+  const expected=r==='ok'?'stable':['hi','n20'].includes(r)?'good':r==='un'&&st==='fresh'?'bad':null;
+  assert.equal(p.st,expected);assert.equal(p.amount,Math.min(q,1));
+  assert.equal(p.exp,expected?1060+({n20:60,hi:30,ok:30,un:1}[r])*1440:null);
+  assert.equal(p.repeat,st==='bad');assert.equal(p.mishap,r==='n1');assert.equal(JSON.stringify(e),before);
+  refiningCases++;
+}
+const raw={id:'r',q:1,n:'Трофей',types:['Разум'],l:2,st:'fresh',exp:100};
+assert.equal(reviewRefinement([raw],'r',99).ready,true);
+assert.equal(reviewRefinement([raw],'r',100).ready,false);
+assert.equal(reviewRefinement([raw],'r',100,true).ready,true);
+assert.equal(reviewRefinement([{...raw,held:true}],'r',100,true).ready,false);
+assert.equal(reviewRefinement([{...raw,st:'stable'}],'r',99).ready,false);
+assert.equal(reviewRefinement([{...raw,q:0}],'r',99).ready,false);
+assert.equal(reviewRefinement([raw,raw],'r',99).ready,false);
+assert.equal(reviewRefinement([],'r',99).ready,false);
+const refined={...raw,st:'good',note:'переработана'};
+assert.equal(sameRefinedStock(refined,{...refined,id:'x'}),true);
+assert.equal(sameRefinedStock(refined,{...refined,held:true}),false);
+assert.equal(sameRefinedStock(refined,{...refined,note:'другая история'}),false);
+assert.equal(sameRefinedStock(refined,{...refined,types:['Тело']}),false);
+console.log('Изготовление и переработка: '+catalystCases+' результатов катализатора, '+refiningCases+' результатов переработки; срок, повторная попытка, дроби и удержание.');
