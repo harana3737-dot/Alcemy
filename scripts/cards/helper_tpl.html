@@ -233,6 +233,10 @@ details.card summary{cursor:pointer;font:400 16px Prata,serif}
   <p>В каталоге __N__ карточек. Известные рецепты и доступные материалы смотри в разделе «Доступ и докупка».</p>
 <div class="btns"><button type="button" class="btn soft" id="backupExport">Скачать сохранение</button><button type="button" class="btn ghost" id="backupImport">Восстановить из файла</button><button type="button" class="btn ghost" id="lssOpen">Блоки для LSS</button><button type="button" class="btn ghost" id="projectsOpen">Мои проекты</button><input type="file" id="backupFile" accept=".json,application/json" hidden></div><p class="note" id="backupStatus" aria-live="polite"></p>
 </div>
+<dialog id="localTabConflict"><h2>Помощник открыт в другой вкладке</h2>
+  <p>Закрой другую вкладку помощника, затем обнови эту. Здесь загрузятся последние сохранённые запасы и журнал.</p>
+  <button type="button" class="btn" id="localTabReload">Обновить вкладку</button>
+</dialog>
 <dialog id="restoreDialog"><h2>Восстановление сохранения</h2><p id="restoreSummary"></p><p class="note">Заменит сумки, материалы, деньги, журнал и настройки. Перед заменой скачивается копия текущего состояния.</p><div class="btns"><button type="button" class="btn" id="restoreApply">Восстановить</button><button type="button" class="btn ghost" id="restoreCancel" autofocus>Отмена</button></div></dialog>
 <dialog id="lssDialog" aria-labelledby="lssH"><h2 id="lssH">Блоки для листа LSS</h2><p class="note">Текст собран из сумки, материалов и журнала помощника. Скопируй блок и вставь в указанный раздел листа. Порядок разделов и журнал переносов — в «Талис — карта листа LSS».</p><div id="lssBody"></div><div class="btns"><button type="button" class="btn ghost" id="lssClose" autofocus>Закрыть</button></div></dialog>
 </header>
@@ -643,6 +647,7 @@ const P=id=>ST.people.find(p=>p.id===id);
 
 let journalWrites=0, undoing=false;
 function mutate(change){
+  if(localTabBlocked)return null;
   const action={before:JSON.stringify(ST),journal:[]};
   change();
   UNDO.push(action);

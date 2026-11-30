@@ -24,6 +24,30 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
  }
  async function allowWrites(page){await page.evaluate(()=>{Storage.prototype.setItem=window.originalSetItem})}
  try{
+  const writer=await open();
+  const follower=await writer.context().newPage();
+  await follower.route('https://**/*',r=>r.abort());
+  await follower.goto(writer.url());
+  await follower.locator('#localTabConflict').waitFor({state:'visible'});
+  await follower.keyboard.press('Escape');
+  assert.equal(await follower.locator('#localTabConflict').isVisible(),true);
+  await writer.evaluate(async()=>{
+   mutate(()=>{ST.mat.gold=20;ST.mat.reagents=0});
+   await JDB.collection('tracks').doc('tab-probe').set({name:'Проба вкладки',group:'research',
+    target:3,current:0,cost:{type:'probe',l:2,gold:5},log:[]});
+   await probe(TR.find(t=>t.id==='tab-probe'),1,'успех');
+  });
+  const staleWrite=await follower.evaluate(()=>({
+   action:mutate(()=>{ST.mat.gold=999}),
+   stored:JSON.parse(localStorage.getItem('belt')).mat.gold,
+  }));
+  assert.deepEqual(staleWrite,{action:null,stored:15});
+  await writer.close();
+  await follower.locator('#localTabReload').click();
+  await follower.waitForFunction(()=>JDB&&TR.some(t=>t.id==='tab-probe'&&t.current===1));
+  assert.equal(await follower.locator('#localTabConflict').isVisible(),false);
+  assert.equal(await follower.evaluate(()=>ST.mat.gold),15);
+  await follower.close();
   const page=await open();
   await page.evaluate(async()=>{await JDB.collection('tracks').doc('quota-test').set({name:'Проверка',group:'project',target:10,current:1,log:[]})});
   await failWrites(page,'tracks');
