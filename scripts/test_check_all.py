@@ -120,6 +120,18 @@ class CheckAllTests(unittest.TestCase):
             with self.subTest(files=files):
                 self.assertEqual(select_scope(files), expected)
 
+    def test_architecture_acceptance_fixtures_have_addressed_routes(self):
+        for file in ('docs/architecture/basic-recipe-progression-tests.json',
+                     'scripts/cards/check_basic_recipe_progression.cjs'):
+            with self.subTest(file=file):
+                self.assertEqual(select_scope({file}), 'helper')
+                _, checks, _, _ = scoped_plan('helper', Path('.'), {file})
+                self.assertIn(('scripts/cards/check_basic_recipe_progression.cjs',), checks)
+        file = 'docs/architecture/session-query-benchmark.json'
+        self.assertEqual(select_scope({file}), 'session')
+        _, checks, _, _ = scoped_plan('session', Path('.'), {file})
+        self.assertIn(('scripts/test_session_kit.py',), checks)
+
     def test_mixed_log_and_document_keep_both_addressed_routes(self):
         from campaign_library import LOGS
         document = 'Талис — тактическая памятка.md'
