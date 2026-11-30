@@ -38,6 +38,43 @@ assert 'rules_data' not in sys.modules
             self.assertEqual(talis(ROOT), self.kit)
         read.assert_called_once()
 
+    def test_block_references_match_published_pages(self):
+        from session_search import block_references
+        from session_kit import outputs
+        for campaign in ('talis', 'shaerra'):
+            page, index = outputs(campaign)
+            markdown = (ROOT / page).read_text()
+            data = json.loads((ROOT / index).read_text())
+            refs = block_references(data, markdown)
+            self.assertEqual([r['id'] for r in refs], [b['id'] for b in data['blocks']])
+            for ref, item in zip(refs, data['blocks']):
+                self.assertEqual(ref['text_bytes'], len(item['text'].encode('utf-8')))
+                self.assertEqual(markdown.splitlines()[ref['start_line'] - 1],
+                                 '## ' + item['title'])
+            self.assertEqual(block_references(data, markdown, data['blocks'][-1:]), refs[-1:])
+
+    def test_block_references_reject_ambiguous_or_stale_text(self):
+        from session_search import block_references
+        data = {'blocks': [{'id': 'a', 'title': 'Проверка', 'text': 'Текст'}]}
+        page = '# Справка\n\n## Проверка\n\nТекст\n'
+        self.assertEqual(block_references(data, page)[0]['start_line'], 3)
+        for bad in (page.replace('Текст', 'Изменено'), page + '\n## Проверка\n',
+                    page + 'Лишняя строка\n'):
+            with self.subTest(page=bad), self.assertRaises(ValueError):
+                block_references(data, bad)
+
+    def test_refs_cli_returns_only_references(self):
+        result = subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/session_kit.py'),
+                                 '--campaign', 'talis', '--refs', '--block', 'spider'],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data['path'], 'На игре.md')
+        ref, = data['blocks']
+        self.assertEqual(ref['id'], 'spider')
+        self.assertNotIn('text', ref)
+        self.assertIn('created', data)
+
     def test_recipe_by_alias(self):
         match, = matching_blocks(self.kit, 'ПАУЧЬЕ лазание')
         self.assertEqual(match['id'], 'spider')
