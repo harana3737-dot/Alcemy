@@ -37,7 +37,13 @@
         "inscription-ink"
       ],
       "baseline_expected_block_found": true,
-      "baseline_direct_answer": true
+      "baseline_direct_answer": true,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "inscription-ink"
+      ]
     },
     {
       "id": "ink-natural",
@@ -49,7 +55,13 @@
       "fallback": "Талис — лист персонажа.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "inscription-ink"
+      ]
     },
     {
       "id": "forge-natural",
@@ -61,7 +73,13 @@
       "fallback": "Талис — лист персонажа.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "forge"
+      ]
     },
     {
       "id": "jewelry-natural",
@@ -73,7 +91,13 @@
       "fallback": "Талис — лист персонажа.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": false,
+      "candidate_matches": [
+        "forge"
+      ]
     },
     {
       "id": "refine-short",
@@ -87,7 +111,13 @@
         "essence-refining"
       ],
       "baseline_expected_block_found": true,
-      "baseline_direct_answer": true
+      "baseline_direct_answer": true,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "essence-refining"
+      ]
     },
     {
       "id": "refine-natural",
@@ -99,7 +129,13 @@
       "fallback": "Алхимия Талиса — полные правила v0.3.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "essence-refining"
+      ]
     },
     {
       "id": "refine-different",
@@ -111,7 +147,13 @@
       "fallback": "Алхимия Талиса — полные правила v0.3.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": false,
+      "candidate_matches": [
+        "essence-refining"
+      ]
     },
     {
       "id": "spider-short",
@@ -125,7 +167,13 @@
         "spider"
       ],
       "baseline_expected_block_found": true,
-      "baseline_direct_answer": true
+      "baseline_direct_answer": true,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "spider"
+      ]
     },
     {
       "id": "spider-natural",
@@ -137,7 +185,13 @@
       "fallback": "Алхимия Талиса — полные правила v0.3.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "spider"
+      ]
     },
     {
       "id": "spider-alias",
@@ -151,7 +205,13 @@
         "spider"
       ],
       "baseline_expected_block_found": true,
-      "baseline_direct_answer": true
+      "baseline_direct_answer": true,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "spider"
+      ]
     },
     {
       "id": "spider-effect",
@@ -163,7 +223,11 @@
       "fallback": "Карточки эликсиров.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": false,
+      "candidate_first_block_correct": false,
+      "candidate_direct_answer": false,
+      "candidate_matches": []
     },
     {
       "id": "kinetic-natural",
@@ -175,7 +239,13 @@
       "fallback": "Источники/Сессия 19 — алхимия Талиса.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": false,
+      "candidate_matches": [
+        "kinetic-surge"
+      ]
     },
     {
       "id": "watchful-natural",
@@ -187,7 +257,13 @@
       "fallback": "Источники/Сессия 19 — алхимия Талиса.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "watchful-rest"
+      ]
     },
     {
       "id": "grip-natural",
@@ -200,7 +276,13 @@
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
       "baseline_direct_answer": false,
-      "note": "Для вопроса о наличии Тела нужен materials; этот запрос только о знании."
+      "note": "Для вопроса о наличии Тела нужен materials; этот запрос только о знании.",
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "clinging-grip"
+      ]
     },
     {
       "id": "materials-natural",
@@ -212,7 +294,13 @@
       "fallback": "Источники/Сохранения/current.json",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "materials"
+      ]
     },
     {
       "id": "held-natural",
@@ -224,7 +312,15 @@
       "fallback": "Источники/Сохранения/current.json",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "materials",
+        "spider",
+        "kinetic-surge"
+      ]
     },
     {
       "id": "practice-natural",
@@ -236,7 +332,13 @@
       "fallback": "Талис — план исследований.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "research"
+      ]
     },
     {
       "id": "levitate-natural",
@@ -249,7 +351,11 @@
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
       "baseline_direct_answer": false,
-      "note": "В блоке research есть факт открытия Движения, но нет самой Левитации или её СЛ; нужны каталог и §8.4."
+      "note": "В блоке research есть факт открытия Движения, но нет самой Левитации или её СЛ; нужны каталог и §8.4.",
+      "candidate_expected_block_found": false,
+      "candidate_first_block_correct": false,
+      "candidate_direct_answer": false,
+      "candidate_matches": []
     },
     {
       "id": "heal-next",
@@ -261,7 +367,13 @@
       "fallback": "Талис — план исследований.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": false,
+      "candidate_matches": [
+        "research"
+      ]
     },
     {
       "id": "save-natural",
@@ -273,7 +385,11 @@
       "fallback": "Талис — лист персонажа.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": false,
+      "candidate_first_block_correct": false,
+      "candidate_direct_answer": false,
+      "candidate_matches": []
     },
     {
       "id": "runes-short",
@@ -287,7 +403,13 @@
         "runes"
       ],
       "baseline_expected_block_found": true,
-      "baseline_direct_answer": true
+      "baseline_direct_answer": true,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "runes"
+      ]
     },
     {
       "id": "runes-natural",
@@ -299,7 +421,13 @@
       "fallback": "Шаэрра/Состояние кампании.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "runes"
+      ]
     },
     {
       "id": "flask-natural",
@@ -311,7 +439,13 @@
       "fallback": "Шаэрра/Состояние кампании.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "candidate_expected_block_found": true,
+      "candidate_first_block_correct": true,
+      "candidate_direct_answer": true,
+      "candidate_matches": [
+        "party"
+      ]
     }
   ],
   "measurement_protocol": {
@@ -326,5 +460,15 @@
       "неизвестные сведения не подменены догадками"
     ],
     "note": "Не требовать ответа из первого блока при неизвестных данных. Разделять попадание поиска и достаточность содержимого. При новом игровом срезе обновлять текущие ожидания отдельно, исторический baseline сохранять."
+  },
+  "candidate": {
+    "source_commit": "159692fb5c6e72cae1065a09184afab466b63f51",
+    "implementation": "scripts/session_search.py",
+    "cases": 23,
+    "expected_block_hits": 20,
+    "first_block_hits": 20,
+    "direct_answers": 16,
+    "verification": "Выполнен настоящий Python-модуль с Git blob SHA a21fa3c8895cda98f3003e7b14bd7e321861235c на локально воспроизведённых блоках обоих На игре.json и 23 запросах. Контрольные суммы FNV-1a UTF-8 компактного JSON совпали с данными GitHub: talis bf49ac4c, shaerra 1d0c659e, cases 8eb4afd8. Дополнительно 5 прежних запросов и 4 отрицательных/межкампанейных случая прошли. Полная сборка и интеграционные тесты не выполнялись.",
+    "limitations": "Три запроса без кандидата; содержание блоков не изменено. Два лишних кандидата для запроса о наличии Тела II, правильный первым. Это не измерение общей точности на новых запросах, задержек или работы UI."
   }
 }
