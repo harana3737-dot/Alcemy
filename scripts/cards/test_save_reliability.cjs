@@ -144,6 +144,31 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   assert.equal(await recovery.evaluate(()=>ST.mat.gold),20);
   assert.equal(await recovery.evaluate(()=>JSON.parse(localStorage.getItem('test-research-server')).row.current),3);
   assert.ok(await recovery.evaluate(()=>cloudResearchRaw()));
+  const incomplete=await recovery.evaluate(async()=>{
+   const intent=cloudResearchRaw(),gold=ST.mat.gold;
+   await $('backupExport').onclick();
+   const exportStatus=$('backupStatus').textContent;
+   $('lssOpen').onclick();
+   const lssStatus=$('backupStatus').textContent;
+   await $('restoreApply').onclick();
+   return {intentUnchanged:cloudResearchRaw()===intent,goldUnchanged:ST.mat.gold===gold,
+    exportStatus,lssStatus,restoreStatus:$('restoreSummary').textContent,lssOpen:$('lssDialog').open};
+  });
+  assert.equal(incomplete.intentUnchanged,true);assert.equal(incomplete.goldUnchanged,true);
+  for(const message of [incomplete.exportStatus,incomplete.lssStatus,incomplete.restoreStatus])
+   assert.match(message,/Сначала заверши незаписанную облачную операцию/);
+  assert.equal(incomplete.lssOpen,false);
+  const download=recovery.waitForEvent('download');
+  await recovery.locator('#cloudResearchDownload').click();
+  const recoveryFile=JSON.parse(fs.readFileSync(await (await download).path(),'utf8'));
+  assert.equal(recoveryFile.format,'alcemy-research-recovery');
+  const sanitized=JSON.parse(recoveryFile.intent);
+  const original=await recovery.evaluate(()=>JSON.parse(cloudResearchRaw()));
+  assert.equal(original.account,'test-research');
+  assert.equal(Object.hasOwn(sanitized,'account'),false);
+  const {account,...remaining}=original;
+  assert.equal(account,'test-research');
+  assert.deepEqual(sanitized,remaining);
   await recovery.reload();
   await recovery.locator('#cloudResearchRecovery').waitFor({state:'visible'});
   await recovery.evaluate(()=>{window.rejectBeltReply=true});

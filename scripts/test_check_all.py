@@ -108,6 +108,7 @@ class CheckAllTests(unittest.TestCase):
         for files, expected in (({'Журнал решений.md'}, 'text'),
                                 ({'Талис — лист персонажа.md'}, 'inventory'),
                                 ({'scripts/cards/helper.py'}, 'helper'),
+                                ({'scripts/cards/test_save_reliability.cjs'}, 'helper'),
                                 ({'Для мастера — начни отсюда.md'}, 'master'),
                                 ({'Шаэрра/README.md'}, 'shaerra'),
                                 (None, 'full'), ({'x.json'}, 'full'),

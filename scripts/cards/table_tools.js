@@ -152,9 +152,10 @@ function validateSnapshot(data){
   return validateSnapshotContract(data, TALIS_LIMITS, LEGACY_BREWING_NEEDS);
 }
 let PENDING_SAVE=null;
-$('backupExport').onclick=async()=>{if(!JDB||JBUSY.size||journalWrites||undoing){$('backupStatus').textContent='Дождись загрузки и сохранения журнала.';return}try{$('backupStatus').textContent=await downloadSnapshot(snapshot())?'Сохранение скачано: сумки, материалы, журнал, кузня, свитки и настройки.':'Файл не сохранён.'}catch(err){$('backupStatus').textContent='Файл не сохранён: '+err.message}};
-$('backupImport').onclick=()=>{$('backupFile').value='';$('backupFile').click()};
+$('backupExport').onclick=async()=>{if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}if(!JDB||JBUSY.size||journalWrites||undoing){$('backupStatus').textContent='Дождись загрузки и сохранения журнала.';return}try{$('backupStatus').textContent=await downloadSnapshot(snapshot())?'Сохранение скачано: сумки, материалы, журнал, кузня, свитки и настройки.':'Файл не сохранён.'}catch(err){$('backupStatus').textContent='Файл не сохранён: '+err.message}};
+$('backupImport').onclick=()=>{if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}$('backupFile').value='';$('backupFile').click()};
 $('backupFile').onchange=async e=>{
+  if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   try{const file=e.target.files[0];if(!file)return;if(file.size>5*1024*1024)throw Error('Файл больше 5 МБ');PENDING_SAVE=validateSnapshot(JSON.parse(await file.text()));
     const d=PENDING_SAVE;$('restoreSummary').textContent=`В файле: ${d.state.bag.length} позиций в сумках, ${d.tracks.length} записей журнала, ${fmtZ(d.state.mat.gold)} зм. ${d.crafts?'Кузня и свитки будут восстановлены из файла.':'В старом файле нет кузни и свитков — текущие записи останутся.'} ${DOC?'Обновится и общая база помощника.':'Восстановление в этом браузере.'}`;$('restoreDialog').showModal();
   }catch(err){PENDING_SAVE=null;$('backupStatus').textContent='Не восстановлено: '+err.message}
@@ -162,6 +163,7 @@ $('backupFile').onchange=async e=>{
 $('restoreCancel').onclick=()=>{PENDING_SAVE=null;$('restoreDialog').close()};
 $('restoreDialog').oncancel=e=>{if($('restoreApply').disabled)e.preventDefault();else PENDING_SAVE=null};
 $('restoreApply').onclick=async()=>{
+  if(cloudResearchUnfinished()){$('restoreSummary').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   if(!PENDING_SAVE||!JDB||JBUSY.size||journalWrites||undoing){$('restoreSummary').textContent='Дождись загрузки и сохранения журнала.';return}
   const next=PENDING_SAVE,col=JDB.collection('tracks');let old,stored;
   try{old=snapshot();stored=Object.fromEntries(['belt','combo','brewing-plan',...SAVE_SETTINGS,...Object.values(CRAFT_KEYS)].map(k=>[k,localStorage.getItem(k)]))}catch(err){$('restoreSummary').textContent='Не удалось прочитать текущее сохранение: '+err.message;return}
@@ -242,6 +244,7 @@ function lssBlocks(){
   return out;
 }
 $('lssOpen').onclick=()=>{
+  if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   if(!JDB||!ST.mat){$('backupStatus').textContent='Дождись загрузки сумки и журнала.';return}
   const box=$('lssBody');box.innerHTML='';
   lssBlocks().forEach(b=>{const d=document.createElement('div');d.className='lb';

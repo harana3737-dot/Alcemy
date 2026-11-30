@@ -33,6 +33,7 @@ const CLOUD_PENDING='alcemy-cloud-pending-belt';
 const CLOUD_RESEARCH_PENDING='alcemy-cloud-research-intent';
 let cloudAccount=null,cloudResearchActive=false;
 const cloudResearchRaw=()=>ls.get(CLOUD_RESEARCH_PENDING);
+const cloudResearchUnfinished=()=>cloudResearchActive||!!cloudResearchRaw();
 function sameResearchRow(a,b){
   const canonical=v=>v&&typeof v==='object'
     ?Array.isArray(v)?v.map(canonical):Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]))
@@ -149,7 +150,11 @@ $('cloudResearchRetry').onclick=async()=>{
 };
 $('cloudResearchDownload').onclick=async()=>{
   try{
-    const data={format:'alcemy-research-recovery',version:1,intent:cloudResearchRaw()};
+    // Файл для ручной сверки не является импортом; ID аккаунта нужен только локальному retry.
+    const intent=JSON.parse(cloudResearchRaw()||'null');
+    if(!intent||typeof intent!=='object'||Array.isArray(intent))throw Error('Нет читаемых данных сверки. Локальная запись не изменена.');
+    delete intent.account;
+    const data={format:'alcemy-research-recovery',version:1,intent:JSON.stringify(intent)};
     if(!await downloadSnapshot(data,'alcemy-research-recovery'))throw Error('Файл не сохранён.');
   }catch(e){$('cloudResearchStatus').textContent=e.message}
 };
