@@ -424,6 +424,10 @@
   ],
   "acceptance_examples": {
     "kind": "fixed_historical_expectations_not_live_defaults",
+    "array_place_order": {
+      "smith": ["tools_only", "good_forge"],
+      "jewelry": ["tools_only", "jeweler_table", "good_jeweler_workshop"]
+    },
     "expected": {
       "alchemy": {
         "ordinary": 5,
