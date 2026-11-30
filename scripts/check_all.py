@@ -287,7 +287,7 @@ def single_scope_plan(scope, root, files):
         outputs |= {'Талис — лист персонажа.md', 'Помощник варки.html'}
         html('Талис — лист персонажа')
         checks += [('scripts/current_inventory.py', '--check'), ('scripts/test_current_inventory.py',),
-                   ('scripts/cards/test_seed_inventory.py',), ('scripts/cards/test_combat_limits.py',),
+                   ('scripts/cards/test_seed_inventory.py',), ('scripts/cards/test_combat_limits.py',), ('scripts/cards/test_catalog_identity.py',),
                    ('scripts/cards/test_import_snapshot.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/check_brew_domain.cjs',), ('scripts/cards/check_material_domain.cjs',), ('scripts/cards/check_effect_domain.cjs',), ('scripts/cards/check_combat_domain.cjs',), ('scripts/cards/check_architecture_fixtures.cjs',)]
         browsers = ['scripts/cards/'+n for n in ('test_held_shadow.cjs','test_save_reliability.cjs','test_session17_snapshot.cjs','test_session19_brewing.cjs','test_table_tools.cjs')]
         if scope == 'helper':
@@ -316,7 +316,7 @@ def single_scope_plan(scope, root, files):
         checks = [('scripts/campaign_library.py', '--check')]
         outputs.add(PAGE)
     elif scope == 'checks':
-        checks = [('scripts/test_check_all.py',), ('scripts/test_campaign_library.py',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',)]
+        checks = [('scripts/test_check_all.py',), ('scripts/test_campaign_library.py',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/test_catalog_identity.py',)]
     elif scope == 'text':
         from document_paths import html_path, paired_html_sources
         for source in paired_html_sources(root, SPECIAL_HTML):
