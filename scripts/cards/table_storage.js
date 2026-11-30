@@ -31,6 +31,8 @@ const CLOUD_PENDING='alcemy-cloud-pending-belt';
 // API аккаунта не обещает CAS между устройствами. Сверяем точные снимки,
 // при неизвестном результате продолжаем тот же intent, не пересчитываем расход.
 const CLOUD_RESEARCH_PENDING='alcemy-cloud-research-intent';
+const RESTORE_PENDING='alcemy-restore-intent';
+const restoreRaw=()=>ls.get(RESTORE_PENDING);
 let cloudAccount=null,cloudResearchActive=false,cloudOperationRecoveryReset=null;
 const cloudResearchRaw=()=>ls.get(CLOUD_RESEARCH_PENDING);
 const cloudResearchUnfinished=()=>cloudResearchActive||!!cloudResearchRaw();
@@ -136,7 +138,7 @@ async function finishResearchIntent(){
   return true;
 }
 async function runCloudResearch(prepare){
-  if(cloudResearchActive||cloudResearchRaw())return false;
+  if(cloudResearchActive||cloudResearchRaw()||restoreRaw())return false;
   cloudResearchActive=true;document.body.inert=true;
   try{
     if(!cloudAccount||!DOC||cloudDirty||cloudBootConflict||saveT!==null)
@@ -294,7 +296,7 @@ function cancelCloudSave(){
   saveGeneration++;
 }
 function save(){
-  if(localTabBlocked)return;
+  if(localTabBlocked||restoreRaw())return;
   const payload={s:JSON.stringify(ST),u:ST.u};
   const local=ls.set('belt',payload.s);
   if(!DOC){if(local)setSave('сохранено в этом браузере');return}
@@ -318,7 +320,7 @@ function save(){
 }
 $('cloudRecover').onclick=async()=>{
   const button=$('cloudRecover');
-  if(!DOC?.get||button.disabled||journalWrites||undoing||JBUSY.size||$('restoreApply').disabled)return;
+  if(!DOC?.get||button.disabled||journalWrites||undoing||JBUSY.size||$('restoreApply').disabled||restoreRaw())return;
   button.disabled=true;
   document.body.inert=true;
   cancelCloudSave();
@@ -341,7 +343,7 @@ $('cloudRecover').onclick=async()=>{
   finally{document.body.inert=false;button.disabled=false}
 };
 function acceptCloudState(sn){
-  if(!sn.exists||sn.metadata?.hasPendingWrites||sn.metadata?.fromCache||cloudDirty||cloudResearchActive||cloudResearchRaw()||$('restoreApply').disabled)return;
+  if(!sn.exists||sn.metadata?.hasPendingWrites||sn.metadata?.fromCache||cloudDirty||cloudResearchActive||cloudResearchRaw()||restoreRaw()||$('restoreApply').disabled)return;
   const d=sn.data();
   if(!d||!d.s||(d.u||0)<=(ST.u||0))return;
   try{
@@ -362,7 +364,7 @@ setTimeout(async()=>{
     let snap=await DOC.get();
     const shared=snap.exists;
     cloudBase=shared?snap.data():null;
-    if(cloudResearchRaw()){DOC.onSnapshot(acceptCloudState,()=>{});return}
+    if(cloudResearchRaw()||restoreRaw()){DOC.onSnapshot(acceptCloudState,()=>{});return}
     const local=readLocalBelt();
     const pending=!!local&&ls.get(CLOUD_PENDING)===String(local.u);
     const localPayload=local?{s:JSON.stringify(local),u:local.u}:null;
@@ -396,6 +398,7 @@ setTimeout(async()=>{
       JDB.collection('tracks').onSnapshot(sn=>{TR=sn.docs.map(d=>({id:d.id,...d.data()}));jstat('Журнал сохраняется только в этом браузере (не на claude.ai).');renderTrackViews()});
     }
     document.body.inert=false;
+    if(restoreRaw()){showRestoreRecovery('Найдено незавершённое восстановление. Повтори откат после сверки связи.');return}
     if(matInit()){ST.u=Math.max(Date.now(),(ST.u||0)+1);save()}
     migrate();if(ST.seed===undefined)applySeed();else renderBelt();
   }

@@ -152,35 +152,131 @@ function validateSnapshot(data){
   return validateSnapshotContract(data, TALIS_LIMITS, LEGACY_BREWING_NEEDS);
 }
 let PENDING_SAVE=null;
-$('backupExport').onclick=async()=>{if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}if(!JDB||JBUSY.size||journalWrites||undoing){$('backupStatus').textContent='Дождись загрузки и сохранения журнала.';return}try{$('backupStatus').textContent=await downloadSnapshot(snapshot())?'Сохранение скачано: сумки, материалы, журнал, кузня, свитки и настройки.':'Файл не сохранён.'}catch(err){$('backupStatus').textContent='Файл не сохранён: '+err.message}};
-$('backupImport').onclick=()=>{if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}$('backupFile').value='';$('backupFile').click()};
+$('backupExport').onclick=async()=>{if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}if(!JDB||JBUSY.size||journalWrites||undoing){$('backupStatus').textContent='Дождись загрузки и сохранения журнала.';return}try{$('backupStatus').textContent=await downloadSnapshot(snapshot())?'Сохранение скачано: сумки, материалы, журнал, кузня, свитки и настройки.':'Файл не сохранён.'}catch(err){$('backupStatus').textContent='Файл не сохранён: '+err.message}};
+$('backupImport').onclick=()=>{if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}$('backupFile').value='';$('backupFile').click()};
 $('backupFile').onchange=async e=>{
-  if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
+  if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   try{const file=e.target.files[0];if(!file)return;if(file.size>5*1024*1024)throw Error('Файл больше 5 МБ');PENDING_SAVE=validateSnapshot(JSON.parse(await file.text()));
     const d=PENDING_SAVE;$('restoreSummary').textContent=`В файле: ${d.state.bag.length} позиций в сумках, ${d.tracks.length} записей журнала, ${fmtZ(d.state.mat.gold)} зм. ${d.crafts?'Кузня и свитки будут восстановлены из файла.':'В старом файле нет кузни и свитков — текущие записи останутся.'} ${DOC?'Обновится и общая база помощника.':'Восстановление в этом браузере.'}`;$('restoreDialog').showModal();
   }catch(err){PENDING_SAVE=null;$('backupStatus').textContent='Не восстановлено: '+err.message}
 };
 $('restoreCancel').onclick=()=>{PENDING_SAVE=null;$('restoreDialog').close()};
 $('restoreDialog').oncancel=e=>{if($('restoreApply').disabled)e.preventDefault();else PENDING_SAVE=null};
-$('restoreApply').onclick=async()=>{
-  if(cloudResearchUnfinished()){$('restoreSummary').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
-  if(!PENDING_SAVE||!JDB||JBUSY.size||journalWrites||undoing){$('restoreSummary').textContent='Дождись загрузки и сохранения журнала.';return}
-  const next=PENDING_SAVE,col=JDB.collection('tracks');let old,stored;
-  try{old=snapshot();stored=Object.fromEntries(['belt','combo','brewing-plan',...SAVE_SETTINGS,...Object.values(CRAFT_KEYS)].map(k=>[k,localStorage.getItem(k)]))}catch(err){$('restoreSummary').textContent='Не удалось прочитать текущее сохранение: '+err.message;return}
-  const undo=UNDO;$('restoreApply').disabled=true;$('restoreCancel').disabled=true;
-  if(!await downloadSnapshot(old,'alcemy-before-restore')){$('restoreSummary').textContent='Копия текущего состояния не сохранена — восстановление отменено.';$('restoreApply').disabled=false;$('restoreCancel').disabled=false;return}
-  cancelCloudSave();
-  if(DOC){
-    try{await cloudTail;await checkCloudBase(DOC)}
-    catch(err){
-      $('restoreSummary').textContent='Не восстановлено: '+err.message;
-      $('restoreApply').disabled=false;$('restoreCancel').disabled=false;
-      return;
-    }
+// Устойчивый откат импорта. Старый JSON остаётся обычным файлом сохранения;
+// служебное намерение хранится отдельно и никогда не импортируется как JSON игрока.
+const restoreKeys=['belt','combo','brewing-plan',...SAVE_SETTINGS,...Object.values(CRAFT_KEYS)];
+const restoreDialog=$('restoreRecovery');
+restoreDialog.oncancel=e=>e.preventDefault();
+let restoreBusy=false;
+function showRestoreRecovery(message){
+  $('restoreRecoveryStatus').textContent=message;
+  $('restoreRecoveryRetry').disabled=restoreBusy||!JDB||localTabBlocked;
+  document.body.inert=false;
+  if(!restoreDialog.open)restoreDialog.showModal();
+}
+function restoreIntent(){
+  const p=JSON.parse(restoreRaw()||'null');
+  const validRow=r=>r===null||r&&typeof r==='object'&&!Array.isArray(r);
+  if(!p||p.version!==1||!p.old?.state||!Array.isArray(p.old.tracks)||!p.stored||!p.target||
+    !Array.isArray(p.rows)||!p.after||!['local','cloud'].includes(p.mode)||
+    Object.keys(p.stored).length!==restoreKeys.length||Object.keys(p.target).length!==restoreKeys.length||
+    restoreKeys.some(k=>![p.stored[k],p.target[k]].every(v=>v===null||typeof v==='string'))||
+    new Set(p.rows.map(r=>r?.id)).size!==p.rows.length||
+    p.rows.some(r=>!r||typeof r.id!=='string'||!/^[\w-]+$/.test(r.id)||!validRow(r.before)||!validRow(r.after)))
+    throw Error('Данные отката не распознаны. Не изменяй сохранение.');
+  return p;
+}
+async function restoreReadRow(doc){
+  const sn=await doc.get();
+  if(sn.metadata?.fromCache||sn.metadata?.hasPendingWrites||typeof sn.exists!=='boolean')
+    throw Error('Подтверждённая версия журнала недоступна.');
+  return sn.exists?sn.data():null;
+}
+function restoreSetKey(key,value){
+  if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
+}
+async function restoreCheckRows(rows,col,allowTarget){
+  const actual=await Promise.all(rows.map(r=>restoreReadRow(col.doc(r.id))));
+  if(rows.some((r,i)=>!sameResearchRow(actual[i],r.before)&&!(allowTarget&&sameResearchRow(actual[i],r.after))))
+    throw Error('Журнал изменился независимо от восстановления; нужна ручная сверка.');
+  return actual;
+}
+async function restoreRollback(p){
+  if(localTabBlocked||!JDB||p.mode!==(DOC?'cloud':'local')||(p.mode==='cloud'&&(!cloudAccount||p.account!==cloudAccount)))
+    throw Error('Откат доступен только в исходном хранилище и аккаунте.');
+  const col=JDB.collection('tracks');
+  const readBelt=()=>researchRead(DOC);
+  const allowedBelt=x=>sameCloudState(x,p.cloudBefore)||sameCloudState(x,p.after);
+  // Сначала сверка всего известного набора. При неизвестных изменениях
+  // не начинаем компенсацию. Между чтением и записью серверной CAS нет.
+  await restoreCheckRows(p.rows,col,true);
+  for(const key of restoreKeys){
+    const v=localStorage.getItem(key);
+    if(v!==p.stored[key]&&v!==p.target[key])throw Error('Настройки или локальные данные изменились; нужна ручная сверка.');
   }
+  if(DOC&&!allowedBelt(await readBelt()))throw cloudConflict();
+  for(const r of p.rows){
+    const doc=col.doc(r.id),current=await restoreReadRow(doc);
+    if(sameResearchRow(current,r.before))continue;
+    if(!sameResearchRow(current,r.after))throw Error('Журнал изменился; нужна ручная сверка.');
+    if(r.before===null)await doc.delete();else await doc.set(r.before);
+    if(!sameResearchRow(await restoreReadRow(doc),r.before))throw Error('Откат журнала не подтверждён.');
+  }
+  for(const key of restoreKeys){
+    const v=localStorage.getItem(key);
+    if(v===p.stored[key])continue;
+    if(v!==p.target[key])throw Error('Локальные данные изменились; нужна ручная сверка.');
+    restoreSetKey(key,p.stored[key]);
+    if(localStorage.getItem(key)!==p.stored[key])throw Error('Откат браузера не подтверждён.');
+  }
+  if(DOC){
+    const remote=await readBelt();
+    if(!allowedBelt(remote))throw cloudConflict();
+    if(!sameCloudState(remote,p.cloudBefore))await DOC.set(p.cloudBefore);
+    if(!sameCloudState(await readBelt(),p.cloudBefore))throw Error('Откат ресурсов аккаунта не подтверждён.');
+    cloudBase=p.cloudBefore;cloudBootConflict=false;markCloudSaved();
+  }
+  await restoreCheckRows(p.rows,col,false);
+  if(restoreKeys.some(k=>localStorage.getItem(k)!==p.stored[k]))throw Error('Откат браузера не подтверждён.');
+}
+function applyRestoreView(old,undo=[]){
+  ST=old.state;TR=old.tracks;S.t={...old.situation};COMBO=old.plans.combo;legacyBrewingPlan=old.plans.brewing;UNDO=undo;
+  refreshRestoredUI(old.crafts);
+}
+$('restoreRecoveryRetry').onclick=async()=>{
+  if(restoreBusy||localTabBlocked||!JDB)return;
+  restoreBusy=true;$('restoreRecoveryRetry').disabled=true;
   try{
-    for(const t of next.tracks){const {id,...data}=t;await col.doc(id).set(data)}
-    for(const t of old.tracks)if(!next.tracks.some(n=>n.id===t.id))await col.doc(t.id).delete();
+    const p=restoreIntent();
+    await restoreRollback(p);
+    applyRestoreView(p.old);
+    localStorage.removeItem(RESTORE_PENDING);
+    restoreDialog.close();PENDING_SAVE=null;
+    $('backupStatus').textContent='Предыдущее состояние возвращено.';
+  }catch(err){showRestoreRecovery('Откат не завершён: '+err.message)}
+  finally{restoreBusy=false;$('restoreRecoveryRetry').disabled=!JDB||localTabBlocked;renderUndo()}
+};
+$('restoreRecoveryDownload').onclick=async()=>{
+  try{
+    const p=restoreIntent();
+    if(!await downloadSnapshot(p.old,'alcemy-before-restore'))throw Error('Файл не сохранён.');
+  }catch(err){$('restoreRecoveryStatus').textContent=err.message}
+};
+$('restoreApply').onclick=async()=>{
+  if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}
+  if(cloudResearchUnfinished()){$('restoreSummary').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
+  if(restoreBusy||!PENDING_SAVE||!JDB||JBUSY.size||journalWrites||undoing){$('restoreSummary').textContent='Дождись загрузки и сохранения журнала.';return}
+  const next=PENDING_SAVE,col=JDB.collection('tracks');let old,stored;
+  try{old=snapshot();stored=Object.fromEntries(restoreKeys.map(k=>[k,localStorage.getItem(k)]))}
+  catch(err){$('restoreSummary').textContent='Не удалось прочитать текущее сохранение: '+err.message;return}
+  const undo=UNDO;$('restoreApply').disabled=true;$('restoreCancel').disabled=true;restoreBusy=true;
+  let p=null;
+  try{
+    if(!await downloadSnapshot(old,'alcemy-before-restore'))throw Error('Копия текущего состояния не сохранена — восстановление отменено.');
+    if(DOC){
+      if(cloudDirty||cloudBootConflict||!cloudAccount||!cloudBase)throw Error('Сначала дождись подтверждения ресурсов аккаунта или разреши конфликт.');
+      await cloudTail;await checkCloudBase(DOC);
+    }
     const restored=JSON.parse(JSON.stringify(next.state));restored.u=Math.max(Date.now(),(ST.u||0)+1);
     recipeReferences.stamp(restored);
     for(const records of [restored.bag,restored.ent,restored.plan?.items])records?.forEach(stampCardReference);
@@ -189,26 +285,56 @@ $('restoreApply').onclick=async()=>{
     migrateWatchfulRestEssence(restored.mat);
     if(migrateHeldShadow(restored.mat))restored.log.unshift({T:restored.T,t:'Уточнение учёта: Эктоплазма полтергейста / Сгусток удержанной тени — одна непереработанная эссенция II'});
     if(restoreConfirmedSpark(restored.mat)===2)restored.log.unshift({T:restored.T,t:'Исправлен неполный старый снимок: восстановлена запись Искры заблудшей души; тип и число порций не назначены'});
-    // Сначала проверить запись браузера; только затем заменять общее состояние.
-    localStorage.setItem('belt',JSON.stringify(restored));
-    writeCrafts(next.crafts);
-    if(next.plans){localStorage.setItem('combo',JSON.stringify(next.plans.combo));localStorage.setItem('brewing-plan',JSON.stringify(next.plans.brewing))}
-    for(const key of SAVE_SETTINGS)if(Object.hasOwn(next.settings,key)){const value=next.settings[key];if(value==null)localStorage.removeItem(key);else localStorage.setItem(key,String(value))}
-    if(DOC){await writeCloudState(DOC,{s:JSON.stringify(restored),u:restored.u});markCloudSaved()}
+    const target={...stored,belt:JSON.stringify(restored)};
+    if(next.crafts)for(const [name,key] of Object.entries(CRAFT_KEYS))target[key]=next.crafts[name]===null?null:JSON.stringify(next.crafts[name]);
+    if(next.plans){target.combo=JSON.stringify(next.plans.combo);target['brewing-plan']=JSON.stringify(next.plans.brewing)}
+    for(const key of SAVE_SETTINGS)if(Object.hasOwn(next.settings,key))target[key]=next.settings[key]==null?null:String(next.settings[key]);
+    const beforeRows=new Map(old.tracks.map(t=>[t.id,researchRow(t)])),afterRows=new Map(next.tracks.map(t=>[t.id,researchRow(t)]));
+    const rows=[...new Set([...beforeRows.keys(),...afterRows.keys()])].map(id=>({id,before:beforeRows.get(id)??null,after:afterRows.get(id)??null}));
+    await restoreCheckRows(rows,col,false);
+    if(restoreKeys.some(k=>localStorage.getItem(k)!==stored[k]))throw Error('Локальное состояние изменилось перед восстановлением.');
+    p={version:1,mode:DOC?'cloud':'local',account:DOC?cloudAccount:null,old,stored,target,rows,
+      cloudBefore:DOC?cloudBase:null,after:researchPayload(restored)};
+    // До первой записи: отказ квоты здесь оставляет всё состояние прежним.
+    if(!ls.set(RESTORE_PENDING,JSON.stringify(p)))throw Error('Не удалось сохранить данные отката. Импорт не начат.');
+    for(const r of rows){
+      const doc=col.doc(r.id);
+      if(!sameResearchRow(await restoreReadRow(doc),r.before))throw Error('Журнал изменился перед записью.');
+      if(sameResearchRow(r.before,r.after))continue;
+      if(r.after===null)await doc.delete();else await doc.set(r.after);
+      if(!sameResearchRow(await restoreReadRow(doc),r.after))throw Error('Запись журнала не подтверждена.');
+    }
+    for(const key of restoreKeys){
+      if(localStorage.getItem(key)!==stored[key])throw Error('Локальное состояние изменилось перед записью.');
+      if(stored[key]!==target[key])restoreSetKey(key,target[key]);
+      if(localStorage.getItem(key)!==target[key])throw Error('Локальная запись не подтверждена.');
+    }
+    if(DOC){
+      await writeCloudState(DOC,p.after);
+      if(!sameCloudState(await researchRead(DOC),p.after))throw Error('Запись ресурсов аккаунта не подтверждена.');
+      markCloudSaved();
+    }
     ST=restored;TR=next.tracks;S.t={...(next.situation||{})};UNDO=[];
     if(next.plans){COMBO=JSON.parse(JSON.stringify(next.plans.combo));legacyBrewingPlan={...next.plans.brewing}}
     refreshRestoredUI(next.crafts);
+    localStorage.removeItem(RESTORE_PENDING);
     PENDING_SAVE=null;$('restoreDialog').close();$('backupStatus').textContent='Сохранение восстановлено.';
   }catch(err){
-    let rolled=true;
-    for(const t of old.tracks){try{const {id,...data}=t;await col.doc(id).set(data)}catch(e){rolled=false}}
-    for(const t of next.tracks)if(!old.tracks.some(o=>o.id===t.id)){try{await col.doc(t.id).delete()}catch(e){rolled=false}}
-    for(const [key,value] of Object.entries(stored)){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(e){rolled=false}}
-    ST=old.state;TR=old.tracks;S.t={...old.situation};COMBO=old.plans.combo;legacyBrewingPlan=old.plans.brewing;UNDO=undo;
-    if(DOC&&err.code!=='alcemy_cloud_conflict'){try{await writeCloudState(DOC,{s:JSON.stringify(ST),u:Date.now()});markCloudSaved()}catch(e){cloudDirty=true;rolled=false}}
-    try{refreshRestoredUI(old.crafts)}catch(e){rolled=false}
-    $('restoreSummary').textContent='Не восстановлено: '+err.message+(rolled?'. Предыдущее состояние возвращено.':'. Откат не завершён: восстанови скачанную копию после восстановления связи.');
-  }finally{$('restoreApply').disabled=false;$('restoreCancel').disabled=false}
+    if(p&&restoreRaw()){
+      try{
+        await restoreRollback(p);applyRestoreView(old,undo);
+        localStorage.removeItem(RESTORE_PENDING);
+        $('restoreSummary').textContent='Не восстановлено: '+err.message+'. Предыдущее состояние возвращено.';
+      }catch(rollbackError){
+        $('restoreSummary').textContent='Не восстановлено: '+err.message+'. Откат не завершён.';
+        $('restoreDialog').close();
+        showRestoreRecovery('Откат не завершён: '+rollbackError.message);
+      }
+    }else $('restoreSummary').textContent='Не восстановлено: '+err.message;
+  }finally{
+    restoreBusy=false;$('restoreApply').disabled=false;$('restoreCancel').disabled=false;
+    $('restoreRecoveryRetry').disabled=!JDB||localTabBlocked;renderUndo();
+  }
 };
 
 // ===== Блоки для листа LSS: текст для ручного переноса (лист в LSS правит игрок) =====
@@ -244,7 +370,7 @@ function lssBlocks(){
   return out;
 }
 $('lssOpen').onclick=()=>{
-  if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
+  if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   if(!JDB||!ST.mat){$('backupStatus').textContent='Дождись загрузки сумки и журнала.';return}
   const box=$('lssBody');box.innerHTML='';
   lssBlocks().forEach(b=>{const d=document.createElement('div');d.className='lb';

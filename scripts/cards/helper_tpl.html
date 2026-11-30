@@ -242,6 +242,9 @@ details.card summary{cursor:pointer;font:400 16px Prata,serif}
   <p>Не повторяй пробу или варку. Можно продолжить именно эту запись после восстановления связи. При расхождении версий требуется ручная сверка.</p>
   <div class="btns"><button type="button" class="btn" id="cloudResearchRetry">Продолжить запись</button><button type="button" class="btn ghost" id="cloudResearchDownload">Скачать данные сверки</button></div>
 </dialog>
+<dialog id="restoreRecovery" aria-labelledby="restoreRecoveryTitle"><h2 id="restoreRecoveryTitle">Незавершённое восстановление</h2>
+<p id="restoreRecoveryStatus" role="status"></p><p>Состояние может быть частично изменено. Обычные действия и экспорт заблокированы до сверки. Можно скачать предыдущую копию и повторить откат; неизвестные изменения автоматически не перезаписываются.</p>
+<div class="btns"><button type="button" class="btn" id="restoreRecoveryRetry">Повторить откат</button><button type="button" class="btn ghost" id="restoreRecoveryDownload">Скачать предыдущую копию</button></div></dialog>
 <dialog id="restoreDialog"><h2>Восстановление сохранения</h2><p id="restoreSummary"></p><p class="note">Заменит сумки, материалы, деньги, журнал и настройки. Перед заменой скачивается копия текущего состояния.</p><div class="btns"><button type="button" class="btn" id="restoreApply">Восстановить</button><button type="button" class="btn ghost" id="restoreCancel" autofocus>Отмена</button></div></dialog>
 <dialog id="lssDialog" aria-labelledby="lssH"><h2 id="lssH">Блоки для листа LSS</h2><p class="note">Текст собран из сумки, материалов и журнала помощника. Скопируй блок и вставь в указанный раздел листа. Порядок разделов и журнал переносов — в «Талис — карта листа LSS».</p><div id="lssBody"></div><div class="btns"><button type="button" class="btn ghost" id="lssClose" autofocus>Закрыть</button></div></dialog>
 </header>
@@ -682,7 +685,7 @@ const P=id=>ST.people.find(p=>p.id===id);
 
 let journalWrites=0, undoing=false;
 function mutate(change){
-  if(localTabBlocked)return null;
+  if(localTabBlocked||restoreRaw())return null;
   const action={before:JSON.stringify(ST),journal:[]};
   change();
   UNDO.push(action);
@@ -694,7 +697,7 @@ function mutate(change){
   return action;
 }
 function renderUndo(){
-  $('undo').disabled=!UNDO.length||journalWrites>0||undoing;
+  $('undo').disabled=!UNDO.length||journalWrites>0||undoing||!!restoreRaw();
 }
 function logx(t){ST.log.unshift({T:ST.T,t});ST.log=ST.log.slice(0,80)}
 function tidy(){
@@ -739,7 +742,7 @@ $('restL').onclick=()=>mutate(()=>{ST.T+=480;ST.lrs.push(ST.T);ST.rests.push(ST.
   logx('Долгий отдых завершён: остаточная токсичность пересчитана (действующие эффекты держат свою), истощение −1'+(left.length?'. Интоксикация остаётся: '+left.join(', '):''))});
 $('undo').onclick=async()=>{
   const action=UNDO.at(-1);
-  if(!action||journalWrites||undoing)return;
+  if(!action||journalWrites||undoing||restoreRaw())return;
   undoing=true;
   if(action.journal.length)document.body.inert=true;
   renderUndo();
@@ -1088,7 +1091,7 @@ function tab(t){
       else button.removeAttribute('aria-current');
     }
   }
-  ls.set('tab',activeTab);
+  if(!restoreRaw())ls.set('tab',activeTab);
   renderActiveTab();
 }
 tabButtons.forEach(button=>button.onclick=()=>{tab(button.dataset.tab||button.dataset.view);window.scrollTo(0,0)});
@@ -1166,6 +1169,7 @@ function journalErrorMessage(error){
     :'Журнал не сохранён. Проверь связь и попробуй ещё раз.';
 }
 function queueJournal(write,id){
+  if(restoreRaw()){jstat('Сначала заверши откат восстановления.',true);return Promise.resolve(false)}
   journalWrites++;
   if(id)pendingTracks.set(id,(pendingTracks.get(id)||0)+1);
   renderUndo();

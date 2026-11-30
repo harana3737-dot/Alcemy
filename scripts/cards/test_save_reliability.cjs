@@ -403,6 +403,49 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   assert.equal(await fresh.locator('#craft-scroll #when').inputValue(),'rush');
   await fresh.reload();await fresh.waitForFunction(()=>JDB&&ST.mat);
   assert.equal(await fresh.locator('#craft-smith #o-p').innerText(),progress);
+  // Двойной отказ: импорт дошёл до настроек, компенсация не может вернуть belt.
+  const recoveryBefore=await fresh.evaluate(()=>snapshot()),damaged=structuredClone(recoveryBefore);
+  damaged.state.mat.gold=77;damaged.settings.b='7';
+  damaged.tracks=[{id:'new-import-track',name:'Импорт',group:'research',mode:'count',current:1,target:3,log:[]}];
+  await load(fresh,damaged);
+  await fresh.evaluate(()=>{
+   window.originalSetItem=Storage.prototype.setItem;let beltWrites=0;
+   Storage.prototype.setItem=function(k,v){
+    if(k==='b'||k==='belt'&&++beltWrites>1)throw Error('Проверочный двойной отказ');
+    return window.originalSetItem.call(this,k,v);
+   };
+  });
+  await fresh.locator('#restoreApply').click();
+  await fresh.locator('#restoreRecovery').waitFor({state:'visible'});
+  assert.ok(await fresh.evaluate(()=>restoreRaw()));
+  assert.match(await fresh.locator('#restoreRecoveryStatus').innerText(),/Откат не завершён/);
+  await fresh.reload();await fresh.locator('#restoreRecovery').waitFor({state:'visible'});
+  const blocked=await fresh.evaluate(async()=>{
+   const raw=restoreRaw(),before=JSON.stringify(ST);
+   mutate(()=>{ST.mat.gold=999});
+   await $('backupExport').onclick();$('lssOpen').onclick();
+   return {same:before===JSON.stringify(ST)&&raw===restoreRaw(),lss:$('lssDialog').open};
+  });
+  assert.deepEqual(blocked,{same:true,lss:false});
+  const rollbackFile=fresh.waitForEvent('download');
+  await fresh.locator('#restoreRecoveryDownload').click();
+  const savedOld=JSON.parse(fs.readFileSync(await (await rollbackFile).path(),'utf8'));
+  assert.deepEqual(savedOld.state,recoveryBefore.state);
+  // Неизвестное изменение после сбоя не должно быть затёрто откатом.
+  await fresh.evaluate(()=>{localStorage.setItem('b','29')});
+  await fresh.locator('#restoreRecoveryRetry').click();
+  await fresh.waitForFunction(()=>$('restoreRecoveryStatus').textContent.includes('ручная сверка'));
+  assert.equal(await fresh.evaluate(()=>ls.get('b')),'29');
+  assert.ok(await fresh.evaluate(()=>restoreRaw()));
+  await fresh.evaluate(()=>{localStorage.setItem('b',JSON.parse(restoreRaw()).stored.b)});
+  await fresh.locator('#restoreRecoveryRetry').click();
+  await fresh.locator('#restoreRecovery').waitFor({state:'hidden'});
+  const recovered=await fresh.evaluate(()=>snapshot());
+  assert.deepEqual(recovered.state,recoveryBefore.state);
+  assert.deepEqual(recovered.tracks,recoveryBefore.tracks);
+  assert.deepEqual(recovered.crafts,recoveryBefore.crafts);
+  assert.equal(await fresh.evaluate(()=>restoreRaw()),null);
+  console.log('PASS import recovery: persistent failed compensation, reload, blocked export, conflict, exact rollback');
   // Враждебная строка импортируется как текст; обработчик не попадает в DOM.
   const hostile=await fresh.evaluate(()=>snapshot());
   const payload='<img src=x onerror="window.importExecuted=true">';
