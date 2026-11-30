@@ -31,6 +31,66 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   assert.equal(quota.ok,false);assert.equal(quota.current,1);assert.match(quota.status,/Не сохранено.*переполнено/);
   const ghost=await page.evaluate(async()=>{const action=mutate(()=>logx('проверка отмены'));const ok=await jAdd(TR.find(t=>t.id==='quota-test'),1,'проверка',action);return {ok,ghost:action.journal.length>0}});
   assert.deepEqual(ghost,{ok:false,ghost:false});await allowWrites(page);
+  // Расход, рабочие часы и отметка локальной пробы сохраняются одной записью.
+  const research=await open();
+  const researchId='research-transaction';
+  await research.evaluate(async id=>{
+   await JDB.collection('tracks').doc(id).set({name:'Проверка пробы',group:'research',target:3,current:0,
+    cost:{type:'probe',l:2,gold:5},log:[]});
+   mutate(()=>{ST.mat.gold=20;ST.mat.reagents=0;hrs().clock=true});
+  },researchId);
+  const readResearch=()=>research.evaluate(id=>({
+   gold:ST.mat.gold,time:ST.T,hours:hrs().total,progress:TR.find(t=>t.id===id).current,
+  }),researchId);
+  const applyResearch=()=>research.evaluate(id=>probe(TR.find(t=>t.id===id),1,'успех'),researchId);
+  const beforeResearch=await readResearch();
+  await failWrites(research,'tracks');
+  assert.equal(await applyResearch(),false);
+  assert.deepEqual(await readResearch(),beforeResearch);
+  await allowWrites(research);
+  await failWrites(research,'belt');
+  assert.equal(await applyResearch(),true);
+  const completed={...beforeResearch,gold:15,time:beforeResearch.time+120,hours:beforeResearch.hours+2,progress:1};
+  assert.deepEqual(await readResearch(),completed);
+  assert.match(await research.locator('#savest').textContent(),/сохранено в этом браузере/);
+  await allowWrites(research);
+  await failWrites(research,'tracks');
+  await research.evaluate(()=>$('undo').onclick());
+  assert.deepEqual(await readResearch(),completed);
+  await allowWrites(research);
+  // Старое зеркало может быть без номера версии состояния.
+  await research.evaluate(()=>{
+   const old=JSON.parse(localStorage.getItem('belt'));
+   delete old.u;
+   localStorage.setItem('belt',JSON.stringify(old));
+  });
+  // Даже если зеркало ресурсов не записалось, прогресс и расход переживают перезагрузку вместе.
+  await research.reload();await research.waitForFunction(()=>JDB&&ST.mat);
+  assert.deepEqual(await readResearch(),completed);
+  assert.equal(await applyResearch(),true);
+  await research.evaluate(()=>$('undo').onclick());
+  assert.deepEqual(await readResearch(),completed);
+  await research.reload();await research.waitForFunction(()=>JDB&&ST.mat);
+  assert.deepEqual(await readResearch(),completed);
+  await research.evaluate(async id=>{
+   const sample='Проверочный образец';
+   await JDB.collection('tracks').doc(id).update({cost:{sample}});
+   mutate(()=>ST.bag.push({who:'p1',n:sample,q:2}));
+  },researchId);
+  const useSample=()=>research.evaluate(id=>sampleBtn(TR.find(t=>t.id===id)).onclick(),researchId);
+  const sampleState=()=>research.evaluate(id=>{
+   const row=TR.find(t=>t.id===id);
+   return {q:ST.bag.find(b=>b.n===row.cost.sample).q,used:row.sampleUsed??false,progress:row.current};
+  },researchId);
+  await failWrites(research,'tracks');
+  assert.equal(await useSample(),false);
+  assert.deepEqual(await sampleState(),{q:2,used:false,progress:1});
+  await allowWrites(research);
+  assert.equal(await useSample(),true);
+  assert.deepEqual(await sampleState(),{q:1,used:true,progress:2});
+  await research.evaluate(()=>$('undo').onclick());
+  assert.deepEqual(await sampleState(),{q:2,used:false,progress:1});
+  assert.deepEqual(research.errors,[]);
   // Две быстрые варки и ручная запись образуют три независимых изменения журнала.
   // Первую запись задерживаем до регистрации второй варки.
   const undoPage=await open();
