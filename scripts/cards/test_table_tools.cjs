@@ -144,6 +144,36 @@ const assert=require('node:assert/strict');
   }finally{ST=old}
  });
  assert.deepEqual(craftSelection,{selected:'0',safe:true,empty:true,heldSafe:true,essEmpty:true,catWarning:true,essWarning:true});
+ // Долгая варка: старый обработчик не повторяет подход/финал и не
+ // завершает проект из заменённого снимка. Не записываем тестовый ST в storage.
+ const volumeActions=await page.evaluate(()=>{
+  const old=ST,oldMutate=mutate,oldMessage=VOLMSG;
+  let calls=0;
+  try{
+   ST=JSON.parse(JSON.stringify(old));
+   ST.vol=[{id:'volume-test',kind:'ink',n:inkName(6),l:6,dc:19,volume:90,
+     prog:75,marks:0,hitch:0,def:0,t0:ST.T,last:ST.T,log:[],ess:'Разум',spell:''}];
+   ST.hrs={total:0,log:[],clock:false};ST.ledger={};ST.bag=[];VOLMSG='';
+   const materials=JSON.stringify(ST.mat);
+   mutate=fn=>{fn();calls++;return {before:'',journal:[]}};
+   renderVol();
+   const host=$('jvol'),go=host.querySelector('.vgo');
+   host.querySelector('.vf').value='10';host.querySelector('.vt').value='19';
+   go.click();go.click();
+   const progress=ST.vol[0].prog, hours=ST.hrs.total;
+   renderVol();
+   const stale=host.querySelector('.vfin [data-o="un"]');
+   ST.vol=JSON.parse(JSON.stringify(ST.vol)); // undo/import заменяет объекты
+   stale.click();
+   const staleSafe=ST.vol.length===1&&ST.bag.length===0;
+   renderVol();
+   const finish=host.querySelector('.vfin [data-o="un"]');
+   finish.click();finish.click();
+   return {calls,progress,hours,staleSafe,projects:ST.vol.length,doses:ST.bag.reduce((n,b)=>n+b.q,0),
+     materialSafe:JSON.stringify(ST.mat)===materials,finalHours:ST.hrs.total};
+  }finally{ST=old;mutate=oldMutate;VOLMSG=oldMessage;renderVol()}
+ });
+ assert.deepEqual(volumeActions,{calls:2,progress:94,hours:2,staleSafe:true,projects:0,doses:1,materialSafe:true,finalHours:2});
  const researchExpenseCheck=await page.evaluate(()=>{
   const old=ST;
   try{
