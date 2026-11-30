@@ -1451,7 +1451,7 @@ const bagCard=b=>byName(b.card||b.n);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const NEW=()=>({v:1,u:0,T:8*60,dayOff:13,people:[{id:'p1',name:'Талис',limit:8,exh:0,intox:false},{id:'pF',name:'Фаэнон',limit:7,exh:0,intox:false},{id:'pL',name:'Лаэль',limit:7,exh:0,intox:false}],allies:1,ent:[],rests:[],r10:[],lrs:[],trig:[],bag:[],log:[]});
 let ST=NEW(), UNDO=[], OD=null, BAGPICK=null, BAGWHO='p1';
-try{const x=JSON.parse(ls.get('belt')||'null');if(x&&x.v===1)ST=x}catch(e){}
+ST=readLocalBelt()||ST;
 
 const pad=n=>String(n).padStart(2,'0');
 const dayOf=T=>Math.floor(T/1440)+1+(ST.dayOff||0);
@@ -1473,7 +1473,7 @@ function mutate(change){
   UNDO.push(action);
   if(UNDO.length>30)UNDO.shift();
   tidy();
-  ST.u=Date.now();
+  ST.u=Math.max(Date.now(),(ST.u||0)+1);
   save();
   renderBelt();
   return action;
@@ -1519,7 +1519,7 @@ setTimeout(async()=>{
     setSave('сохраняется в аккаунте');renderBelt();
   }catch(e){setSave('сохраняется в этом браузере')}
   finally{if(!JDB){JDB=localDB();JDB.collection('tracks').onSnapshot(sn=>{TR=sn.docs.map(d=>({id:d.id,...d.data()}));jstat('Журнал сохраняется только в этом браузере (не на claude.ai).');renderTrackViews()})}
-    if(matInit()){ST.u=Date.now();save()}migrate();if(ST.seed===undefined)applySeed();else renderBelt()}
+    if(matInit()){ST.u=Math.max(Date.now(),(ST.u||0)+1);save()}migrate();if(ST.seed===undefined)applySeed();else renderBelt()}
 },0);
 function migrate(){
   const need=!ST.allies||ST.bag.some(b=>!b.who);if(!need)return;
@@ -1557,6 +1557,15 @@ $('undo').onclick=async()=>{
   if(action.journal.length)document.body.inert=true;
   renderUndo();
   try{
+    if(action.localResearch&&JDB.commitResearch&&!DOC){
+      const {id,d,extra,fields,note}=action.journal[0];
+      const restored=JSON.parse(action.before);
+      restored.u=Math.max(Date.now(),(ST.u||0)+1);
+      JDB.commitResearch(id,restored,t=>t&&trackProgress(t,-d,note===null?null:'отмена',-extra,fields,true));
+      UNDO.pop();
+      OD=null;
+      return;
+    }
     while(action.journal.length){
       const {id,d,extra,fields,note}=action.journal.at(-1);
       const reverted=await changeTrack(id,t=>trackProgress(t,-d,note===null?null:'отмена',-extra,fields,true),{allowMissing:true});
@@ -1565,8 +1574,9 @@ $('undo').onclick=async()=>{
     }
     if(UNDO.at(-1)!==action)return;
     UNDO.pop();
+    const revision=ST.u||0;
     ST=JSON.parse(action.before);
-    ST.u=Date.now();
+    ST.u=Math.max(Date.now(),revision+1);
     OD=null;
     save();
     renderBelt();
@@ -2027,11 +2037,53 @@ tabButtons.forEach(button=>button.onclick=()=>{tab(button.dataset.tab||button.da
 // ===== Журнал алхимии: мастерство, рецепты, исследования, проекты (общая база страницы, коллекция tracks) =====
 let JDB=null, TR=[], JBUSY=new Set(), JDEL=null;
 // запасной журнал, если страница открыта не на claude.ai: тот же интерфейс, хранение в localStorage
-function localDB(){const rd=()=>{try{return JSON.parse(ls.get('tracks')||'{}')}catch(e){return{}}};let cb=null;
-  const wr=o=>{localStorage.setItem('tracks',JSON.stringify(o));if(cb)cb()};
-  const col={doc:id=>({get:async()=>{const o=rd();return{exists:!!o[id],data:()=>o[id]}},set:async d=>{const o=rd();o[id]=d;wr(o)},update:async p=>{const o=rd();o[id]={...o[id],...p};wr(o)},delete:async()=>{const o=rd();delete o[id];wr(o)}}),
-    add:async d=>col.doc(uid()).set(d),onSnapshot:f=>{cb=()=>{const o=rd();f({docs:Object.entries(o).map(([id,v])=>({id,data:()=>v}))})};cb()}};
-  return {collection:()=>col}}
+function readLocalTracks(){
+  try{return JSON.parse(ls.get('tracks')||'{}')||{}}catch(e){return{}}
+}
+function readLocalBelt(){
+  let belt;
+  try{belt=JSON.parse(ls.get('belt')||'null')}catch(e){}
+  const checkpoint=readLocalTracks()['.belt'];
+  if(checkpoint?.v===1&&(!(belt?.v===1)||checkpoint.u>(belt.u||0)))return checkpoint;
+  return belt?.v===1?belt:null;
+}
+function localDB(){
+  let notify=()=>{};
+  const write=tracks=>{localStorage.setItem('tracks',JSON.stringify(tracks));notify()};
+  const col={
+    doc:id=>({
+      get:async()=>{const row=readLocalTracks()[id];return{exists:!!row,data:()=>row}},
+      set:async d=>{const tracks=readLocalTracks();tracks[id]=d;write(tracks)},
+      update:async patch=>{const tracks=readLocalTracks();tracks[id]={...tracks[id],...patch};write(tracks)},
+      delete:async()=>{const tracks=readLocalTracks();delete tracks[id];write(tracks)}
+    }),
+    add:async d=>col.doc(uid()).set(d),
+    onSnapshot:f=>{
+      notify=()=>f({docs:Object.entries(readLocalTracks()).filter(([id])=>id!=='.belt').map(([id,v])=>({id,data:()=>v}))});
+      notify();
+    }
+  };
+  function commitResearch(id,state,patchFor){
+    if((readLocalBelt()?.u||0)>(ST.u||0))throw Error('Состояние изменилось в другой вкладке');
+    const tracks=readLocalTracks(), patch=patchFor(tracks[id]);
+    if(patch)tracks[id]={...tracks[id],...patch};
+    // Точка записи обоих изменений. «.belt» не может быть ID трека.
+    tracks['.belt']=state;
+    localStorage.setItem('tracks',JSON.stringify(tracks));
+    ST=state;
+    // После обновления зеркала удаляем контрольную копию. При сбое любой записи
+    // уже сохранённая пара остаётся доступна при следующем открытии помощника.
+    try{
+      localStorage.setItem('belt',JSON.stringify(state));
+      delete tracks['.belt'];
+      localStorage.setItem('tracks',JSON.stringify(tracks));
+    }catch(e){}
+    setSave('сохранено в этом браузере');
+    notify();
+    renderBelt();
+  }
+  return {collection:()=>col,commitResearch};
+}
 const JG=[["mastery","Мастерство"],["recipe","Рецепты"],["research","Исследования"],["project","Сюжетные проекты"]];
 const JQ={marks:[[1,"успех +1"],[2,"на 5+ +2"],[3,"нат. 20 +3"]],count:[[1,"успех +1"],[2,"нат. 20 +2"]],roll:[]};
 const MASTERY_GROWTH={"1":10,"2":15,"3":20,"4":25,"5":25,"6":25,"7":25,"8":25,"9":25};
@@ -2638,11 +2690,44 @@ function spendProbe(t,mult){ // внутри mutate; расчёт на теку�
   return out.join(', ');
 }
 const probeHours=t=>{const c=t.cost,l=c&&c.l||1;return c&&c.type==='probe'&&(c.ess||c.gold)?(l>=10?12:l>=8?6:2):2};
+function localResearch(t,d,apply,{fields={},requireUnusedSample=false}={}){
+  return queueJournal(()=>{
+    if(!researchAllowed(t))return false;
+    const previous=ST, action={before:JSON.stringify(ST),journal:[],localResearch:true};
+    const state=JSON.parse(action.before);
+    let note;
+    try{
+      ST=state;
+      note=apply();
+      if(note===null)return false;
+      tidy();
+      state.u=Math.max(Date.now(),(previous.u||0)+1);
+    }finally{ST=previous}
+    JDB.commitResearch(t.id,state,row=>{
+      if(!row||(requireUnusedSample&&row.sampleUsed))throw Error('Запись исследования изменилась');
+      const previousFields=Object.fromEntries(Object.keys(fields).map(key=>[key,row[key]??false]));
+      action.journal.push({id:t.id,d,extra:0,note,fields:previousFields});
+      return trackProgress(row,d,note,0,fields);
+    });
+    UNDO.push(action);
+    if(UNDO.length>30)UNDO.shift();
+    jstat('Сохранено в этом браузере');
+    return true;
+  },t.id);
+}
 function probe(t,d,label,mult=1){
   if(trackBusy(t.id)||!researchAllowed(t))return;
-  let spent='',action;
-  if(t.cost&&ST.mat)action=mutate(()=>{spent=spendProbe(t,mult);addHours(probeHours(t),`проба «${t.name}»`);logx(`Проба «${t.name}»: ${label}${spent?'. Расход: '+spent:''}`)});
-  return jAdd(t,d,label+(spent?' · '+spent:''),action);
+  if(!t.cost||!ST.mat)return jAdd(t,d,label);
+  const apply=()=>{
+    const spent=spendProbe(t,mult);
+    addHours(probeHours(t),`проба «${t.name}»`);
+    logx(`Проба «${t.name}»: ${label}${spent?'. Расход: '+spent:''}`);
+    return label+(spent?' · '+spent:'');
+  };
+  if(JDB?.commitResearch&&!DOC)return localResearch(t,d,apply);
+  let note;
+  const action=mutate(()=>{note=apply()});
+  return jAdd(t,d,note,action);
 }
 // натуральная 1 на пробе (8.4): проба потеряна, мастер выбирает одно из трёх
 function n1Pick(card,t){
@@ -2651,7 +2736,7 @@ function n1Pick(card,t){
   d.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const x=b.dataset.x;d.remove();if(!researchAllowed(t))return;
     if(x==='m')await probe(t,(+t.current||0)>0?-1:0,'нат. 1: −1 отметка');
     else if(x==='d')await probe(t,0,'нат. 1: двойная трата материалов',2);
-    else{await probe(t,0,'нат. 1: осечка');const host=document.querySelector(`#jgroups .jc[data-id="${t.id}"]`)||card;mishapPicker(host,`проба «${t.name}»`)}});
+    else{if(!await probe(t,0,'нат. 1: осечка'))return;const host=document.querySelector(`#jgroups .jc[data-id="${t.id}"]`)||card;mishapPicker(host,`проба «${t.name}»`)}});
   card.appendChild(d);
 }
 function sampleBtn(t){
@@ -2661,8 +2746,18 @@ function sampleBtn(t){
   btn.textContent=b?`Разобрать образец «${s}» (+1)`:`Образца «${s}» нет в сумке`;btn.disabled=!b||trackBusy(t.id)||!!researchBlock(t);
   btn.onclick=()=>{
     if(!b||trackBusy(t.id)||!researchAllowed(t))return;
-    const action=mutate(()=>{b.q--;logx(`Разобран образец «${s}» для «${t.name}»`)});
-    return jAdd(t,1,`образец «${s}» разобран`,action,{fields:{sampleUsed:true}});
+    const apply=()=>{
+      const sample=ST.bag.find(x=>x.who==='p1'&&x.n===s&&x.q>0);
+      if(!sample)return null;
+      sample.q--;
+      logx(`Разобран образец «${s}» для «${t.name}»`);
+      return `образец «${s}» разобран`;
+    };
+    const fields={sampleUsed:true};
+    if(JDB?.commitResearch&&!DOC)return localResearch(t,1,apply,{fields,requireUnusedSample:true});
+    if(!ST.bag.includes(b)||b.q<=0)return;
+    const action=mutate(apply);
+    return jAdd(t,1,`образец «${s}» разобран`,action,{fields});
   };
   return btn;
 }
@@ -3424,7 +3519,7 @@ $('restoreApply').onclick=async()=>{
   try{
     for(const t of next.tracks){const {id,...data}=t;await col.doc(id).set(data)}
     for(const t of old.tracks)if(!next.tracks.some(n=>n.id===t.id))await col.doc(t.id).delete();
-    const restored=JSON.parse(JSON.stringify(next.state));restored.u=Date.now();
+    const restored=JSON.parse(JSON.stringify(next.state));restored.u=Math.max(Date.now(),(ST.u||0)+1);
     migrateWatchfulRestEssence(restored.mat);
     if(migrateHeldShadow(restored.mat))restored.log.unshift({T:restored.T,t:'Уточнение учёта: Эктоплазма полтергейста / Сгусток удержанной тени — одна непереработанная эссенция II'});
     if(restoreConfirmedSpark(restored.mat)===2)restored.log.unshift({T:restored.T,t:'Исправлен неполный старый снимок: восстановлена запись Искры заблудшей души; тип и число порций не назначены'});
@@ -3719,6 +3814,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка ffa2e70788cc</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 5005a5b0bc86</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>

@@ -25,5 +25,5 @@ setTimeout(async()=>{
     setSave('сохраняется в аккаунте');renderBelt();
   }catch(e){setSave('сохраняется в этом браузере')}
   finally{if(!JDB){JDB=localDB();JDB.collection('tracks').onSnapshot(sn=>{TR=sn.docs.map(d=>({id:d.id,...d.data()}));jstat('Журнал сохраняется только в этом браузере (не на claude.ai).');renderTrackViews()})}
-    if(matInit()){ST.u=Date.now();save()}migrate();if(ST.seed===undefined)applySeed();else renderBelt()}
+    if(matInit()){ST.u=Math.max(Date.now(),(ST.u||0)+1);save()}migrate();if(ST.seed===undefined)applySeed();else renderBelt()}
 },0);
