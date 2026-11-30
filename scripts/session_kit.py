@@ -1,7 +1,11 @@
 """Собрать оперативные страницы кампаний и адресуемые JSON из их источников."""
 import argparse
 import json
+import re
 from pathlib import Path
+
+from cards.cards_data import C
+from rules_data import CARD_TIME, ELIXIR_DC
 
 from current_inventory import POINTER, ROOT, SHEET, load, number, render_sheet
 
@@ -20,8 +24,69 @@ def section(source, heading):
     return '\n'.join(lines[start:end]).strip()
 
 
-def block(key, title, body):
-    return dict(id=key, title=title, text=body)
+def block(key, title, body, *, aliases=()):
+    item = dict(id=key, title=title, text=body)
+    if aliases:
+        item['aliases'] = list(aliases)
+    return item
+
+
+
+SCROLL_VIEW = Path('scripts/cards/crafts/scroll.html')
+RULES_PAGE = 'Алхимия Талиса — полные правила v0.3.md'
+SESSION19_LOG = 'Источники/Сессия 19 — алхимия Талиса.md'
+
+
+def quick_reference(root, sheet, work):
+    alchemy_bonus = int(re.search(r'общий бонус алхимии \*\*\+(\d+)', work)[1])
+    inscription_bonus = int(re.search(r'Начертание дома \+(\d+) до качества', sheet)[1])
+    scroll = (root / SCROLL_VIEW).read_text()
+    quality, excellent = (int(re.search(rf'<option value="[^"]+\|(-?\d+)">{label}', scroll)[1])
+                          for label in ('Качественные', 'Отличные'))
+    yield block('inscription-ink', 'Лаэль · Начертание и чернила',
+                f'Дома с диадемой — **{inscription_bonus:+d}** до ситуативных поправок. '
+                f'Качественные чернила — **{inscription_bonus + quality:+d}**, '
+                f'отличные — **{inscription_bonus + excellent:+d}**. '
+                '[Шпаргалка свитков](<Шпаргалка свитков.html>).')
+    rules = (root / RULES_PAGE).read_text()
+    refining = re.search(r'Переработка в стабильную эссенцию \| (\d+ час); .*?СЛ = (\d+) \+ уровень эссенции', rules)
+    dc = int(refining[2]) + 3
+    yield block('essence-refining', 'Переработка трофея · фиолетовый узел Чувства III',
+                f'СЛ **{dc}**, {refining[1]}. Проверка Интеллекта с инструментами алхимика. '
+                'Порог на к20 зависит от бонуса этой проверки. '
+                f'[§9.3](<{RULES_PAGE}#93-переработка-и-хранение>).')
+
+    for key, name, synonym in [('spider', 'Паук', 'Паучье лазание'),
+                               ('kinetic-surge', 'Кинетический рывок', 'Kinetic Jaunt'),
+                               ('watchful-rest', 'Бдительный отдых', 'Watchful Rest')]:
+        card = next(item for item in C if item['name'] == name and item['lvl'] == 2)
+        level = card['lvl']
+        dc = ELIXIR_DC[level]
+        yield block(key, f'{name} II',
+                    f"Обычная варка освоенного варианта — **СЛ {dc}**, "
+                    f"попытка варки неосвоенного варианта — **СЛ {dc + 2}**. "
+                    f"Обычные пороги на к20 при бонусе лаборатории {alchemy_bonus:+d} "
+                    f"без дополнительных поправок — **{dc - alchemy_bonus}** и **{dc + 2 - alchemy_bonus}**. "
+                    f"Успех на 5+ — от **{dc + 5 - alchemy_bonus}** и **{dc + 7 - alchemy_bonus}** соответственно. "
+                    f"Натуральные 1 и 20 — [особые исходы](<{RULES_PAGE}#812-успех-на-5-и-натуральная-20-для-эликсиров>). "
+                    f"{level} {card['base'][:-2]}ых трав II, 1 эссенция ({card['ess']}), "
+                    f"{CARD_TIME[level]}. "
+                    f"[Варка в сессии 19](<{SESSION19_LOG}>).", aliases=(synonym,))
+    log = (root / SESSION19_LOG).read_text()
+    grip = next(line for line in log.splitlines() if line.startswith('От лекаря-травника получен пергамент'))
+    yield block('clinging-grip', 'Цепкая хватка II', grip)
+
+
+def matching_blocks(data, query):
+    def words(text):
+        return set(re.findall(r'\w+', text.casefold().replace('ё', 'е')))
+
+    terms = words(query)
+    if not terms:
+        return []
+    return [item for item in data['blocks']
+            if all(any(word.startswith(term) for word in words(' '.join([item['id'], item['title'], *item.get('aliases', [])])))
+                   for term in terms)]
 
 
 def talis(root):
@@ -37,7 +102,8 @@ def talis(root):
     latest = next(line for line in plan.splitlines() if line.startswith('## '))
     current = section(state,'## Текущее положение').split('\n\n')
     return dict(campaign='talis', source=str(POINTER.parent / name), created=snapshot['created'],
-                blocks=[block('party', 'После отдыха', current[0]),
+                blocks=[*quick_reference(root, sheet, current[1]),
+                        block('party', 'После отдыха', current[0]),
                         block('work', 'Рабочие места и практика', current[1]),
                         block('forge', 'Кузня Фаэнона', forge),
                         block('materials', 'Кошелёк и материалы', f"Кошелёк — {number(mat['gold'])} зм.\n\n{materials}"),
@@ -80,7 +146,17 @@ if __name__ == '__main__':
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--campaign',choices=PAGES)
     parser.add_argument('--block', help='Прочитать один готовый блок по ID, без сборки')
+    parser.add_argument('--find', help='Поиск по ID и заголовкам готовых блоков')
     args = parser.parse_args()
+    if args.find is not None:
+        if not args.campaign or args.check or args.block:
+            parser.error('--find требует --campaign и отдельного запуска от --block и --check')
+        data = json.loads((ROOT / outputs(args.campaign)[1]).read_text())
+        matches = matching_blocks(data, args.find)
+        if not matches:
+            raise SystemExit('Подходящих блоков нет')
+        print('\n\n'.join(f"## {item['title']}\n\n{item['text']}" for item in matches))
+        raise SystemExit(0)
     if args.block:
         if not args.campaign or args.check:
             parser.error('--block требует --campaign и отдельного запуска от --check')
