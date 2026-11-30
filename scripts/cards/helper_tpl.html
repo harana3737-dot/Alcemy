@@ -426,6 +426,8 @@ const cardData=readCompressedJson('data');
 const D=cardData.rows.map(row=>Object.fromEntries(row.map((value,index)=>[cardData.fields[index],value]))), CLS=__CLS__;
 const ORDER=["eff","chg","psn","rea","fl","oilw","oils","salve"];
 const ROM=__RULE_ROM__;
+__MATERIAL_DOMAIN__
+const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse}=createMaterialDomain(ROM);
 const DC=__RULE_DC__;
 const MB=__RULE_MB__;
 const $=id=>document.getElementById(id);
@@ -1245,7 +1247,6 @@ $('jfAdd').onclick=async()=>{
 // ===== Запись варки: сумка + журнал =====
 // ===== Бонусы 5+ и 20 при записи варки (7.7 зелья и яды, 8.12 эликсиры) =====
 const KEEP_OFF=new Set(['Экономия трав','Ещё одно','Ещё одна доза','Выше уровнем','Два бонуса']);
-function potKind(n){return /^Яд(\s|$)/.test(n)?'poison':/лечени/i.test(n)?'heal':'potion'}
 function bonusLists(n,lvl,c){
   if(c){ // эликсир по классу (8.12)
     const k=c.k, L5=['Экономия трав'], L20=['Ещё одна доза','Два бонуса'];
