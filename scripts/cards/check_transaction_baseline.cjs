@@ -15,7 +15,82 @@ const actual=between(src,'let journalWrites=0, undoing=false;','function logx(')
   +between(src,'function commitLocalProgress(','// натуральная 1 на пробе')
   +between(tools,'const formulaResearchKeys=new Map(','function researchBlock(');
 const cloud=between(storage,'const CLOUD_RESEARCH_PENDING=','async function checkCloudBase(');
-const simulate=new Function('mode',actual+"\n  const id='formula-move-common',key='Эликсир Движения · обычная';\n  let ST={v:1,u:1,gold:20,hours:0,mat:{},knownRecipes:[]},UNDO=[],JBUSY=new Set(),localTabBlocked=false;\n  const initialTrack={name:'Движение',group:'recipe',current:2,target:3,cost:{type:'probe'},log:[]};\n  let saved=JSON.parse(JSON.stringify(initialTrack)),belt={s:JSON.stringify(ST),u:ST.u};\n  let fail='',serial=0,trackWrites=0,beltWrites=0;\n  const store={tracks:JSON.stringify({[id]:initialTrack}),belt:belt.s};\n  const localStorage={\n    setItem(k,v){\n      if(fail==='local-pair'&&k==='tracks')throw Error('pair refused');\n      if(fail==='mirror'&&k==='belt')throw Error('mirror refused');\n      if(fail==='intent'&&k===CLOUD_RESEARCH_PENDING)throw Error('intent refused');\n      store[k]=v;\n    },\n    removeItem(k){delete store[k]}\n  };\n  const ls={get:k=>store[k]??null,set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};\n  const elements=new Map(),$=id=>{\n    if(!elements.has(id))elements.set(id,{hidden:true,open:false,showModal(){this.open=true},close(){this.open=false}});\n    return elements.get(id);\n  };\n  const document={body:{inert:false}};\n  const tidy=()=>{},save=()=>{},renderBelt=()=>{},renderJournal=()=>{},renderTrackViews=()=>{},jstat=()=>{},setSave=()=>{};\n  const researchAllowed=()=>true,spendProbe=()=>{ST.gold-=5;return '5'},addHours=h=>ST.hours+=h,probeHours=()=>2,logx=()=>{};\n  const uid=()=>String(++serial),basicResearchTarget=()=>null,recipeReferences={read:s=>s.knownRecipes,stamp:()=>{}};\n  const clone=x=>JSON.parse(JSON.stringify(x));\n  const snap=value=>({exists:true,data:()=>clone(value)});\n  const DOC=mode==='local'?null:{\n    get:async()=>snap(belt),\n    set:async value=>{beltWrites++;belt=clone(value);if(fail==='belt-after')throw Error('belt response lost')}\n  };\n  const JDB=DOC?{collection:()=>({doc:()=>({\n    get:async()=>snap(saved),\n    set:async row=>{\n      trackWrites++;\n      if(fail==='track-before')throw Error('track refused');\n      saved=clone(row);\n      if(fail==='track-after')throw Error('track response lost');\n    }\n  })})}:localDB();\n  let TR=[{id,...initialTrack}],cloudDirty=false,cloudBootConflict=false,saveT=null,cloudTail=Promise.resolve(),cloudBase=belt;\n  // CLOUD_FUNCTIONS\n  cloudAccount='test-account';\n  const markCloudSaved=()=>{cloudDirty=false};\n  const current=()=>DOC?saved:readLocalTracks()[id];\n  const state=()=>({gold:ST.gold,hours:ST.hours,known:ST.knownRecipes.includes(key)});\n  const status=()=>({state:state(),row:current().current,undo:UNDO.length,pending:!!cloudResearchRaw(),dialog:recoveryDialog.open,\n    remoteGold:JSON.parse(belt.s).gold,trackWrites,beltWrites});\n  const attempt=()=>probe({...current(),id},1,'успех');\n  const retry=async()=>{$('cloudResearchRetry').disabled=false;await $('cloudResearchRetry').onclick();return status()};\n  return (async()=>{\n    const initial=status();\n    if(mode==='local'){\n      fail='local-pair';const first=await attempt(),afterFailure=status();\n      fail='mirror';const second=await attempt(),afterRetry=status(),recovered=readLocalBelt();\n      return {initial,first,afterFailure,second,afterRetry,recovered:{gold:recovered.gold,hours:recovered.hours,known:recovered.knownRecipes.includes(key)}};\n    }\n    if(mode==='intent'){\n      fail='intent';const first=await attempt();return {initial,first,afterFailure:status()};\n    }\n    fail=mode==='track-before'?'track-before':'track-after';\n    const first=await attempt(),afterFailure=status();\n    if(mode==='conflict'){\n      belt={s:JSON.stringify({...ST,gold:99,u:2}),u:2};\n      fail='';return {initial,first,afterFailure,afterRetry:await retry()};\n    }\n    if(mode==='wrong-account'){\n      cloudAccount='other-account';fail='';return {initial,first,afterFailure,afterRetry:await retry()};\n    }\n    fail='belt-after';const afterBelt=await retry();\n    fail='mirror';const afterMirror=await retry();\n    fail='';const afterRetry=await retry();\n    const undo=await undoCloudResearch(UNDO.at(-1)),afterUndo=status();\n    return {initial,first,afterFailure,afterBelt,afterMirror,afterRetry,undo,afterUndo};\n  })();\n".replace('// CLOUD_FUNCTIONS',()=>cloud));
+const simulate=new Function('mode',actual+String.raw`
+  const id='formula-move-common',key='Эликсир Движения · обычная';
+  let ST={v:1,u:1,gold:20,hours:0,mat:{},knownRecipes:[]},UNDO=[],JBUSY=new Set(),localTabBlocked=false;
+  const initialTrack={name:'Движение',group:'recipe',current:2,target:3,cost:{type:'probe'},log:[]};
+  let saved=JSON.parse(JSON.stringify(initialTrack)),belt={s:JSON.stringify(ST),u:ST.u};
+  let fail='',serial=0,trackWrites=0,beltWrites=0;
+  const store={tracks:JSON.stringify({[id]:initialTrack}),belt:belt.s};
+  const localStorage={
+    setItem(k,v){
+      if(fail==='local-pair'&&k==='tracks')throw Error('pair refused');
+      if(fail==='mirror'&&k==='belt')throw Error('mirror refused');
+      if(fail==='intent'&&k===CLOUD_RESEARCH_PENDING)throw Error('intent refused');
+      store[k]=v;
+    },
+    removeItem(k){delete store[k]}
+  };
+  const ls={get:k=>store[k]??null,set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+  const elements=new Map(),$=id=>{
+    if(!elements.has(id))elements.set(id,{hidden:true,open:false,showModal(){this.open=true},close(){this.open=false}});
+    return elements.get(id);
+  };
+  const document={body:{inert:false}};
+  const tidy=()=>{},save=()=>{},renderBelt=()=>{},renderJournal=()=>{},renderTrackViews=()=>{},jstat=()=>{},setSave=()=>{};
+  const researchAllowed=()=>true,spendProbe=()=>{ST.gold-=5;return '5'},addHours=h=>ST.hours+=h,probeHours=()=>2,logx=()=>{};
+  const uid=()=>String(++serial),basicResearchTarget=()=>null,recipeReferences={read:s=>s.knownRecipes,stamp:()=>{}};
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const snap=value=>({exists:true,data:()=>clone(value)});
+  const DOC=mode==='local'?null:{
+    get:async()=>snap(belt),
+    set:async value=>{beltWrites++;belt=clone(value);if(fail==='belt-after')throw Error('belt response lost')}
+  };
+  const JDB=DOC?{collection:()=>({doc:()=>({
+    get:async()=>snap(saved),
+    set:async row=>{
+      trackWrites++;
+      if(fail==='track-before')throw Error('track refused');
+      saved=clone(row);
+      if(fail==='track-after')throw Error('track response lost');
+    }
+  })})}:localDB();
+  let TR=[{id,...initialTrack}],cloudDirty=false,cloudBootConflict=false,saveT=null,cloudTail=Promise.resolve(),cloudBase=belt;
+  // CLOUD_FUNCTIONS
+  cloudAccount='test-account';
+  const markCloudSaved=()=>{cloudDirty=false};
+  const current=()=>DOC?saved:readLocalTracks()[id];
+  const state=()=>({gold:ST.gold,hours:ST.hours,known:ST.knownRecipes.includes(key)});
+  const status=()=>({state:state(),row:current().current,undo:UNDO.length,pending:!!cloudResearchRaw(),dialog:recoveryDialog.open,
+    remoteGold:JSON.parse(belt.s).gold,trackWrites,beltWrites});
+  const attempt=()=>probe({...current(),id},1,'успех');
+  const retry=async()=>{$('cloudResearchRetry').disabled=false;await $('cloudResearchRetry').onclick();return status()};
+  return (async()=>{
+    const initial=status();
+    if(mode==='local'){
+      fail='local-pair';const first=await attempt(),afterFailure=status();
+      fail='mirror';const second=await attempt(),afterRetry=status(),recovered=readLocalBelt();
+      return {initial,first,afterFailure,second,afterRetry,recovered:{gold:recovered.gold,hours:recovered.hours,known:recovered.knownRecipes.includes(key)}};
+    }
+    if(mode==='intent'){
+      fail='intent';const first=await attempt();return {initial,first,afterFailure:status()};
+    }
+    fail=mode==='track-before'?'track-before':'track-after';
+    const first=await attempt(),afterFailure=status();
+    if(mode==='conflict'){
+      belt={s:JSON.stringify({...ST,gold:99,u:2}),u:2};
+      fail='';return {initial,first,afterFailure,afterRetry:await retry()};
+    }
+    if(mode==='wrong-account'){
+      cloudAccount='other-account';fail='';return {initial,first,afterFailure,afterRetry:await retry()};
+    }
+    fail='belt-after';const afterBelt=await retry();
+    fail='mirror';const afterMirror=await retry();
+    fail='';const afterRetry=await retry();
+    const undo=await undoCloudResearch(UNDO.at(-1)),afterUndo=status();
+    return {initial,first,afterFailure,afterBelt,afterMirror,afterRetry,undo,afterUndo};
+  })();
+`.replace('// CLOUD_FUNCTIONS',()=>cloud));
 async function main(){
   const local=await simulate('local');
   assert.equal(local.first,false);assert.deepEqual(local.afterFailure,local.initial);
