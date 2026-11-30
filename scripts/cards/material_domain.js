@@ -221,6 +221,40 @@ function createMaterialDomain(ROM){
     result.ready=!result.issues.length;
     return result;
   }
-  return {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse,planProbeUse,inkMaterialPlan,antidoteMaterialPlan,reviewSpecialMaterialUse};
+  // Результат объявляет игрок. Никаких случайных бросков или изменения запасов.
+  const craftOutcomes=['n20','hi','ok','un','fl','n1'];
+  const ESS_DAYS={n20:60,hi:30,ok:30,un:1};
+  function catalystOutcome(order,result,stable,risk){
+    if(!Number.isInteger(order)||order<1||order>4||!craftOutcomes.includes(result))
+      throw new Error('Некорректный порядок или результат катализатора');
+    const delta={n20:2,hi:1,ok:0,un:-1}[result];
+    if(delta===undefined)return {item:null,total:0,mishap:result==='n1'};
+    const sb=stable+delta,note={n20:'отличный (нат. 20)',hi:'качественный (5+)',un:'нестабильный (5.3)'}[result];
+    return {item:{o:order,used:0,stable:sb,...(note?{note}:{})},total:sb+risk,mishap:false};
+  }
+  function reviewRefinement(stock,id,now,allowExpired=false){
+    const matches=stock.filter(e=>e.id===id);
+    const e=matches.length===1?matches[0]:null;
+    if(!e)return {ready:false,reason:'Выбранный трофей отсутствует или неоднозначен'};
+    if(e.held||!Number.isFinite(e.q)||e.q<=0||!['fresh','bad'].includes(e.st))
+      return {ready:false,reason:'Выбранный трофей удержан, исчерпан или не требует переработки'};
+    if(e.exp!=null&&now>=e.exp&&!allowExpired)
+      return {ready:false,reason:'Срок хранения вышел: требуется разрешение мастера'};
+    return {ready:true,amount:Math.min(1,e.q),repeat:e.st==='bad'};
+  }
+  function refinementOutcome(review,result,finishedAt){
+    if(!review.ready||!craftOutcomes.includes(result)||!Number.isFinite(finishedAt))
+      throw new Error('Некорректная переработка');
+    const st=result==='ok'?'stable':['hi','n20'].includes(result)?'good':result==='un'&&!review.repeat?'bad':null;
+    return {amount:review.amount,st,exp:st?finishedAt+ESS_DAYS[result]*1440:null,
+      repeat:review.repeat,mishap:result==='n1'};
+  }
+  // Не сливать с удержанным запасом или записью с иным происхождением/заметкой.
+  // Совпадение срока проверяет вызывающий код (с учётом игрового календаря).
+  function sameRefinedStock(a,b){
+    return !a.held&&!b.held&&a.n===b.n&&a.l===b.l&&a.st===b.st&&
+      a.types.join()===b.types.join()&&(a.note||'')===(b.note||'');
+  }
+  return {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse,planProbeUse,inkMaterialPlan,antidoteMaterialPlan,reviewSpecialMaterialUse,catalystOutcome,reviewRefinement,refinementOutcome,sameRefinedStock};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createMaterialDomain};
