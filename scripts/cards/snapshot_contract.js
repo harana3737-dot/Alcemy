@@ -64,6 +64,9 @@ function validateSnapshotContract(data, limits, brewingNeeds){
     if(c.concentration!=null&&typeof c.concentration!=='string'||c.search!=null&&typeof c.search!=='string'||c.filter!=null&&!['','soft','alchemy','normal','none'].includes(c.filter))fail();
     for(const item of c.items){
       if(!item||typeof item.n!=='string'||!Number.isInteger(item.q)||item.q<1||item.q>5||item.variant!=null&&(!Number.isInteger(item.variant)||item.variant<0)||item.note!=null&&typeof item.note!=='string')fail();
+      if(Object.hasOwn(item,'lot_id')||Object.hasOwn(item,'lot_key')){
+        if(typeof item.lot_id!=='string'||!/^lot-v1-[a-z0-9-]{1,80}$/.test(item.lot_id)||typeof item.lot_key!=='string'||!item.lot_key)fail();
+      }
       if(item.mods!=null&&(typeof item.mods!=='object'||Array.isArray(item.mods)||Object.values(item.mods).some(v=>typeof v!=='boolean')))fail();
       if(item.other!=null&&(!Array.isArray(item.other)||item.other.some(v=>typeof v!=='string')))fail();
     }
