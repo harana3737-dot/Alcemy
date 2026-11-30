@@ -470,5 +470,212 @@
     "direct_answers": 16,
     "verification": "Выполнен настоящий Python-модуль с Git blob SHA a21fa3c8895cda98f3003e7b14bd7e321861235c на локально воспроизведённых блоках обоих На игре.json и 23 запросах. Контрольные суммы FNV-1a UTF-8 компактного JSON совпали с данными GitHub: talis bf49ac4c, shaerra 1d0c659e, cases 8eb4afd8. Дополнительно 5 прежних запросов и 4 отрицательных/межкампанейных случая прошли. Полная сборка и интеграционные тесты не выполнялись.",
     "limitations": "Три запроса без кандидата; содержание блоков не изменено. Два лишних кандидата для запроса о наличии Тела II, правильный первым. Это не измерение общей точности на новых запросах, задержек или работы UI."
+  },
+  "followup": {
+    "kind": "historical_measurement",
+    "source_revision": "f5b876c751b2bb373805f30471d6c3ee604be777",
+    "blobs": {
+      "На игре.json": "5ea3e9c2cc836faf109967b88ba8d1f98f9e3511",
+      "Шаэрра/На игре.json": "aa7d7efe2a80914f3a9c7e88289d5b88751684c3",
+      "scripts/session_search.py": "a21fa3c8895cda98f3003e7b14bd7e321861235c"
+    },
+    "method": "Повтор алгоритма Python в JS по исходнику и фактическим JSON GitHub; не запуск штатного CLI. Размеры — UTF-8 только текстов всех возвращённых кандидатов, без заголовков, служебного контекста, сетевых расходов и повторного чтения. Ожидаемые ID четырёх расширенных блоков согласованы с test_session_kit.py.",
+    "cases": [
+      {
+        "id": "ink-short",
+        "expected_block": "inscription-ink",
+        "matches": [
+          "inscription-ink"
+        ],
+        "text_bytes": 248
+      },
+      {
+        "id": "ink-natural",
+        "expected_block": "inscription-ink",
+        "matches": [
+          "inscription-ink"
+        ],
+        "text_bytes": 248
+      },
+      {
+        "id": "forge-natural",
+        "expected_block": "forge",
+        "matches": [
+          "forge"
+        ],
+        "text_bytes": 533
+      },
+      {
+        "id": "jewelry-natural",
+        "expected_block": "jewelry",
+        "matches": [
+          "jewelry",
+          "forge"
+        ],
+        "text_bytes": 1879
+      },
+      {
+        "id": "refine-short",
+        "expected_block": "essence-refining",
+        "matches": [
+          "essence-refining"
+        ],
+        "text_bytes": 403
+      },
+      {
+        "id": "refine-natural",
+        "expected_block": "essence-refining",
+        "matches": [
+          "essence-refining"
+        ],
+        "text_bytes": 403
+      },
+      {
+        "id": "refine-different",
+        "expected_block": "essence-refining",
+        "matches": [
+          "essence-refining"
+        ],
+        "text_bytes": 403
+      },
+      {
+        "id": "spider-short",
+        "expected_block": "spider",
+        "matches": [
+          "spider"
+        ],
+        "text_bytes": 1283
+      },
+      {
+        "id": "spider-natural",
+        "expected_block": "spider",
+        "matches": [
+          "spider"
+        ],
+        "text_bytes": 1283
+      },
+      {
+        "id": "spider-alias",
+        "expected_block": "spider",
+        "matches": [
+          "spider"
+        ],
+        "text_bytes": 1283
+      },
+      {
+        "id": "spider-effect",
+        "expected_block": "spider",
+        "matches": [
+          "spider"
+        ],
+        "text_bytes": 1283
+      },
+      {
+        "id": "kinetic-natural",
+        "expected_block": "kinetic-surge",
+        "matches": [
+          "kinetic-surge"
+        ],
+        "text_bytes": 1757
+      },
+      {
+        "id": "watchful-natural",
+        "expected_block": "watchful-rest",
+        "matches": [
+          "watchful-rest"
+        ],
+        "text_bytes": 1348
+      },
+      {
+        "id": "grip-natural",
+        "expected_block": "clinging-grip",
+        "matches": [
+          "clinging-grip"
+        ],
+        "text_bytes": 995
+      },
+      {
+        "id": "materials-natural",
+        "expected_block": "materials",
+        "matches": [
+          "materials"
+        ],
+        "text_bytes": 2366
+      },
+      {
+        "id": "held-natural",
+        "expected_block": "materials",
+        "matches": [
+          "materials",
+          "spider",
+          "kinetic-surge"
+        ],
+        "text_bytes": 5406
+      },
+      {
+        "id": "practice-natural",
+        "expected_block": "research",
+        "matches": [
+          "research"
+        ],
+        "text_bytes": 1799
+      },
+      {
+        "id": "levitate-natural",
+        "expected_block": "levitation",
+        "matches": [
+          "levitation"
+        ],
+        "text_bytes": 1578
+      },
+      {
+        "id": "heal-next",
+        "expected_block": "recipe-knowledge",
+        "matches": [
+          "recipe-knowledge"
+        ],
+        "text_bytes": 1322
+      },
+      {
+        "id": "save-natural",
+        "expected_block": "talis-saves",
+        "matches": [
+          "talis-saves"
+        ],
+        "text_bytes": 870
+      },
+      {
+        "id": "runes-short",
+        "expected_block": "runes",
+        "matches": [
+          "runes"
+        ],
+        "text_bytes": 1115
+      },
+      {
+        "id": "runes-natural",
+        "expected_block": "runes",
+        "matches": [
+          "runes"
+        ],
+        "text_bytes": 1115
+      },
+      {
+        "id": "flask-natural",
+        "expected_block": "party",
+        "matches": [
+          "party"
+        ],
+        "text_bytes": 1188
+      }
+    ],
+    "summary": {
+      "first_block_hits": 23,
+      "cases": 23,
+      "median_candidate_text_bytes": 1283,
+      "max_candidate_text_bytes": 5406,
+      "total_candidate_text_bytes": 30108
+    },
+    "limitations": "Попадание в блок не равно корректному ответу; содержание, новый игровой срез, время выполнения, пользовательские клики и качество на новых запросах не оценены. Не изменять исторический baseline при смене снимка."
   }
 }
