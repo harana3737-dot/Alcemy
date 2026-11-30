@@ -1,0 +1,328 @@
+{
+  "schema_version": 1,
+  "kind": "benchmark_fixture",
+  "status": "historical_baseline",
+  "source_revision": "f971149c69dd5ed9f928a8e87372c7d0b60ff581",
+  "sources": [
+    "На игре.json",
+    "Шаэрра/На игре.json",
+    "scripts/session_kit.py",
+    "Талис — лист персонажа.md",
+    "Талис — план исследований.md",
+    "Алхимия Талиса — полные правила v0.3.md",
+    "Источники/Сессия 19 — алхимия Талиса.md",
+    "Шаэрра/Состояние кампании.md"
+  ],
+  "baseline": {
+    "cases": 23,
+    "expected_block_hits": 5,
+    "direct_answers": 5,
+    "coverage": {
+      "full": 16,
+      "partial": 3,
+      "missing": 4
+    },
+    "note": "Алгоритм matching_blocks воспроизведён в JS по исходнику Python, без запуска CLI. Coverage — ручная оценка содержимого соответствующего блока. Метрики времени, числа кликов и фактических обращений агента не измерены."
+  },
+  "cases": [
+    {
+      "id": "ink-short",
+      "campaign": "talis",
+      "query": "Начертание",
+      "expected_block": "inscription-ink",
+      "coverage": "full",
+      "expected_answer": "+11 дома, +13 с качественными, +15 с отличными",
+      "fallback": "Талис — лист персонажа.md",
+      "baseline_search_matches": [
+        "inscription-ink"
+      ],
+      "baseline_expected_block_found": true,
+      "baseline_direct_answer": true
+    },
+    {
+      "id": "ink-natural",
+      "campaign": "talis",
+      "query": "Сколько у Лаэля с качественными чернилами?",
+      "expected_block": "inscription-ink",
+      "coverage": "full",
+      "expected_answer": "+13 дома с диадемой, без усталости и иных поправок",
+      "fallback": "Талис — лист персонажа.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "forge-natural",
+      "campaign": "talis",
+      "query": "У Фаэнона сколько на ковку в хорошей кузнице?",
+      "expected_block": "forge",
+      "coverage": "full",
+      "expected_answer": "+12 Сила с настроенным поясом; другая характеристика меняет бонус",
+      "fallback": "Талис — лист персонажа.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "jewelry-natural",
+      "campaign": "talis",
+      "query": "Бонус Фаэнона на огранку по Интеллекту за ювелирным столом?",
+      "expected_block": "forge",
+      "coverage": "missing",
+      "expected_answer": "+7 при доступных наборе, столе и освоенной ветви; набор и обучение не подтверждены",
+      "fallback": "Талис — лист персонажа.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "refine-short",
+      "campaign": "talis",
+      "query": "Фиолетовый узел",
+      "expected_block": "essence-refining",
+      "coverage": "full",
+      "expected_answer": "СЛ 13, 1 час, Интеллект + инструменты; не подставлять бонус варки",
+      "fallback": "Алхимия Талиса — полные правила v0.3.md",
+      "baseline_search_matches": [
+        "essence-refining"
+      ],
+      "baseline_expected_block_found": true,
+      "baseline_direct_answer": true
+    },
+    {
+      "id": "refine-natural",
+      "campaign": "talis",
+      "query": "Какая СЛ переработки эссенции третьего уровня?",
+      "expected_block": "essence-refining",
+      "coverage": "full",
+      "expected_answer": "СЛ 13, 1 час; правило 10 + уровень",
+      "fallback": "Алхимия Талиса — полные правила v0.3.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "refine-different",
+      "campaign": "talis",
+      "query": "А эссенцию II сколько перерабатывать и какая СЛ?",
+      "expected_block": "essence-refining",
+      "coverage": "partial",
+      "expected_answer": "1 час, СЛ 12; нужен общий расчёт, а не строка уровня III",
+      "fallback": "Алхимия Талиса — полные правила v0.3.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "spider-short",
+      "campaign": "talis",
+      "query": "Паук",
+      "expected_block": "spider",
+      "coverage": "full",
+      "expected_answer": "II, освоен, СЛ 12; 2 травы II, 1 Движение II, 2 часа",
+      "fallback": "Источники/Сессия 19 — алхимия Талиса.md",
+      "baseline_search_matches": [
+        "spider"
+      ],
+      "baseline_expected_block_found": true,
+      "baseline_direct_answer": true
+    },
+    {
+      "id": "spider-natural",
+      "campaign": "talis",
+      "query": "Сколько трав нужно на Паука?",
+      "expected_block": "spider",
+      "coverage": "full",
+      "expected_answer": "2 лечебных II на попытку, до возможной экономии",
+      "fallback": "Алхимия Талиса — полные правила v0.3.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "spider-alias",
+      "campaign": "talis",
+      "query": "Паучье лазание",
+      "expected_block": "spider",
+      "coverage": "full",
+      "expected_answer": "Рецепт Паук II; при +7 успех от 5, на 5+ от 10",
+      "fallback": "Источники/Сессия 19 — алхимия Талиса.md",
+      "baseline_search_matches": [
+        "spider"
+      ],
+      "baseline_expected_block_found": true,
+      "baseline_direct_answer": true
+    },
+    {
+      "id": "spider-effect",
+      "campaign": "talis",
+      "query": "Сколько действует Паук и занимает ли концентрацию?",
+      "expected_block": "spider",
+      "coverage": "missing",
+      "expected_answer": "1 час, алхимическая концентрация, токсичность 0",
+      "fallback": "Карточки эликсиров.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "kinetic-natural",
+      "campaign": "talis",
+      "query": "Кинетический рывок, на кости 20, что получилось в прошлый раз?",
+      "expected_block": "kinetic-surge",
+      "coverage": "partial",
+      "expected_answer": "В сессии 19 две обычные дозы, без дополнительных свойств",
+      "fallback": "Источники/Сессия 19 — алхимия Талиса.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "watchful-natural",
+      "campaign": "talis",
+      "query": "Как сварить Бдительный отдых и сколько надо выбросить?",
+      "expected_block": "watchful-rest",
+      "coverage": "full",
+      "expected_answer": "2 лечебных II, 1 Разум II, 2 ч; освоен, СЛ12, +7 → 5; 5+ от 10",
+      "fallback": "Источники/Сессия 19 — алхимия Талиса.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "grip-natural",
+      "campaign": "talis",
+      "query": "Цепкая хватка открывает формулу Тела?",
+      "expected_block": "clinging-grip",
+      "coverage": "full",
+      "expected_answer": "Нет, отдельный рецепт. 2 травы II, 1 Тело II; Тело у Анариэль не возвращено",
+      "fallback": "Источники/Сессия 19 — алхимия Талиса.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "materials-natural",
+      "campaign": "talis",
+      "query": "Сколько у меня осталось трав второго уровня и денег?",
+      "expected_block": "materials",
+      "coverage": "full",
+      "expected_answer": "25,5 лечебных II; 151,78 зм; реактивы на 20 зм отдельно",
+      "fallback": "Источники/Сохранения/current.json",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "held-natural",
+      "campaign": "talis",
+      "query": "У меня есть Тело II для варки?",
+      "expected_block": "materials",
+      "coverage": "full",
+      "expected_answer": "2 образца у Анариэль, не возвращены; не считать доступными",
+      "fallback": "Источники/Сохранения/current.json",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "practice-natural",
+      "campaign": "talis",
+      "query": "Сколько ещё практики до третьего мастерства?",
+      "expected_block": "research",
+      "coverage": "full",
+      "expected_answer": "2,5 из оставшихся до 15 (12,5/15)",
+      "fallback": "Талис — план исследований.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "levitate-natural",
+      "campaign": "talis",
+      "query": "Левитация, какая СЛ первой варки?",
+      "expected_block": "research",
+      "coverage": "partial",
+      "expected_answer": "Обычная формула Движения открыта, вариант не освоен: СЛ14, при +7 успех от7; 1 доза",
+      "fallback": "Алхимия Талиса — полные правила v0.3.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "heal-next",
+      "campaign": "talis",
+      "query": "Можно ли сразу исследовать лечение 3.3?",
+      "expected_block": "research",
+      "coverage": "missing",
+      "expected_answer": "Нет: мастерство II и рецепт 2.2 ещё не открыт, Ж-153",
+      "fallback": "Талис — план исследований.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "save-natural",
+      "campaign": "talis",
+      "query": "Какой у Талиса спас Тела и есть ли преимущество?",
+      "expected_block": "party",
+      "coverage": "missing",
+      "expected_answer": "+6; преимущество через Инстинкт выжившего, общий заряд раз за долгий отдых",
+      "fallback": "Талис — лист персонажа.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "runes-short",
+      "campaign": "shaerra",
+      "query": "руны",
+      "expected_block": "runes",
+      "coverage": "full",
+      "expected_answer": "Эйваз → Беркана, трактовка персонажа пока не передана",
+      "fallback": "Шаэрра/Состояние кампании.md",
+      "baseline_search_matches": [
+        "runes"
+      ],
+      "baseline_expected_block_found": true,
+      "baseline_direct_answer": true
+    },
+    {
+      "id": "runes-natural",
+      "campaign": "shaerra",
+      "query": "Какие руны сейчас у Шаэрры?",
+      "expected_block": "runes",
+      "coverage": "full",
+      "expected_answer": "Эйваз → Беркана; дата, отдых и расход камней не установлены",
+      "fallback": "Шаэрра/Состояние кампании.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    },
+    {
+      "id": "flask-natural",
+      "campaign": "shaerra",
+      "query": "Кто сейчас хранит железную флягу?",
+      "expected_block": "party",
+      "coverage": "full",
+      "expected_answer": "Хранитель неизвестен, содержимое неизвестно, использования не описано",
+      "fallback": "Шаэрра/Состояние кампании.md",
+      "baseline_search_matches": [],
+      "baseline_expected_block_found": false,
+      "baseline_direct_answer": false
+    }
+  ],
+  "measurement_protocol": {
+    "repeat": "Проверять одинаковые запросы на одной ревизии снимка до/после. Отдельно короткие названия и естественные фразы. Допускается ответ из нескольких компактных блоков, если явно показаны источники.",
+    "record": [
+      "результат поиска/выбранные блоки",
+      "верен ли ответ и условия",
+      "байты UTF-8 фактически прочитанного текста",
+      "количество чтений файлов",
+      "локальное время поиска (медиана повторов, без сетевой задержки)",
+      "время и клики игрока в серии подходов",
+      "неизвестные сведения не подменены догадками"
+    ],
+    "note": "Не требовать ответа из первого блока при неизвестных данных. Разделять попадание поиска и достаточность содержимого. При новом игровом срезе обновлять текущие ожидания отдельно, исторический baseline сохранять."
+  }
+}
