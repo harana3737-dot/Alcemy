@@ -223,7 +223,7 @@ def select_scope(files):
             areas.add('checks')
         elif name in library_inputs or name == PAGE:
             areas.add('library')
-        elif name in {'scripts/current_inventory.py', 'scripts/test_current_inventory.py', 'Талис — лист персонажа.md', 'Талис — лист персонажа.html'} or name.startswith('Источники/Сохранения/'):
+        elif name in {'scripts/current_inventory.py', 'scripts/test_current_inventory.py', 'scripts/cards/test_session19_brewing.cjs', 'Талис — лист персонажа.md', 'Талис — лист персонажа.html'} or name.startswith('Источники/Сохранения/'):
             areas.add('inventory')
         elif name in {'scripts/cards/helper.py', 'Помощник варки.html', 'scripts/cards/helper_tpl.html', 'scripts/cards/table_tools.js', 'scripts/cards/snapshot_contract.js'}:
             areas.add('helper')
@@ -277,7 +277,7 @@ def single_scope_plan(scope, root, files):
         checks += [('scripts/current_inventory.py', '--check'), ('scripts/test_current_inventory.py',),
                    ('scripts/cards/test_seed_inventory.py',), ('scripts/cards/test_combat_limits.py',),
                    ('scripts/cards/test_import_snapshot.cjs',)]
-        browsers = ['scripts/cards/'+n for n in ('test_held_shadow.cjs','test_save_reliability.cjs','test_session17_snapshot.cjs','test_table_tools.cjs')]
+        browsers = ['scripts/cards/'+n for n in ('test_held_shadow.cjs','test_save_reliability.cjs','test_session17_snapshot.cjs','test_session19_brewing.cjs','test_table_tools.cjs')]
         if scope == 'helper':
             browsers = sorted(p.relative_to(root).as_posix() for p in (root/'scripts/cards').glob('test_*.cjs') if p.name != 'test_master_panel.cjs')
     elif scope == 'crafts':
