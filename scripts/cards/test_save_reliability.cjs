@@ -419,6 +419,7 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   await fresh.locator('#restoreRecovery').waitFor({state:'visible'});
   assert.ok(await fresh.evaluate(()=>restoreRaw()));
   assert.match(await fresh.locator('#restoreRecoveryStatus').innerText(),/Откат не завершён/);
+  assert.equal(await fresh.evaluate(()=>JSON.parse(restoreRaw()).account),null,'local intent has no account identifier');
   await fresh.reload();await fresh.locator('#restoreRecovery').waitFor({state:'visible'});
   const blocked=await fresh.evaluate(async()=>{
    const raw=restoreRaw(),before=JSON.stringify(ST);
