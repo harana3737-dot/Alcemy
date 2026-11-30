@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {createMaterialDomain}=require('./material_domain.js');
 const tables=JSON.parse(fs.readFileSync(path.join(__dirname,'../rules.json'),'utf8')).tables;
-const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse:plan,allocateEssences,reviewMaterialUse,planProbeUse}=createMaterialDomain(tables.ROM);
+const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse:plan,allocateEssences,reviewMaterialUse,planProbeUse,inkMaterialPlan,antidoteMaterialPlan,reviewSpecialMaterialUse}=createMaterialDomain(tables.ROM);
 const result=(n20=0,hi=0,ok=0,un=0,fl=0)=>({n20,hi,ok,un,fl});
 const card={n:'Паук',l:2,k:'eff',e:'Движение II',b:'лечебная',p:'25'};
 assert.equal(plan('Паук',2,card,result(),0),null);
@@ -179,3 +179,44 @@ const preference=research({...researchCost,ess2:undefined},{...researchMat,ess:[
  {id:'higher',types:['Тело'],l:3,q:1},{id:'lower',types:['Тело','Разум'],l:2,q:1}]});
 assert.equal(preference.essenceDebits[0].stock_id,'lower');
 console.log('Исследования: целевые сценарии обычного и двойного расхода, общих остатков, сроков, трав, реактивов и монет.');
+
+// Специальные формы: матрица двух видов трав, выбранная эссенция и катализатор.
+const specialConfig={herbPrices:tables.HERB,catStable:tables.CAT_STABLE,instabilityCount:5};
+const checkSpecial=(p,m,choice,now=0)=>reviewSpecialMaterialUse(p,m,choice,now,specialConfig);
+let specialCases=0;
+for(let l=0;l<=9;l++){
+  const p=inkMaterialPlan(l,tables.INK_PRICES[l]),expectedOrder=ORD(Math.max(1,l));
+  assert.equal(p.lvl,Math.max(1,l));assert.equal(p.value,tables.INK_PRICES[l]/6);
+  assert.equal(p.ess.q,l===0?.5:1);assert.deepEqual(p.cat,expectedOrder?{o:expectedOrder,q:1}:null);
+  const m={herbs:[],pools:['heal','poison'].map(k=>({k,min:p.lvl,v:p.value})),
+    ess:[{id:'ess',n:'Эссенция',types:['Разум'],l:p.lvl,q:p.ess.q}],
+    cat:expectedOrder?[{id:'cat',o:expectedOrder,used:0}]:[],other:[],gold:0};
+  const before=JSON.stringify(m),r=checkSpecial(p,m,{essId:'ess',catId:'cat'});
+  assert.equal(r.ready,true);assert.equal(r.essType,'Разум');
+  assert.equal(r.essenceDebits[0].q,p.ess.q);assert.equal(r.herbDebits.length,2);
+  assert.equal(r.catDebit?.q,expectedOrder?1:undefined);assert.equal(JSON.stringify(m),before);
+  for(const item of [{...m.ess[0],q:p.ess.q/2},{...m.ess[0],held:true},{...m.ess[0],exp:0},{...m.ess[0],l:p.lvl-1}]){
+    const bad=checkSpecial(p,{...m,ess:[item]},{essId:'ess',catId:'cat'});
+    assert.equal(bad.ready,false);assert.equal(bad.essenceDebits.length,0);assert.equal(bad.essType,'');
+  }
+  assert.equal(checkSpecial(p,{...m,pools:[m.pools[0]]},{essId:'ess',catId:'cat'}).herbDebits.length,1);
+  if(expectedOrder){
+    const exhausted=checkSpecial(p,{...m,cat:[{id:'cat',o:expectedOrder,used:tables.CAT_STABLE+5}]},{essId:'ess',catId:'cat'});
+    assert.equal(exhausted.ready,false);assert.equal(exhausted.catDebit,null);
+  }
+  specialCases++;
+}
+for(const a of [{m:4,o:1,p:50},{m:6,o:2,p:250},{m:8,o:3,p:1500},{m:10,o:4,p:4000}]){
+  for(const save of [false,true]){
+    const p=antidoteMaterialPlan(a,save);
+    assert.equal(p.value,a.p/6/(save?2:1));assert.equal(p.ess,null);
+    const m={herbs:[],pools:['heal','poison'].map(k=>({k,min:a.m,v:p.value})),ess:[],
+      cat:[{id:'cat',o:a.o,used:0}],other:[]};
+    const r=checkSpecial(p,m,{catId:'cat'});
+    assert.equal(r.ready,true);assert.deepEqual(r.essenceDebits,[]);assert.equal(r.essType,'');
+    assert.equal(r.catDebit.q,1);assert.equal(r.herbDebits[0].q,p.value);
+    assert.equal(checkSpecial(p,{...m,cat:[{id:'cat',o:0,used:0}]},{catId:'cat'}).catDebit,null);
+    specialCases++;
+  }
+}
+console.log('Специальные формы: '+specialCases+' базовых конфигураций и проверки недостатка, срока, held, уровня и катализатора.');
