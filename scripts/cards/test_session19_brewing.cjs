@@ -56,6 +56,21 @@ async function main() {
         await form.locator(bonus).selectOption({value: scenario.bonus});
       }
       assert.deepEqual(await resources(scenario), before, 'Предпросмотр ничего не списывает');
+      if (scenario === scenarios[0]) {
+        await page.evaluate(() => {
+          window.brewTestSetItem = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (key, value) {
+            if (key === 'tracks') throw new DOMException('Тестовый отказ', 'QuotaExceededError');
+            return window.brewTestSetItem.call(this, key, value);
+          };
+        });
+        await form.locator('.rgo').click();
+        await form.getByText(/Варка не сохранена.*переполнено/).waitFor();
+        assert.deepEqual(await resources(scenario), before, 'Ошибка записи сохраняет расход, дозы и прогресс');
+        assert.equal(await form.locator('[data-k="hi"]').inputValue(), '1');
+        assert.equal(await form.locator('.b5s').inputValue(), scenario.bonus);
+        await page.evaluate(() => { Storage.prototype.setItem = window.brewTestSetItem; });
+      }
       await form.locator('.rgo').click();
       await form.getByText(`В рост мастерства 2 → 3: +${scenario.practice}`, {exact: false}).waitFor();
       assert.deepEqual(await resources(scenario), {
@@ -74,6 +89,15 @@ async function main() {
       await page.locator('[data-tab="jour"]').click();
     }
 
+    // Первая варка записывает новый трек и практику вместе с дозой.
+    await page.evaluate(() => JDB.collection('tracks').doc('mastery-2-3').delete());
+    await form.locator('.rn').fill('Паук');
+    await form.locator('[data-k="ok"]').fill('1');
+    await form.locator('.rgo').click();
+    await form.getByText(/В рост мастерства 2 → 3: \+1/).waitFor();
+    assert.equal(await page.evaluate(() => TR.find(track => track.id === 'mastery-2-3').current), 1);
+    await page.reload();
+    await page.waitForFunction(() => TR.some(track => track.id === 'mastery-2-3' && track.current === 1));
     assert.deepEqual(errors, []);
     console.log('PASS: session 19 brewing results, resource use, mastery and undo');
   } finally {
