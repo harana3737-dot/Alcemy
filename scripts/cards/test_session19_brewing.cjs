@@ -1,10 +1,118 @@
-// Повтор трёх подтверждённых результатов варки через форму журнала.
+// Приёмка подтверждённых результатов и расчётов сессии 19 через формы помощника.
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {chromium} = require('playwright');
 
 const base = process.env.ALCEMY_URL || 'http://127.0.0.1:8770';
+const replay = require('../../docs/architecture/session19-replay.json');
+const openingSave = path.resolve(__dirname, '../..', replay.sources.before);
 const save = path.resolve(__dirname, '../../Источники/Сохранения/alcemy-save-2026-11-29-session19-material-history.json');
+
+async function checkInkSettlement(page) {
+  await page.locator('#backupFile').setInputFiles(openingSave);
+  const backup = page.waitForEvent('download');
+  await page.locator('#restoreApply').click();
+  await backup;
+  await page.locator('#restoreDialog').waitFor({state:'hidden'});
+  await page.locator('[data-tab="belt"]').click();
+
+  const wallet = () => page.evaluate(() => Math.round(ST.mat.gold * 100));
+  const recordMoney = async id => {
+    const entry = replay.settlement.money.find(item => item.id === id);
+    const next = (await wallet()) + entry.delta_copper;
+    await page.getByRole('spinbutton', {name:'Монеты, зм'}).evaluate((input, value)=>{
+      input.value = String(value / 100);
+      input.dispatchEvent(new Event('change', {bubbles:true}));
+    }, next);
+    assert.equal(await wallet(), next, id);
+  };
+  const ink = replay.operations.find(item => item.id === 'ink-batch');
+  assert.equal(await wallet(), replay.opening.gold_copper);
+  await recordMoney('lael-herb-funding');
+  await recordMoney('ink-herbs');
+  await recordMoney('ink-essences');
+
+  // Цена сделки 90 зм подтверждена. Разбивка растений неизвестна.
+  // Для проверки списания задаём отдельную матрицу по расчёту формы.
+  const matrix = await page.evaluate(level => inkMaterialPlan(level, INK.price[level]).value, ink.output.level);
+  for (const kind of ['heal', 'poison']) {
+    await page.locator('#mhk').selectOption(kind);
+    await page.locator('#mhl').selectOption(String(ink.output.level));
+    await page.locator('#mhu').selectOption('mix');
+    await page.locator('#mhq').fill(String(matrix * (ink.output.good + ink.output.ordinary)));
+    await page.locator('#mha').click();
+  }
+  const essences = ['Стихия: огонь', 'Тип покупки 1 не уточнён', 'Тип покупки 2 не уточнён'];
+  for (const type of essences) {
+    await page.locator('#men').fill('Сценарий сессии 19 · ' + type);
+    await page.locator('#met').fill(type);
+    await page.locator('#mel').selectOption(String(ink.output.level));
+    await page.locator('#mea').click();
+  }
+  const resources = () => page.evaluate(() => ({
+    hours:hrs().total, practice:TR.find(t=>t.id==='mastery-2-3').current,
+    herbs:ST.mat.herbs, pool:pools().filter(p=>p.min===2).reduce((sum,p)=>sum+p.v,0),
+    ess:ST.mat.ess.filter(e=>e.n.startsWith('Сценарий сессии 19')).length,
+    sets:ST.bag.filter(b=>b.note?.includes('для «Приёмка сессии 19»')),
+  }));
+  const before = await resources();
+  await page.locator('[data-tab="jour"]').click();
+  const form = page.locator('#jink');
+  await form.locator('.il').selectOption(String(ink.output.level));
+  await form.locator('.isp').fill('Приёмка сессии 19');
+  // Журнал подтверждает количества по качеству. Порядок трёх варок неизвестен.
+  const outcomes = [...Array(ink.output.good).fill('hi'), ...Array(ink.output.ordinary).fill('ok')];
+  for (const [index, outcome] of outcomes.entries()) {
+    await form.locator('.ie').selectOption({label:await form.locator('.ie option')
+      .filter({hasText:'Сценарий сессии 19 · ' + essences[index]}).textContent()});
+    await form.locator('.iout [data-o="' + outcome + '"]').click();
+    await form.getByText(/В рост мастерства 2 → 3: \+0,5/).waitFor();
+  }
+  const brewed = await resources();
+  assert.equal(brewed.hours, before.hours + ink.hours);
+  assert.equal(brewed.practice, before.practice + ink.practice);
+  assert.deepEqual(brewed.herbs, before.herbs);
+  assert.equal(brewed.pool, before.pool - matrix * 2 * outcomes.length);
+  assert.equal(brewed.ess, 0);
+
+  await page.locator('[data-tab="belt"]').click();
+  await page.locator('#bag').getByRole('button', {name:/^Талис(?: ·|$)/}).click();
+  const handoff = page.locator('#bag .bagi').filter({hasText:'Приёмка сессии 19'});
+  for (const _ of outcomes) {
+    await handoff.first().getByRole('combobox', {name:'Отдать один'}).selectOption('pL');
+  }
+  const handed = (await resources()).sets;
+  assert.equal(handed.every(b=>b.who==='pL'), true);
+  assert.equal(handed.filter(b=>b.n.includes('качественные')).reduce((n,b)=>n+b.q,0),ink.output.good);
+  assert.equal(handed.filter(b=>b.n.includes('стандартные')).reduce((n,b)=>n+b.q,0),ink.output.ordinary);
+
+  await recordMoney('lael-ink-payment');
+  const settled = await wallet();
+  await recordMoney('lael-ink-payment'); // Намеренный ошибочный дубль.
+  await page.locator('#tab-belt #undo').click();
+  assert.equal(await wallet(), settled);
+  const actualNet = ['lael-herb-funding','ink-herbs','ink-essences','lael-ink-payment']
+    .reduce((sum,id)=>sum+replay.settlement.money.find(item=>item.id===id).delta_copper,0);
+  assert.equal(settled, replay.opening.gold_copper + actualNet);
+  assert.deepEqual((await resources()).sets, handed);
+
+  const inkEntries = new Set(['lael-herb-funding','ink-herbs','ink-essences','lael-ink-payment']);
+  for (const entry of replay.settlement.money) {
+    if (!inkEntries.has(entry.id)) await recordMoney(entry.id);
+  }
+  const healingPurchase = replay.settlement.money.find(item=>item.id==='heal-ii');
+  await page.locator('#mhk').selectOption('heal');
+  await page.locator('#mhl').selectOption('2');
+  await page.locator('#mhu').selectOption('pc');
+  await page.locator('#mhq').fill(String(healingPurchase.quantity));
+  await page.locator('#mha').click();
+  const purchasedHerbs = (await resources()).herbs.find(h=>h.k==='heal'&&h.l===2).q;
+  assert.equal(purchasedHerbs, replay.opening.heal_ii + healingPurchase.quantity);
+  const finalGold = replay.opening.gold_copper + replay.settlement.money.reduce((sum,entry)=>sum+entry.delta_copper,0);
+  assert.equal(finalGold, replay.closing.gold_copper);
+  assert.equal(await wallet(), replay.closing.gold_copper);
+  console.log('PASS: session 19 ink purchases, three sets, transfer, payment and duplicate-payment undo');
+}
 
 async function main() {
   const browser = await chromium.launch({
@@ -166,6 +274,7 @@ async function main() {
     assert.deepEqual(links.project,{...legacy.state.state.vol[0],card_id:legacy.cardId,card_ref_version:1});
     assert.deepEqual(links.ink,legacy.state.state.vol[1]);
     assert.deepEqual(links.combo,{...legacy.state.plans.combo.items[0],card_id:'e037',card_ref_version:1});
+    await checkInkSettlement(page);
     assert.deepEqual(errors, []);
     console.log('PASS: session 19 brewing results, resource use, mastery and undo');
   } finally {
