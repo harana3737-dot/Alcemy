@@ -169,7 +169,8 @@ class CheckAllTests(unittest.TestCase):
 
     def test_architecture_acceptance_fixtures_have_addressed_routes(self):
         for file in ('docs/architecture/basic-recipe-progression-tests.json',
-                     'scripts/cards/check_basic_recipe_progression.cjs'):
+                     'scripts/cards/check_basic_recipe_progression.cjs',
+                     'scripts/cards/recipe_domain.js'):
             with self.subTest(file=file):
                 self.assertEqual(select_scope({file}), 'helper')
                 _, checks, _, _ = scoped_plan('helper', Path('.'), {file})
@@ -195,6 +196,7 @@ class CheckAllTests(unittest.TestCase):
                 self.assertEqual(browsers, [])
                 self.assertFalse(outputs)
                 self.assertIn(command, checks)
+                self.assertIn(('scripts/cards/check_basic_recipe_progression.cjs',), checks)
         _, checks, _, _ = scoped_plan('inventory', Path('.'))
         self.assertIn(command, checks)
 
