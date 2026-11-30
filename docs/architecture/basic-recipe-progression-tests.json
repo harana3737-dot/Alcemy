@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "kind": "acceptance_fixture",
+  "status": "not_live_data",
+  "campaign": "talis",
+  "source_revision": "f971149c69dd5ed9f928a8e87372c7d0b60ff581",
+  "decision": "Ж-153",
+  "rules": "Алхимия Талиса — полные правила v0.3.md §8.4",
+  "scope": "Исследование обычных зелий лечения и обычных ядов; не варка уже известных рецептов, не контрольные яды, не противоядия, не ступени формул эликсиров.",
+  "knowledge_keys": {
+    "heal": "Зелье лечения L.L",
+    "poison": "Яд L.L"
+  },
+  "actual_snapshot": {
+    "path": "Источники/Сохранения/alcemy-save-2026-11-29-session19-material-history.json",
+    "mastery": 2,
+    "known": [
+      "Зелье лечения 1.1",
+      "Эликсир Разума · обычная",
+      "Эликсир Движения · обычная"
+    ],
+    "tracks": [
+      {
+        "id": "recipe-heal-11",
+        "current": 3,
+        "target": 3,
+        "done": true
+      },
+      {
+        "id": "recipe-heal-22",
+        "current": 0,
+        "target": 3,
+        "done": false,
+        "sample": "Зелье лечения 2.2"
+      },
+      {
+        "id": "recipe-poison-11",
+        "current": 0,
+        "target": 3,
+        "done": false,
+        "sample": "Яд 1.1"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "current_heal_22",
+      "family": "heal",
+      "level": 2,
+      "mastery": 2,
+      "known_heal": [
+        1
+      ],
+      "known_poison": [],
+      "expected": "eligible_for_other_checks"
+    },
+    {
+      "id": "mastery_not_knowledge",
+      "family": "heal",
+      "level": 3,
+      "mastery": 3,
+      "known_heal": [
+        1
+      ],
+      "known_poison": [],
+      "expected": "missing_previous_recipe"
+    },
+    {
+      "id": "previous_open_no_brew_required",
+      "family": "heal",
+      "level": 3,
+      "mastery": 3,
+      "known_heal": [
+        1,
+        2
+      ],
+      "known_poison": [],
+      "previous_successful_brews": 0,
+      "expected": "eligible_for_other_checks"
+    },
+    {
+      "id": "mastery_still_required",
+      "family": "heal",
+      "level": 3,
+      "mastery": 2,
+      "known_heal": [
+        1,
+        2
+      ],
+      "known_poison": [],
+      "expected": "above_mastery"
+    },
+    {
+      "id": "poison_first",
+      "family": "poison",
+      "level": 1,
+      "mastery": 2,
+      "known_heal": [
+        1
+      ],
+      "known_poison": [],
+      "expected": "eligible_for_other_checks"
+    },
+    {
+      "id": "heal_not_poison",
+      "family": "poison",
+      "level": 2,
+      "mastery": 2,
+      "known_heal": [
+        1,
+        2
+      ],
+      "known_poison": [],
+      "expected": "missing_previous_recipe"
+    },
+    {
+      "id": "poison_not_heal",
+      "family": "heal",
+      "level": 2,
+      "mastery": 2,
+      "known_heal": [],
+      "known_poison": [
+        1,
+        2
+      ],
+      "expected": "missing_previous_recipe"
+    },
+    {
+      "id": "poison_previous",
+      "family": "poison",
+      "level": 2,
+      "mastery": 2,
+      "known_heal": [],
+      "known_poison": [
+        1
+      ],
+      "expected": "eligible_for_other_checks"
+    },
+    {
+      "id": "poison_skip",
+      "family": "poison",
+      "level": 4,
+      "mastery": 4,
+      "known_heal": [
+        1,
+        2,
+        3
+      ],
+      "known_poison": [
+        1,
+        2
+      ],
+      "expected": "missing_previous_recipe"
+    },
+    {
+      "id": "legendary_story",
+      "family": "heal",
+      "level": 10,
+      "mastery": 10,
+      "known_heal": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "known_poison": [],
+      "expected": "story_only"
+    },
+    {
+      "id": "existing_historical_gap",
+      "family": "heal",
+      "level": 3,
+      "mastery": 3,
+      "known_heal": [
+        1,
+        3
+      ],
+      "known_poison": [],
+      "expected": "already_known_preserve_flag_gap"
+    },
+    {
+      "id": "explicit_external_recipe",
+      "family": "heal",
+      "level": 3,
+      "mastery": 3,
+      "known_heal": [
+        1
+      ],
+      "known_poison": [],
+      "acquisition": "purchase_or_find",
+      "expected": "master_confirmation_required"
+    }
+  ],
+  "side_effect_cases": [
+    {
+      "id": "blocked_sample",
+      "action": "Разобрать образец 3.3",
+      "context": "Не открыт 2.2, мастерство III",
+      "expected": "Не списывать образец и не начислять отметку."
+    },
+    {
+      "id": "blocked_probe",
+      "action": "Записать пробу 3.3",
+      "context": "Не открыт 2.2, мастерство III",
+      "expected": "Не тратить травы, деньги, часы; не менять трек, журнал или знания."
+    },
+    {
+      "id": "manual_mark_not_research",
+      "action": "Явное подтверждение уже известного рецепта или импорт",
+      "expected": "Не подменять исследованием. Сохранить подтверждённое знание; пропуск отметить для сверки. Не автоматически открыть предыдущие рецепты."
+    },
+    {
+      "id": "completion_sync",
+      "action": "Последняя успешная проба 2.2",
+      "expected": "Трек и знание 2.2 согласованы, 3.3 открыто для проверки других условий при мастерстве III; практика по действующим правилам."
+    },
+    {
+      "id": "undo_completion",
+      "action": "Отмена последней пробы 2.2",
+      "expected": "Вернуть прежний прогресс, материалы, время, практику и статус знания; не отменять независимо подтверждённые сведения. Если есть зависимые действия, не откатывать молча."
+    },
+    {
+      "id": "control_poison",
+      "action": "Исследование/варка контрольного яда",
+      "expected": "Ж-153 не применяется; проверять рецепт зарядов и склянок."
+    },
+    {
+      "id": "other_formula",
+      "action": "Исследование ступени эликсира",
+      "expected": "Ж-153 не применяется; сохранить прежние условия."
+    }
+  ],
+  "implementation_notes": [
+    "table_tools.js: BASIC и recipeKey задают строки ключей; knows отвечает о знании, но не о допустимости исследования. Не менять knows так, чтобы старший подтверждённый рецепт исчезал.",
+    "helper_tpl.html: probe() и sampleBtn() проводят mutate до jAdd, не проверяя предыдущий рецепт или мастерство. Защита должна выполняться до расхода на обеих ветках, не только при отображении кнопок.",
+    "recordProgress/trackProgress обновляют трек; для обычных рецептов завершение и state.knownRecipes должны быть согласованы. Не разбирать произвольное название трека регулярным выражением для определения зависимости; хранить family/level/recipe_id в проекте и мигрировать известные ID.",
+    "Ручная отметка avKnown — отдельное действие подтверждения знания, не исследование. Не запрещать импорт подтверждённых фактов и не открывать пропуски автоматически.",
+    "Отсутствие предыдущего рецепта и мастерства проверяется без изменения состояния. Наличие образца, сырья, сюжетных условий и прочих требований — отдельные проверки."
+  ]
+}
