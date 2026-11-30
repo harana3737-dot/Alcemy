@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const rules=JSON.parse(fs.readFileSync(path.join(__dirname,'../rules.json'),'utf8')).tables;
 const source=fs.readFileSync(path.join(__dirname,'brew_domain.js'),'utf8');
 const domain=vm.runInNewContext(source+'\ncreateBrewDomain(tables)',{tables:rules});
-const {brew,batchInfo,batchable}=domain;
+const {brew,batchInfo,batchable,volumeIdle,volumeModifier,volumeApproach,volumeActionBlock}=domain;
 let cases=0;
 const near=(a,b,label)=>assert.ok(Math.abs(a-b)<1e-9,label+': '+a+' != '+b);
 for(const k of ['eff','oilw','salve','chg','rea','fl','psn','oils','basic']){
@@ -47,3 +47,56 @@ for(let l=1;l<=10;l++)for(let M=1;M<=10;M++){
   assert.equal(b.size,expected);assert.equal(b.t,2);
 }
 console.log('Варка: '+cases+' комбинаций условий, 100 партий обычных зелий и исторические примеры; без браузера.');
+
+// Долгая варка: подходы — чистый переход; материалы, часы и запись вне него.
+const week=10080,month=43200;
+const initial={id:'v',dc:19,volume:90,prog:10,marks:0,hitch:2,def:0,last:0,log:[]};
+const initialJSON=JSON.stringify(initial);
+const approach=(v,face,total,help=false,minus=1,now=0)=>volumeApproach(v,face,total,help,minus,now,week,month);
+const expectations=[
+ [20,19,false,1,48,1,2,0],
+ [10,29,false,1,39,2,2,0],
+ [10,24,false,1,34,1,2,0],
+ [10,19,false,1,29,0,2,0],
+ [10,17,true,1,29,0,2,0],
+ [10,15,false,1,17,0,0,1],
+ [10,14,false,1,10,0,2,1],
+ [1,100,true,20,0,0,2,1],
+];
+for(const [face,total,help,minus,prog,marks,hitch,def] of expectations){
+  const next=approach(initial,face,total,help,minus);
+  assert.equal(next.project.prog,prog);assert.equal(next.project.marks,marks);
+  assert.equal(next.project.hitch,hitch);assert.equal(next.project.def,def);
+  assert.equal(next.project.log.length,1);assert.equal(JSON.stringify(initial),initialJSON);
+}
+assert.equal(volumeIdle(initial,week-1,week,month).def,0);
+assert.equal(volumeIdle(initial,week,week,month).def,0);
+assert.equal(volumeIdle(initial,2*week,week,month).def,1);
+assert.equal(volumeIdle(initial,month-1,week,month).ruined,false);
+assert.equal(volumeIdle(initial,month,week,month).ruined,true);
+const afterIdle=approach(initial,10,19,false,1,2*week).project;
+assert.equal(afterIdle.def,1);assert.equal(afterIdle.last,2*week);
+assert.equal(volumeIdle(afterIdle,2*week,week,month).def,0);
+assert.equal(volumeModifier({...initial,marks:7},0,week,month),2);
+assert.equal(volumeModifier({...initial,marks:1,def:6},0,week,month),-2);
+assert.equal(volumeModifier({...initial,marks:2},3*week,week,month),0);
+for(const [face,total,minus] of [[0,19,1],[21,19,1],[1.5,19,1],[1,19,0],[1,19,21],[2,NaN,1],[2,19.5,1]])assert.equal(approach(initial,face,total,false,minus),null);
+assert.equal(approach({...initial,prog:90},20,30),null);
+assert.equal(approach(initial,20,30,false,1,month),null);
+const fullLog={...initial,log:Array.from({length:12},(_,i)=>({T:i,t:String(i)}))};
+assert.equal(approach(fullLog,10,19).project.log.length,12);
+assert.equal(fullLog.log[0].t,'0');
+const check=(projects,v,expected,phase,now=0)=>volumeActionBlock(projects,v,expected,phase,now,week,month);
+assert.equal(check([initial],initial,initialJSON,'approach'),'');
+assert.ok(check([initial],initial,initialJSON,'finish'));
+assert.ok(check([],initial,initialJSON,'approach'));
+assert.ok(check([{...initial}],initial,initialJSON,'approach'));
+assert.ok(check([initial],initial,'{}','approach'));
+assert.ok(check([initial],initial,initialJSON,'approach',month));
+assert.equal(check([initial],initial,initialJSON,'abandon',month),'');
+const completed={...initial,prog:90},version=JSON.stringify(completed);
+assert.equal(check([completed],completed,version,'finish'),'');
+assert.ok(check([completed],completed,version,'approach'));
+assert.ok(check([completed],completed,version,'finish',month));
+assert.ok(check([],completed,version,'finish'));
+console.log('Долгая варка: '+expectations.length+' исходов, границы простоя, журнал, завершение и устаревшие действия.');
