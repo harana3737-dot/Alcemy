@@ -202,8 +202,32 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
 
 # Источники запасов и ремёсел собираются до зависимых представлений.
 BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'text', 'library',
-                     'session', 'shaerra', 'economy', 'checks')
+                     'session', 'shaerra', 'economy', 'master-pack', 'checks')
 LATE_BUILDERS = ('scripts/session_kit.py', 'scripts/player_book.py', 'scripts/master_pack.py')
+BUILD_AFTER = {
+    'scripts/cards/helper.py': {'scripts/current_inventory.py', 'scripts/cards/craft_embed.py'},
+    'scripts/cards/master_panel.py': {'scripts/current_inventory.py', 'scripts/cards/craft_embed.py',
+                                     'scripts/cards/gen.py', 'scripts/rules_html.py'},
+}
+
+
+def order_builders(commands):
+    """Порядок производителей до потребителей среди выбранных команд."""
+    pending = list(dict.fromkeys(commands))
+    ordered = []
+    while pending:
+        remaining = {command[0] for command in pending}
+        for index, command in enumerate(pending):
+            script = command[0]
+            after = (remaining.difference(LATE_BUILDERS) if script in LATE_BUILDERS else
+                     remaining.intersection(BUILD_AFTER.get(script, ())))
+            if not after:
+                ordered.append(pending.pop(index))
+                break
+        else:
+            raise ValueError('Цикл зависимостей сборщиков: '+', '.join(sorted(remaining)))
+    return ordered
+
 
 
 def scope_argument(value):
@@ -220,6 +244,7 @@ def select_scope(files):
     from campaign_library import INPUTS as library_inputs, PAGE
     from document_paths import html_path
     from player_book import BOOK, DOCUMENTS
+    from master_pack import FILES as pack_inputs
     text_inputs = {'Журнал решений.md', 'Очередь вопросов мастеру.md', BOOK + '.md',
                    *(doc.filename for doc in DOCUMENTS)}
     for source in paired_html_sources(ROOT, SPECIAL_HTML):
@@ -236,6 +261,8 @@ def select_scope(files):
             areas.add('shaerra')
         elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_campaign_library.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
             areas.add('checks')
+        elif name in pack_inputs and name.endswith('.md'):
+            areas.add('master-pack')
         elif name in library_inputs or name == PAGE:
             areas.add('library')
         elif name in {'scripts/current_inventory.py', 'scripts/test_current_inventory.py', 'scripts/cards/test_session19_brewing.cjs', 'Талис — лист персонажа.md', 'Талис — лист персонажа.html'} or name.startswith('Источники/Сохранения/'):
@@ -266,16 +293,19 @@ def select_scope(files):
 def scoped_plan(scope, root, files=()):
     """Объединить адресные маршруты, сохраняя порядок и исключая дубли."""
     scopes = set(scope.split('+'))
-    if len(scopes) == 1:
-        return single_scope_plan(scope, root, files)
     if 'helper' in scopes:
         scopes.discard('inventory')
     plans = [single_scope_plan(area, root, files) for area in BUILD_SCOPE_ORDER if area in scopes]
     builders, checks, browsers = (
         list(dict.fromkeys(command for plan in plans for command in plan[index]))
         for index in range(3))
-    builders.sort(key=lambda command: command[0] in LATE_BUILDERS)
-    return builders, checks, browsers, set().union(*(plan[3] for plan in plans))
+    outputs = set().union(*(plan[3] for plan in plans))
+    from master_pack import ARCHIVE, FILES
+    if outputs.intersection(FILES) or set(files).intersection(FILES) or 'master-pack' in scopes:
+        builders.append(('scripts/master_pack.py',))
+        checks.append(('scripts/master_pack.py', '--check'))
+        outputs.add(ARCHIVE)
+    return order_builders(builders), list(dict.fromkeys(checks)), browsers, outputs
 
 
 def single_scope_plan(scope, root, files):
@@ -311,9 +341,9 @@ def single_scope_plan(scope, root, files):
     elif scope == 'master':
         for name in ('Для мастера — начни отсюда','Для мастера — коротко на утверждение','Для мастера — сводка варки','Для мастера — вопросы и изменения','Образец — кровь шахтёра'):
             html(name)
-        builders += [('scripts/cards/gen.py',), ('scripts/cards/master_panel.py',), ('scripts/master_pack.py',)]
-        outputs |= {'Пульт мастера.html','Алхимия Талиса — ядро правил.html','Карточки эликсиров.html','Образец — кровь шахтёра.html','Материалы мастера — актуальный комплект.zip','Карточки эликсиров.md','Реестр эликсиров.csv'}
-        checks += [('scripts/check_master_rulings.py',), ('scripts/test_master_pack.py',), ('scripts/master_pack.py','--check')]
+        builders += [('scripts/cards/gen.py',), ('scripts/cards/master_panel.py',)]
+        outputs |= {'Пульт мастера.html','Алхимия Талиса — ядро правил.html','Карточки эликсиров.html','Образец — кровь шахтёра.html','Карточки эликсиров.md','Реестр эликсиров.csv'}
+        checks += [('scripts/check_master_rulings.py',), ('scripts/test_master_pack.py',)]
         browsers = ['scripts/test_master_panel.cjs']
     elif scope == 'economy':
         checks += [('-m','unittest','discover','-s','scripts','-p','test_economy*.py'),
