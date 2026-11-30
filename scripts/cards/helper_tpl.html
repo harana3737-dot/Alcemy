@@ -601,18 +601,9 @@ function render(keepSit){
 function bar(t,x,col){return `<div class="bar"><span>${t}</span><span class="track"><span class="fill" style="display:block;width:${x*100}%;background:${col}"></span></span><span class="pct">${pct(x)}</span></div>`}
 
 // ===== Пояс: сумка, выпитое, токсичность (8.7), алхимическая концентрация (8.9), отдых =====
-const DRINK=c=>['eff','chg','rea'].includes(c.k);
-const isChg=c=>c.k==='chg'||c.k==='rea';
-const toxVars=c=>{const s=String(c.t),r=[{v:'основной',t:+((s.match(/^(\d+)/)||[0,0])[1])}];for(const m of s.matchAll(/вариант «([^»]+)» — (\d+)/g))r.push({v:m[1],t:+m[2]});return r};
+__EFFECT_DOMAIN__
+const {DRINK,isChg,toxVars,durMin,flaskProfile,flaskNote,checkCombo:checkEffectCombo,endOf,isActive:effectActive,toxLive:effectToxicity}=createEffectDomain();
 const toxOf=c=>{const V=toxVars(c);return (V[DM.tv||0]||V[0]).t};
-function durMin(d){
-  if(/^мгновенно/.test(d))return 0;
-  if(/^до (конца|начала)/.test(d))return 1;
-  if(/^сутки/.test(d))return 1440;
-  const m=d.match(/(\d+)(?:к(\d+))?\s*(минут|час|сут|дн|ден)/);
-  if(m){const v=+m[1]*(+m[2]||1);return m[3]==='минут'?v:m[3]==='час'?v*60:v*1440}
-  return 60;
-}
 const byName=n=>D.find(c=>c.n===n);
 const CAT_DC=__RULE_CAT_DC__;
 const CAT_PRICES=__RULE_CAT_PRICES__,PLACE_LIMIT=__RULE_PLACE_LIMIT__;
@@ -634,17 +625,8 @@ const dayOf=T=>Math.floor(T/1440)+1+(ST.dayOff||0);
 const fmtT=T=>`День ${dayOf(T)} · ${pad(Math.floor(T%1440/60))}:${pad(T%60)}`;
 const fmtD=m=>m>=1440?(Math.round(m/144)/10+' сут'):m>=60?(Math.floor(m/60)+' ч'+(m%60?' '+m%60+' мин':'')):m+' мин';
 const lastLR=()=>ST.lrs.length?ST.lrs[ST.lrs.length-1]:-1;
-const endOf=e=>Math.min(e.stopped??Infinity,e.t0+(e.k==='chg'?e.win:e.dur));
-const isActive=e=>ST.T<endOf(e);
-function toxLive(e){
-  if(lastLR()>e.t0&&endOf(e)<=lastLR())return 0; // долгий отдых снимает только закончившиеся (Ж-98)
-  if(isActive(e))return e.tox;
-  const end=endOf(e), ref=e.k==='chg'?end:e.t0;
-  // эффект: пока действует или до короткого отдыха — что дольше; заряд: после применения или окна — до короткого отдыха
-  if(ST.rests.some(r=>r>=ref&&r>e.t0))return 0;
-  if(e.clean&&ST.r10.concat(ST.rests).some(r=>r>=end&&r>e.t0))return 0;
-  return e.tox;
-}
+const isActive=e=>effectActive(e,ST.T);
+function toxLive(e){return effectToxicity(e,{now:ST.T,lastLongRest:lastLR(),rests:ST.rests,shortBreaks:ST.r10})}
 // триггер после последнего долгого отдыха: по номеру события (в одну минуту), у старых записей — по времени
 const afterLR=t=>t.n!=null?(ST.lrN==null||t.n>ST.lrN):t.T>lastLR();
 function trigCount(pid){return ST.trig.filter(t=>t.who===pid&&afterLR(t)&&!ST.rests.some(r=>r>t.T)).length}
