@@ -91,6 +91,62 @@ function runMetadataTests(d){
  return results;
 }
 
+function locateBlock(oldText,newText,start,end){
+ const old=linesOf(oldText),next=linesOf(newText);
+ if(!Number.isInteger(start)||!Number.isInteger(end)||start<1||end<start||end>old.length)return {status:"invalid_old_range"};
+ const needle=old.slice(start-1,end);if(!needle.some(x=>x.trim()))return {status:"review_blank_block"};
+ const hits=[];for(let i=0;i+needle.length<=next.length;i++){if(next[i]===needle[0]&&needle.every((v,j)=>next[i+j]===v))hits.push(i+1)}
+ if(hits.length!==1)return {status:hits.length?"ambiguous_exact_match":"changed_or_removed",matches:hits.length};
+ return {status:"exact_unique_candidate",start_line:hits[0],end_line:hits[0]+needle.length-1};
+}
+
+function classifySource(old,target){
+ if(!target)return "missing_or_unmapped";
+ if(old.blob_sha===target.blob_sha)return old.path===target.path?"unchanged_blob":"relocated_identical_blob";
+ return "changed_blob_review_required";
+}
+
+function affectedRecords(data,changes){
+ const keys=new Set(changes.filter(x=>x.status!=="unchanged_blob").map(x=>sourceKey(x.old)));
+ const result={};
+ for(const group of ["corrections","dynamics","knowledge"]){const m=data[group];const records=group==="dynamics"?[...m.entries,...m.historical_context,...m.additional_interview_evidence,...m.author_constraints]:m.entries;
+ function depends(x){if(!x||typeof x!=="object")return false;if(typeof x.source==="string"&&m.sources[x.source]&&keys.has(sourceKey(m.sources[x.source])))return true;return Object.values(x).some(depends)}
+ result[group]=records.filter(depends).map(x=>x.id);
+ }
+ return result;
+}
+
+function updateTests(){
+ const results=[];function test(name,fn){try{if(!fn())throw Error("assertion failed");results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}}
+ test("unique exact block moves after inserted line",()=>{const r=locateBlock("# A\none\ntwo\n","# A\nnew\none\ntwo\n",2,3);return r.status==="exact_unique_candidate"&&r.start_line===3&&r.end_line===4});
+ test("edited block cannot migrate automatically",()=>locateBlock("a\nb\n","a\nc\n",1,2).status==="changed_or_removed");
+ test("duplicate content is ambiguous",()=>locateBlock("a\nb\n","a\nb\na\nb\n",1,2).status==="ambiguous_exact_match");
+ test("missing source explicit",()=>classifySource({path:"a",blob_sha:"1"},null)==="missing_or_unmapped");
+ test("rename with explicit target preserves identical blob",()=>classifySource({path:"a",blob_sha:"1"},{path:"b",blob_sha:"1"})==="relocated_identical_blob");
+ test("same path changed content requires review",()=>classifySource({path:"a",blob_sha:"1"},{path:"a",blob_sha:"2"})==="changed_blob_review_required");
+ test("blank block never silently migrated",()=>locateBlock("\n","\n",1,1).status==="review_blank_block");
+ test("invalid range rejected",()=>locateBlock("a","a",2,3).status==="invalid_old_range");
+ test("synthetic new session only extends structural index",()=>{const old="# Сессия 19\nСобытие\n",extra="# Сессия 20\nНовое событие\n",next=old+extra;const a=headingBlocks(old,"session"),b=headingBlocks(next,"session");return b.length===a.length+1&&b[0].heading_id===a[0].heading_id&&locateBlock(old,next,1,2).status==="exact_unique_candidate"});
+ test("dependency routing marks only affected records",()=>{const s={revision:"r",path:"a"},t={revision:"r",path:"b"},m={sources:{a:s,b:t},entries:[{id:"a",evidence:[{source:"a"}]},{id:"b",evidence:[{source:"b"}]}]},d={corrections:m,dynamics:{...m,historical_context:[],additional_interview_evidence:[],author_constraints:[]},knowledge:m};return Object.values(affectedRecords(d,[{old:s,status:"changed_blob_review_required"}])).every(x=>x.length===1&&x[0]==="a")});
+ return results;
+}
+
+function planUpdate(targetRef,kind,renameMap={}){
+ if(!["campaign","analysis"].includes(kind))throw Error("Use campaign or analysis");
+ const oldRev=data.baseline.source_revisions[kind],newRev=git(["rev-parse","--verify",targetRef+"^{commit}"]).trim();
+ const selected=makeRegistry(data).filter(x=>x.revision===oldRev);
+ const changes=selected.map(old=>{const targetPath=Object.hasOwn(renameMap,old.path)?renameMap[old.path]:old.path;let target=null;try{target={path:targetPath,revision:newRev,blob_sha:git(["rev-parse",newRev+":"+targetPath]).trim()}}catch{}return {old,target,status:classifySource(old,target)}});
+ const existing=new Set(changes.map(x=>x.target?.path).filter(Boolean));
+ // Git may quote non-ASCII paths; use NUL separation for actual paths.
+ const additions=git(["diff","-z","--name-only","--diff-filter=A",oldRev,newRev,"--","Источники/"]).split("\0").filter(x=>x&&!existing.has(x));
+ const newSessionCandidates=additions.filter(p=>/^Источники\/Сессия \d+\b/u.test(p));
+ const migrations=[];
+ function collect(s,b,label){const c=changes.find(x=>sourceKey(x.old)===sourceKey(s));if(!c||!c.target||c.status==="unchanged_blob")return;if(b.section){migrations.push({label,old:s.path,section:b.section,status:"named_section_review_required"});return}let result;try{result=locateBlock(read(c.old),read(c.target),b.start_line,b.end_line)}catch(e){result={status:"read_error",error:e.message}}migrations.push({label,old:s.path,new_path:c.target.path,old_start:b.start_line,old_end:b.end_line,...result})}
+ for(const g of ["baseline","interviews"])for(const s of data[g].sources)for(const b of s.blocks)collect(s,b,g);
+ for(const g of ["corrections","dynamics","knowledge"]){const m=data[g];function walk(x,label){if(!x||typeof x!=="object")return;if(x.id)label=g+":"+x.id;if(typeof x.source==="string"&&m.sources[x.source])collect(m.sources[x.source],x,label);for(const v of Object.values(x))walk(v,label)}walk(m,g)}
+ return {kind,old_revision:oldRev,target_revision:newRev,changes,affected:affectedRecords(data,changes),migration_candidates:migrations,new_session_candidates:newSessionCandidates,other_added_paths:additions.filter(x=>!newSessionCandidates.includes(x)),state_review_required:newRev!==oldRev,warning:"Read-only plan. Exact text matches are candidates, not approved new evidence. New session files require campaign verification and explicit inclusion; no automatic canon or state updates."};
+}
+
 import {resolveTopic,entityVariants,matchesEntity,knowledgeCandidates,historicalTopic,characterKnowledge,parseOptions,enforceMode,temporalTests} from "./context-views.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -112,8 +168,9 @@ try{
  else if(cmd==="--topic"){const topic=resolveTopic(args.join(" "));let result=topicRefs(data,topic);if(asOf!==null)result=historicalTopic(data,topic,asOf,result);emit({...result,warning:"Player-only candidate routes; author corrections are retrospective. Check historical as_of and primary evidence before roleplay."})}
  else if(cmd==="--knowledge"){if(perspective==="talis"){console.log(JSON.stringify(characterKnowledge(data,args.join(" "),asOf),null,2))}else{const results=knowledgeCandidates(data,args.join(" "),asOf).map(x=>recordRefs(data.knowledge,x));emit({session:asOf,results,warning:"Historical snapshots, not proof of persistence; includes player-only details."})}}
  else if(cmd==="--session"){const results=sessionRefs(data,args[0]);emit({results,warning:results.length?null:"No indexed candidate; not proof of absence."})}
- else if(cmd==="--verify"){const audit=validateData(data,read);const tests=[...runMetadataTests(data),...temporalTests(data)];emit({audit,tests});if(audit.problems.length||tests.some(t=>!t.pass))process.exitCode=1}
+ else if(cmd==="--verify"){const audit=validateData(data,read);const tests=[...runMetadataTests(data),...temporalTests(data),...updateTests()];emit({audit,tests});if(audit.problems.length||tests.some(t=>!t.pass))process.exitCode=1}
+ else if(cmd==="--plan-update"){if(args.length<2||args.length>3)throw Error("Usage: --plan-update campaign|analysis TARGET_REF [rename-map.json]");const renames=args[2]?JSON.parse(fs.readFileSync(args[2],"utf8")):{};emit(planUpdate(args[1],args[0],renames))}
  else if(cmd==="--build"){const sources=makeRegistry(data).map(s=>({...s,blocks:headingBlocks(read(s),s.roles.includes("interview")?"interview":"other")}));emit({sources,note:"Generated structural headings only; annotated interview addresses and thematic maps remain separate."})}
  else if(cmd==="--find"||cmd==="--entity"){const query=normalize(args.join(" ").trim());if(!query)throw Error("Query required");const results=[];let total=0;for(const s of makeRegistry(data)){const ls=linesOf(read(s));for(let i=0;i<ls.length;i++)if(cmd==="--entity"?matchesEntity(ls[i],entityVariants(query)):normalize(ls[i]).includes(query)){total++;if(results.length<40)results.push({path:s.path,revision:s.revision,blob_sha:s.blob_sha,start_line:i+1,end_line:i+1})}}emit({results,total,truncated:total>40,warning:"Literal search or curated entity inflections (ё/е normalized); no automatic identity merging or general stemming; no result is not proof of absence."})}
- else {console.error("Usage: node context-index.mjs --question N | --topic ID | --session N | --find TEXT | --entity TEXT | --knowledge TOPIC --as-of N [--perspective talis] | --verify | --build");process.exitCode=2}
+ else {console.error("Usage: node context-index.mjs --question N | --topic ID | --session N | --find TEXT | --entity TEXT | --knowledge TOPIC --as-of N [--perspective talis] | --plan-update campaign|analysis REF [rename-map.json] | --verify | --build");process.exitCode=2}
 }catch(e){console.error(e.message);process.exitCode=1}
