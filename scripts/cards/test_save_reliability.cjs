@@ -84,6 +84,29 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   await cloud.waitForFunction(()=>$('savest').textContent==='сохранено в аккаунте');
   await cloud.evaluate(()=>acceptCloudState(window.remoteBelt));
   assert.equal(await cloud.evaluate(()=>ST.mat.gold),99);
+  await cloud.evaluate(()=>{
+   const remote={...ST,mat:{...ST.mat,gold:120}};
+   const stored={u:remote.u,s:JSON.stringify(remote)};
+   DOC={get:async()=>({exists:true,data:()=>stored}),set:async payload=>window.cloudWrites.push(payload)};
+   mutate(()=>{ST.mat.gold=98});
+  });
+  await cloud.waitForFunction(()=>$('savest').textContent.includes('Версия в аккаунте изменилась'));
+  assert.equal(await cloud.evaluate(()=>window.cloudWrites.length),3);
+  assert.equal(await cloud.evaluate(()=>JSON.parse(localStorage.getItem('belt')).mat.gold),98);
+  // Reload with a competing account revision. The dirty local copy must survive startup.
+  await cloud.addInitScript(()=>{
+   const local=JSON.parse(localStorage.getItem('belt'));
+   const remote={...local,u:local.u+1,mat:{...local.mat,gold:120}};
+   const doc={get:async()=>({exists:true,data:()=>({u:remote.u,s:JSON.stringify(remote)})}),
+    set:async()=>{window.overwroteRemote=true},onSnapshot(){}};
+   const db={collection:name=>name==='tracks'?{onSnapshot(fn){fn({docs:[]})}}:{doc:()=>doc}};
+   window.claude={use:async name=>name==='db'?db:{id:async()=> 'test-account'}};
+  });
+  await cloud.reload();
+  await cloud.waitForFunction(()=>DOC&&$('savest').textContent.includes('Версия в аккаунте изменилась'));
+  assert.equal(await cloud.evaluate(()=>ST.mat.gold),98);
+  assert.equal(await cloud.evaluate(()=>!!window.overwroteRemote),false);
+  assert.deepEqual(cloud.errors,[]);
   await cloud.close();
   const page=await open();
   await page.evaluate(async()=>{await JDB.collection('tracks').doc('quota-test').set({name:'Проверка',group:'project',target:10,current:1,log:[]})});
