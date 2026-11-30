@@ -136,7 +136,9 @@ class CheckAllTests(unittest.TestCase):
         paths = ('scripts/cards/check_architecture_fixtures.cjs',
                  'docs/architecture/party-profile-migration.json',
                  'docs/architecture/recipe-knowledge-migration.json',
-                 'docs/architecture/session19-replay.json')
+                 'docs/architecture/session19-replay.json',
+                 'docs/architecture/catalog-identity-baseline.json',
+                 'docs/architecture/recipe-price-impact.json')
         command = ('scripts/cards/check_architecture_fixtures.cjs',)
         for file in paths:
             with self.subTest(file=file):
