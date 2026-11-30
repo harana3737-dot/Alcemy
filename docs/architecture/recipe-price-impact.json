@@ -1,0 +1,2074 @@
+{
+  "schema_version": 1,
+  "status": "not_live_data",
+  "kind": "proposal_impact_fixture",
+  "decision": "Ж-155",
+  "source_path": "Реестр эликсиров.csv",
+  "source_blob_sha": "7bf441750a299283cd1e3f6fae24cba4607a2d63",
+  "source_revision": "9e927c3eb8fa4d6e6cd9dbd65b95f326179eff3a",
+  "multiplier_proposed": 10,
+  "scope": "Иллюстрация последствий, не прайс покупки рецептов. Числа для отдельных карточек не назначают цену общей формулы. Условные цены и X не преобразуются в фиксированную цену.",
+  "grouping": "Эликсиры — формула и ступень; заряды, реакции, склянки и контрольные яды — общий рецепт эссенции по Ж-100; масла и мази вместе; X отдельно. Группировка следует действующему CSV, не исправляет его.",
+  "groups": [
+    {
+      "knowledge_group": "Заряды и склянки Воды/дыхания",
+      "card_count": 4,
+      "illustrative_min_gold": 300,
+      "illustrative_max_gold": 25000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e137",
+          "name": "Склянка воды: волна",
+          "level": 3,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        },
+        {
+          "id": "e183",
+          "name": "Пыль чихания и удушья",
+          "level": 4,
+          "catalog_price_raw": "1 200",
+          "catalog_price_gold": 1200,
+          "illustrative_10x_gold": 12000
+        },
+        {
+          "id": "e184",
+          "name": "Склянка воды: водоворот",
+          "level": 5,
+          "catalog_price_raw": "2 500",
+          "catalog_price_gold": 2500,
+          "illustrative_10x_gold": 25000
+        },
+        {
+          "id": "e198",
+          "name": "Пожарный дождь",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Заряды и склянки Движения",
+      "card_count": 6,
+      "illustrative_min_gold": 300,
+      "illustrative_max_gold": 125000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e055",
+          "name": "Сковывающая склянка: паутина",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        },
+        {
+          "id": "e077",
+          "name": "Сковывающая склянка: замедление",
+          "level": 3,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        },
+        {
+          "id": "e091",
+          "name": "Сковывающая склянка: щупальца",
+          "level": 4,
+          "catalog_price_raw": "1 200",
+          "catalog_price_gold": 1200,
+          "illustrative_10x_gold": 12000
+        },
+        {
+          "id": "e138",
+          "name": "Сковывающая склянка: скольжение",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e165",
+          "name": "Обратная гравитация",
+          "level": 7,
+          "catalog_price_raw": "12 500",
+          "catalog_price_gold": 12500,
+          "illustrative_10x_gold": 125000
+        },
+        {
+          "id": "e201",
+          "name": "Вихревое перемещение",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Заряды и склянки Покрова",
+      "card_count": 5,
+      "illustrative_min_gold": 300,
+      "illustrative_max_gold": 75000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e056",
+          "name": "Склянка покрова: тьма",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        },
+        {
+          "id": "e057",
+          "name": "Склянка покрова: тишина",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        },
+        {
+          "id": "e136",
+          "name": "Склянка покрова: туман",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e206",
+          "name": "Большая иллюзия",
+          "level": 3,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        },
+        {
+          "id": "e217",
+          "name": "Закреплённая иллюзия",
+          "level": 6,
+          "catalog_price_raw": "7 500",
+          "catalog_price_gold": 7500,
+          "illustrative_10x_gold": 75000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Заряды и склянки Разума",
+      "card_count": 20,
+      "illustrative_min_gold": 300,
+      "illustrative_max_gold": 250000,
+      "unpriced_count": 1,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e050",
+          "name": "Психическая плеть",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        },
+        {
+          "id": "e076",
+          "name": "Выдох ужаса",
+          "level": 3,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        },
+        {
+          "id": "e078",
+          "name": "Склянка разума: гипноз",
+          "level": 3,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        },
+        {
+          "id": "e108",
+          "name": "Склянка разума: разряд",
+          "level": 5,
+          "catalog_price_raw": "2 500",
+          "catalog_price_gold": 2500,
+          "illustrative_10x_gold": 25000
+        },
+        {
+          "id": "e128",
+          "name": "Контроль разума: чудовище",
+          "level": 9,
+          "catalog_price_raw": "2 500 усл.",
+          "catalog_price_gold": null,
+          "illustrative_10x_gold": null
+        },
+        {
+          "id": "e154",
+          "name": "Сглаз",
+          "level": 6,
+          "catalog_price_raw": "7 500",
+          "catalog_price_gold": 7500,
+          "illustrative_10x_gold": 75000
+        },
+        {
+          "id": "e158",
+          "name": "Массовое внушение",
+          "level": 6,
+          "catalog_price_raw": "7 500",
+          "catalog_price_gold": 7500,
+          "illustrative_10x_gold": 75000
+        },
+        {
+          "id": "e169",
+          "name": "Слово силы: оглушение",
+          "level": 8,
+          "catalog_price_raw": "25 000",
+          "catalog_price_gold": 25000,
+          "illustrative_10x_gold": 250000
+        },
+        {
+          "id": "e185",
+          "name": "Яд: безудержный смех",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e186",
+          "name": "Яд: удержание личности",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        },
+        {
+          "id": "e187",
+          "name": "Яд: внушение",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        },
+        {
+          "id": "e190",
+          "name": "Яд: контроль разума — зверь",
+          "level": 4,
+          "catalog_price_raw": "1 200",
+          "catalog_price_gold": 1200,
+          "illustrative_10x_gold": 12000
+        },
+        {
+          "id": "e191",
+          "name": "Яд: контроль разума — гуманоид",
+          "level": 5,
+          "catalog_price_raw": "2 500",
+          "catalog_price_gold": 2500,
+          "illustrative_10x_gold": 25000
+        },
+        {
+          "id": "e192",
+          "name": "Яд: удержание чудовища",
+          "level": 5,
+          "catalog_price_raw": "2 500",
+          "catalog_price_gold": 2500,
+          "illustrative_10x_gold": 25000
+        },
+        {
+          "id": "e193",
+          "name": "Яд: неудержимая пляска",
+          "level": 6,
+          "catalog_price_raw": "7 500",
+          "catalog_price_gold": 7500,
+          "illustrative_10x_gold": 75000
+        },
+        {
+          "id": "e194",
+          "name": "Яд: ментальная тюрьма",
+          "level": 6,
+          "catalog_price_raw": "7 500",
+          "catalog_price_gold": 7500,
+          "illustrative_10x_gold": 75000
+        },
+        {
+          "id": "e195",
+          "name": "Яд: слово силы — боль",
+          "level": 7,
+          "catalog_price_raw": "12 500",
+          "catalog_price_gold": 12500,
+          "illustrative_10x_gold": 125000
+        },
+        {
+          "id": "e196",
+          "name": "Яд: слабоумие",
+          "level": 8,
+          "catalog_price_raw": "25 000",
+          "catalog_price_gold": 25000,
+          "illustrative_10x_gold": 250000
+        },
+        {
+          "id": "e197",
+          "name": "Яд: усыпление",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e207",
+          "name": "Послание",
+          "level": 3,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Заряды и склянки Смерти/души",
+      "card_count": 9,
+      "illustrative_min_gold": 300,
+      "illustrative_max_gold": 250000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e011",
+          "name": "Выброс тьмы",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e012",
+          "name": "Некротическое касание",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e139",
+          "name": "Иссушение",
+          "level": 4,
+          "catalog_price_raw": "1 200",
+          "catalog_price_gold": 1200,
+          "illustrative_10x_gold": 12000
+        },
+        {
+          "id": "e152",
+          "name": "Вред",
+          "level": 6,
+          "catalog_price_raw": "7 500",
+          "catalog_price_gold": 7500,
+          "illustrative_10x_gold": 75000
+        },
+        {
+          "id": "e162",
+          "name": "Перст смерти",
+          "level": 7,
+          "catalog_price_raw": "12 500",
+          "catalog_price_gold": 12500,
+          "illustrative_10x_gold": 125000
+        },
+        {
+          "id": "e175",
+          "name": "Увядание",
+          "level": 8,
+          "catalog_price_raw": "25 000",
+          "catalog_price_gold": 25000,
+          "illustrative_10x_gold": 250000
+        },
+        {
+          "id": "e180",
+          "name": "Изнеможение",
+          "level": 5,
+          "catalog_price_raw": "2 500",
+          "catalog_price_gold": 2500,
+          "illustrative_10x_gold": 25000
+        },
+        {
+          "id": "e181",
+          "name": "Связь сущностей",
+          "level": 7,
+          "catalog_price_raw": "12 500",
+          "catalog_price_gold": 12500,
+          "illustrative_10x_gold": 125000
+        },
+        {
+          "id": "e208",
+          "name": "Усиленное некротическое касание",
+          "level": 3,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Заряды и склянки Стихии",
+      "card_count": 16,
+      "illustrative_min_gold": 300,
+      "illustrative_max_gold": 250000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e008",
+          "name": "Поглощение стихий",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e009",
+          "name": "Огненный выдох",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e010",
+          "name": "Громовой выдох",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e014",
+          "name": "Ответный огонь",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e054",
+          "name": "Склянка стихии: малая",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        },
+        {
+          "id": "e103",
+          "name": "Молниевый выдох",
+          "level": 5,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        },
+        {
+          "id": "e106",
+          "name": "Конус холода",
+          "level": 5,
+          "catalog_price_raw": "2 500",
+          "catalog_price_gold": 2500,
+          "illustrative_10x_gold": 25000
+        },
+        {
+          "id": "e107",
+          "name": "Склянка стихии: большая",
+          "level": 5,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        },
+        {
+          "id": "e140",
+          "name": "Склянка стихии: град",
+          "level": 4,
+          "catalog_price_raw": "1 200",
+          "catalog_price_gold": 1200,
+          "illustrative_10x_gold": 12000
+        },
+        {
+          "id": "e150",
+          "name": "Цепная молния",
+          "level": 6,
+          "catalog_price_raw": "7 500",
+          "catalog_price_gold": 7500,
+          "illustrative_10x_gold": 75000
+        },
+        {
+          "id": "e153",
+          "name": "Ледяная сфера",
+          "level": 6,
+          "catalog_price_raw": "7 500",
+          "catalog_price_gold": 7500,
+          "illustrative_10x_gold": 75000
+        },
+        {
+          "id": "e160",
+          "name": "Стена льда",
+          "level": 6,
+          "catalog_price_raw": "7 500",
+          "catalog_price_gold": 7500,
+          "illustrative_10x_gold": 75000
+        },
+        {
+          "id": "e163",
+          "name": "Огненная буря",
+          "level": 7,
+          "catalog_price_raw": "12 500",
+          "catalog_price_gold": 12500,
+          "illustrative_10x_gold": 125000
+        },
+        {
+          "id": "e166",
+          "name": "Отсроченный огненный шар",
+          "level": 7,
+          "catalog_price_raw": "12 500",
+          "catalog_price_gold": 12500,
+          "illustrative_10x_gold": 125000
+        },
+        {
+          "id": "e174",
+          "name": "Испепеляющее облако",
+          "level": 8,
+          "catalog_price_raw": "25 000",
+          "catalog_price_gold": 25000,
+          "illustrative_10x_gold": 250000
+        },
+        {
+          "id": "e209",
+          "name": "Усиленная звуковая склянка",
+          "level": 3,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Заряды и склянки Тела",
+      "card_count": 3,
+      "illustrative_min_gold": 300,
+      "illustrative_max_gold": 12000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e007",
+          "name": "Щит",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e188",
+          "name": "Яд: луч слабости",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        },
+        {
+          "id": "e212",
+          "name": "Каменная форма",
+          "level": 4,
+          "catalog_price_raw": "1 200",
+          "catalog_price_gold": 1200,
+          "illustrative_10x_gold": 12000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Заряды и склянки Чувств",
+      "card_count": 3,
+      "illustrative_min_gold": 1200,
+      "illustrative_max_gold": 12000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e189",
+          "name": "Яд: слепота/глухота",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        },
+        {
+          "id": "e202",
+          "name": "Глаза зверя",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        },
+        {
+          "id": "e213",
+          "name": "Магический глаз",
+          "level": 4,
+          "catalog_price_raw": "1 200",
+          "catalog_price_gold": 1200,
+          "illustrative_10x_gold": 12000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Заряды и склянки Эфира",
+      "card_count": 17,
+      "illustrative_min_gold": 300,
+      "illustrative_max_gold": 250000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e074",
+          "name": "Рассеивание магии",
+          "level": 3,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        },
+        {
+          "id": "e075",
+          "name": "Контрзаклинание",
+          "level": 3,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        },
+        {
+          "id": "e089",
+          "name": "Изгнание",
+          "level": 4,
+          "catalog_price_raw": "1 200",
+          "catalog_price_gold": 1200,
+          "illustrative_10x_gold": 12000
+        },
+        {
+          "id": "e109",
+          "name": "Рассвет",
+          "level": 5,
+          "catalog_price_raw": "2 500",
+          "catalog_price_gold": 2500,
+          "illustrative_10x_gold": 25000
+        },
+        {
+          "id": "e151",
+          "name": "Распад",
+          "level": 6,
+          "catalog_price_raw": "7 500",
+          "catalog_price_gold": 7500,
+          "illustrative_10x_gold": 75000
+        },
+        {
+          "id": "e156",
+          "name": "Солнечный луч",
+          "level": 6,
+          "catalog_price_raw": "7 500",
+          "catalog_price_gold": 7500,
+          "illustrative_10x_gold": 75000
+        },
+        {
+          "id": "e159",
+          "name": "Шар неуязвимости",
+          "level": 6,
+          "catalog_price_raw": "7 500",
+          "catalog_price_gold": 7500,
+          "illustrative_10x_gold": 75000
+        },
+        {
+          "id": "e161",
+          "name": "Божественное слово",
+          "level": 7,
+          "catalog_price_raw": "12 500",
+          "catalog_price_gold": 12500,
+          "illustrative_10x_gold": 125000
+        },
+        {
+          "id": "e164",
+          "name": "Радужные брызги",
+          "level": 7,
+          "catalog_price_raw": "12 500",
+          "catalog_price_gold": 12500,
+          "illustrative_10x_gold": 125000
+        },
+        {
+          "id": "e167",
+          "name": "Силовая клетка",
+          "level": 7,
+          "catalog_price_raw": "12 500",
+          "catalog_price_gold": 12500,
+          "illustrative_10x_gold": 125000
+        },
+        {
+          "id": "e170",
+          "name": "Солнечный взрыв",
+          "level": 8,
+          "catalog_price_raw": "25 000",
+          "catalog_price_gold": 25000,
+          "illustrative_10x_gold": 250000
+        },
+        {
+          "id": "e171",
+          "name": "Лабиринт",
+          "level": 8,
+          "catalog_price_raw": "25 000",
+          "catalog_price_gold": 25000,
+          "illustrative_10x_gold": 250000
+        },
+        {
+          "id": "e172",
+          "name": "Антимагическое поле",
+          "level": 8,
+          "catalog_price_raw": "25 000",
+          "catalog_price_gold": 25000,
+          "illustrative_10x_gold": 250000
+        },
+        {
+          "id": "e173",
+          "name": "Священная аура",
+          "level": 8,
+          "catalog_price_raw": "25 000",
+          "catalog_price_gold": 25000,
+          "illustrative_10x_gold": 250000
+        },
+        {
+          "id": "e199",
+          "name": "Огонь фей",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e200",
+          "name": "Открывание",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        },
+        {
+          "id": "e214",
+          "name": "Сфера Отилюка",
+          "level": 4,
+          "catalog_price_raw": "1 200",
+          "catalog_price_gold": 1200,
+          "illustrative_10x_gold": 12000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Масла и мази",
+      "card_count": 13,
+      "illustrative_min_gold": 200,
+      "illustrative_max_gold": 25000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e047",
+          "name": "Бальзам нетленности",
+          "level": 2,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e069",
+          "name": "Масло зачарования",
+          "level": 3,
+          "catalog_price_raw": "45",
+          "catalog_price_gold": 45,
+          "illustrative_10x_gold": 450
+        },
+        {
+          "id": "e087",
+          "name": "Масло скольжения",
+          "level": 4,
+          "catalog_price_raw": "65",
+          "catalog_price_gold": 65,
+          "illustrative_10x_gold": 650
+        },
+        {
+          "id": "e088",
+          "name": "Масло стихии",
+          "level": 4,
+          "catalog_price_raw": "70",
+          "catalog_price_gold": 70,
+          "illustrative_10x_gold": 700
+        },
+        {
+          "id": "e117",
+          "name": "Священное масло",
+          "level": 6,
+          "catalog_price_raw": "250",
+          "catalog_price_gold": 250,
+          "illustrative_10x_gold": 2500
+        },
+        {
+          "id": "e120",
+          "name": "Масло эфирности",
+          "level": 7,
+          "catalog_price_raw": "480",
+          "catalog_price_gold": 480,
+          "illustrative_10x_gold": 4800
+        },
+        {
+          "id": "e125",
+          "name": "Масло остроты",
+          "level": 8,
+          "catalog_price_raw": "1 500",
+          "catalog_price_gold": 1500,
+          "illustrative_10x_gold": 15000
+        },
+        {
+          "id": "e132",
+          "name": "Масло кары: громовая",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e133",
+          "name": "Масло кары: гневная",
+          "level": 1,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e134",
+          "name": "Масло кары: клеймящая",
+          "level": 2,
+          "catalog_price_raw": "120",
+          "catalog_price_gold": 120,
+          "illustrative_10x_gold": 1200
+        },
+        {
+          "id": "e135",
+          "name": "Масло кары: слепящая",
+          "level": 3,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        },
+        {
+          "id": "e141",
+          "name": "Масло кары: ошеломляющая",
+          "level": 4,
+          "catalog_price_raw": "1 200",
+          "catalog_price_gold": 1200,
+          "illustrative_10x_gold": 12000
+        },
+        {
+          "id": "e142",
+          "name": "Масло кары: изгоняющая",
+          "level": 5,
+          "catalog_price_raw": "2 500",
+          "catalog_price_gold": 2500,
+          "illustrative_10x_gold": 25000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Сюжетное открытие X",
+      "card_count": 2,
+      "illustrative_min_gold": null,
+      "illustrative_max_gold": null,
+      "unpriced_count": 2,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e130",
+          "name": "Величие дракона",
+          "level": 10,
+          "catalog_price_raw": "15 000+ усл.",
+          "catalog_price_gold": null,
+          "illustrative_10x_gold": null
+        },
+        {
+          "id": "e131",
+          "name": "Размер великана",
+          "level": 10,
+          "catalog_price_raw": "15 000+ усл.",
+          "catalog_price_gold": null,
+          "illustrative_10x_gold": null
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Воды/дыхания / необычный",
+      "card_count": 1,
+      "illustrative_min_gold": 350,
+      "illustrative_max_gold": 350,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e059",
+          "name": "Водное дыхание",
+          "level": 3,
+          "catalog_price_raw": "35",
+          "catalog_price_gold": 35,
+          "illustrative_10x_gold": 350
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Воды/дыхания / обычный",
+      "card_count": 2,
+      "illustrative_min_gold": 100,
+      "illustrative_max_gold": 250,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e002",
+          "name": "Плавание",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e176",
+          "name": "Хождение по воде",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Воды/дыхания / редкий",
+      "card_count": 1,
+      "illustrative_min_gold": 2500,
+      "illustrative_max_gold": 2500,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e111",
+          "name": "Водная форма",
+          "level": 6,
+          "catalog_price_raw": "250",
+          "catalog_price_gold": 250,
+          "illustrative_10x_gold": 2500
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Движения / необычный",
+      "card_count": 3,
+      "illustrative_min_gold": 550,
+      "illustrative_max_gold": 2500,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e101",
+          "name": "Переносящая дверь",
+          "level": 5,
+          "catalog_price_raw": "100",
+          "catalog_price_gold": 100,
+          "illustrative_10x_gold": 1000
+        },
+        {
+          "id": "e113",
+          "name": "Далёкий шаг",
+          "level": 5,
+          "catalog_price_raw": "250",
+          "catalog_price_gold": 250,
+          "illustrative_10x_gold": 2500
+        },
+        {
+          "id": "e210",
+          "name": "Каменное укрытие",
+          "level": 3,
+          "catalog_price_raw": "55",
+          "catalog_price_gold": 55,
+          "illustrative_10x_gold": 550
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Движения / обычный",
+      "card_count": 10,
+      "illustrative_min_gold": 100,
+      "illustrative_max_gold": 250,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e001",
+          "name": "Лазание",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e003",
+          "name": "Скороход",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e004",
+          "name": "Прыжок",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e006",
+          "name": "Падение пёрышком",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e034",
+          "name": "Поспешное отступление",
+          "level": 1,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e035",
+          "name": "Удар зефира",
+          "level": 1,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e036",
+          "name": "Шаг сквозь туман",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        },
+        {
+          "id": "e037",
+          "name": "Паук",
+          "level": 2,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e038",
+          "name": "Левитация",
+          "level": 2,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e039",
+          "name": "Кинетический рывок",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Движения / очень редкий",
+      "card_count": 1,
+      "illustrative_min_gold": 17500,
+      "illustrative_max_gold": 17500,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e124",
+          "name": "Скорость",
+          "level": 8,
+          "catalog_price_raw": "1 750",
+          "catalog_price_gold": 1750,
+          "illustrative_10x_gold": 17500
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Движения / редкий",
+      "card_count": 1,
+      "illustrative_min_gold": 5000,
+      "illustrative_max_gold": 5000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e121",
+          "name": "Полёт",
+          "level": 7,
+          "catalog_price_raw": "500",
+          "catalog_price_gold": 500,
+          "illustrative_10x_gold": 5000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Покрова / необычный",
+      "card_count": 5,
+      "illustrative_min_gold": 450,
+      "illustrative_max_gold": 750,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e066",
+          "name": "Необнаружимость",
+          "level": 3,
+          "catalog_price_raw": "70",
+          "catalog_price_gold": 70,
+          "illustrative_10x_gold": 700
+        },
+        {
+          "id": "e070",
+          "name": "Мерцание",
+          "level": 3,
+          "catalog_price_raw": "50",
+          "catalog_price_gold": 50,
+          "illustrative_10x_gold": 500
+        },
+        {
+          "id": "e079",
+          "name": "Зеркальные образы",
+          "level": 3,
+          "catalog_price_raw": "45",
+          "catalog_price_gold": 45,
+          "illustrative_10x_gold": 450
+        },
+        {
+          "id": "e102",
+          "name": "Размытый образ",
+          "level": 4,
+          "catalog_price_raw": "75",
+          "catalog_price_gold": 75,
+          "illustrative_10x_gold": 750
+        },
+        {
+          "id": "e215",
+          "name": "Усиленный теневой клинок",
+          "level": 5,
+          "catalog_price_raw": "75",
+          "catalog_price_gold": 75,
+          "illustrative_10x_gold": 750
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Покрова / обычный",
+      "card_count": 4,
+      "illustrative_min_gold": 150,
+      "illustrative_max_gold": 250,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e024",
+          "name": "Маскировка",
+          "level": 1,
+          "catalog_price_raw": "15",
+          "catalog_price_gold": 15,
+          "illustrative_10x_gold": 150
+        },
+        {
+          "id": "e040",
+          "name": "Бесследное передвижение",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        },
+        {
+          "id": "e068",
+          "name": "Теневой клинок",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        },
+        {
+          "id": "e204",
+          "name": "Владение: Скрытность",
+          "level": 2,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Покрова / очень редкий",
+      "card_count": 2,
+      "illustrative_min_gold": 17500,
+      "illustrative_max_gold": 17500,
+      "unpriced_count": 1,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e114",
+          "name": "Высшая невидимость, боевая",
+          "level": 8,
+          "catalog_price_raw": "1 750",
+          "catalog_price_gold": 1750,
+          "illustrative_10x_gold": 17500
+        },
+        {
+          "id": "e127",
+          "name": "Высшая невидимость",
+          "level": 9,
+          "catalog_price_raw": "2 500 усл.",
+          "catalog_price_gold": null,
+          "illustrative_10x_gold": null
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Покрова / редкий",
+      "card_count": 2,
+      "illustrative_min_gold": 2500,
+      "illustrative_max_gold": 2500,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e115",
+          "name": "Невидимость",
+          "level": 6,
+          "catalog_price_raw": "250",
+          "catalog_price_gold": 250,
+          "illustrative_10x_gold": 2500
+        },
+        {
+          "id": "e116",
+          "name": "Газообразная форма",
+          "level": 6,
+          "catalog_price_raw": "250",
+          "catalog_price_gold": 250,
+          "illustrative_10x_gold": 2500
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Разума / необычный",
+      "card_count": 9,
+      "illustrative_min_gold": 400,
+      "illustrative_max_gold": 1000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e061",
+          "name": "Психическая стойкость",
+          "level": 3,
+          "catalog_price_raw": "45",
+          "catalog_price_gold": 45,
+          "illustrative_10x_gold": 450
+        },
+        {
+          "id": "e065",
+          "name": "Языки",
+          "level": 3,
+          "catalog_price_raw": "40",
+          "catalog_price_gold": 40,
+          "illustrative_10x_gold": 400
+        },
+        {
+          "id": "e073",
+          "name": "Дрёма",
+          "level": 3,
+          "catalog_price_raw": "40",
+          "catalog_price_gold": 40,
+          "illustrative_10x_gold": 400
+        },
+        {
+          "id": "e083",
+          "name": "Чтение мыслей",
+          "level": 4,
+          "catalog_price_raw": "60",
+          "catalog_price_gold": 60,
+          "illustrative_10x_gold": 600
+        },
+        {
+          "id": "e084",
+          "name": "Крепость разума",
+          "level": 3,
+          "catalog_price_raw": "70",
+          "catalog_price_gold": 70,
+          "illustrative_10x_gold": 700
+        },
+        {
+          "id": "e085",
+          "name": "Любовный напиток",
+          "level": 4,
+          "catalog_price_raw": "75",
+          "catalog_price_gold": 75,
+          "illustrative_10x_gold": 750
+        },
+        {
+          "id": "e096",
+          "name": "Героизм",
+          "level": 5,
+          "catalog_price_raw": "100",
+          "catalog_price_gold": 100,
+          "illustrative_10x_gold": 1000
+        },
+        {
+          "id": "e205",
+          "name": "Экспертность: Магия",
+          "level": 3,
+          "catalog_price_raw": "40",
+          "catalog_price_gold": 40,
+          "illustrative_10x_gold": 400
+        },
+        {
+          "id": "e216",
+          "name": "Экспертность: Магия V",
+          "level": 5,
+          "catalog_price_raw": "75",
+          "catalog_price_gold": 75,
+          "illustrative_10x_gold": 750
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Разума / обычный",
+      "card_count": 8,
+      "illustrative_min_gold": 100,
+      "illustrative_max_gold": 250,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e018",
+          "name": "Святилище",
+          "level": 1,
+          "catalog_price_raw": "15",
+          "catalog_price_gold": 15,
+          "illustrative_10x_gold": 150
+        },
+        {
+          "id": "e023",
+          "name": "Понимание языков",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e025",
+          "name": "Разговор с животными",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e027",
+          "name": "Бдительный отдых",
+          "level": 2,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e030",
+          "name": "Эликсир правды",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        },
+        {
+          "id": "e031",
+          "name": "Благословение",
+          "level": 1,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e058",
+          "name": "Дружба с животными",
+          "level": 2,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e203",
+          "name": "Владение: Магия",
+          "level": 2,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Разума / очень редкий",
+      "card_count": 1,
+      "illustrative_min_gold": 15000,
+      "illustrative_max_gold": 15000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e149",
+          "name": "Сокрытие разума",
+          "level": 8,
+          "catalog_price_raw": "1 500",
+          "catalog_price_gold": 1500,
+          "illustrative_10x_gold": 15000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Смерти/души / необычный",
+      "card_count": 4,
+      "illustrative_min_gold": 400,
+      "illustrative_max_gold": 750,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e067",
+          "name": "Защита от добра и зла",
+          "level": 3,
+          "catalog_price_raw": "50",
+          "catalog_price_gold": 50,
+          "illustrative_10x_gold": 500
+        },
+        {
+          "id": "e071",
+          "name": "Разговор с мёртвыми",
+          "level": 3,
+          "catalog_price_raw": "40",
+          "catalog_price_gold": 40,
+          "illustrative_10x_gold": 400
+        },
+        {
+          "id": "e072",
+          "name": "Снятие проклятия",
+          "level": 3,
+          "catalog_price_raw": "40",
+          "catalog_price_gold": 40,
+          "illustrative_10x_gold": 400
+        },
+        {
+          "id": "e092",
+          "name": "Защита от смерти",
+          "level": 4,
+          "catalog_price_raw": "75",
+          "catalog_price_gold": 75,
+          "illustrative_10x_gold": 750
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Смерти/души / обычный",
+      "card_count": 2,
+      "illustrative_min_gold": 100,
+      "illustrative_max_gold": 250,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e016",
+          "name": "Ложная жизнь",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e177",
+          "name": "Эликсир жизни Мургаксора",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Сноровки / обычный",
+      "card_count": 2,
+      "illustrative_min_gold": 150,
+      "illustrative_max_gold": 250,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e005",
+          "name": "Сноровка: навык",
+          "level": 1,
+          "catalog_price_raw": "15",
+          "catalog_price_gold": 15,
+          "illustrative_10x_gold": 150
+        },
+        {
+          "id": "e028",
+          "name": "Сноровка: характеристика",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Стихии / необычный",
+      "card_count": 4,
+      "illustrative_min_gold": 350,
+      "illustrative_max_gold": 950,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e060",
+          "name": "Бутилированное дыхание",
+          "level": 3,
+          "catalog_price_raw": "40",
+          "catalog_price_gold": 40,
+          "illustrative_10x_gold": 400
+        },
+        {
+          "id": "e080",
+          "name": "Сопротивление",
+          "level": 3,
+          "catalog_price_raw": "35",
+          "catalog_price_gold": 35,
+          "illustrative_10x_gold": 350
+        },
+        {
+          "id": "e093",
+          "name": "Огненный щит",
+          "level": 4,
+          "catalog_price_raw": "65",
+          "catalog_price_gold": 65,
+          "illustrative_10x_gold": 650
+        },
+        {
+          "id": "e095",
+          "name": "Огненное дыхание",
+          "level": 3,
+          "catalog_price_raw": "95",
+          "catalog_price_gold": 95,
+          "illustrative_10x_gold": 950
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Стихии / обычный",
+      "card_count": 2,
+      "illustrative_min_gold": 150,
+      "illustrative_max_gold": 250,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e017",
+          "name": "Доспехи Агатиса",
+          "level": 1,
+          "catalog_price_raw": "15",
+          "catalog_price_gold": 15,
+          "illustrative_10x_gold": 150
+        },
+        {
+          "id": "e048",
+          "name": "Пылающий клинок",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Стихии / редкий",
+      "card_count": 2,
+      "illustrative_min_gold": 3000,
+      "illustrative_max_gold": 4500,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e144",
+          "name": "Первородный оберег",
+          "level": 6,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        },
+        {
+          "id": "e145",
+          "name": "Облачение стихии",
+          "level": 6,
+          "catalog_price_raw": "450",
+          "catalog_price_gold": 450,
+          "illustrative_10x_gold": 4500
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Тела / необычный",
+      "card_count": 8,
+      "illustrative_min_gold": 300,
+      "illustrative_max_gold": 2000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e062",
+          "name": "Кулачный бой",
+          "level": 3,
+          "catalog_price_raw": "30",
+          "catalog_price_gold": 30,
+          "illustrative_10x_gold": 300
+        },
+        {
+          "id": "e081",
+          "name": "Рост",
+          "level": 3,
+          "catalog_price_raw": "35",
+          "catalog_price_gold": 35,
+          "illustrative_10x_gold": 350
+        },
+        {
+          "id": "e082",
+          "name": "Уменьшение",
+          "level": 3,
+          "catalog_price_raw": "35",
+          "catalog_price_gold": 35,
+          "illustrative_10x_gold": 350
+        },
+        {
+          "id": "e094",
+          "name": "Сила холмового великана",
+          "level": 5,
+          "catalog_price_raw": "100",
+          "catalog_price_gold": 100,
+          "illustrative_10x_gold": 1000
+        },
+        {
+          "id": "e098",
+          "name": "Эликсир здоровья",
+          "level": 5,
+          "catalog_price_raw": "100",
+          "catalog_price_gold": 100,
+          "illustrative_10x_gold": 1000
+        },
+        {
+          "id": "e099",
+          "name": "Высшее восстановление",
+          "level": 5,
+          "catalog_price_raw": "200",
+          "catalog_price_gold": 200,
+          "illustrative_10x_gold": 2000
+        },
+        {
+          "id": "e100",
+          "name": "Каменная кожа",
+          "level": 4,
+          "catalog_price_raw": "200",
+          "catalog_price_gold": 200,
+          "illustrative_10x_gold": 2000
+        },
+        {
+          "id": "e211",
+          "name": "Усиленная подмога",
+          "level": 4,
+          "catalog_price_raw": "75",
+          "catalog_price_gold": 75,
+          "illustrative_10x_gold": 750
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Тела / обычный",
+      "card_count": 6,
+      "illustrative_min_gold": 100,
+      "illustrative_max_gold": 250,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e015",
+          "name": "Доспехи мага",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e026",
+          "name": "Сытость",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e033",
+          "name": "Дубовая кора",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        },
+        {
+          "id": "e046",
+          "name": "Малое восстановление",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        },
+        {
+          "id": "e063",
+          "name": "Подмога",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        },
+        {
+          "id": "e064",
+          "name": "Щит веры",
+          "level": 1,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Тела / очень редкий",
+      "card_count": 3,
+      "illustrative_min_gold": 15000,
+      "illustrative_max_gold": 25000,
+      "unpriced_count": 1,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e126",
+          "name": "Сила облачного великана",
+          "level": 8,
+          "catalog_price_raw": "1 500",
+          "catalog_price_gold": 1500,
+          "illustrative_10x_gold": 15000
+        },
+        {
+          "id": "e129",
+          "name": "Сила грозового великана",
+          "level": 9,
+          "catalog_price_raw": "2 500 усл.",
+          "catalog_price_gold": null,
+          "illustrative_10x_gold": null
+        },
+        {
+          "id": "e146",
+          "name": "Трансформация Тензера",
+          "level": 9,
+          "catalog_price_raw": "2 500",
+          "catalog_price_gold": 2500,
+          "illustrative_10x_gold": 25000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Тела / редкий",
+      "card_count": 4,
+      "illustrative_min_gold": 2500,
+      "illustrative_max_gold": 5000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e110",
+          "name": "Сила ледяного или каменного великана",
+          "level": 6,
+          "catalog_price_raw": "250",
+          "catalog_price_gold": 250,
+          "illustrative_10x_gold": 2500
+        },
+        {
+          "id": "e118",
+          "name": "Сила огненного великана",
+          "level": 7,
+          "catalog_price_raw": "450",
+          "catalog_price_gold": 450,
+          "illustrative_10x_gold": 4500
+        },
+        {
+          "id": "e119",
+          "name": "Зелье неуязвимости",
+          "level": 7,
+          "catalog_price_raw": "500",
+          "catalog_price_gold": 500,
+          "illustrative_10x_gold": 5000
+        },
+        {
+          "id": "e122",
+          "name": "Живительность",
+          "level": 7,
+          "catalog_price_raw": "500",
+          "catalog_price_gold": 500,
+          "illustrative_10x_gold": 5000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Чувств / необычный",
+      "card_count": 3,
+      "illustrative_min_gold": 750,
+      "illustrative_max_gold": 1000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e097",
+          "name": "Ясновидение",
+          "level": 5,
+          "catalog_price_raw": "100",
+          "catalog_price_gold": 100,
+          "illustrative_10x_gold": 1000
+        },
+        {
+          "id": "e178",
+          "name": "Обнаружение существ",
+          "level": 4,
+          "catalog_price_raw": "75",
+          "catalog_price_gold": 75,
+          "illustrative_10x_gold": 750
+        },
+        {
+          "id": "e179",
+          "name": "Наблюдение",
+          "level": 5,
+          "catalog_price_raw": "100",
+          "catalog_price_gold": 100,
+          "illustrative_10x_gold": 1000
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Чувств / обычный",
+      "card_count": 10,
+      "illustrative_min_gold": 100,
+      "illustrative_max_gold": 250,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e019",
+          "name": "Обнаружение магии",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e020",
+          "name": "Обнаружение добра и зла",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e021",
+          "name": "Обнаружение ядов и болезней",
+          "level": 1,
+          "catalog_price_raw": "10",
+          "catalog_price_gold": 10,
+          "illustrative_10x_gold": 100
+        },
+        {
+          "id": "e022",
+          "name": "Опознание",
+          "level": 1,
+          "catalog_price_raw": "15",
+          "catalog_price_gold": 15,
+          "illustrative_10x_gold": 150
+        },
+        {
+          "id": "e029",
+          "name": "Тёмное зрение",
+          "level": 2,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e041",
+          "name": "Видение невидимого",
+          "level": 2,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e042",
+          "name": "Поиск предметов",
+          "level": 2,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e043",
+          "name": "Поиск ловушек",
+          "level": 2,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e044",
+          "name": "Поиск животных и растений",
+          "level": 2,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        },
+        {
+          "id": "e045",
+          "name": "Предсказание",
+          "level": 2,
+          "catalog_price_raw": "25",
+          "catalog_price_gold": 25,
+          "illustrative_10x_gold": 250
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Чувств / редкий",
+      "card_count": 1,
+      "illustrative_min_gold": 2500,
+      "illustrative_max_gold": 2500,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e143",
+          "name": "Истинное зрение",
+          "level": 6,
+          "catalog_price_raw": "250",
+          "catalog_price_gold": 250,
+          "illustrative_10x_gold": 2500
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Эфира / необычный",
+      "card_count": 1,
+      "illustrative_min_gold": 750,
+      "illustrative_max_gold": 750,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e086",
+          "name": "Преимущество",
+          "level": 4,
+          "catalog_price_raw": "75",
+          "catalog_price_gold": 75,
+          "illustrative_10x_gold": 750
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Эфира / обычный",
+      "card_count": 1,
+      "illustrative_min_gold": 200,
+      "illustrative_max_gold": 200,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e032",
+          "name": "Божественное благоволение",
+          "level": 1,
+          "catalog_price_raw": "20",
+          "catalog_price_gold": 20,
+          "illustrative_10x_gold": 200
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Эфира / очень редкий",
+      "card_count": 2,
+      "illustrative_min_gold": 17500,
+      "illustrative_max_gold": 17500,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e123",
+          "name": "Возможность",
+          "level": 8,
+          "catalog_price_raw": "1 750",
+          "catalog_price_gold": 1750,
+          "illustrative_10x_gold": 17500
+        },
+        {
+          "id": "e147",
+          "name": "Потусторонний облик",
+          "level": 8,
+          "catalog_price_raw": "1 750",
+          "catalog_price_gold": 1750,
+          "illustrative_10x_gold": 17500
+        }
+      ]
+    },
+    {
+      "knowledge_group": "Эликсир Эфира / редкий",
+      "card_count": 2,
+      "illustrative_min_gold": 3000,
+      "illustrative_max_gold": 5000,
+      "unpriced_count": 0,
+      "confirmed_purchase_price_gold": null,
+      "cards": [
+        {
+          "id": "e112",
+          "name": "Максимальная сила",
+          "level": 6,
+          "catalog_price_raw": "300",
+          "catalog_price_gold": 300,
+          "illustrative_10x_gold": 3000
+        },
+        {
+          "id": "e148",
+          "name": "Звёздная корона",
+          "level": 7,
+          "catalog_price_raw": "500",
+          "catalog_price_gold": 500,
+          "illustrative_10x_gold": 5000
+        }
+      ]
+    }
+  ]
+}
