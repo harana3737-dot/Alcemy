@@ -91,7 +91,8 @@
     "Прямая авторская поправка в чате сохранена в производном срезе; не выдавать его за первичный игровой лог.",
     "Для ранних записей сохранять исторический as_of; позднее уточнение связывать с ранней гипотезой, не стирать её и не считать автоматически действующей сейчас.",
     "Для магии и алхимии различать личное ощущение структуры, наблюдаемый эффект, рабочую гипотезу, проверенный рецепт и технические правила игрока. Не считать открытие одного варианта доказательством знания всей формулы как системы.",
-    "Для исследования собственной магии различать с7 сборку структур, с8 наблюдение сродства, с10 сравнительный опыт и инструкции Анариэль, с18 личное разделение магических составляющих. Не смешивать знание о магии с осознанием трансформации."
+    "Для исследования собственной магии различать с7 сборку структур, с8 наблюдение сродства, с10 сравнительный опыт и инструкции Анариэль, с18 личное разделение магических составляющих. Не смешивать знание о магии с осознанием трансформации.",
+    "topic_routes — тематические кандидаты для извлечения; историческое as_of не заменяет проверку более поздних сведений. Если состояние знания не установлено, не присваивать confirmed_unknown."
   ],
   "entries": [
     {
@@ -1108,5 +1109,81 @@
         }
       ]
     }
-  ]
+  ],
+  "topic_routes": {
+    "identity": [
+      "aelius-identity",
+      "owl-identity",
+      "dragon-transformation",
+      "body-design",
+      "scale-control",
+      "bet",
+      "hoard"
+    ],
+    "cathedral": [
+      "cathedral-exit",
+      "diary-creatures",
+      "diary-path",
+      "diary-environment",
+      "diary-depth",
+      "waves-early",
+      "cathedral-past-theory"
+    ],
+    "vii": [
+      "vii-early-claims",
+      "goddess-statue",
+      "eilin",
+      "vii-imprisonment",
+      "vii-protection",
+      "resurrection-limit"
+    ],
+    "guild": [
+      "guild-attack-link",
+      "pact-ink",
+      "guild-fog",
+      "guild-illegal-entry",
+      "guild-sych-goal",
+      "pact-tracking"
+    ],
+    "magic": [
+      "magic-perception-early",
+      "magic-tactical-reserve",
+      "magic-psychic-pattern",
+      "vii-gift-patterns",
+      "root-affinity",
+      "blood-fractions",
+      "magic-direction-choice",
+      "anariel-blood",
+      "root-protocol",
+      "root-first-stage",
+      "root-magic-separation"
+    ],
+    "alchemy": [
+      "alchemy-memory",
+      "alchemy-purity",
+      "alchemy-method-limits",
+      "alchemy-substitution",
+      "ink-components",
+      "ink-binder",
+      "ink-magic-variation",
+      "alchemy-magic-hypothesis",
+      "alchemy-formulas19",
+      "anariel-results",
+      "lab-ownership"
+    ],
+    "party": [
+      "guard-contact",
+      "memories",
+      "city-garden",
+      "city-bath",
+      "city-attack"
+    ]
+  },
+  "audit": {
+    "checked_at_revision": "828594ee416d483fecb93d25eeac29d1516dc21a",
+    "source_blobs_matched": 13,
+    "evidence_occurrences": 87,
+    "entries": 53,
+    "scope": "Проверены SHA источников, доступность максимальных адресов и наличие именованных разделов, уникальность ID, статусы и корректность диапазонов. Не полный содержательный аудит всех адресов."
+  }
 }
