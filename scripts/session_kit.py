@@ -36,13 +36,14 @@ RULES_PAGE = 'Алхимия Талиса — полные правила v0.3.m
 SESSION19_LOG = 'Источники/Сессия 19 — алхимия Талиса.md'
 
 
-def quick_reference(root, sheet, work, snapshot):
+def quick_reference(root, sheet, work, snapshot, profile):
     # Поиск по готовому JSON и сборка Шаэрры не загружают каталог Талиса.
     from cards.cards_data import C
+    from cards.party_profile import inscription_values
     from rules_data import CARD_TIME, ELIXIR_DC
 
     alchemy_bonus = int(re.search(r'общий бонус алхимии \*\*\+(\d+)', work)[1])
-    inscription_bonus = int(re.search(r'Начертание дома \+(\d+) до качества', sheet)[1])
+    inscription_bonus = inscription_values(profile)['total']
     scroll = (root / SCROLL_VIEW).read_text()
     quality, excellent = (int(re.search(rf'<option value="[^"]+\|(-?\d+)">{label}', scroll)[1])
                           for label in ('Качественные', 'Отличные'))
@@ -123,6 +124,10 @@ def quick_reference(root, sheet, work, snapshot):
 
 
 def talis(root):
+    from cards.party_profile import load_profile
+    from rules_data import MB
+
+    profile = load_profile(root)
     name = json.loads((root / POINTER).read_text())['snapshot']
     snapshot = load(root, snapshot=name)
     state = (root / TALIS_STATE).read_text()
@@ -130,12 +135,20 @@ def talis(root):
     mat = snapshot['state']['mat']
     materials = sheet.split('<!-- current-materials:start -->')[1].split('<!-- current-materials:end -->')[0].strip()
     bag = sheet.split('<!-- current-bag:start -->')[1].split('<!-- current-bag:end -->')[0].strip()
-    forge = next(line for line in sheet.splitlines() if line.startswith('Для кузнечного дела соответствующие бонусы'))
+    forge_tail = next(line for line in sheet.splitlines()
+                      if line.startswith('Для кузнечного дела соответствующие бонусы')).partition('. ')[2]
+    forge_profile = profile['faenon']['forge']
+    training = forge_profile['proficiency'] + MB[forge_profile['mastery']]
+    forge_bonuses = ', '.join(f'{label} {bonus:+d}/{bonus + forge_profile["workplace"]:+d}'
+                            for key, label in (('str', 'Сила'), ('dex', 'Ловкость'),
+                                               ('int', 'Интеллект'), ('wis', 'Мудрость'))
+                            for bonus in (forge_profile['attributes'][key] + training,))
+    forge = 'Для кузнечного дела соответствующие бонусы на инструментах / в хорошей кузнице: ' + forge_bonuses + '. ' + forge_tail
     plan = (root / PLAN).read_text()
     latest = next(line for line in plan.splitlines() if line.startswith('## '))
     current = section(state,'## Текущее положение').split('\n\n')
     return dict(campaign='talis', source=str(POINTER.parent / name), created=snapshot['created'],
-                blocks=[*quick_reference(root, sheet, current[1], snapshot),
+                blocks=[*quick_reference(root, sheet, current[1], snapshot, profile),
                         block('party', 'После отдыха', current[0]),
                         block('work', 'Рабочие места и практика', current[1]),
                         block('forge', 'Кузня Фаэнона', forge),

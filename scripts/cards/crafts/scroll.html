@@ -22,7 +22,7 @@
       <label for="nth">Какой быстрый свиток с большого отдыха
         <select id="nth"><option value="0">1-й (0)</option><option value="2">2-й (−2)</option><option value="4">3-й (−4)</option><option value="6">4-й (−6)</option><option value="8">5-й (−8)</option></select></label>
       <label for="base">Бонус Инт (Магия) персонажа <small>Лаэль с диадемой +2 к Интеллекту</small>
-        <input id="base" type="number" value="8" step="1"></label>
+        <input id="base" type="number" value="{arcana}" step="1"></label>
       <label for="ink">Чернила
         <select id="ink">
           <option value="1|0">Обычные, набор уровня</option>
@@ -36,9 +36,9 @@
     </div>
     <div class="checks">
       <label><input type="checkbox" id="c-guild" data-b="2"> Мастерская Гильдии, архив Бренны, лаборатория +2</label>
-      <label><input type="checkbox" id="c-desk" data-b="1" checked> Хорошее место: стол, свет, сухо, тихо +1 <small>(начальный выбор; проверь)</small></label>
-      <label><input type="checkbox" id="c-book" data-b="1" checked> Книга, формула или образец свитка +1 <small>(начальный выбор; проверь)</small></label>
-      <label><input type="checkbox" id="c-calli" data-b="1" checked> Каллиграф сверх Магии +1 <small>(начальный выбор; проверь)</small></label>
+      <label><input type="checkbox" id="c-desk" data-b="{home}" checked> Хорошее место: стол, свет, сухо, тихо +1 <small>(начальный выбор; проверь)</small></label>
+      <label><input type="checkbox" id="c-book" data-b="{spellbook}" checked> Книга, формула или образец свитка +1 <small>(начальный выбор; проверь)</small></label>
+      <label><input type="checkbox" id="c-calli" data-b="{calligrapher}" checked> Каллиграф сверх Магии +1 <small>(начальный выбор; проверь)</small></label>
       <label><input type="checkbox" id="c-help" data-b="1"> Помощник с Магией или каллиграфией +1</label>
       <label><input type="checkbox" id="c-more" data-b="1"> Материалов на 25% больше +1</label>
       <label><input type="checkbox" id="c-time" data-b="2"> Времени вдвое больше +2</label>
@@ -58,7 +58,7 @@
     <div class="bar" id="o-bar" role="img" aria-label="Распределение исходов"></div>
     <div class="legend" id="o-leg"></div>
     <p class="muted" id="o-note"></p>
-    <p class="muted">По умолчанию отмечено то, что есть у Лаэля: хорошее место дома (+1), Магия и набор каллиграфа (+1), книга заклинаний (+1). С диадемой +2 к Интеллекту у Лаэля Магия +8: Интеллект 20 (+5) и владение +3. Вместе с местом, книгой и набором это +11 до качества чернил; без диадемы поставь Магию +7.</p>
+    <p class="muted">По умолчанию отмечено то, что есть у Лаэля: хорошее место дома ({home_signed}), набор каллиграфа ({calligrapher_signed}) и книга заклинаний ({spellbook_signed}). С диадемой Магия {arcana_signed}: Интеллект {intelligence_signed} и владение {proficiency_signed}. Вместе это {total_signed} до качества чернил. Без диадемы поставь Магию {unadorned_arcana_signed}.</p>
   </section>
 
   <section class="step" id="s1">

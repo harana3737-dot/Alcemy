@@ -5,8 +5,10 @@ from pathlib import Path
 
 if __package__:
     from .html_payload import compressed_text
+    from .party_profile import inscription_values, load_profile
 else:
     from html_payload import compressed_text
+    from party_profile import inscription_values, load_profile
 
 ROOT = Path(__file__).resolve().parents[2]
 CRAFTS = {'Шпаргалка кузнеца.html': 'smith', 'Шпаргалка свитков.html': 'scroll'}
@@ -19,12 +21,18 @@ def components(root, filename):
     folder = Path(root) / 'scripts/cards/crafts'
     key = CRAFTS[filename]
     css, body, code = [(folder / f'{key}.{ext}').read_text() for ext in ('css','html','js')]
+    profile = load_profile(root)
     if key == 'smith':
-        mods = json.loads((folder/'faenon.json').read_text())
-        for stat, value in mods.items():
-            body = body.replace('{'+stat+'}',str(value)).replace('{'+stat+'_signed}', f'{value:+d}')
+        forge = profile['faenon']['forge']
+        mods = forge['attributes']
+        values = {**mods, **{k: forge[k] for k in ('proficiency', 'mastery', 'workplace')}}
+        body = body.replace(f'value="{forge["workplace"]}">', f'value="{forge["workplace"]}" selected>', 1)
         code = ('const forgeModifiers='+json.dumps(mods)+';\n'
                 +(folder/'forge_domain.js').read_text()+code)
+    else:
+        values = inscription_values(profile)
+    for name, value in values.items():
+        body = body.replace('{'+name+'}', str(value)).replace('{'+name+'_signed}', f'{value:+d}')
     return css, body, code
 
 

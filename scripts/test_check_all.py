@@ -122,7 +122,7 @@ class CheckAllTests(unittest.TestCase):
 
     def test_helper_only_sources_do_not_trigger_full_project(self):
         for filename in ('table_storage.js', 'table_combat.js', 'table_materials.js',
-                         'table_combinations.js', 'table_tools.js', 'talis_resources.json'):
+                         'table_combinations.js', 'table_tools.js'):
             path = 'scripts/cards/' + filename
             with self.subTest(path=path):
                 self.assertEqual(select_scope({path}), 'helper')
@@ -255,6 +255,15 @@ class CheckAllTests(unittest.TestCase):
         builders, _, _, _ = scoped_plan('master+text', Path('.'), {document + '.md'})
         self.assertLess(builders.index(('scripts/master_html.py', document)),
                         builders.index(('scripts/master_pack.py',)))
+
+    def test_party_profile_updates_all_consumers(self):
+        path = 'scripts/cards/party_profile.json'
+        scope = select_scope({path})
+        self.assertEqual(scope, 'helper+crafts+session')
+        builders, _, _, _ = scoped_plan(scope, Path('.'), {path})
+        self.assertIn(('scripts/cards/helper.py',), builders)
+        self.assertIn(('scripts/cards/craft_embed.py',), builders)
+        self.assertIn(('scripts/session_kit.py', '--campaign', 'talis'), builders)
 
     def test_combined_crafts_build_before_helper_and_master_panel(self):
         builders, _, _, outputs = scoped_plan(

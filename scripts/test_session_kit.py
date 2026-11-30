@@ -31,6 +31,20 @@ assert 'rules_data' not in sys.modules
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('Текущие руны', result.stdout)
 
+    def test_party_reference_follows_profile(self):
+        from cards.craft_embed import standalone
+        from cards.party_profile import load_profile
+        profile = load_profile(ROOT)
+        profile['lael']['inscription']['intelligence'] += 1
+        profile['faenon']['forge']['attributes']['str'] += 1
+        with patch('cards.party_profile.load_profile', return_value=profile), \
+                patch('cards.craft_embed.load_profile', return_value=profile):
+            blocks = {entry['id']: entry['text'] for entry in talis(ROOT)['blocks']}
+            self.assertIn('**+12**', blocks['inscription-ink'])
+            self.assertIn('Сила +10/+13', blocks['forge'])
+            self.assertIn('id="base" type="number" value="9"', standalone(ROOT, 'Шпаргалка свитков.html'))
+            self.assertIn('id="ab" type="number" value="6"', standalone(ROOT, 'Шпаргалка кузнеца.html'))
+
     def test_build_uses_one_loaded_snapshot(self):
         from current_inventory import load
         with patch('session_kit.load', wraps=load) as read, \

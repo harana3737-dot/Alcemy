@@ -13,10 +13,10 @@
       <label for="dc">СЛ по выбранной работе<input id="dc" type="number" min="1" value="14"></label>
       <label for="abk">Проверка на<select id="abk"><option value="str">Силу — ковка, правка</option><option value="dex">Ловкость — отделка, рукояти</option><option value="int">Интеллект — чертежи, анализ</option><option value="wis">Мудрость — особые случаи</option></select></label>
       <label for="ab">Модификатор <small>Фаэнон: по листу; если не изменено</small><input id="ab" type="number" value="{str}"></label>
-      <label for="pb">Владение инструментами <small>Фаэнон: 5-й уровень после Гильдии; если не изменено</small><input id="pb" type="number" value="3"></label>
-      <label for="ml">Мастерство кузнеца (0–10) <small>По уточнению игрока, 08.10; если не изменено</small><input id="ml" type="number" min="0" max="10" value="2"></label>
+      <label for="pb">Владение инструментами <small>Фаэнон: 5-й уровень после Гильдии; если не изменено</small><input id="pb" type="number" value="{proficiency}"></label>
+      <label for="ml">Мастерство кузнеца (0–10) <small>По уточнению игрока, 08.10; если не изменено</small><input id="ml" type="number" min="0" max="10" value="{mastery}"></label>
       <label for="ws">Рабочее место <small>Кузница Фаэнона, по уточнению игрока; если не изменено</small>
-        <select id="ws"><option value="0">Инструменты +0</option><option value="1">Обычная кузница +1</option><option value="3" selected>Хорошая кузница +3 (кузнец Фаэнона)</option><option value="5">Мастерская кузница +5</option></select></label>
+        <select id="ws"><option value="0">Инструменты +0</option><option value="1">Обычная кузница +1</option><option value="3">Хорошая кузница +3 (кузнец Фаэнона)</option><option value="5">Мастерская кузница +5</option></select></label>
     </div>
     <div id="sample-banner" class="sample-banner" hidden>Пример, не работа Фаэнона. Новая работа — очистить</div>
     <div class="out" aria-live="polite">
