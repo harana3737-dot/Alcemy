@@ -37,7 +37,7 @@
 | Каталог | `scripts/cards/cards_data.py`, `scripts/cards/src/`, общие `rules.json`/ `rules_data.py`; генератор `scripts/cards/gen.py`, проверка `check.py`, качество `quality.py`. Методика — «Конверсия заклинаний.md». |
 | Помощник | `scripts/cards/helper.py`, шаблон и модули `scripts/cards/`, контракт `snapshot_contract.js`; `TABLE_TOOLS.md` — детали. Запасы задаёт current.json; блоки current-* листа генерируются. |
 | Оперативный комплект | `scripts/session_kit.py` собирает Markdown и JSON обеих кампаний. При расширении брать данные из канонических источников, не закреплять парсинг свободного текста. |
-| Библиотека | `scripts/campaign_library.py`, шаблон и notes.json; логи/записки в «Источники». S19 — сюжетный конспект, технический журнал отдельно. |
+| Библиотека | `scripts/campaign_library.py`, `campaign_library_tpl.html` и `campaign_library_notes.json`; логи/записки в «Источники». S19 — сюжетный конспект, технический журнал отдельно. |
 | Пульт / документы мастеру | `scripts/cards/master_panel.py`, `master_tpl.html`, `scripts/master_pack.py`; разрешённый список комплекта. Открытые вопросы: «Для мастера — коротко на утверждение», ключи qN не перенумеровывать; молчание мастера не определяет неизвестное правило. |
 | Книга игрока | `scripts/player_book.py`; исходники по DOCUMENTS; только игроку. |
 | Экономика | `scripts/report.py`, `economy_book.py`, `alchemy_guidance.py`. Для модели снабжения группы — `party_kit_report.py`, `elixir_catalog_review.py`. Не выдавать сценарий за актуальный расход. |
