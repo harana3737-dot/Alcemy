@@ -1,7 +1,29 @@
 // хранение: аккаунт (db, личный документ) или браузер
 let DOC=null,saveT=null;
 const setSave=t=>{$('savest').textContent=t};
+let localTabBlocked=false;
+const tabConflict=$('localTabConflict');
+tabConflict.oncancel=event=>event.preventDefault();
+$('localTabReload').onclick=()=>location.reload();
+
+function claimLocalTab(){
+  if(!navigator.locks)return Promise.resolve(true);
+  return new Promise(resolve=>{
+    navigator.locks.request('alcemy-helper-local-writer',{ifAvailable:true},lock=>{
+      if(!lock){resolve(false);return}
+      // Блокировка принадлежит документу и освобождается при уходе со страницы.
+      return new Promise(release=>{
+        window.addEventListener('pagehide',release,{once:true});
+        resolve(true);
+      });
+    }).catch(()=>resolve(true));
+  });
+}
+window.addEventListener('pageshow',event=>{if(event.persisted&&JDB?.commitBeltAndTrack)location.reload()});
+document.body.inert=true;
+
 function save(){
+  if(localTabBlocked)return;
   const local=ls.set('belt',JSON.stringify(ST));
   if(!DOC){if(local)setSave('сохранено в этом браузере');return}
   clearTimeout(saveT);
@@ -24,6 +46,17 @@ setTimeout(async()=>{
     DOC.onSnapshot(sn=>{if(!sn.exists||saveT&&sn.metadata&&sn.metadata.hasPendingWrites)return;const d=sn.data();if(!d||!d.s||(d.u||0)<=(ST.u||0))return;try{const x=JSON.parse(d.s);if(x&&x.v===1){ST=x;ls.set('belt',d.s);UNDO=[];renderBelt()}}catch(e){}},()=>{});
     setSave('сохраняется в аккаунте');renderBelt();
   }catch(e){setSave('сохраняется в этом браузере')}
-  finally{if(!JDB){JDB=localDB();JDB.collection('tracks').onSnapshot(sn=>{TR=sn.docs.map(d=>({id:d.id,...d.data()}));jstat('Журнал сохраняется только в этом браузере (не на claude.ai).');renderTrackViews()})}
-    if(matInit()){ST.u=Math.max(Date.now(),(ST.u||0)+1);save()}migrate();if(ST.seed===undefined)applySeed();else renderBelt()}
+  finally{
+    if(!JDB){
+      localTabBlocked=!await claimLocalTab();
+      document.body.inert=false;
+      if(localTabBlocked){tabConflict.showModal();return}
+      ST=readLocalBelt()||ST;
+      JDB=localDB();
+      JDB.collection('tracks').onSnapshot(sn=>{TR=sn.docs.map(d=>({id:d.id,...d.data()}));jstat('Журнал сохраняется только в этом браузере (не на claude.ai).');renderTrackViews()});
+    }
+    document.body.inert=false;
+    if(matInit()){ST.u=Math.max(Date.now(),(ST.u||0)+1);save()}
+    migrate();if(ST.seed===undefined)applySeed();else renderBelt();
+  }
 },0);
