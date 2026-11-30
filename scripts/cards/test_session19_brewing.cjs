@@ -117,6 +117,16 @@ async function main() {
       return rows.map(b=>({id:b.card_id,variant:b.variant,q:b.q}));
     });
     assert.deepEqual(transfer,[{id:'e037',variant:'два',q:1},{id:'e037',variant:'один',q:1}]);
+    const consumed = await page.evaluate(() => {
+      BAGWHO='pF';renderBag();
+      const rows=[...$('bag').querySelectorAll('.bagi')].filter(x=>x.textContent.includes('Передача'));
+      rows[1].querySelectorAll('button')[2].onclick();
+      const selected=$('fromBag').selectedOptions[0].textContent;
+      $('drink').onclick();
+      return {selected,remaining:ST.bag.filter(b=>b.who==='pF'&&b.note==='Передача').map(b=>b.variant)};
+    });
+    assert.match(consumed.selected,/один/);
+    assert.deepEqual(consumed.remaining,['два']);
     assert.deepEqual(errors, []);
     console.log('PASS: session 19 brewing results, resource use, mastery and undo');
   } finally {

@@ -814,24 +814,35 @@ function preview(){
   if(c.a){const cur=ST.ent.find(e=>e.who===p.id&&e.a&&isActive(e));if(cur)h+=` <span class="wr">Алхимическая концентрация: «${esc(cur.n)}» прекратится.</span>`}
   const own=ST.bag.filter(b=>bagCard(b)===c&&b.q>0);
   if(own.length){
-    const bk=b=>b.who+'\u0001'+(b.note||''), def=BAGPICK!==null&&(BAGPICK===''||own.some(b=>bk(b)===BAGPICK||b.who===BAGPICK))?(own.find(b=>bk(b)===BAGPICK)?BAGPICK:BAGPICK===''?'':bk(own.find(b=>b.who===BAGPICK))):bk(own.find(b=>b.who===p.id)||own[0]);
-    h+=`<div style="margin-top:8px"><label class="f" for="fromBag">Списать из сумки</label><select id="fromBag">${own.map(b=>`<option value="${esc(bk(b))}" ${bk(b)===def?'selected':''}>${esc(P(b.who).name)}${b.note?' · '+esc(b.note):''} (там ${b.q})</option>`).join('')}<option value="" ${def===''?'selected':''}>не списывать</option></select></div>`;
+    const selected=BAGPICK===null?(own.find(b=>b.who===p.id)||own[0]):BAGPICK;
+    h+=`<div style="margin-top:8px"><label class="f" for="fromBag">Списать из сумки</label><select id="fromBag">${own.map((b,i)=>
+      `<option value="${i}" ${b===selected?'selected':''}>${esc(P(b.who).name)} · ${esc(b.n)}${b.note?' · '+esc(b.note):''}${typeof b.variant==='string'?' · '+esc(b.variant):''} (там ${b.q})</option>`).join('')}
+      <option value="" ${own.includes(selected)?'':'selected'}>не списывать</option></select></div>`;
   }
   $('dprev').innerHTML=h;
-  const fb=$('fromBag');if(fb)fb.onchange=()=>{BAGPICK=fb.value};
+  const fb=$('fromBag');
+  if(fb){
+    fb._lots=own;
+    fb.onchange=()=>{BAGPICK=fb.value===''?'':own[+fb.value]};
+  }
 }
 $('dq').oninput=()=>{DM={};BAGPICK=null;fillDrink()};
 $('dwho').onchange=preview;$('dtox').oninput=preview;$('ddur').oninput=preview;
 $('drink').onclick=()=>{
   const c=drinkCard();if(!c||!DRINK(c)){fillDrink();return}
   const p=P($('dwho').value);if(!p)return;
-  const fb=$('fromBag'), useBag=fb?fb.value:'';
+  const fb=$('fromBag'), useBag=fb?.value?fb._lots[+fb.value]:null;
+  if((fb?.value&&(!ST.bag.includes(useBag)||useBag.q<=0||bagCard(useBag)!==c))||
+    (BAGPICK&&(!ST.bag.includes(BAGPICK)||BAGPICK.q<=0)&&!useBag)){
+    $('dprev').textContent='Выбранной дозы больше нет. Выбери дозу заново.';
+    return;
+  }
   mutate(()=>{
     const k=isChg(c)?'chg':'eff', tox=Math.max(0,+$('dtox').value||0), d=Math.max(0,+$('ddur').value||0);
     if(c.a){ST.ent.filter(e=>e.who===p.id&&e.a&&isActive(e)).forEach(e=>{e.stopped=ST.T;logx(`${p.name}: «${e.n}» прекратился (алхимическая концентрация)`)})}
     const before=toxOfP(p.id);
     ST.ent.push({id:uid(),who:p.id,n:c.n,k,t0:ST.T,tox,dur:k==='eff'?d:0,win:k==='chg'?d:0,uses:0,max:DM.twin?2:1,a:!!c.a,clean:!!DM.clean,stopped:null});
-    if(useBag){const [uw,un]=useBag.split('\u0001');const b=ST.bag.find(b=>b.who===uw&&(b.note||'')===(un||'')&&bagCard(b)===c&&b.q>0)||ST.bag.find(b=>b.who===uw&&bagCard(b)===c&&b.q>0);if(b)b.q--}
+    if(useBag)useBag.q--;
     const aft=before+tox, ex=tox>0?aft-p.limit:0;
     logx(`${p.name} выпивает «${c.n}» (+${tox}, всего ${aft} из ${p.limit})`);
     OD=ex>0?{who:p.id,ex,n:c.n}:null;
@@ -874,7 +885,7 @@ function renderBag(){
       r.querySelector('.nm').appendChild(sel)}
     const bs=r.querySelectorAll('button');
     bs[0].onclick=()=>mutate(()=>{b.q--});bs[1].onclick=()=>mutate(()=>{b.q++});
-    bs[2].onclick=drink?()=>{$('dq').value=c.n;$('dwho').value=b.who;DM={};const NM={'Долгое действие':'long','Двойной срок':'dbl','Чистый':'clean','Долгое окно':'lwin','Двойной заряд':'twin','дефект: Короткое':'short','дефект: Тяжёлое':'heavy'};String(b.note||'').split(' + ').forEach(x=>{if(NM[x])DM[NM[x]]=true});BAGPICK=b.who+'\u0001'+(b.note||'');fillDrink();$('dq').scrollIntoView({behavior:'smooth',block:'center'})}
+    bs[2].onclick=drink?()=>{$('dq').value=c.n;$('dwho').value=b.who;DM={};const NM={'Долгое действие':'long','Двойной срок':'dbl','Чистый':'clean','Долгое окно':'lwin','Двойной заряд':'twin','дефект: Короткое':'short','дефект: Тяжёлое':'heavy'};String(b.note||'').split(' + ').forEach(x=>{if(NM[x])DM[NM[x]]=true});BAGPICK=b;fillDrink();$('dq').scrollIntoView({behavior:'smooth',block:'center'})}
       :()=>mutate(()=>{b.q--;logx(`${P(b.who).name}: потрачено «${b.n}», осталось ${b.q}`);const lv=healLvl(b.n);if(lv&&ST.fight&&ST.fight.on)startHeal(b.who,b.n,lv,healMods(b.n+' '+(b.note||'')))});
     const g=r.querySelector('.give');if(g)g.onchange=()=>{const to=g.value;if(!to)return;mutate(()=>{b.q--;
       putBagLot({...b,q:1,who:to});
