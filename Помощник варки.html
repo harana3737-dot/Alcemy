@@ -238,9 +238,9 @@ details.card summary{cursor:pointer;font:400 16px Prata,serif}
   <p>Закрой другую вкладку помощника, затем обнови эту. Здесь загрузятся последние сохранённые запасы и журнал.</p>
   <button type="button" class="btn" id="localTabReload">Обновить вкладку</button>
 </dialog>
-<dialog id="cloudResearchRecovery"><h2>Незавершённая запись исследования</h2>
+<dialog id="cloudResearchRecovery"><h2>Незавершённая облачная операция</h2>
   <p id="cloudResearchStatus" role="status"></p>
-  <p>Не повторяй саму пробу. Можно продолжить именно эту запись после восстановления связи. При расхождении версий требуется ручная сверка.</p>
+  <p>Не повторяй пробу или варку. Можно продолжить именно эту запись после восстановления связи. При расхождении версий требуется ручная сверка.</p>
   <div class="btns"><button type="button" class="btn" id="cloudResearchRetry">Продолжить запись</button><button type="button" class="btn ghost" id="cloudResearchDownload">Скачать данные сверки</button></div>
 </dialog>
 <dialog id="restoreDialog"><h2>Восстановление сохранения</h2><p id="restoreSummary"></p><p class="note">Заменит сумки, материалы, деньги, журнал и настройки. Перед заменой скачивается копия текущего состояния.</p><div class="btns"><button type="button" class="btn" id="restoreApply">Восстановить</button><button type="button" class="btn ghost" id="restoreCancel" autofocus>Отмена</button></div></dialog>
@@ -1561,11 +1561,11 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&JDB?.commitBeltAn
 document.body.inert=true;
 
 const CLOUD_PENDING='alcemy-cloud-pending-belt';
-// Устойчивое намерение для оплачиваемой пробы и разбора образца.
+// Устойчивое намерение для оплачиваемой пробы, разбора образца и варки с мастерством.
 // API аккаунта не обещает CAS между устройствами. Сверяем точные снимки,
 // при неизвестном результате продолжаем тот же intent, не пересчитываем расход.
 const CLOUD_RESEARCH_PENDING='alcemy-cloud-research-intent';
-let cloudAccount=null,cloudResearchActive=false;
+let cloudAccount=null,cloudResearchActive=false,cloudBrewRecoveryReset=null;
 const cloudResearchRaw=()=>ls.get(CLOUD_RESEARCH_PENDING);
 const cloudResearchUnfinished=()=>cloudResearchActive||!!cloudResearchRaw();
 function sameResearchRow(a,b){
@@ -1576,11 +1576,15 @@ function sameResearchRow(a,b){
 }
 function researchRow(t){const {id,...row}=t;return row}
 function researchPayload(state){return {s:JSON.stringify(state),u:state.u}}
-async function researchRead(doc){
+async function researchRead(doc,allowMissing=false){
   if(!doc?.get)throw Error('Сверка версии аккаунта недоступна.');
   const sn=await doc.get();
-  if(sn.metadata?.fromCache||sn.metadata?.hasPendingWrites||!sn.exists)throw Error('Подтверждённая версия аккаунта недоступна.');
-  return sn.data();
+  if(sn.metadata?.fromCache||sn.metadata?.hasPendingWrites)throw Error('Подтверждённая версия аккаунта недоступна.');
+  if(allowMissing&&sn.exists===false)return null;
+  if(!sn.exists)throw Error('Подтверждённая версия аккаунта недоступна.');
+  const row=sn.data();
+  if(!row||typeof row!=='object'||Array.isArray(row))throw Error('Версия аккаунта не распознана.');
+  return row;
 }
 const recoveryDialog=$('cloudResearchRecovery');
 recoveryDialog.oncancel=e=>e.preventDefault();
@@ -1592,13 +1596,15 @@ function showResearchRecovery(message){
 }
 function researchIntent(){
   const p=JSON.parse(cloudResearchRaw()||'null');
-  if(!p||p.version!==1||p.account!==cloudAccount||!p.id||!p.beforeRow||!p.afterRow||!p.before||!p.after||
+  const brew=p?.version===2&&p.operation==='brew'&&Number.isFinite(p.delta)&&p.delta>0;
+  const missing=brew&&p.kind==='apply'&&p.beforeRow===null;
+  if(!p||!(p.version===1||brew)||p.account!==cloudAccount||!p.id||(!p.beforeRow&&!missing)||!p.afterRow||!p.before||!p.after||
       !['apply','undo'].includes(p.kind))throw Error('Намерение не распознано или принадлежит другому аккаунту.');
   return p;
 }
 async function finishResearchIntent(){
   const p=researchIntent(),doc=JDB.collection('tracks').doc(p.id);
-  const [row,belt]=await Promise.all([researchRead(doc),researchRead(DOC)]);
+  const [row,belt]=await Promise.all([researchRead(doc,p.beforeRow===null),researchRead(DOC)]);
   const rowBefore=sameResearchRow(row,p.beforeRow),rowAfter=sameResearchRow(row,p.afterRow);
   const beltBefore=sameCloudState(belt,p.before),beltAfter=sameCloudState(belt,p.after);
   if((!rowBefore&&!rowAfter)||(!beltBefore&&!beltAfter)||(beltAfter&&!rowAfter))throw cloudConflict();
@@ -1619,10 +1625,18 @@ async function finishResearchIntent(){
   TR=TR.map(t=>t.id===p.id?{id:p.id,...p.afterRow}:t);
   if(!TR.some(t=>t.id===p.id))TR.push({id:p.id,...p.afterRow});
   if(p.kind==='apply'){
-    UNDO.push({before:p.before.s,journal:[],cloudResearch:{id:p.id,before:p.beforeRow,after:p.afterRow}});
+    UNDO.push({before:p.before.s,journal:[],cloudResearch:{id:p.id,before:p.beforeRow,after:p.afterRow,
+      ...(p.version===2?{delta:p.delta}:{})}});
     if(UNDO.length>30)UNDO.shift();
-  }else if(UNDO.at(-1)?.cloudResearch?.id===p.id)UNDO.pop();
-  else UNDO=[];
+  }else if(UNDO.at(-1)?.cloudResearch?.id===p.id){
+    const reverted=UNDO.pop().cloudResearch;
+    if(p.version===2){
+      // Обратная отметка меняет историю трека. Переносим точное ожидание
+      // предыдущей варки только если до отменяемой записи оно совпадало.
+      const earlier=UNDO.findLast(action=>action.cloudResearch?.id===p.id)?.cloudResearch;
+      if(earlier?.delta!==undefined&&sameResearchRow(earlier.after,reverted.before))earlier.after=p.afterRow;
+    }
+  }else UNDO=[];
   setSave('сохранено в аккаунте');jstat('Сохранено');
   if(recoveryDialog.open)recoveryDialog.close();
   renderBelt();renderTrackViews();
@@ -1643,7 +1657,7 @@ async function runCloudResearch(prepare){
     return await finishResearchIntent();
   }catch(e){
     if(cloudResearchRaw())showResearchRecovery(e.message);
-    else jstat('Проба не записана: '+e.message,true);
+    else jstat('Операция не записана: '+e.message,true);
     return false;
   }finally{
     cloudResearchActive=false;document.body.inert=false;
@@ -1665,12 +1679,41 @@ function cloudResearch(t,d,apply,{fields={},requireUnusedSample=false}={}){
     return {version:1,kind:'apply',account:cloudAccount,id:t.id,before,after:researchPayload(state),beforeRow:row,afterRow:next};
   }),t.id);
 }
+// Та же точка фиксации, что для исследования. Для первого мастерства
+// null означает подтверждённое отсутствие документа, а не ошибку чтения.
+async function cloudBrew(id,track,initial,d,note,apply,onRecovered){
+  if(journalWrites||undoing||cloudResearchUnfinished()){
+    jstat('Дождись завершения предыдущей записи.',true);return false;
+  }
+  const expected=track?researchRow(track):null;
+  const result=await queueJournal(()=>runCloudResearch(async before=>{
+    const row=await researchRead(JDB.collection('tracks').doc(id),!track);
+    if(!sameResearchRow(row,expected))throw Error('Трек мастерства изменился; обнови журнал.');
+    const previous=ST,state=JSON.parse(before.s);
+    try{ST=state;apply();tidy();state.u=Math.max(Date.now(),(previous.u||0)+1)}
+    finally{ST=previous}
+    const base=row||initial;
+    const next={...base,...trackProgress(base,d,note),alcemyResearchOperation:uid()+uid()+'-'+state.u};
+    return {version:2,operation:'brew',delta:d,kind:'apply',account:cloudAccount,id,before,
+      after:researchPayload(state),beforeRow:row,afterRow:next};
+  }),id);
+  if(!result&&cloudResearchRaw())cloudBrewRecoveryReset=onRecovered||null;
+  return result;
+}
 function undoCloudResearch(action){
   const r=action.cloudResearch;
   return runCloudResearch(async before=>{
     const row=await researchRead(JDB.collection('tracks').doc(r.id));
-    if(!sameResearchRow(row,r.after))throw Error('Трек изменился после пробы; нужна сверка.');
+    if(!sameResearchRow(row,r.after))throw Error('Трек изменился после операции; нужна сверка.');
     const state=JSON.parse(action.before);state.u=Math.max(Date.now(),(ST.u||0)+1);
+    if(r.delta!==undefined){
+      // Как при локальной отмене: сохраняем трек (даже первый, с нулём)
+      // и добавляем обратную запись. Не удаляем документ и чужую историю.
+      const afterRow={...row,...trackProgress(row,-r.delta,'отмена',0,{},true),
+        alcemyResearchOperation:uid()+uid()+'-'+state.u};
+      return {version:2,operation:'brew',delta:r.delta,kind:'undo',account:cloudAccount,id:r.id,before,
+        after:researchPayload(state),beforeRow:row,afterRow};
+    }
     return {version:1,kind:'undo',account:cloudAccount,id:r.id,before,after:researchPayload(state),
       beforeRow:row,afterRow:r.before};
   });
@@ -1678,8 +1721,12 @@ function undoCloudResearch(action){
 $('cloudResearchRetry').onclick=async()=>{
   if(cloudResearchActive||!DOC||!cloudAccount)return;
   cloudResearchActive=true;$('cloudResearchRetry').disabled=true;
-  try{await finishResearchIntent()}
-  catch(e){showResearchRecovery(e.message)}
+  try{
+    await finishResearchIntent();
+    const reset=cloudBrewRecoveryReset;cloudBrewRecoveryReset=null;
+    // Ошибка обновления формы не превращает уже подтверждённую запись в незаписанную.
+    try{reset?.()}catch(e){jstat('Запись завершена; обнови форму перед следующей варкой.',true)}
+  }catch(e){showResearchRecovery(e.message)}
   finally{cloudResearchActive=false;$('cloudResearchRetry').disabled=!DOC||!cloudAccount}
 };
 $('cloudResearchDownload').onclick=async()=>{
@@ -2506,13 +2553,20 @@ function masteryTrackData(M){
   return {name:`Мастерство ${M} → ${M+1}`,group:'mastery',mode:'count',target:MGOAL(M),current:0,done:false,log:[],order:M,
     rule:`Успешные зелья ${M}.${M} (каждая доза партии), натуральная 20 = 2. Эликсир ${ROM[M]} = зелье ${M}.`};
 }
-function recordBrewResult(M,d,note,apply){
-  if(!d||!JDB?.commitBeltAndTrack||DOC)return {action:mutate(apply)};
+async function recordBrewResult(M,d,note,apply,onRecovered){
+  if(DOC&&cloudResearchUnfinished())return {error:'Варка ожидает завершения облачной записи. Не повторяй её.'};
+  if(!d||(!DOC&&!JDB?.commitBeltAndTrack))return {action:mutate(apply)};
   if(journalWrites||undoing)return {error:'Дождись сохранения журнала и повтори запись.'};
   const initial=masteryTrackData(M);
-  const track=TR.find(t=>t.group==='mastery'&&t.name===initial.name);
+  const track=TR.find(t=>t.group==='mastery'&&t.name===initial.name),id=track?.id||`mastery-${M}-${M+1}`;
+  if(DOC){
+    const ok=await cloudBrew(id,track,initial,d,note,apply,onRecovered);
+    return ok?{atomic:true}:{error:cloudResearchRaw()
+      ?'Варка ожидает восстановления. Не записывай её повторно.'
+      :'Варка не сохранена. Сверь журнал и связь.'};
+  }
   try{
-    commitLocalProgress(track?.id||`mastery-${M}-${M+1}`,d,()=>{
+    commitLocalProgress(id,d,()=>{
       apply();
       return note;
     },{initial:track?null:initial});
@@ -2779,11 +2833,16 @@ function recForm(box,opts){
     const grow=k.ok+k.hi+2*k.n20;
     const practice=grow&&lvl===M;
     const practiceNote=`${n}: ${good} успешных${k.n20?`, нат. 20 ×${k.n20}`:''}`;
-    const {action,atomic,error}=recordBrewResult(M,practice?grow:0,practiceNote,apply);
+    const reset=()=>{
+      box.querySelectorAll('[data-k]').forEach(i=>i.value=0);
+      box.querySelector('.rn1').value=0;
+      if(!opts.finish&&box.isConnected)upd();
+    };
+    const {action,atomic,error}=await recordBrewResult(M,practice?grow:0,practiceNote,apply,()=>{
+      reset();box.querySelector('.rmsg').textContent='Варка восстановлена и записана. Не повторяй её.';
+    });
     if(error){box.querySelector('.rmsg').textContent=error;return}
-    box.querySelectorAll('[data-k]').forEach(i=>i.value=0);
-    box.querySelector('.rn1').value=0;
-    if(!opts.finish)upd();
+    reset();
     const notes=doses.filter(d=>d.note||d.n!==n).map(d=>d.n!==n?d.n:d.note);
     let msg=(spent?`Расход: ${spent}. `:'')+`В сумку Талиса: ${doses.length}${k.un?` + ${k.un} нестабильных`:''}${notes.length?` (${notes.join(', ')})`:''}.`;
     if(practice){if(atomic||await addPractice(action,M,grow,practiceNote))msg+=` В рост мастерства ${M} → ${M+1}: +${grow}.`;else if(!JDB)msg+=' Журнал ещё не загрузился.'}
@@ -3234,7 +3293,9 @@ function inkForm(box){
       logx(`Варка чернил ${l?ROM[l]:'заговора'}: ${b.textContent}. ${res} Расход: ${spent}`)};
     const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
     const note=`${inkName(l)}: ${b.textContent}`;
-    const {action,atomic,error}=recordBrewResult(M,l===M?g:0,note,apply);
+    const {action,atomic,error}=await recordBrewResult(M,l===M?g:0,note,apply,()=>{
+      box.querySelector('.imsg').textContent='Варка восстановлена и записана. Не повторяй её.';upd();
+    });
     if(error){box.querySelector('.imsg').textContent=error;return}
     if(o==='n1')setTimeout(()=>mishapPicker(box,'чернила'),0);
     // рост мастерства: 2 набора своего уровня = 1 зелье, нат. 20 — сам по себе 1 (3.2)
@@ -3342,7 +3403,9 @@ function antiForm(box){
       logx(`Варка противоядия (${a.t}): ${b.textContent}. ${res} Расход: ${spent}`)};
     const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
     const note=`${antiName(a)}: ${b.textContent}`;
-    const {action,atomic,error}=recordBrewResult(M,a.m===M?g:0,note,apply);
+    const {action,atomic,error}=await recordBrewResult(M,a.m===M?g:0,note,apply,()=>{
+      box.querySelector('.amsg').textContent='Варка восстановлена и записана. Не повторяй её.';upd();
+    });
     if(error){box.querySelector('.amsg').textContent=error;return}
     if(o==='n1')setTimeout(()=>mishapPicker(box,'противоядие'),0);
     let msg=res+' Расход: '+spent+'.';
@@ -3522,7 +3585,7 @@ function renderVol(){
             ST.vol=vols().filter(x=>x.id!==v.id);logx(`Долгая варка «${v.n}» завершена: ${b.textContent}${o==='n1'?'; осечка — мастер ещё не назначил':''}`)};
           const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
           const note=`${inkName(v.l)}: ${b.textContent}`;
-          const {action,atomic,error}=recordBrewResult(M,v.l===M?g:0,note,apply);
+          const {action,atomic,error}=await recordBrewResult(M,v.l===M?g:0,note,apply);
           if(error){status.textContent=error;return}
           if(o==='n1')mishapPicker($('jvol'),`завершение «${v.n}»`);
           if(g&&v.l===M&&!atomic)await addPractice(action,M,g,note)})}
@@ -3542,14 +3605,15 @@ function spendGold(v,what){ST.mat.gold=+((ST.mat.gold||0)-v).toFixed(2);const e=
 function addHours(h,what){if(!h)return;const H=hrs();H.total=+(H.total+h).toFixed(2);const e=ldg(dayOf(ST.T));e.h=+(e.h+h).toFixed(2);H.log.unshift({T:ST.T,h,w:what});H.log=H.log.slice(0,300);if(H.clock)ST.T+=Math.round(h*60)}
 const fmtH=h=>`${fmtZ(+(+h).toFixed(1))} ч`;
 function renderHours(){
-  const box=$('jhrs');if(!box)return;const H=hrs();
+  const box=$('jhrs');if(!box)return;const H=ST.hrs||{total:0,log:[],clock:false};
   const wk=H.log.filter(l=>l.T>ST.T-WEEK).reduce((s,l)=>s+l.h,0), day=H.log.filter(l=>Math.floor(l.T/1440)===Math.floor(ST.T/1440)).reduce((s,l)=>s+l.h,0);
   box.innerHTML=`<div class="facts" style="margin-top:0"><div class="fact"><div class="k">Всего</div><div class="v">${fmtH(H.total)}</div></div><div class="fact"><div class="k">Сегодня в игре</div><div class="v">${fmtH(day)}</div></div><div class="fact"><div class="k">За 7 дней по отдельным записям</div><div class="v">${fmtH(wk)}</div></div></div>
    ${H.undated?.some(row=>row.h>0)?`<div class="note">Сводные часы уже в общем итоге. ${H.undated.filter(row=>row.h>0).map(row=>esc(row.w)+' · '+fmtH(row.h)).join(' · ')}</div>`:''}
    <label class="tg"><input type="checkbox" class="hclk" ${H.clock?'checked':''}><span>Двигать время в игре на эти часы<small>варка, пробы, подходы, переработка — время на «Поясе» сдвигается само</small></span></label>
    <div class="row" style="margin-top:6px"><div style="flex:0 0 90px"><input class="hn" type="number" step="0.5" placeholder="± часы" aria-label="Часы вручную"></div><div><input class="hw" type="search" placeholder="за что (учёба, разбор…)" aria-label="За что"></div><div style="flex:none"><button type="button" class="btn hadd">Учесть</button></div></div>
    <div class="log" style="margin-top:8px;max-height:160px">${H.log.slice(0,8).map(l=>`<div><span>${fmtT(l.T)}</span>${l.h>0?'+':''}${fmtZ(l.h)} ч — ${esc(l.w)}</div>`).join('')||'<div class="note">Пока пусто</div>'}</div>`;
-  const rows=Object.entries(ledger()).map(([d,row])=>({label:d,startDay:+d,...row}));
+  // Просмотр старого снимка не создаёт ledger и не меняет облачную ревизию.
+  const rows=Object.entries(ST.ledger||{}).map(([d,row])=>({label:d,startDay:+d,...row}));
   for(const row of H.undated||[]){
     const {startDay,endDay,h,g,w}=row;
     const label=startDay==null?(h===0?'Без даты — '+w:'Без даты'):startDay===endDay?String(startDay):`${startDay}–${endDay}`;
@@ -3562,7 +3626,7 @@ function renderHours(){
   box.insertAdjacentHTML('beforeend',`<div class="sect">По дням</div><div class="ref" style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;width:100%"><thead><tr><th style="text-align:left;padding:3px 8px 3px 0">День или период</th><th style="text-align:right;padding:3px 8px">Алхимия</th><th style="text-align:right;padding:3px 0">На материалы</th></tr></thead><tbody>${rows.map(row=>hoursRow(row.label,row.h,row.g)).join('')}</tbody><tfoot>${hoursRow('Всего учтено',H.total,materials,'th')}</tfoot></table></div>`);
   box.querySelector('.hday').onchange=e=>{const v=Math.max(1,+e.target.value||1);if(v===dayOf(ST.T))return;mutate(()=>{const was=dayOf(ST.T);ST.dayOff=(ST.dayOff||0)+(v-was);
     const L=ledger(),N={};Object.keys(L).forEach(k=>{N[+k+(v-was)]=L[k]});ST.ledger=N;
-    for(const row of H.undated||[]){if(row.startDay==null)continue;row.startDay+=v-was;row.endDay+=v-was}
+    for(const row of hrs().undated||[]){if(row.startDay==null)continue;row.startDay+=v-was;row.endDay+=v-was}
     logx(`День кампании: ${was} → ${v}`)})};
   box.querySelector('.hclk').onchange=e=>mutate(()=>{hrs().clock=e.target.checked});
   box.querySelector('.hadd').onclick=()=>{const v=+box.querySelector('.hn').value;if(!v)return;const w=box.querySelector('.hw').value.trim()||'вручную';mutate(()=>{const H=hrs(),c=H.clock;H.clock=c&&v>0;addHours(v,w);H.clock=c;logx(`Часы на алхимию: ${v>0?'+':''}${fmtZ(v)} — ${w}`)})};
@@ -4254,6 +4318,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка d25c3b04aa0a</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка b3b331e26e7c</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>
