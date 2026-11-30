@@ -133,6 +133,15 @@ class CheckAllTests(unittest.TestCase):
         self.assertEqual(select_scope({'scripts/cards/cards_data.py'}), 'full')
         self.assertEqual(select_scope({'scripts/rules.json'}), 'full')
 
+    def test_brew_domain_routes_to_helper_with_pure_checks(self):
+        for path in ('scripts/cards/brew_domain.js', 'scripts/cards/check_brew_domain.cjs'):
+            with self.subTest(path=path):
+                self.assertEqual(select_scope({path}), 'helper')
+                builders, checks, _, outputs = scoped_plan('helper', Path('.'), {path})
+                self.assertIn(('scripts/cards/helper.py',), builders)
+                self.assertIn(('scripts/cards/check_brew_domain.cjs',), checks)
+                self.assertIn('Помощник варки.html', outputs)
+
     def test_text_scope_resolves_relocated_html_output(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
