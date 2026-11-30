@@ -1,6 +1,5 @@
 // ===== Материалы Талиса: травы, эссенции, катализаторы; расход при записи варки =====
 const HERB_P=__RULE_HERB__;
-const ORD=l=>l<=2?0:l<=5?1:l<=7?2:l<=9?3:4;
 const KIND={heal:'Лечебные',poison:'Ядовитые',any:'Любые'};
 const fmtZ=v=>(Math.round(v*100)/100).toString().replace('.',',');
 // Два старых имени относятся к одной подтверждённой порции. Отсутствующее сырьё не выдаётся.
@@ -50,10 +49,6 @@ function matInit(){if(ST.dayOff===undefined)ST.dayOff=13;if(!ST.mat||ST.matSeed=
   if(ST.dayOff===undefined){ST.dayOff=13;ch=true}
   ST.mat.ess.forEach(e=>{if(e.id==='e4'&&!e.st){e.st='fresh';ch=true}});
   ST.mat.cat.forEach(x=>{if(!x.stable){x.stable=CAT_STABLE;ch=true}});return ch}
-function essParseAll(c){const parts=String(c.e).split(' + ');const first=essParse({e:parts[0],l:c.l});
-  return [first,...parts.slice(1).map(x=>{const p=essParse({e:x,l:first.l});if(!/\s(X|IX|VIII|VII|VI|V|IV|III|II|I)\b/.test(x))p.l=first.l;return p})]}
-function essParse(c){const m=String(c.e).match(/^(.*?)\s+(X|IX|VIII|VII|VI|V|IV|III|II|I)\b/);return m?{type:m[1],l:ROM.indexOf(m[2])}:{type:String(c.e),l:c.l}}
-const essMatch=(it,type)=>!it.held&&it.types.some(t=>t===type||type.startsWith(t)||t.startsWith(type));
 // смешанные травы на сумму: [{k, min, v}] — годятся для предметов уровня ≤ min (Ж-85: чернила — правило мастера, заряды и склянки — по аналогии)
 const pools=()=>{if(!ST.mat.pools){ST.mat.pools=[];const o=ST.mat.pool||{};['heal','poison'].forEach(k=>{if(o[k])ST.mat.pools.push({k,min:1,v:o[k]})});delete ST.mat.pool}return ST.mat.pools};
 function herbValue(kind,minL=1){if(kind==='any')return herbValue('heal',minL)+herbValue('poison',minL);return ST.mat.herbs.filter(h=>h.k===kind&&h.l>=minL).reduce((s,h)=>s+h.q*HERB_P[h.l],0)+pools().filter(p=>p.k===kind&&p.min>=minL).reduce((s,p)=>s+p.v,0)}
@@ -79,17 +74,9 @@ function takeCount(kind,need,minL){
 function savedCount(box){let n=0;box.querySelectorAll('.b5s').forEach(s=>{if(s.value==='Экономия трав')n++});
   box.querySelectorAll('.b20s').forEach(s=>{if(s.value==='Два бонуса'){const r=s.parentNode;if([r.querySelector('.tw1').value,r.querySelector('.tw2').value].includes('Экономия трав'))n++}});return n}
 function planUse(n,lvl,c,k,box){
-  const att=k.n20+k.hi+k.ok+k.un+k.fl;if(!att||!ST.mat)return null;
-  const saved=Math.min(att,savedCount(box));
-  const kind=c?(c.b==='ядовитая'?'poison':'heal'):(potKind(n)==='poison'?'poison':'heal');
-  const byValue=!!c&&['chg','psn','rea','fl','oils'].includes(c.k);
-  const P={att,kind,saved,byValue,lvl};
-  if(byValue){const v=parseFloat(String(c.p).replace(/\s/g,'').replace(',','.'))||0;P.value=Math.max(0,att-saved/2)*v/3}
-  else P.herbs={l:lvl,q:Math.max(0,att-saved)*lvl};
-  if(c)P.ess=essParseAll(c).map(e=>({...e,q:att}));
-  if(lvl>=3)P.cat={o:ORD(lvl),q:att};
-  if(c&&c.cm)P.cm={...c.cm,q:att};
-  return P;
+  const att=k.n20+k.hi+k.ok+k.un+k.fl;
+  if(!att||!ST.mat)return null;
+  return planMaterialUse(n,lvl,c,k,savedCount(box));
 }
 function resArea(box,n,lvl,c,k){
   const ar=box.querySelector('.rres');if(!ar)return;
