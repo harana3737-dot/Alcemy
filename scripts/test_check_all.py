@@ -4,12 +4,13 @@ import contextlib
 import io
 import json
 import hashlib
+import subprocess
 import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from check_all import check, main, select_scope, scoped_plan, outdated, snapshot
+from check_all import changed_files, check, main, select_scope, scoped_plan, outdated, snapshot
 
 
 class CheckAllTests(unittest.TestCase):
@@ -20,6 +21,22 @@ class CheckAllTests(unittest.TestCase):
     def test_compare_detects_added_removed_and_changed(self):
         self.assertEqual(outdated({'same': b'x', 'old': b'a', 'gone': b'z'},
                                   {'same': b'x', 'old': b'b', 'new': b'z'}), ['gone', 'new', 'old'])
+
+    def test_git_rename_keeps_both_paths_for_routing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            def git(*args):
+                subprocess.run(['git', *args], cwd=root, capture_output=True, check=True)
+            git('init')
+            old = 'Старый источник.md'
+            new = 'Новый источник.md'
+            (root/old).write_text('Содержимое')
+            git('add', '--', old)
+            git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+                'commit', '-m', 'Baseline')
+            git('mv', '--', old, new)
+            with patch('check_all.BASE', 'HEAD'):
+                self.assertEqual(changed_files(root), {old, new})
 
     def test_snapshot_ignores_git_archives_and_bytecode(self):
         with tempfile.TemporaryDirectory() as directory:
