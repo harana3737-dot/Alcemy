@@ -94,8 +94,15 @@ async function finishResearchIntent(){
     UNDO.push({before:p.before.s,journal:[],cloudResearch:{id:p.id,before:p.beforeRow,after:p.afterRow,
       ...(p.version===2?{delta:p.delta}:{})}});
     if(UNDO.length>30)UNDO.shift();
-  }else if(UNDO.at(-1)?.cloudResearch?.id===p.id)UNDO.pop();
-  else UNDO=[];
+  }else if(UNDO.at(-1)?.cloudResearch?.id===p.id){
+    const reverted=UNDO.pop().cloudResearch;
+    if(p.version===2){
+      // Обратная отметка меняет историю трека. Переносим точное ожидание
+      // предыдущей варки только если до отменяемой записи оно совпадало.
+      const earlier=UNDO.findLast(action=>action.cloudResearch?.id===p.id)?.cloudResearch;
+      if(earlier?.delta!==undefined&&sameResearchRow(earlier.after,reverted.before))earlier.after=p.afterRow;
+    }
+  }else UNDO=[];
   setSave('сохранено в аккаунте');jstat('Сохранено');
   if(recoveryDialog.open)recoveryDialog.close();
   renderBelt();renderTrackViews();

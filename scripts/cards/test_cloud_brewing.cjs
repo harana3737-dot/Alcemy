@@ -127,15 +127,30 @@ const key='test-cloud-brewing';
     assert.equal(after.state.vol.length,0,kind);
     if(!kind.startsWith('long-'))assert.ok(after.state.hrs.total>before.state.hrs.total,kind);
     assert.deepEqual(JSON.parse(after.server.belt.s),after.state);
+    let writes=1;
+    if(kind==='brew'){
+     // Две последовательные варки одного трека, две отмены. Запись об
+     // отмене второй не должна мешать сверке и отмене первой.
+     await prepare();await submit();
+     if((await read()).undo===1)await submit();
+     const second=await read();
+     assert.equal(second.undo,2);assert.equal(second.server.row.current,2);
+     assert.equal(second.server.trackWrites,2);assert.equal(second.server.beltWrites,2);
+     await page.evaluate(()=>$('undo').onclick());
+     const firstAgain=await read();
+     assert.equal(firstAgain.undo,1);assert.equal(firstAgain.server.row.current,1);
+     assert.deepEqual({...firstAgain.state,u:after.state.u},after.state);
+     writes=3;
+    }
     // При потере ответа отмены retry не применяет отрицательную отметку дважды.
     await page.evaluate(()=>{window.rejectTrackReply=true;return $('undo').onclick()});
     await page.locator('#cloudResearchRecovery').waitFor({state:'visible'});
-    const undoFailed=await read();assert.equal(undoFailed.server.trackWrites,2);
+    const undoFailed=await read();assert.equal(undoFailed.server.trackWrites,writes+1);
     await page.evaluate(()=>{window.rejectTrackReply=false});
     await retry();
     const undone=await read();
-    assert.equal(undone.pending,null);assert.equal(undone.undo,0);assert.equal(undone.server.trackWrites,2);
-    assert.equal(undone.server.beltWrites,2);assert.equal(undone.server.row.current,before.server.row?.current||0);
+    assert.equal(undone.pending,null);assert.equal(undone.undo,0);assert.equal(undone.server.trackWrites,writes+1);
+    assert.equal(undone.server.beltWrites,writes+1);assert.equal(undone.server.row.current,before.server.row?.current||0);
     assert.equal(undone.server.row.log.at(-1).note,'отмена');
     assert.deepEqual({...undone.state,u:before.state.u},before.state,kind);
     assert.deepEqual(errors,[],kind);
