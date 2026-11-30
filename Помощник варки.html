@@ -1498,7 +1498,7 @@ function tidy(){
 }
 
 // хранение: аккаунт (db, личный документ) или браузер
-let DOC=null,saveT=null,cloudTail=Promise.resolve(),saveGeneration=0,cloudDirty=false;
+let DOC=null,saveT=null,cloudTail=Promise.resolve(),saveGeneration=0,cloudDirty=false,cloudBase=null,cloudBootConflict=false;
 const setSave=t=>{$('savest').textContent=t};
 let localTabBlocked=false;
 const tabConflict=$('localTabConflict');
@@ -1521,8 +1521,32 @@ function claimLocalTab(){
 window.addEventListener('pageshow',event=>{if(event.persisted&&JDB?.commitBeltAndTrack)location.reload()});
 document.body.inert=true;
 
+const CLOUD_PENDING='alcemy-cloud-pending-belt';
+function sameCloudState(a,b){
+  return a===b||!!(a&&b&&a.u===b.u&&a.s===b.s);
+}
+function cloudConflict(){
+  const error=Error('Версия в аккаунте изменилась. Скачай локальную копию перед сверкой.');
+  error.code='alcemy_cloud_conflict';
+  return error;
+}
+async function checkCloudBase(doc){
+  if(cloudBootConflict)throw cloudConflict();
+  if(!doc.get)return;
+  const stored=await doc.get();
+  if(stored.metadata?.fromCache||stored.metadata?.hasPendingWrites)throw Error('Версию аккаунта не удалось проверить.');
+  if(!sameCloudState(cloudBase,stored.exists?stored.data():null))throw cloudConflict();
+}
+function markCloudSaved(){
+  cloudDirty=false;
+  try{localStorage.removeItem(CLOUD_PENDING)}catch(e){}
+}
 function writeCloudState(doc,payload){
-  const write=cloudTail.then(()=>doc.set(payload));
+  const write=cloudTail.then(async()=>{
+    await checkCloudBase(doc);
+    await doc.set(payload);
+    cloudBase=payload;
+  });
   cloudTail=write.catch(()=>{});
   return write;
 }
@@ -1539,26 +1563,28 @@ function save(){
   cancelCloudSave();
   const generation=saveGeneration,doc=DOC;
   cloudDirty=true;
+  if(local)ls.set(CLOUD_PENDING,String(payload.u));
   saveT=setTimeout(async()=>{
     saveT=null;
     try{
       await writeCloudState(doc,payload);
       if(generation!==saveGeneration)return;
-      cloudDirty=false;
+      markCloudSaved();
       setSave(local?'сохранено в аккаунте':'Сохранено в аккаунте; в браузере не сохранилось.');
     }catch(e){
       if(generation!==saveGeneration)return;
+      if(e?.code==='alcemy_cloud_conflict'){setSave(e.message);return}
       setSave(local?'в аккаунт не сохранилось, осталось в этом браузере':'Не сохранено ни в аккаунте, ни в браузере. Не закрывай страницу; скачай сохранение.');
     }
   },700);
 }
 function acceptCloudState(sn){
-  if(!sn.exists||sn.metadata?.hasPendingWrites||cloudDirty||$('restoreApply').disabled)return;
+  if(!sn.exists||sn.metadata?.hasPendingWrites||sn.metadata?.fromCache||cloudDirty||$('restoreApply').disabled)return;
   const d=sn.data();
   if(!d||!d.s||(d.u||0)<=(ST.u||0))return;
   try{
     const x=JSON.parse(d.s);
-    if(x&&x.v===1){ST=x;ls.set('belt',d.s);UNDO=[];renderBelt()}
+    if(x&&x.v===1){ST=x;cloudBase=d;ls.set('belt',d.s);UNDO=[];renderBelt()}
   }catch(e){}
 }
 setTimeout(async()=>{
@@ -1570,13 +1596,30 @@ setTimeout(async()=>{
     const id=await user.id();if(!id)return;
     JDB=db;db.collection('tracks').onSnapshot(sn=>{TR=sn.docs.map(d=>({id:d.id,...d.data()}));jstat('Журнал сохраняется автоматически.');renderTrackViews()},()=>jstat('Связь с журналом потеряна — обнови страницу.',true));
     DOC=db.collection('belt').doc('state');
-    let snap=await DOC.get();const shared=snap.exists, su=shared?(snap.data().u||0):-1;
-    if(!shared){const old=await db.collection('data/users/'+id).doc('belt').get().catch(()=>null);if(old&&old.exists)snap=old}
-    if(snap.exists){const d=snap.data();if(d&&d.s&&(d.u||0)>=(ST.u||0)){const x=JSON.parse(d.s);if(x&&x.v===1)ST=x}}
-    if(!shared||(ST.u||0)>su)save();
+    let snap=await DOC.get();
+    const shared=snap.exists;
+    cloudBase=shared?snap.data():null;
+    const local=readLocalBelt();
+    const pending=!!local&&ls.get(CLOUD_PENDING)===String(local.u);
+    const localPayload=local?{s:JSON.stringify(local),u:local.u}:null;
+    const conflict=shared&&local&&((local.u||0)>=(cloudBase?.u||0)||pending)
+      &&!sameCloudState(cloudBase,localPayload);
+    if(conflict){
+      // Версия в аккаунте могла измениться за время отсутствия связи.
+      // Сохраняем обе копии до ручной сверки.
+      cloudDirty=true;
+      cloudBootConflict=true;
+      setSave(cloudConflict().message);
+    }else{
+      if(!shared){const old=await db.collection('data/users/'+id).doc('belt').get().catch(()=>null);if(old&&old.exists)snap=old}
+      if(snap.exists){const d=snap.data();if(d&&d.s&&(d.u||0)>=(ST.u||0)){const x=JSON.parse(d.s);if(x&&x.v===1){ST=x;ls.set('belt',d.s)}}}
+      markCloudSaved();
+      if(!shared)save();
+      setSave('сохраняется в аккаунте');
+    }
     // подхватывать правки из других вкладок, устройств и от Claude
     DOC.onSnapshot(acceptCloudState,()=>{});
-    setSave('сохраняется в аккаунте');renderBelt();
+    renderBelt();
   }catch(e){setSave('сохраняется в этом браузере')}
   finally{
     if(!JDB){
@@ -3627,6 +3670,14 @@ $('restoreApply').onclick=async()=>{
   const undo=UNDO;$('restoreApply').disabled=true;$('restoreCancel').disabled=true;
   if(!await downloadSnapshot(old,'alcemy-before-restore')){$('restoreSummary').textContent='Копия текущего состояния не сохранена — восстановление отменено.';$('restoreApply').disabled=false;$('restoreCancel').disabled=false;return}
   cancelCloudSave();
+  if(DOC){
+    try{await cloudTail;await checkCloudBase(DOC)}
+    catch(err){
+      $('restoreSummary').textContent='Не восстановлено: '+err.message;
+      $('restoreApply').disabled=false;$('restoreCancel').disabled=false;
+      return;
+    }
+  }
   try{
     for(const t of next.tracks){const {id,...data}=t;await col.doc(id).set(data)}
     for(const t of old.tracks)if(!next.tracks.some(n=>n.id===t.id))await col.doc(t.id).delete();
@@ -3639,7 +3690,7 @@ $('restoreApply').onclick=async()=>{
     writeCrafts(next.crafts);
     if(next.plans){localStorage.setItem('combo',JSON.stringify(next.plans.combo));localStorage.setItem('brewing-plan',JSON.stringify(next.plans.brewing))}
     for(const key of SAVE_SETTINGS)if(Object.hasOwn(next.settings,key)){const value=next.settings[key];if(value==null)localStorage.removeItem(key);else localStorage.setItem(key,String(value))}
-    if(DOC){await writeCloudState(DOC,{s:JSON.stringify(restored),u:restored.u});cloudDirty=false}
+    if(DOC){await writeCloudState(DOC,{s:JSON.stringify(restored),u:restored.u});markCloudSaved()}
     ST=restored;TR=next.tracks;S.t={...(next.situation||{})};UNDO=[];
     if(next.plans){COMBO=JSON.parse(JSON.stringify(next.plans.combo));legacyBrewingPlan={...next.plans.brewing}}
     refreshRestoredUI(next.crafts);
@@ -3650,7 +3701,7 @@ $('restoreApply').onclick=async()=>{
     for(const t of next.tracks)if(!old.tracks.some(o=>o.id===t.id)){try{await col.doc(t.id).delete()}catch(e){rolled=false}}
     for(const [key,value] of Object.entries(stored)){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(e){rolled=false}}
     ST=old.state;TR=old.tracks;S.t={...old.situation};COMBO=old.plans.combo;legacyBrewingPlan=old.plans.brewing;UNDO=undo;
-    if(DOC){try{await writeCloudState(DOC,{s:JSON.stringify(ST),u:Date.now()});cloudDirty=false}catch(e){cloudDirty=true;rolled=false}}
+    if(DOC&&err.code!=='alcemy_cloud_conflict'){try{await writeCloudState(DOC,{s:JSON.stringify(ST),u:Date.now()});markCloudSaved()}catch(e){cloudDirty=true;rolled=false}}
     try{refreshRestoredUI(old.crafts)}catch(e){rolled=false}
     $('restoreSummary').textContent='Не восстановлено: '+err.message+(rolled?'. Предыдущее состояние возвращено.':'. Откат не завершён: восстанови скачанную копию после восстановления связи.');
   }finally{$('restoreApply').disabled=false;$('restoreCancel').disabled=false}
@@ -3925,6 +3976,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка f627205f1706</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 15c963345bc4</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>
