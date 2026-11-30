@@ -1498,7 +1498,7 @@ function tidy(){
 }
 
 // хранение: аккаунт (db, личный документ) или браузер
-let DOC=null,saveT=null;
+let DOC=null,saveT=null,cloudTail=Promise.resolve(),saveGeneration=0,cloudDirty=false;
 const setSave=t=>{$('savest').textContent=t};
 let localTabBlocked=false;
 const tabConflict=$('localTabConflict');
@@ -1521,12 +1521,45 @@ function claimLocalTab(){
 window.addEventListener('pageshow',event=>{if(event.persisted&&JDB?.commitBeltAndTrack)location.reload()});
 document.body.inert=true;
 
+function writeCloudState(doc,payload){
+  const write=cloudTail.then(()=>doc.set(payload));
+  cloudTail=write.catch(()=>{});
+  return write;
+}
+function cancelCloudSave(){
+  clearTimeout(saveT);
+  saveT=null;
+  saveGeneration++;
+}
 function save(){
   if(localTabBlocked)return;
-  const local=ls.set('belt',JSON.stringify(ST));
+  const payload={s:JSON.stringify(ST),u:ST.u};
+  const local=ls.set('belt',payload.s);
   if(!DOC){if(local)setSave('сохранено в этом браузере');return}
-  clearTimeout(saveT);
-  saveT=setTimeout(async()=>{try{await DOC.set({s:JSON.stringify(ST),u:ST.u});setSave(local?'сохранено в аккаунте':'Сохранено в аккаунте; в браузере не сохранилось.')}catch(e){setSave(local?'в аккаунт не сохранилось, осталось в этом браузере':'Не сохранено ни в аккаунте, ни в браузере. Не закрывай страницу; скачай сохранение.')}},700);
+  cancelCloudSave();
+  const generation=saveGeneration,doc=DOC;
+  cloudDirty=true;
+  saveT=setTimeout(async()=>{
+    saveT=null;
+    try{
+      await writeCloudState(doc,payload);
+      if(generation!==saveGeneration)return;
+      cloudDirty=false;
+      setSave(local?'сохранено в аккаунте':'Сохранено в аккаунте; в браузере не сохранилось.');
+    }catch(e){
+      if(generation!==saveGeneration)return;
+      setSave(local?'в аккаунт не сохранилось, осталось в этом браузере':'Не сохранено ни в аккаунте, ни в браузере. Не закрывай страницу; скачай сохранение.');
+    }
+  },700);
+}
+function acceptCloudState(sn){
+  if(!sn.exists||sn.metadata?.hasPendingWrites||cloudDirty||$('restoreApply').disabled)return;
+  const d=sn.data();
+  if(!d||!d.s||(d.u||0)<=(ST.u||0))return;
+  try{
+    const x=JSON.parse(d.s);
+    if(x&&x.v===1){ST=x;ls.set('belt',d.s);UNDO=[];renderBelt()}
+  }catch(e){}
 }
 setTimeout(async()=>{
   setSave('сохраняется в этом браузере');
@@ -1542,7 +1575,7 @@ setTimeout(async()=>{
     if(snap.exists){const d=snap.data();if(d&&d.s&&(d.u||0)>=(ST.u||0)){const x=JSON.parse(d.s);if(x&&x.v===1)ST=x}}
     if(!shared||(ST.u||0)>su)save();
     // подхватывать правки из других вкладок, устройств и от Claude
-    DOC.onSnapshot(sn=>{if(!sn.exists||saveT&&sn.metadata&&sn.metadata.hasPendingWrites)return;const d=sn.data();if(!d||!d.s||(d.u||0)<=(ST.u||0))return;try{const x=JSON.parse(d.s);if(x&&x.v===1){ST=x;ls.set('belt',d.s);UNDO=[];renderBelt()}}catch(e){}},()=>{});
+    DOC.onSnapshot(acceptCloudState,()=>{});
     setSave('сохраняется в аккаунте');renderBelt();
   }catch(e){setSave('сохраняется в этом браузере')}
   finally{
@@ -3592,8 +3625,8 @@ $('restoreApply').onclick=async()=>{
   const next=PENDING_SAVE,col=JDB.collection('tracks');let old,stored;
   try{old=snapshot();stored=Object.fromEntries(['belt','combo','brewing-plan',...SAVE_SETTINGS,...Object.values(CRAFT_KEYS)].map(k=>[k,localStorage.getItem(k)]))}catch(err){$('restoreSummary').textContent='Не удалось прочитать текущее сохранение: '+err.message;return}
   const undo=UNDO;$('restoreApply').disabled=true;$('restoreCancel').disabled=true;
-  clearTimeout(saveT);
   if(!await downloadSnapshot(old,'alcemy-before-restore')){$('restoreSummary').textContent='Копия текущего состояния не сохранена — восстановление отменено.';$('restoreApply').disabled=false;$('restoreCancel').disabled=false;return}
+  cancelCloudSave();
   try{
     for(const t of next.tracks){const {id,...data}=t;await col.doc(id).set(data)}
     for(const t of old.tracks)if(!next.tracks.some(n=>n.id===t.id))await col.doc(t.id).delete();
@@ -3606,7 +3639,7 @@ $('restoreApply').onclick=async()=>{
     writeCrafts(next.crafts);
     if(next.plans){localStorage.setItem('combo',JSON.stringify(next.plans.combo));localStorage.setItem('brewing-plan',JSON.stringify(next.plans.brewing))}
     for(const key of SAVE_SETTINGS)if(Object.hasOwn(next.settings,key)){const value=next.settings[key];if(value==null)localStorage.removeItem(key);else localStorage.setItem(key,String(value))}
-    if(DOC){clearTimeout(saveT);await DOC.set({s:JSON.stringify(restored),u:restored.u})}
+    if(DOC){await writeCloudState(DOC,{s:JSON.stringify(restored),u:restored.u});cloudDirty=false}
     ST=restored;TR=next.tracks;S.t={...(next.situation||{})};UNDO=[];
     if(next.plans){COMBO=JSON.parse(JSON.stringify(next.plans.combo));legacyBrewingPlan={...next.plans.brewing}}
     refreshRestoredUI(next.crafts);
@@ -3617,7 +3650,7 @@ $('restoreApply').onclick=async()=>{
     for(const t of next.tracks)if(!old.tracks.some(o=>o.id===t.id)){try{await col.doc(t.id).delete()}catch(e){rolled=false}}
     for(const [key,value] of Object.entries(stored)){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(e){rolled=false}}
     ST=old.state;TR=old.tracks;S.t={...old.situation};COMBO=old.plans.combo;legacyBrewingPlan=old.plans.brewing;UNDO=undo;
-    if(DOC){try{await DOC.set({s:JSON.stringify(ST),u:Date.now()})}catch(e){rolled=false}}
+    if(DOC){try{await writeCloudState(DOC,{s:JSON.stringify(ST),u:Date.now()});cloudDirty=false}catch(e){cloudDirty=true;rolled=false}}
     try{refreshRestoredUI(old.crafts)}catch(e){rolled=false}
     $('restoreSummary').textContent='Не восстановлено: '+err.message+(rolled?'. Предыдущее состояние возвращено.':'. Откат не завершён: восстанови скачанную копию после восстановления связи.');
   }finally{$('restoreApply').disabled=false;$('restoreCancel').disabled=false}
@@ -3892,6 +3925,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 4f8b3cefc54d</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка f627205f1706</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>

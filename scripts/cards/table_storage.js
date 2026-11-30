@@ -1,5 +1,5 @@
 // хранение: аккаунт (db, личный документ) или браузер
-let DOC=null,saveT=null;
+let DOC=null,saveT=null,cloudTail=Promise.resolve(),saveGeneration=0,cloudDirty=false;
 const setSave=t=>{$('savest').textContent=t};
 let localTabBlocked=false;
 const tabConflict=$('localTabConflict');
@@ -22,12 +22,45 @@ function claimLocalTab(){
 window.addEventListener('pageshow',event=>{if(event.persisted&&JDB?.commitBeltAndTrack)location.reload()});
 document.body.inert=true;
 
+function writeCloudState(doc,payload){
+  const write=cloudTail.then(()=>doc.set(payload));
+  cloudTail=write.catch(()=>{});
+  return write;
+}
+function cancelCloudSave(){
+  clearTimeout(saveT);
+  saveT=null;
+  saveGeneration++;
+}
 function save(){
   if(localTabBlocked)return;
-  const local=ls.set('belt',JSON.stringify(ST));
+  const payload={s:JSON.stringify(ST),u:ST.u};
+  const local=ls.set('belt',payload.s);
   if(!DOC){if(local)setSave('сохранено в этом браузере');return}
-  clearTimeout(saveT);
-  saveT=setTimeout(async()=>{try{await DOC.set({s:JSON.stringify(ST),u:ST.u});setSave(local?'сохранено в аккаунте':'Сохранено в аккаунте; в браузере не сохранилось.')}catch(e){setSave(local?'в аккаунт не сохранилось, осталось в этом браузере':'Не сохранено ни в аккаунте, ни в браузере. Не закрывай страницу; скачай сохранение.')}},700);
+  cancelCloudSave();
+  const generation=saveGeneration,doc=DOC;
+  cloudDirty=true;
+  saveT=setTimeout(async()=>{
+    saveT=null;
+    try{
+      await writeCloudState(doc,payload);
+      if(generation!==saveGeneration)return;
+      cloudDirty=false;
+      setSave(local?'сохранено в аккаунте':'Сохранено в аккаунте; в браузере не сохранилось.');
+    }catch(e){
+      if(generation!==saveGeneration)return;
+      setSave(local?'в аккаунт не сохранилось, осталось в этом браузере':'Не сохранено ни в аккаунте, ни в браузере. Не закрывай страницу; скачай сохранение.');
+    }
+  },700);
+}
+function acceptCloudState(sn){
+  if(!sn.exists||sn.metadata?.hasPendingWrites||cloudDirty||$('restoreApply').disabled)return;
+  const d=sn.data();
+  if(!d||!d.s||(d.u||0)<=(ST.u||0))return;
+  try{
+    const x=JSON.parse(d.s);
+    if(x&&x.v===1){ST=x;ls.set('belt',d.s);UNDO=[];renderBelt()}
+  }catch(e){}
 }
 setTimeout(async()=>{
   setSave('сохраняется в этом браузере');
@@ -43,7 +76,7 @@ setTimeout(async()=>{
     if(snap.exists){const d=snap.data();if(d&&d.s&&(d.u||0)>=(ST.u||0)){const x=JSON.parse(d.s);if(x&&x.v===1)ST=x}}
     if(!shared||(ST.u||0)>su)save();
     // подхватывать правки из других вкладок, устройств и от Claude
-    DOC.onSnapshot(sn=>{if(!sn.exists||saveT&&sn.metadata&&sn.metadata.hasPendingWrites)return;const d=sn.data();if(!d||!d.s||(d.u||0)<=(ST.u||0))return;try{const x=JSON.parse(d.s);if(x&&x.v===1){ST=x;ls.set('belt',d.s);UNDO=[];renderBelt()}}catch(e){}},()=>{});
+    DOC.onSnapshot(acceptCloudState,()=>{});
     setSave('сохраняется в аккаунте');renderBelt();
   }catch(e){setSave('сохраняется в этом браузере')}
   finally{
