@@ -7,7 +7,12 @@ const COMBO_KITS={
   'Урон и реакция':['Психическая плеть','Щит']
 };
 function comboMatches(c){return (!COMBO.search||c.n.toLocaleLowerCase('ru').includes(COMBO.search.toLocaleLowerCase('ru')))&&(!COMBO.filter||COMBO.filter==='soft'&&toxVars(c).some(v=>v.t===0)||COMBO.filter==='alchemy'&&c.a||COMBO.filter==='normal'&&c.cc||COMBO.filter==='none'&&!c.a&&!c.cc)}
-function checkCombo(items,context){return checkEffectCombo(items.map(item=>({...item,n:cardForRecord(item)?.n||item.n})),context,byName)}
+function checkCombo(items,context){
+  const unresolved=items.filter(item=>!cardForRecord(item));
+  const result=checkEffectCombo(items.filter(item=>cardForRecord(item)).map(item=>({...item,n:cardForRecord(item).n})),context,byName);
+  for(const item of unresolved)result.warnings.push(`«${item.n}»: не учтён в расчёте; ${cardReferenceIssue(item)||'карточка не найдена'}.`);
+  return result;
+}
 function comboStock(pid){
   const stock=new Map();
   for(const b of myBag(pid)){const c=cardForRecord(b);if(c&&DRINK(c)&&b.q>0)stock.set(c.n,(stock.get(c.n)||0)+b.q)}

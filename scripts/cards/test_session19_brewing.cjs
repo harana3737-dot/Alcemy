@@ -368,6 +368,7 @@ async function main() {
     const legacy = await page.evaluate(() => {
       const state=snapshot(),effect=state.state.ent.find(e=>e.n==='Паук');
       state.state.bag.push({n:'Легаси-партия',who:'p1',q:2,note:'неизвестное происхождение'});
+      state.state.bag.push({n:'Паук',who:'p1',q:1,note:'конфликт ссылки',card_id:'e039',card_ref_version:1});
       delete effect.card_id;delete effect.card_ref_version;
       state.state.plan={title:'',expect:'',items:[{id:'plan-ref',n:'Паук',who:'p1',q:1,price:17,hours:3}]};
       const card=D.find(c=>c.k==='eff'&&c.l===6);
@@ -377,6 +378,7 @@ async function main() {
       return {state,cardId:card.id,effect};
     });
     await page.locator('#backupFile').setInputFiles({name:'legacy-refs.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy.state))});
+    assert.match(await page.locator('#restoreSummary').innerText(),/Требуют сверки ссылки на карточки: 1/);
     const beforeRestore=page.waitForEvent('download');
     await page.locator('#restoreApply').click();
     await beforeRestore;
@@ -394,6 +396,25 @@ async function main() {
     for(const old of legacy.state.state.bag.filter(b=>b.lot_id))assert.ok(links.bag.some(b=>b.lot_id===old.lot_id));
     const migrated=links.bag.find(b=>b.n==='Легаси-партия');
     assert.match(migrated.lot_id,/^lot-v1-/);assert.equal(migrated.q,2);assert.equal(migrated.note,'неизвестное происхождение');
+    const conflicts=await page.evaluate(()=>{
+      const a=ST.bag.find(b=>b.note==='конфликт ссылки'),before=JSON.stringify(ST);
+      const oldName={n:'Старое название',card_id:'e037',card_ref_version:1};
+      const unknown={n:'Паук',card_id:'e013',card_ref_version:1};
+      const ambiguous={n:'Паук',card:'Кинетический рывок'};
+      const unstamped=stampCardReference({...ambiguous});
+      BAGWHO='p1';renderBag();
+      const row=$('bag').querySelector('[data-lot-id="'+a.lot_id+'"]'),btn=row.querySelectorAll('button')[2];
+      btn.onclick(); // Проверяем также прямой вызов, а не только disabled.
+      const combo=checkCombo([{...a,q:1}],{tox:0,limit:8});
+      return {blocked:btn.disabled,unchanged:JSON.stringify(ST)===before,warning:row.textContent,
+        preserved:a.card_id,renamed:cardForRecord(oldName)?.id,unknown:!!cardForRecord(unknown),
+        ambiguous:!!cardForRecord(ambiguous),stamped:!!unstamped.card_id,combo:combo.warnings,added:combo.added};
+    });
+    assert.equal(conflicts.blocked,true);assert.equal(conflicts.unchanged,true);assert.match(conflicts.warning,/Нужна сверка/);
+    assert.equal(conflicts.preserved,'e039');assert.equal(conflicts.renamed,'e037');assert.equal(conflicts.unknown,false);
+    assert.equal(conflicts.ambiguous,false);assert.equal(conflicts.stamped,false);assert.equal(conflicts.added,0);
+    assert.ok(conflicts.combo.some(w=>w.includes('противоречит')));
+    console.log('PASS card reference conflict: original fields, no automatic fallback, blocked consumption and calculation');
     console.log('PASS lot identities: transfer, split, merge, undo, reload, legacy import');
     await checkInkSettlement(page);
     assert.deepEqual(errors, []);

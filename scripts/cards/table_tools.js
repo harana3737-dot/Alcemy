@@ -157,7 +157,7 @@ $('backupImport').onclick=()=>{if(restoreRaw()){showRestoreRecovery('Снача�
 $('backupFile').onchange=async e=>{
   if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   try{const file=e.target.files[0];if(!file)return;if(file.size>5*1024*1024)throw Error('Файл больше 5 МБ');PENDING_SAVE=validateSnapshot(JSON.parse(await file.text()));
-    const d=PENDING_SAVE;$('restoreSummary').textContent=`В файле: ${d.state.bag.length} позиций в сумках, ${d.tracks.length} записей журнала, ${fmtZ(d.state.mat.gold)} зм. ${d.crafts?'Кузня и свитки будут восстановлены из файла.':'В старом файле нет кузни и свитков — текущие записи останутся.'} ${DOC?'Обновится и общая база помощника.':'Восстановление в этом браузере.'}`;$('restoreDialog').showModal();
+    const d=PENDING_SAVE,issues=snapshotCardIssues(d);$('restoreSummary').textContent=`В файле: ${d.state.bag.length} позиций в сумках, ${d.tracks.length} записей журнала, ${fmtZ(d.state.mat.gold)} зм. ${d.crafts?'Кузня и свитки будут восстановлены из файла.':'В старом файле нет кузни и свитков — текущие записи останутся.'} ${DOC?'Обновится и общая база помощника.':'Восстановление в этом браузере.'}${issues?' Требуют сверки ссылки на карточки: '+issues+'. Исходные поля сохранятся; спорные карточки не будут автоматически подставлены.':''}`;$('restoreDialog').showModal();
   }catch(err){PENDING_SAVE=null;$('backupStatus').textContent='Не восстановлено: '+err.message}
 };
 $('restoreCancel').onclick=()=>{PENDING_SAVE=null;$('restoreDialog').close()};
