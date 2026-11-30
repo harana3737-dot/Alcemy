@@ -1565,7 +1565,7 @@ const CLOUD_PENDING='alcemy-cloud-pending-belt';
 // API аккаунта не обещает CAS между устройствами. Сверяем точные снимки,
 // при неизвестном результате продолжаем тот же intent, не пересчитываем расход.
 const CLOUD_RESEARCH_PENDING='alcemy-cloud-research-intent';
-let cloudAccount=null,cloudResearchActive=false,cloudBrewRecoveryReset=null;
+let cloudAccount=null,cloudResearchActive=false,cloudOperationRecoveryReset=null;
 const cloudResearchRaw=()=>ls.get(CLOUD_RESEARCH_PENDING);
 const cloudResearchUnfinished=()=>cloudResearchActive||!!cloudResearchRaw();
 function sameResearchRow(a,b){
@@ -1664,7 +1664,7 @@ async function runCloudResearch(prepare){
     if(cloudResearchRaw())$('cloudResearchRetry').disabled=!DOC||!cloudAccount;
   }
 }
-function cloudResearch(t,d,apply,{fields={},requireUnusedSample=false}={}){
+function cloudResearch(t,d,apply,{fields={},extra=0,requireUnusedSample=false,learnResearch=true,onRecovered}={}){
   if(journalWrites||undoing||cloudResearchActive||cloudResearchRaw()){
     jstat('Дождись завершения предыдущей записи.',true);return false;
   }
@@ -1674,10 +1674,13 @@ function cloudResearch(t,d,apply,{fields={},requireUnusedSample=false}={}){
     const previous=ST,state=JSON.parse(before.s);let note;
     try{ST=state;note=apply();if(note===null)return null;tidy();state.u=Math.max(Date.now(),(previous.u||0)+1)}
     finally{ST=previous}
-    const next={...row,...trackProgress(row,d,note,0,fields),alcemyResearchOperation:uid()+uid()+'-'+state.u};
-    learnCompletedResearch(state,t.id,row,next);
+    const next={...row,...trackProgress(row,d,note,extra,fields),alcemyResearchOperation:uid()+uid()+'-'+state.u};
+    if(learnResearch)learnCompletedResearch(state,t.id,row,next);
     return {version:1,kind:'apply',account:cloudAccount,id:t.id,before,after:researchPayload(state),beforeRow:row,afterRow:next};
-  }),t.id);
+  }),t.id).then(ok=>{
+    if(!ok&&cloudResearchRaw()&&onRecovered)cloudOperationRecoveryReset=onRecovered;
+    return ok;
+  });
 }
 // Та же точка фиксации, что для исследования. Для первого мастерства
 // null означает подтверждённое отсутствие документа, а не ошибку чтения.
@@ -1697,7 +1700,7 @@ async function cloudBrew(id,track,initial,d,note,apply,onRecovered){
     return {version:2,operation:'brew',delta:d,kind:'apply',account:cloudAccount,id,before,
       after:researchPayload(state),beforeRow:row,afterRow:next};
   }),id);
-  if(!result&&cloudResearchRaw())cloudBrewRecoveryReset=onRecovered||null;
+  if(!result&&cloudResearchRaw())cloudOperationRecoveryReset=onRecovered||null;
   return result;
 }
 function undoCloudResearch(action){
@@ -1723,7 +1726,7 @@ $('cloudResearchRetry').onclick=async()=>{
   cloudResearchActive=true;$('cloudResearchRetry').disabled=true;
   try{
     await finishResearchIntent();
-    const reset=cloudBrewRecoveryReset;cloudBrewRecoveryReset=null;
+    const reset=cloudOperationRecoveryReset;cloudOperationRecoveryReset=null;
     // Ошибка обновления формы не превращает уже подтверждённую запись в незаписанную.
     try{reset?.()}catch(e){jstat('Запись завершена; обнови форму перед следующей варкой.',true)}
   }catch(e){showResearchRecovery(e.message)}
@@ -2632,13 +2635,25 @@ function jCard(t){
     row.insertAdjacentHTML('beforeend',`<input type="number" placeholder="${t.mode==='roll'?'бросок':'число'}" aria-label="Сколько добавить" style="width:84px;padding:4px 8px">${hv?'<select aria-label="Исход" style="width:auto;padding:4px 6px;font-size:13px"><option value="1">обычный</option><option value="0">нат. 20</option><option value="2">нат. 1</option></select>':''}${stg?'<select aria-label="Исход подхода" style="width:auto;padding:4px 6px;font-size:13px"><option value="ok">успех</option><option value="hi">успех 5+</option><option value="un">провал 1–4</option><option value="fl">провал 5+</option><option value="n20">нат. 20</option><option value="n1">нат. 1</option></select>':''}<input type="search" placeholder="заметка" aria-label="Заметка" style="flex:1;min-width:90px;width:auto;padding:4px 8px"><button type="button" class="btn sm soft">Добавить</button>`);
     const ins=row.querySelectorAll('input'), n=ins[0], m=ins[ins.length-1], ms=row.querySelector('select'), go=row.lastElementChild;go.disabled=dis||!!blocked;
     go.onclick=()=>{if(trackBusy(t.id)||!researchAllowed(t))return;const v=+n.value;if(!n.value||!isFinite(v))return n.focus();
-      if(hv){const mult=+ms.value;let spent='';const action=mutate(()=>{spent=spendProbe(t,mult);addHours(2,`попытка «${t.name}»`);logx(`Попытка «${t.name}»: +${v}${spent?'. Расход: '+spent:''}`)});
-        jAdd(t,v,[m.value.trim(),mult===0?'нат. 20, травы не тратились':'',spent].filter(Boolean).join(' · '),action)}
+      const memo=m.value.trim();
+      // renderJournal переносит поля при перерисовке. Очищаем использованный
+      // бросок только после подтверждения, в том числе при retry.
+      const clear=()=>{
+        const card=[...$('jgroups').querySelectorAll('.jc[data-id]')].find(x=>x.dataset.id===t.id);
+        const input=card?.querySelector('input[aria-label="Сколько добавить"]');
+        if(input&&+input.value===v)input.value='';
+      };
+      if(hv){const mult=+ms.value;return recordResearchAttempt(t,v,()=>{
+        const spent=spendProbe(t,mult);addHours(2,`попытка «${t.name}»`);
+        logx(`Попытка «${t.name}»: +${v}${spent?'. Расход: '+spent:''}`);
+        return [memo,mult===0?'нат. 20, травы не тратились':'',spent].filter(Boolean).join(' · ');
+      },{onRecovered:clear}).then(ok=>{if(ok)clear();return ok})}
       else if(stg){const o=ms.value,L=t.cost.loss||[0,0,0];const add=o==='ok'?v:o==='hi'?v+5:o==='un'?v/2:o==='n20'?2*v:0;const loss=o==='un'?L[0]:o==='fl'?L[1]:o==='n1'?L[2]:0;
-        let txt=`итог ${v}: ${ms.options[ms.selectedIndex].text}`;if(loss)txt+=`, +${loss} зм к стоимости этапа`;const action=mutate(()=>{addHours(2,`подход «${t.name}»`);logx(`${t.name}: ${txt}`)});
-        const note=[m.value.trim(),txt,o==='hi'&&t.cost.mark?t.cost.mark:'',['fl','n1'].includes(o)&&t.cost.harm?t.cost.harm[o]:''].filter(Boolean).join(' · ');
-        jAdd(t,add,note,action,{extra:loss})}
-      else if(t.cost)probe(t,v,m.value.trim()||'проба');else jAdd(t,v,m.value.trim())};
+        let txt=`итог ${v}: ${ms.options[ms.selectedIndex].text}`;if(loss)txt+=`, +${loss} зм к стоимости этапа`;
+        const note=[memo,txt,o==='hi'&&t.cost.mark?t.cost.mark:'',['fl','n1'].includes(o)&&t.cost.harm?t.cost.harm[o]:''].filter(Boolean).join(' · ');
+        return recordResearchAttempt(t,add,()=>{addHours(2,`подход «${t.name}»`);logx(`${t.name}: ${txt}`);return note},
+          {extra:loss,onRecovered:clear}).then(ok=>{if(ok)clear();return ok})}
+      else if(t.cost)probe(t,v,memo||'проба');else jAdd(t,v,memo)};
     c.appendChild(row);
     if(t.cost){const ct=document.createElement('p');ct.className='note';ct.style.margin='6px 0 0';const w=costShort(t);
       ct.innerHTML=esc(costText(t))+(w.length?` <span style="color:var(--bad)">${esc(w.join('; '))}</span>`:'');c.appendChild(ct)}
@@ -3070,8 +3085,10 @@ function renderMat(){
 const PROBE_OUT=[[1,'успех +1'],[2,'на 5+ +2'],[3,'нат. 20 +3'],[0,'провал 1–4'],[0,'провал 5+'],[0,'нат. 1']];
 function costText(t){
   const c=t.cost;if(!c)return '';
-  if(c.type==='stage'){c.loss=c.loss||[0,0,0];}
-  if(c.type==='stage')return `Подход — 2 часа. Провалы увеличивают стоимость этапа: 1–4 +${c.loss[0]} зм, 5+ +${c.loss[1]} зм, нат. 1 +${c.loss[2]} зм; урон и прочее — в описании.`;
+  if(c.type==='stage'){
+    const loss=c.loss||[0,0,0];
+    return `Подход — 2 часа. Провалы увеличивают стоимость этапа: 1–4 +${loss[0]} зм, 5+ +${loss[1]} зм, нат. 1 +${loss[2]} зм; урон и прочее — в описании.`;
+  }
   if(c.type==='herbval')return `Попытка: ${KIND[c.k].toLowerCase()} травы на ${c.value} зм (нат. 20 — не тратятся, нат. 1 — вдвое).`;
   const p=[];if(c.herbs)p.push(`${fmtZ(c.herbs)} ${KIND[c.k].toLowerCase()} травы ур. ${c.l}`);if(c.hv)p.push(`${KIND[c.k].toLowerCase()} травы ур. ${c.l}+ на ${fmtZ(c.hv)} зм`);
   [c.ess,c.ess2].filter(Boolean).forEach(E=>p.push(`эссенция ${E.type} ${ROM[E.l]}`));if(c.gold)p.push(`реактивы ${c.gold} зм`);
@@ -3104,7 +3121,7 @@ function spendProbe(t,mult){ // внутри mutate; расчёт на теку�
   return out.join(', ');
 }
 const probeHours=t=>{const c=t.cost,l=c&&c.l||1;return c&&c.type==='probe'&&(c.ess||c.gold)?(l>=10?12:l>=8?6:2):2};
-function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSample=false,learnResearch=false}={}){
+function commitLocalProgress(id,d,apply,{fields={},extra=0,initial=null,requireUnusedSample=false,learnResearch=false}={}){
   const previous=ST, action={before:JSON.stringify(ST),journal:[],localTrack:true};
   const state=JSON.parse(action.before);
   let note;
@@ -3119,8 +3136,8 @@ function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSam
     const row=stored||initial;
     if(!row||(requireUnusedSample&&row.sampleUsed))throw Error('Запись журнала изменилась');
     const previousFields=Object.fromEntries(Object.keys(fields).map(key=>[key,row[key]??false]));
-    action.journal.push({id,d,extra:0,note,fields:previousFields});
-    const next={...row,...trackProgress(row,d,note,0,fields)};
+    action.journal.push({id,d,extra,note,fields:previousFields});
+    const next={...row,...trackProgress(row,d,note,extra,fields)};
     if(learnResearch)learnCompletedResearch(state,id,row,next);
     return next;
   });
@@ -3131,7 +3148,13 @@ function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSam
   return true;
 }
 function localResearch(t,d,apply,options){
-  return queueJournal(()=>researchAllowed(t)&&commitLocalProgress(t.id,d,apply,{...options,learnResearch:true}),t.id);
+  return queueJournal(()=>researchAllowed(t)&&commitLocalProgress(t.id,d,apply,{learnResearch:true,...options}),t.id);
+}
+async function recordResearchAttempt(t,d,apply,{extra=0,onRecovered}={}){
+  if(DOC)return cloudResearch(t,d,apply,{extra,learnResearch:false,onRecovered});
+  if(JDB?.commitBeltAndTrack)return localResearch(t,d,apply,{extra,learnResearch:false});
+  // Не списываем ресурсы через раздельный запасной адаптер.
+  jstat('Не удалось открыть согласованное хранилище журнала.',true);return false;
 }
 function probe(t,d,label,mult=1){
   if(trackBusy(t.id)||!researchAllowed(t))return;
@@ -4318,6 +4341,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка b3b331e26e7c</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 8324f6dbc569</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>
