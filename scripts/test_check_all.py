@@ -110,6 +110,7 @@ class CheckAllTests(unittest.TestCase):
                                 ({'scripts/cards/helper.py'}, 'helper'),
                                 ({'scripts/cards/test_save_reliability.cjs'}, 'helper'),
                                 ({'scripts/cards/test_cloud_brewing.cjs'}, 'helper'),
+                                ({'scripts/audit_tools/mobile_probe.js'}, 'helper'),
                                 ({'Для мастера — начни отсюда.md'}, 'master'),
                                 ({'Шаэрра/README.md'}, 'shaerra'),
                                 (None, 'full'), ({'x.json'}, 'full'),

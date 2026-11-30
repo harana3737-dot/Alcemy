@@ -439,7 +439,13 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   assert.ok(await fresh.evaluate(()=>restoreRaw()));
   await fresh.evaluate(()=>{localStorage.setItem('b',JSON.parse(restoreRaw()).stored.b)});
   await fresh.locator('#restoreRecoveryRetry').click();
-  await fresh.locator('#restoreRecovery').waitFor({state:'hidden'});
+  await fresh.waitForFunction(()=>$('restoreRecoveryRetry').disabled===false);
+  const recoveryDiagnostic=await fresh.evaluate(()=>{
+    const p=JSON.parse(restoreRaw()||'null');
+    return {open:$('restoreRecovery').open,status:$('restoreRecoveryStatus').textContent,
+      mismatched:p?restoreKeys.filter(k=>{const v=localStorage.getItem(k);return v!==p.stored[k]&&v!==p.target[k]}):[]};
+  });
+  assert.equal(recoveryDiagnostic.open,false,JSON.stringify(recoveryDiagnostic));
   const recovered=await fresh.evaluate(()=>snapshot());
   assert.deepEqual(recovered.state,recoveryBefore.state);
   assert.deepEqual(recovered.tracks,recoveryBefore.tracks);
