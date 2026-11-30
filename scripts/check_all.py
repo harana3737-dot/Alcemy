@@ -214,7 +214,7 @@ def select_scope(files):
     from session_kit import PAGES, PLAN, TALIS_STATE
     areas = set()
     for name in files:
-        if name in {'scripts/session_kit.py', 'scripts/session_search.py', 'scripts/test_session_kit.py', PLAN, TALIS_STATE, str(PAGES['talis']), str(PAGES['talis'].with_suffix('.json'))}:
+        if name in {'scripts/session_kit.py', 'scripts/session_search.py', 'scripts/test_session_kit.py', 'docs/architecture/session-query-benchmark.json', PLAN, TALIS_STATE, str(PAGES['talis']), str(PAGES['talis'].with_suffix('.json'))}:
             areas.add('session')
         elif name.startswith('scripts/cards/crafts/') or name in {'scripts/cards/craft_embed.py','Шпаргалка кузнеца.html','Шпаргалка свитков.html'}:
             areas.add('crafts')
