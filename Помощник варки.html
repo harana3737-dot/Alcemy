@@ -1567,6 +1567,7 @@ const CLOUD_PENDING='alcemy-cloud-pending-belt';
 const CLOUD_RESEARCH_PENDING='alcemy-cloud-research-intent';
 let cloudAccount=null,cloudResearchActive=false;
 const cloudResearchRaw=()=>ls.get(CLOUD_RESEARCH_PENDING);
+const cloudResearchUnfinished=()=>cloudResearchActive||!!cloudResearchRaw();
 function sameResearchRow(a,b){
   const canonical=v=>v&&typeof v==='object'
     ?Array.isArray(v)?v.map(canonical):Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]))
@@ -1683,7 +1684,11 @@ $('cloudResearchRetry').onclick=async()=>{
 };
 $('cloudResearchDownload').onclick=async()=>{
   try{
-    const data={format:'alcemy-research-recovery',version:1,intent:cloudResearchRaw()};
+    // Файл для ручной сверки не является импортом; ID аккаунта нужен только локальному retry.
+    const intent=JSON.parse(cloudResearchRaw()||'null');
+    if(!intent||typeof intent!=='object'||Array.isArray(intent))throw Error('Нет читаемых данных сверки. Локальная запись не изменена.');
+    delete intent.account;
+    const data={format:'alcemy-research-recovery',version:1,intent:JSON.stringify(intent)};
     if(!await downloadSnapshot(data,'alcemy-research-recovery'))throw Error('Файл не сохранён.');
   }catch(e){$('cloudResearchStatus').textContent=e.message}
 };
@@ -3919,9 +3924,10 @@ function validateSnapshot(data){
   return validateSnapshotContract(data, TALIS_LIMITS, LEGACY_BREWING_NEEDS);
 }
 let PENDING_SAVE=null;
-$('backupExport').onclick=async()=>{if(!JDB||JBUSY.size||journalWrites||undoing){$('backupStatus').textContent='Дождись загрузки и сохранения журнала.';return}try{$('backupStatus').textContent=await downloadSnapshot(snapshot())?'Сохранение скачано: сумки, материалы, журнал, кузня, свитки и настройки.':'Файл не сохранён.'}catch(err){$('backupStatus').textContent='Файл не сохранён: '+err.message}};
-$('backupImport').onclick=()=>{$('backupFile').value='';$('backupFile').click()};
+$('backupExport').onclick=async()=>{if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}if(!JDB||JBUSY.size||journalWrites||undoing){$('backupStatus').textContent='Дождись загрузки и сохранения журнала.';return}try{$('backupStatus').textContent=await downloadSnapshot(snapshot())?'Сохранение скачано: сумки, материалы, журнал, кузня, свитки и настройки.':'Файл не сохранён.'}catch(err){$('backupStatus').textContent='Файл не сохранён: '+err.message}};
+$('backupImport').onclick=()=>{if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}$('backupFile').value='';$('backupFile').click()};
 $('backupFile').onchange=async e=>{
+  if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   try{const file=e.target.files[0];if(!file)return;if(file.size>5*1024*1024)throw Error('Файл больше 5 МБ');PENDING_SAVE=validateSnapshot(JSON.parse(await file.text()));
     const d=PENDING_SAVE;$('restoreSummary').textContent=`В файле: ${d.state.bag.length} позиций в сумках, ${d.tracks.length} записей журнала, ${fmtZ(d.state.mat.gold)} зм. ${d.crafts?'Кузня и свитки будут восстановлены из файла.':'В старом файле нет кузни и свитков — текущие записи останутся.'} ${DOC?'Обновится и общая база помощника.':'Восстановление в этом браузере.'}`;$('restoreDialog').showModal();
   }catch(err){PENDING_SAVE=null;$('backupStatus').textContent='Не восстановлено: '+err.message}
@@ -3929,6 +3935,7 @@ $('backupFile').onchange=async e=>{
 $('restoreCancel').onclick=()=>{PENDING_SAVE=null;$('restoreDialog').close()};
 $('restoreDialog').oncancel=e=>{if($('restoreApply').disabled)e.preventDefault();else PENDING_SAVE=null};
 $('restoreApply').onclick=async()=>{
+  if(cloudResearchUnfinished()){$('restoreSummary').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   if(!PENDING_SAVE||!JDB||JBUSY.size||journalWrites||undoing){$('restoreSummary').textContent='Дождись загрузки и сохранения журнала.';return}
   const next=PENDING_SAVE,col=JDB.collection('tracks');let old,stored;
   try{old=snapshot();stored=Object.fromEntries(['belt','combo','brewing-plan',...SAVE_SETTINGS,...Object.values(CRAFT_KEYS)].map(k=>[k,localStorage.getItem(k)]))}catch(err){$('restoreSummary').textContent='Не удалось прочитать текущее сохранение: '+err.message;return}
@@ -4009,6 +4016,7 @@ function lssBlocks(){
   return out;
 }
 $('lssOpen').onclick=()=>{
+  if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   if(!JDB||!ST.mat){$('backupStatus').textContent='Дождись загрузки сумки и журнала.';return}
   const box=$('lssBody');box.innerHTML='';
   lssBlocks().forEach(b=>{const d=document.createElement('div');d.className='lb';
@@ -4246,6 +4254,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка e73ca16690a9</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка d25c3b04aa0a</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>
