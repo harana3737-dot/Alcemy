@@ -27,7 +27,7 @@ function createMaterialDomain(ROM){
   // Остаточные рёбра позволяют перераспределять ранние назначения, если
   // иначе более ограниченное требование останется незакрытым.
   // Предпочтения порядка обхода не являются оптимизацией цены/качества.
-  function allocateEssences(needs,stock,now){
+  function allocateEssences(needs,stock,now,preferLevel=false){
     const eps=1e-8;
     if(!Number.isFinite(now))throw new Error('Требуется время снимка');
     const ids=new Set();
@@ -39,7 +39,7 @@ function createMaterialDomain(ROM){
     for(const need of needs)
       if(!Number.isFinite(need.q)||need.q<0)throw new Error('Некорректная потребность в эссенции');
     const available=stock.filter(e=>e.q>eps&&!e.held&&!(e.exp!=null&&now>=e.exp))
-      .sort((a,b)=>a.types.length-b.types.length||a.l-b.l);
+      .sort((a,b)=>preferLevel?a.l-b.l:a.types.length-b.types.length||a.l-b.l);
     const sink=1+available.length+needs.length, graph=Array.from({length:sink+1},()=>[]);
     function edge(from,to,cap){
       const forward={to,cap,initial:cap,rev:graph[to].length};
@@ -170,7 +170,7 @@ function createMaterialDomain(ROM){
     const needs=[c.ess,c.ess2].filter(Boolean).map(e=>({...e,q:mult}));
     if(needs.length){
       try{
-        const allocation=allocateEssences(needs,mat.ess,now);
+        const allocation=allocateEssences(needs,mat.ess,now,true);
         // Не расходовать неполный набор эссенций по догадке. Если проба
         // состоялась, дефицит и ручную сверку записывает вызывающий код.
         if(allocation.ready)essenceDebits.push(...allocation.allocations);
