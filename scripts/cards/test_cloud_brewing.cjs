@@ -6,6 +6,7 @@ const key='test-cloud-brewing';
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  try{
+  const completed=[];
   for(const kind of ['brew','ink','antidote','long-ink','long-elixir']){
    const context=await browser.newContext({viewport:{width:390,height:844}});
    try{
@@ -166,7 +167,95 @@ const key='test-cloud-brewing';
     assert.equal(undone.server.row.log.at(-1).note,'отмена');
     assert.deepEqual({...undone.state,u:before.state.u},before.state,kind);
     assert.deepEqual(errors,[],kind);
+    completed.push(kind);
     console.log('PASS cloud brew: '+kind+'; one expense, reload/retry, undo');
+   }finally{await context.close()}
+  }
+  assert.deepEqual(completed,['brew','ink','antidote','long-ink','long-elixir']);
+  console.log('PASS all five cloud brewing forms: '+completed.join(', '));
+  for(const mode of ['local','cloud']){
+   const context=await browser.newContext({viewport:{width:390,height:844}});
+   try{
+    const page=await context.newPage(),errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.route('https://**/*',r=>r.abort());
+    await page.goto(base+'/'+encodeURIComponent('Помощник варки.html'));
+    await page.waitForFunction(()=>JDB&&ST.mat&&!document.body.inert);
+    await page.evaluate(async({key})=>{
+      mutate(()=>{ST.mat.herbs=[{k:'heal',l:2,q:1000}];ST.mat.pools=[];hrs().clock=true;matInit()});
+      const rows={
+       'herb-attempt':{name:'Травы',group:'research',mode:'roll',target:100,current:0,done:false,log:[],cost:{type:'herbval',k:'heal',value:30}},
+       'stage-attempt':{name:'Этап',group:'project',mode:'roll',target:100,current:0,done:false,extra:0,log:[],cost:{type:'stage',mat:50,loss:[5,10,15]}}
+      };
+      for(const [id,row] of Object.entries(rows))await JDB.collection('tracks').doc(id).set(row);
+      localStorage.setItem(key,JSON.stringify({rows,belt:researchPayload(ST),trackWrites:0,beltWrites:0}));
+    },{key});
+    if(mode==='cloud'){
+     await page.addInitScript(key=>{
+      const read=()=>JSON.parse(localStorage.getItem(key)),write=s=>localStorage.setItem(key,JSON.stringify(s));
+      const snap=x=>({exists:x!==undefined,data:()=>x});
+      let notify=()=>{};
+      const db={collection:name=>name==='tracks'?{doc:id=>({
+       get:async()=>snap(read().rows[id]),set:async row=>{
+        const s=read();s.rows[id]=row;s.trackWrites++;write(s);notify();
+        if(window.loseTrackReply)throw Error('Потерян ответ подхода');
+       }}),onSnapshot(fn){notify=()=>fn({docs:Object.entries(read().rows).map(([id,row])=>({id,data:()=>row}))});notify()}
+      }:{doc:()=>({get:async()=>snap(read().belt),set:async belt=>{const s=read();s.belt=belt;s.beltWrites++;write(s)},onSnapshot(){}})}};
+      window.claude={use:async name=>name==='db'?db:name==='user'?{id:async()=> 'cloud-attempt-test'}:null};
+     },key);
+     await page.reload();
+     await page.waitForFunction(()=>DOC&&cloudAccount==='cloud-attempt-test'&&!cloudDirty&&!document.body.inert);
+    }
+    await page.evaluate(()=>tab('jour'));
+    for(const id of ['herb-attempt','stage-attempt']){
+     const herb=id==='herb-attempt';
+     const card=page.locator('.jc[data-id="'+id+'"]');
+     const input=card.getByLabel('Сколько добавить');
+     await input.fill('12');await card.getByLabel(herb?'Исход':'Исход подхода',{exact:true}).selectOption(herb?'1':'un');
+     const read=()=>page.evaluate(({id,key})=>({state:JSON.parse(JSON.stringify(ST)),row:TR.find(x=>x.id===id),
+      pending:cloudResearchRaw(),server:JSON.parse(localStorage.getItem(key)),undo:UNDO.length}),{id,key});
+     const before=await read();
+     if(mode==='local')await page.evaluate(()=>{
+      window.oldSet=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(k,v){if(k==='tracks')throw Error('quota');return window.oldSet.call(this,k,v)};
+     });
+     else await page.evaluate(()=>{window.loseTrackReply=true});
+     const submit=()=>page.evaluate(id=>{
+      const card=[...$('jgroups').querySelectorAll('.jc[data-id]')].find(x=>x.dataset.id===id);
+      return [...card.querySelectorAll('button')].find(b=>b.textContent==='Добавить').onclick();
+     },id);
+     assert.equal(await submit(),false);
+     const failed=await read();
+     assert.deepEqual(failed.state,before.state,id);
+     assert.equal(await input.inputValue(),'12');
+     if(mode==='local'){
+      assert.deepEqual(failed.row,before.row);
+      await page.evaluate(()=>{Storage.prototype.setItem=window.oldSet});
+      assert.equal(await submit(),true);
+     }else{
+      assert.ok(failed.pending);assert.equal(failed.server.beltWrites,before.server.beltWrites);
+      await page.evaluate(()=>{window.loseTrackReply=false});
+      await page.locator('#cloudResearchRetry').click();
+      await page.locator('#cloudResearchRecovery').waitFor({state:'hidden'});
+     }
+     const after=await read();
+     assert.equal(after.pending,null);assert.equal(after.row.current,herb?12:6);
+     assert.equal(after.row.extra||0,herb?0:5);
+     assert.equal(after.state.hrs.total,before.state.hrs.total+2);
+     if(herb)assert.ok(after.state.mat.herbs[0].q<before.state.mat.herbs[0].q);
+     else assert.equal(after.state.mat.gold,before.state.mat.gold);
+     assert.equal(await input.inputValue(),'');
+     if(mode==='cloud'){
+      assert.equal(after.server.trackWrites,before.server.trackWrites+1);
+      assert.equal(after.server.beltWrites,before.server.beltWrites+1);
+     }
+     await page.evaluate(()=>$('undo').onclick());
+     const undone=await read();
+     assert.equal(undone.row.current,before.row.current);assert.equal(undone.row.extra||0,before.row.extra||0);
+     assert.deepEqual({...undone.state,u:before.state.u},before.state);
+     console.log('PASS '+mode+' '+id+': failure, one attempt, undo');
+    }
+    assert.deepEqual(errors,[]);
    }finally{await context.close()}
   }
  }finally{await browser.close()}

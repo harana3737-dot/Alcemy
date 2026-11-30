@@ -31,7 +31,7 @@ const CLOUD_PENDING='alcemy-cloud-pending-belt';
 // API аккаунта не обещает CAS между устройствами. Сверяем точные снимки,
 // при неизвестном результате продолжаем тот же intent, не пересчитываем расход.
 const CLOUD_RESEARCH_PENDING='alcemy-cloud-research-intent';
-let cloudAccount=null,cloudResearchActive=false,cloudBrewRecoveryReset=null;
+let cloudAccount=null,cloudResearchActive=false,cloudOperationRecoveryReset=null;
 const cloudResearchRaw=()=>ls.get(CLOUD_RESEARCH_PENDING);
 const cloudResearchUnfinished=()=>cloudResearchActive||!!cloudResearchRaw();
 function sameResearchRow(a,b){
@@ -130,7 +130,7 @@ async function runCloudResearch(prepare){
     if(cloudResearchRaw())$('cloudResearchRetry').disabled=!DOC||!cloudAccount;
   }
 }
-function cloudResearch(t,d,apply,{fields={},requireUnusedSample=false}={}){
+function cloudResearch(t,d,apply,{fields={},extra=0,requireUnusedSample=false,learnResearch=true,onRecovered}={}){
   if(journalWrites||undoing||cloudResearchActive||cloudResearchRaw()){
     jstat('Дождись завершения предыдущей записи.',true);return false;
   }
@@ -140,10 +140,13 @@ function cloudResearch(t,d,apply,{fields={},requireUnusedSample=false}={}){
     const previous=ST,state=JSON.parse(before.s);let note;
     try{ST=state;note=apply();if(note===null)return null;tidy();state.u=Math.max(Date.now(),(previous.u||0)+1)}
     finally{ST=previous}
-    const next={...row,...trackProgress(row,d,note,0,fields),alcemyResearchOperation:uid()+uid()+'-'+state.u};
-    learnCompletedResearch(state,t.id,row,next);
+    const next={...row,...trackProgress(row,d,note,extra,fields),alcemyResearchOperation:uid()+uid()+'-'+state.u};
+    if(learnResearch)learnCompletedResearch(state,t.id,row,next);
     return {version:1,kind:'apply',account:cloudAccount,id:t.id,before,after:researchPayload(state),beforeRow:row,afterRow:next};
-  }),t.id);
+  }),t.id).then(ok=>{
+    if(!ok&&cloudResearchRaw()&&onRecovered)cloudOperationRecoveryReset=onRecovered;
+    return ok;
+  });
 }
 // Та же точка фиксации, что для исследования. Для первого мастерства
 // null означает подтверждённое отсутствие документа, а не ошибку чтения.
@@ -163,7 +166,7 @@ async function cloudBrew(id,track,initial,d,note,apply,onRecovered){
     return {version:2,operation:'brew',delta:d,kind:'apply',account:cloudAccount,id,before,
       after:researchPayload(state),beforeRow:row,afterRow:next};
   }),id);
-  if(!result&&cloudResearchRaw())cloudBrewRecoveryReset=onRecovered||null;
+  if(!result&&cloudResearchRaw())cloudOperationRecoveryReset=onRecovered||null;
   return result;
 }
 function undoCloudResearch(action){
@@ -189,7 +192,7 @@ $('cloudResearchRetry').onclick=async()=>{
   cloudResearchActive=true;$('cloudResearchRetry').disabled=true;
   try{
     await finishResearchIntent();
-    const reset=cloudBrewRecoveryReset;cloudBrewRecoveryReset=null;
+    const reset=cloudOperationRecoveryReset;cloudOperationRecoveryReset=null;
     // Ошибка обновления формы не превращает уже подтверждённую запись в незаписанную.
     try{reset?.()}catch(e){jstat('Запись завершена; обнови форму перед следующей варкой.',true)}
   }catch(e){showResearchRecovery(e.message)}
