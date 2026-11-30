@@ -527,7 +527,7 @@ function sitList(c){
 }
 
 __BREW_DOMAIN__
-const {batchable,brew,batchInfo}=createBrewDomain(__BREW_TABLES__);
+const {batchable,brew,batchInfo,d20ok,volumeIdle,volumeModifier,volumeApproach,volumeActionBlock}=createBrewDomain(__BREW_TABLES__);
 
 function pickBonuses(c,t){
   const r={b5:null,w5:'',b20:null,w20:'',alt5:[],alt20:[]};
@@ -1317,6 +1317,14 @@ function recForm(box,opts){
   upd();
   box.querySelector('.rgo').onclick=async()=>{
     if(opts.guard){const g=opts.guard();if(g){box.querySelector('.rmsg').textContent=g;return}}
+    if(opts.single){
+      const counts=[...box.querySelectorAll('[data-k]')].map(i=>+i.value);
+      const failures=+box.querySelector('[data-k="fl"]').value,n1=+box.querySelector('.rn1').value;
+      if(counts.some(x=>!Number.isInteger(x)||x<0||x>1)||counts.reduce((a,b)=>a+b,0)!==1||
+        !Number.isInteger(n1)||n1<0||n1>failures){
+        box.querySelector('.rmsg').textContent='Завершающая проверка: отметь ровно один исход; нат. 1 только внутри провала.';return;
+      }
+    }
     const {n,c,lvl,k}=cur();if(!n)return rn.focus();
     const good=k.n20+k.hi+k.ok, M=Math.max(1,Math.min(10,+$('m').value||1));
     if(!good&&!k.un&&!k.fl)return;
@@ -1764,8 +1772,8 @@ catForm($('jcat'));essForm($('jess'));
 const VOLUME=__RULE_VOLUME__;
 const WEEK=7*1440, MONTH=30*1440;
 const vols=()=>{if(!ST.vol)ST.vol=[];return ST.vol};
-function volIdle(v){const idle=ST.T-v.last;return {weeks:Math.floor(idle/WEEK),def:Math.max(0,Math.floor(idle/WEEK)-1),ruined:idle>=MONTH}}
-function volMod(v){const d=v.def+volIdle(v).def;return Math.max(-2,Math.min(2,v.marks-d))}
+const volIdle=v=>volumeIdle(v,ST.T,WEEK,MONTH);
+const volMod=v=>volumeModifier(v,ST.T,WEEK,MONTH);
 // старт: материалы одной попытки тратятся сразу
 function volStart(box,c,ink,review){ // c — карточка эликсира, или ink={l,name,spend()}
   const l=c?c.l:ink.l, M=Math.max(1,Math.min(10,+$('m').value||1));
@@ -1777,24 +1785,10 @@ function volStart(box,c,ink,review){ // c — карточка эликсира,
     logx(`Начата долгая варка «${c?c.n:ink.name}» (объём ${VOLUME(l)}). Расход: ${spent||'—'}`)});
   return {started:!cracked,spent};
 }
-const d20ok=x=>Number.isInteger(x)&&x>=1&&x<=20;
 function volApproach(v,face,total,help,minus){
-  if(!d20ok(face)||(face===1&&!d20ok(minus))||(face!==1&&!Number.isInteger(total)))return null;
-  if(volIdle(v).ruined||v.prog>=v.volume)return null; // испорчена или объём уже набран
-  const dc=v.dc;let add=0,txt='';if(help&&face!==1)total+=2; // помощник: +2 к проверке подхода (Ж-96)
-  if(face===20){add=2*total;v.marks++;txt='нат. 20: прогресс ×2, +1 метка'}
-  else if(face===1){add=-minus;v.def++;txt=`нат. 1: −${minus} прогресса, +1 дефект`}
-  else if(total>=dc+10){add=total;v.marks+=2;txt='успех на 10+: +2 метки'}
-  else if(total>=dc+5){add=total;v.marks++;txt='успех на 5+: +1 метка'}
-  else if(total>=dc){add=total;txt='успех'}
-  else if(total>=dc-4){add=Math.floor(total/2);v.hitch++;txt='провал на 1–4: половина, +1 заминка'}
-  else{add=0;v.def++;txt='провал на 5+: +1 дефект'}
-  if(help&&face!==1)txt+=', помощник +2 к проверке';
-  if(v.hitch>=3){v.hitch-=3;v.def++;txt+='; три заминки → дефект'}
-  const idl=volIdle(v);if(idl.def){v.def+=idl.def;txt+=`; простой — +${idl.def} дефект`}
-  v.prog=Math.max(0,v.prog+add);v.last=ST.T;
-  v.log.unshift({T:ST.T,t:`к20 ${face}, итог ${total}: ${txt} (${add>=0?'+':''}${add})`});v.log=v.log.slice(0,12);
-  return txt;
+  const next=volumeApproach(v,face,total,help,minus,ST.T,WEEK,MONTH);
+  if(!next)return null;
+  Object.assign(v,next.project);return next.text;
 }
 let VOLMSG='';
 function renderVol(){
@@ -1803,7 +1797,8 @@ function renderVol(){
   const list=ST.vol||[];
   if(!list.length){box.insertAdjacentHTML('beforeend','<p class="note">Нет начатых. Эликсир VI+ начинается кнопкой «Начать долгую варку» в карточке рецепта на вкладке «Варка», чернила VI+ — в «Варке чернил».</p>');return}
   list.forEach(v=>{
-    const id=volIdle(v), mod=volMod(v), done=v.prog>=v.volume;
+    const id=volIdle(v), mod=volMod(v), done=v.prog>=v.volume,version=JSON.stringify(v);
+    const guard=phase=>volumeActionBlock(ST.vol||[],v,version,phase,ST.T,WEEK,MONTH);
     const c=document.createElement('div');c.className='card jc';
     c.innerHTML=`<div class="phead"><b class="vn"></b><span class="tox">${fmtZ(v.prog)} / ${v.volume}</span></div>
       <div class="track" style="margin:8px 0"><span class="fill" style="display:block;width:${Math.min(100,v.prog/v.volume*100)}%;background:${done?'var(--gold)':'var(--acc)'}"></span></div>
@@ -1828,21 +1823,24 @@ function renderVol(){
         if(!d20ok(f)){msg.textContent='к20 — целое от 1 до 20.';return vf.focus()}
         if(f===1&&!d20ok(m)){msg.textContent='Натуральная 1: впиши второй к20 (целое от 1 до 20) — столько вычесть из прогресса.';return vm.focus()}
         if(f!==1&&!Number.isInteger(t)){msg.textContent='Итог — целое число.';return vt.focus()}
-        const help=body.querySelector('.vh').checked;let txt='';
-        mutate(()=>{const r=volApproach(v,f,t,help,m);if(r===null)return;addHours(2,`подход «${v.n}»`);txt=r;logx(`Долгая варка «${v.n}»: ${txt}`)})};
+        const blocked=guard('approach');if(blocked){msg.textContent=blocked;return}
+        const help=body.querySelector('.vh').checked,next=volumeApproach(v,f,t,help,m,ST.T,WEEK,MONTH);
+        if(!next){msg.textContent='Подход недопустим.';return}
+        mutate(()=>{Object.assign(v,next.project);addHours(2,`подход «${v.n}»`);logx(`Долгая варка «${v.n}»: ${next.text}`)})};
     }else if(done){
       body.innerHTML=`<p class="note" style="margin:6px 0">Объём набран. Завершающая проверка — СЛ ${v.dc}, модификатор ${mod>=0?'+':''}${mod} (метки − дефекты, от −2 до +2); с помощником — ещё +2. Бонусы 5+ и 20, дефекты и осечка — только по ней.</p><div class="vfin"></div>`;
       const fin=body.querySelector('.vfin');
       {const B=(+$('b').value||0)+mod, ch=chancesTxt(v.dc,B);body.querySelector('p').insertAdjacentHTML('beforeend',` Шансы при бонусе ${B>=0?'+':''}${B}: успех ${pct(ch.n20+ch.hi+ch.ok)} (5+ ${pct(ch.hi)}, нат. 20 5%), нестабильный ${pct(ch.un)}, провал ${pct(ch.fl)}.`)}
-      if(v.kind==='elixir'){const card=byName(v.n);recForm(fin,{name:v.n,lvl:v.l,card,noUse:true,single:true,finish:()=>{ST.vol=vols().filter(x=>x!==v);logx(`Долгая варка «${v.n}» завершена`)},onDone:msg=>{VOLMSG=`«${v.n}»: ${msg}`;if(!$('tab-jour').hidden)renderVol()},guard:()=>volIdle(v).ruined?'Варка испорчена (месяц простоя) — завершить нельзя.':''})}
+      if(v.kind==='elixir'){const card=byName(v.n);recForm(fin,{name:v.n,lvl:v.l,card,noUse:true,single:true,finish:()=>{ST.vol=vols().filter(x=>x!==v);logx(`Долгая варка «${v.n}» завершена`)},onDone:msg=>{VOLMSG=`«${v.n}»: ${msg}`;if(!$('tab-jour').hidden)renderVol()},guard:()=>guard('finish')||(!byName(v.n)?'Карточка рецепта отсутствует; сверить каталог перед завершением.':'')})}
       else{fin.innerHTML=`<div class="chips">${[['n20','нат. 20'],['hi','успех 5+'],['ok','успех'],['un','провал 1–4'],['fl','провал 5+'],['n1','нат. 1']].map(([k,t])=>`<button type="button" class="chip" data-o="${k}">${t}</button>`).join('')}</div>`;
-        fin.querySelectorAll('.chip').forEach(b=>b.onclick=async()=>{if(volIdle(v).ruined)return;const o=b.dataset.o,M=Math.max(1,Math.min(10,+$('m').value||1));
+        fin.querySelectorAll('.chip').forEach(b=>b.onclick=async()=>{const blocked=guard('finish');if(blocked){b.title=blocked;return}const o=b.dataset.o,M=Math.max(1,Math.min(10,+$('m').value||1));
           const action=mutate(()=>{if(INKQ[o]){const [q,md]=INKQ[o];const nm=`${inkName(v.l)} — ${q} (${md})`;const note=[v.ess?`эссенция: ${v.ess}`:'',v.spell?`для «${v.spell}»`:''].filter(Boolean).join(' · ');
               const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===note);if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})})}
-            ST.vol=vols().filter(x=>x!==v);logx(`Долгая варка «${v.n}» завершена: ${b.textContent}`)});
+            ST.vol=vols().filter(x=>x!==v);logx(`Долгая варка «${v.n}» завершена: ${b.textContent}${o==='n1'?'; осечка — мастер ещё не назначил':''}`)});
+          if(o==='n1')mishapPicker($('jvol'),`завершение «${v.n}»`);
           const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;if(g&&v.l===M){await addPractice(action,M,g,`${inkName(v.l)}: ${b.textContent}`)}})}
     }
-    c.querySelector('.vdel').onclick=()=>{if(c.querySelector('.vdel').dataset.sure){mutate(()=>{ST.vol=vols().filter(x=>x!==v);logx(`Долгая варка «${v.n}» брошена`)})}else{c.querySelector('.vdel').dataset.sure=1;c.querySelector('.vdel').textContent='Точно бросить? Материалы не вернутся'}};
+    c.querySelector('.vdel').onclick=()=>{const blocked=guard('abandon');if(blocked){c.querySelector('.vdel').textContent=blocked;return}if(c.querySelector('.vdel').dataset.sure){mutate(()=>{ST.vol=vols().filter(x=>x!==v);logx(`Долгая варка «${v.n}» брошена`)})}else{c.querySelector('.vdel').dataset.sure=1;c.querySelector('.vdel').textContent='Точно бросить? Материалы не вернутся'}};
     box.appendChild(c);
   });
 }
