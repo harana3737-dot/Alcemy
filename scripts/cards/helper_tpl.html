@@ -427,7 +427,7 @@ const D=cardData.rows.map(row=>Object.fromEntries(row.map((value,index)=>[cardDa
 const ORDER=["eff","chg","psn","rea","fl","oilw","oils","salve"];
 const ROM=__RULE_ROM__;
 __MATERIAL_DOMAIN__
-const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse}=createMaterialDomain(ROM);
+const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse,planProbeUse}=createMaterialDomain(ROM);
 const DC=__RULE_DC__;
 const MB=__RULE_MB__;
 const $=id=>document.getElementById(id);
@@ -1376,34 +1376,30 @@ function costText(t){
   [c.ess,c.ess2].filter(Boolean).forEach(E=>p.push(`эссенция ${E.type} ${ROM[E.l]}`));if(c.gold)p.push(`реактивы ${c.gold} зм`);
   return 'Проба: '+p.join(', ')+'.';
 }
-function costShort(t,mult=1){ // чего не хватает
-  const c=t.cost;if(!c||!ST.mat)return [];const w=[];if(c.type==='stage')return w;
-  if(c.type==='herbval'){if(herbValue(c.k,c.l||1)<c.value*mult)w.push(`трав на ${c.value*mult} зм нет (есть на ${fmtZ(herbValue(c.k,c.l||1))})`);return w}
-  if(c.herbs){const hv=herbCount(c.k,c.l);if(hv<c.herbs*mult)w.push(`трав ур. ${c.l} мало (есть ${fmtZ(hv)})`)}
-  if(c.hv&&herbValue(c.k,c.l)<c.hv*mult)w.push(`трав ур. ${c.l}+ на ${fmtZ(c.hv*mult)} зм нет (есть на ${fmtZ(herbValue(c.k,c.l))})`);
-  [c.ess,c.ess2].filter(Boolean).forEach(E=>{if(!ST.mat.ess.some(e=>e.q>0&&essMatch(e,E.type)&&e.l>=E.l))w.push(`нет эссенции ${E.type} ${ROM[E.l]}`)});
-  if(c.gold&&(ST.mat.gold+ (ST.mat.reagents||0))<c.gold*mult)w.push('не хватает запаса реактивов и монет');
-  return w;
+function researchExpense(t,mult=1){
+  if(!ST.mat)return {issues:[],herbDebits:[],essenceDebits:[],reagents:0,gold:0};
+  return planProbeUse(t.cost,ST.mat,mult,ST.T,HERB_P);
 }
-function spendProbe(t,mult){ // внутри mutate; возвращает текст расхода
-  const c=t.cost, out=[];if(!c||!mult)return '';
-  if(c.type==='herbval'&&herbValue(c.k,c.l||1)<c.value*mult-1e-9)out.push(`травы не списаны: нужно на ${c.value*mult} зм, было на ${fmtZ(herbValue(c.k,c.l||1))}`);
-  else if(c.type==='herbval'){out.push(`травы на ${c.value*mult} зм: ${takeValue(c.k,c.value*mult,c.l||1)}`)}
-  else{
-    if(c.herbs){const had=herbCount(c.k,c.l),need=c.herbs*mult;
-      if(had>=need-1e-9)out.push(`травы ${takeCount(c.k,need,c.l)}`);else out.push(`травы ур. ${c.l} не списаны: нужно ${fmtZ(need)}, было ${fmtZ(had)}`)}
-    if(c.hv){const need=c.hv*mult;if(herbValue(c.k,c.l)>=need-1e-9)out.push(`травы на ${fmtZ(need)} зм: ${takeValue(c.k,need,c.l)}`);else out.push(`травы ур. ${c.l}+ не списаны: нужно на ${fmtZ(need)} зм`)}
-    [c.ess,c.ess2].filter(Boolean).forEach(E=>{const e=ST.mat.ess.filter(e=>e.q>0&&essMatch(e,E.type)&&e.l>=E.l).sort((a,b)=>a.l-b.l)[0];
-      if(e&&e.q>=mult-1e-9){e.q-=mult;out.push(`эссенция «${e.n}» −${mult}`)}else out.push(`эссенция ${E.type} не списана: ${e?'мало':'нет'}`)});
-    if(c.gold){
-      const need=c.gold*mult, stock=Math.min(need,ST.mat.reagents||0), payment=+(need-stock).toFixed(2);
-      if(ST.mat.gold>=payment){
-        if(stock){ST.mat.reagents=+(ST.mat.reagents-stock).toFixed(2);out.push(`реактивы из запаса −${fmtZ(stock)} зм`)}
-        if(payment){spendGold(payment,'реактивы');out.push(`реактивы монетами −${fmtZ(payment)} зм`)}
-      }else out.push(`реактивы ${fmtZ(need)} зм не списаны: не хватает запаса и монет`);
-    }
+function costShort(t,mult=1){ // тот же расчёт, что и при записи
+  return researchExpense(t,mult).issues;
+}
+function spendProbe(t,mult){ // внутри mutate; расчёт на текущем снимке
+  const p=researchExpense(t,mult),out=[];
+  for(const h of p.herbDebits){
+    const used=h.mode==='value'?takeValue(h.kind,h.q,h.l):takeCount(h.kind,h.q,h.l);
+    out.push(h.mode==='value'?`травы на ${fmtZ(h.q)} зм: ${used}`:`травы ${used}`);
   }
-  ST.mat.herbs=ST.mat.herbs.filter(h=>h.q>1e-9);ST.mat.ess=ST.mat.ess.filter(e=>e.q>0);
+  // Сводим назначения по ID, чтобы округление не происходило на каждом ребре.
+  const totals=new Map();
+  for(const a of p.essenceDebits)totals.set(a.stock_id,(totals.get(a.stock_id)||0)+a.q);
+  for(const [id,q] of totals){
+    const e=ST.mat.ess.find(x=>x.id===id);
+    e.q=+(e.q-q).toFixed(2);out.push(`эссенция «${e.n}» −${fmtZ(q)}`);
+  }
+  if(p.reagents){ST.mat.reagents=+(ST.mat.reagents-p.reagents).toFixed(2);out.push(`реактивы из запаса −${fmtZ(p.reagents)} зм`)}
+  if(p.gold){spendGold(p.gold,'реактивы');out.push(`реактивы монетами −${fmtZ(p.gold)} зм`)}
+  if(p.issues.length)out.push('Отклонения учёта пробы: '+p.issues.join('; '));
+  if(t.cost&&mult){ST.mat.herbs=ST.mat.herbs.filter(h=>h.q>1e-9);ST.mat.ess=ST.mat.ess.filter(e=>e.q>0)}
   return out.join(', ');
 }
 const probeHours=t=>{const c=t.cost,l=c&&c.l||1;return c&&c.type==='probe'&&(c.ess||c.gold)?(l>=10?12:l>=8?6:2):2};
