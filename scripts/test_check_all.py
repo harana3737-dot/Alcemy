@@ -250,6 +250,25 @@ class CheckAllTests(unittest.TestCase):
         self.assertIn('scripts/test_shaerra.cjs', browsers)
         self.assertIn('Шаэрра/На игре.json', outputs)
 
+    def test_master_package_runs_after_rendering_inputs(self):
+        document = 'Экономика алхимии — для мастера'
+        builders, _, _, _ = scoped_plan('master+text', Path('.'), {document + '.md'})
+        self.assertLess(builders.index(('scripts/master_html.py', document)),
+                        builders.index(('scripts/master_pack.py',)))
+
+    def test_sheet_changes_rebuild_master_panel(self):
+        builders, _, browsers, outputs = scoped_plan(
+            'inventory', Path('.'), {'Талис — лист персонажа.md'})
+        self.assertIn(('scripts/cards/master_panel.py',), builders)
+        self.assertIn('Пульт мастера.html', outputs)
+        self.assertIn('scripts/test_master_panel.cjs', browsers)
+
+    def test_snapshot_contract_runs_without_a_browser(self):
+        _, checks, browsers, _ = scoped_plan('helper', Path('.'))
+        contract = 'scripts/cards/test_import_snapshot.cjs'
+        self.assertIn((contract,), checks)
+        self.assertNotIn(contract, browsers)
+
     def test_scope_selection_does_not_read_campaign_texts(self):
         from campaign_library import INPUTS
         with patch('campaign_library.records', side_effect=AssertionError('не читать логи')):

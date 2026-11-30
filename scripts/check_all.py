@@ -16,7 +16,7 @@ import time
 from document_paths import paired_html_sources
 
 ROOT = Path(__file__).resolve().parent.parent
-CHECKS = ('cards/craft_embed.py', 'session_kit.py', 'development_strategy.py', 'current_inventory.py', 'elixir_price_audit.py', 'economy_conditions.py', 'campaign_library.py', 'player_book.py', 'master_pack.py', 'bestiary_report.py', 'alchemy_bestiary_report.py', 'alchemy_magic_review.py', 'downtime_day.py')
+CHECKS = ('cards/craft_embed.py', 'session_kit.py', 'development_strategy.py', 'current_inventory.py', 'elixir_price_audit.py', 'campaign_library.py', 'bestiary_report.py', 'alchemy_bestiary_report.py', 'alchemy_magic_review.py', 'downtime_day.py')
 BUILDERS = (
     ('rules_html.py',), ('cards/gen.py',),
     ('cards/quality.py',), ('cards/registry.py',), ('cards/helper.py',),
@@ -148,7 +148,6 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
         run(py+['scripts/card_rule_lists.py'], copy, env, failures)
         run(py+['scripts/check_master_rulings.py'], copy, env, failures)
         run(py+['scripts/question_registry.py'], copy, env, failures)
-        run(['node', 'scripts/cards/test_import_snapshot.cjs'], copy, env, failures)
         run(['node', 'scripts/cards/check_basic_recipe_progression.cjs'], copy, env, failures)
         run(['node', 'scripts/cards/check_brew_domain.cjs'], copy, env, failures)
         run(['node', 'scripts/cards/check_material_domain.cjs'], copy, env, failures)
@@ -158,8 +157,6 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
         run(py+['scripts/cards/check.py'], copy, env, failures)
         run(py+['scripts/economy_book.py', '--check'], copy, env, failures)
         for script in CHECKS:
-            if sources and script == 'player_book.py':
-                continue  # книга будет собрана после всех зависимых документов
             if sources:
                 run(py+['scripts/'+script], copy, env, failures)
             run(py+['scripts/'+script, '--check'], copy, env, failures)
@@ -167,12 +164,16 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
             run(py+['scripts/'+command[0], *command[1:]], copy, env, failures)
         if slow:
             run(py+['scripts/report.py'], copy, env, failures)
+        if sources:
+            run(py+['scripts/economy_conditions.py', '--write'], copy, env, failures)
+        run(py+['scripts/economy_conditions.py', '--check'], copy, env, failures)
         # HTML с парным Markdown, кроме специализированных сборщиков.
         for source in paired_html_sources(copy, SPECIAL_HTML):
             run(py+['scripts/master_html.py', source.relative_to(copy).with_suffix('').as_posix()], copy, env, failures)
+        run(['node', 'scripts/cards/test_import_snapshot.cjs'], copy, env, failures)
+        run(py+['scripts/master_pack.py', '--check'], copy, env, failures)
         run(py+['scripts/player_book.py'], copy, env, failures)
-        if sources:
-            run(py+['scripts/player_book.py', '--check'], copy, env, failures)
+        run(py+['scripts/player_book.py', '--check'], copy, env, failures)
         run(py+['scripts/check_html_budget.py'], copy, env, failures)
         lint = subprocess.run(['node', '-e', "require.resolve('eslint'); require.resolve('globals')"],
                               cwd=copy, env=env, capture_output=True).returncode == 0
@@ -180,7 +181,8 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
         if not lint:
             print('ESLint не установлен: структурную компиляцию проверили; линтер обязателен в CI')
         if browser:
-            run_browsers([p.relative_to(copy) for p in sorted(copy.rglob('test_*.cjs'))],
+            run_browsers([p.relative_to(copy) for p in sorted(copy.rglob('test_*.cjs'))
+                          if p.name != 'test_import_snapshot.cjs'],
                          copy, env, failures, jobs)
         stale = outdated(before, snapshot(copy))
     if stale:
@@ -200,7 +202,7 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
 # Источники запасов и ремёсел собираются до зависимых представлений.
 BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'text', 'library',
                      'session', 'shaerra', 'economy', 'checks')
-LATE_BUILDERS = ('scripts/session_kit.py', 'scripts/player_book.py')
+LATE_BUILDERS = ('scripts/session_kit.py', 'scripts/player_book.py', 'scripts/master_pack.py')
 
 
 def scope_argument(value):
@@ -291,12 +293,19 @@ def single_scope_plan(scope, root, files):
                    ('scripts/cards/test_import_snapshot.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/check_brew_domain.cjs',), ('scripts/cards/check_material_domain.cjs',), ('scripts/cards/check_effect_domain.cjs',), ('scripts/cards/check_combat_domain.cjs',), ('scripts/cards/check_architecture_fixtures.cjs',)]
         browsers = ['scripts/cards/'+n for n in ('test_held_shadow.cjs','test_save_reliability.cjs','test_session17_snapshot.cjs','test_session19_brewing.cjs','test_table_tools.cjs')]
         if scope == 'helper':
-            browsers = sorted(p.relative_to(root).as_posix() for p in (root/'scripts/cards').glob('test_*.cjs') if p.name != 'test_master_panel.cjs')
+            browsers = sorted(p.relative_to(root).as_posix() for p in (root/'scripts/cards').glob('test_*.cjs') if p.name != 'test_import_snapshot.cjs')
+        if 'Талис — лист персонажа.md' in files:
+            # Пульт читает раздел «Алхимия» листа, вне генерируемых блоков запасов.
+            builders.append(('scripts/cards/master_panel.py',))
+            outputs.update(('Пульт мастера.html', 'Алхимия Талиса — ядро правил.html',
+                            'Образец — кровь шахтёра.html'))
+            browsers.append('scripts/test_master_panel.cjs')
     elif scope == 'crafts':
         from cards.craft_embed import CRAFTS
         builders = [('scripts/cards/craft_embed.py',), ('scripts/cards/helper.py',), ('scripts/cards/master_panel.py',)]
         checks = [('scripts/cards/craft_embed.py','--check'), ('scripts/cards/test_import_snapshot.cjs',)]
-        outputs.update([*CRAFTS,'Помощник варки.html','Пульт мастера.html'])
+        outputs.update([*CRAFTS, 'Помощник варки.html', 'Пульт мастера.html',
+                        'Алхимия Талиса — ядро правил.html', 'Образец — кровь шахтёра.html'])
         browsers = ['scripts/cards/test_claude_review.cjs','scripts/cards/test_save_reliability.cjs','scripts/test_master_panel.cjs']
     elif scope == 'master':
         for name in ('Для мастера — начни отсюда','Для мастера — коротко на утверждение','Для мастера — сводка варки','Для мастера — вопросы и изменения','Образец — кровь шахтёра'):
