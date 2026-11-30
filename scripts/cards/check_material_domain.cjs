@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {createMaterialDomain}=require('./material_domain.js');
 const tables=JSON.parse(fs.readFileSync(path.join(__dirname,'../rules.json'),'utf8')).tables;
-const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse:plan}=createMaterialDomain(tables.ROM);
+const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse:plan,allocateEssences}=createMaterialDomain(tables.ROM);
 const result=(n20=0,hi=0,ok=0,un=0,fl=0)=>({n20,hi,ok,un,fl});
 const card={n:'Паук',l:2,k:'eff',e:'Движение II',b:'лечебная',p:'25'};
 assert.equal(plan('Паук',2,card,result(),0),null);
@@ -44,3 +44,60 @@ for(let l=1;l<=10;l++)for(const k of ['eff','chg','rea','fl','psn','oilw','salve
   }
 }
 console.log('Материалы: '+cases+' комбинаций потребности и целевые примеры; списание не проверено.');
+
+// Независимый перебор целых порций на малых графах: проверяем максимум,
+// а не конкретное распределение, поскольку допустимых решений может быть много.
+function brute(needs,stock){
+  const units=stock.flatMap(e=>Array.from({length:e.q},()=>e));
+  const left=needs.map(n=>n.q);
+  function visit(i){
+    if(i===units.length)return 0;
+    let best=visit(i+1);
+    for(let j=0;j<needs.length;j++)if(left[j]&&essMatch(units[i],needs[j].type)&&units[i].l>=needs[j].l){
+      left[j]--;best=Math.max(best,1+visit(i+1));left[j]++;
+    }
+    return best;
+  }
+  return visit(0);
+}
+function verify(needs,stock,now){
+  const before=JSON.stringify({needs,stock});
+  const r=allocateEssences(needs,stock,now);
+  assert.equal(JSON.stringify({needs,stock}),before);
+  const sum=(xs)=>xs.reduce((s,x)=>s+x.q,0);
+  for(const e of stock)assert.ok(sum(r.allocations.filter(a=>a.stock_id===e.id))<=e.q+1e-8);
+  for(let i=0;i<needs.length;i++){
+    const a=r.allocations.filter(a=>a.need_index===i);
+    for(const x of a){
+      const e=stock.find(e=>e.id===x.stock_id);
+      assert.ok(essMatch(e,needs[i].type)&&e.l>=needs[i].l&&(e.exp==null||e.exp>now));
+    }
+    assert.ok(Math.abs(sum(a)+sum(r.deficits.filter(x=>x.need_index===i))-needs[i].q)<1e-8);
+  }
+  assert.equal(r.ready,r.deficits.length===0);
+  return r;
+}
+const needs=[{type:'Тело',l:2,q:2},{type:'Разум',l:2,q:2}];
+const shared={id:'shared',types:['Тело','Разум'],l:2,q:2};
+const body={id:'body',types:['Тело','Покров'],l:3,q:2};
+const mind={id:'mind',types:['Разум'],l:2,q:1};
+assert.equal(verify(needs,[shared,body,mind],0).ready,true);
+assert.equal(verify(needs,[shared],0).deficits.reduce((s,x)=>s+x.q,0),2);
+assert.equal(verify(needs,[shared,{...body,held:true},{...mind,exp:0}],0).ready,false);
+assert.equal(verify([{type:'Разум',l:2,q:.75}],[{...mind,q:.5},{...shared,q:.25}],0).ready,true);
+assert.equal(verify([{type:'Тело',l:3,q:1}],[shared],0).ready,false);
+assert.throws(()=>allocateEssences(needs,[shared,shared],0),/Неоднозначный/);
+assert.throws(()=>allocateEssences(needs,[{...shared,q:-1}],0),/Неоднозначный/);
+assert.deepEqual(allocateEssences([],[],0),{allocations:[],deficits:[],ready:true});
+let graphs=0;
+const types=['Тело','Разум','Покров'];
+for(let a=1;a<8;a++)for(let b=1;b<8;b++)for(let c=1;c<8;c++){
+  const stock=[a,b,c].map((mask,i)=>({id:String(i),types:types.filter((_,k)=>mask&(1<<k)),l:i===2?3:2,q:i===0?2:1}));
+  for(let bits=0;bits<8;bits++){
+    const need=types.map((type,i)=>({type,l:bits&(1<<i)?3:2,q:1+(i===0?1:0)}));
+    const r=verify(need,stock,0);
+    assert.equal(r.allocations.reduce((s,x)=>s+x.q,0),brute(need,stock));
+    graphs++;
+  }
+}
+console.log('Распределение эссенций: '+graphs+' графов сравнены с полным перебором; целевые случаи общего остатка, срока, held и дробных порций.');
