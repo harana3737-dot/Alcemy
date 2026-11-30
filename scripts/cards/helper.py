@@ -106,7 +106,8 @@ def build():
     # Работающая сумка браузера по нему автоматически не сбрасывается.
     from current_inventory import seed as inventory_seed
     sheet = (pathlib.Path(ROOT) / 'Талис — лист персонажа.md').read_text(encoding='utf-8')
-    limits = combat_limits(sheet, json.loads((HERE / 'talis_resources.json').read_text(encoding='utf-8')))
+    from party_profile import load_profile
+    limits = combat_limits(sheet, load_profile(ROOT)['talis']['combat'])
     seed, MAT = inventory_seed(pathlib.Path(ROOT))
     validate_seed(sheet, seed)
     seed_id = hashlib.sha1(json.dumps([{k: v for k, v in it.items() if k != "u"} for it in seed], ensure_ascii=False).encode()).hexdigest()[:10]

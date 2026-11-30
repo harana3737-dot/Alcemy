@@ -64,7 +64,7 @@ Python-сборщики используют стандартную библио
 | `cards/cards_data.py`, `cards_meta.py`, `rules_data.py`, функции `cards_model.py` | `cards/gen.py`, `cards/quality.py` | Карточки, реестр CSV, бонусы качества |
 | Карточки и снимки `cards/src/` | `cards/registry.py` | Реестр расхождений с источниками |
 | Правила за столом, лист Талиса, снимок по `current.json`, карточки, `helper_tpl.html`, `table_tools.js`, компоненты `cards/crafts/` | `cards/helper.py` | Помощник варки |
-| `cards/crafts/` (HTML, CSS, JS, faenon.json) | `cards/craft_embed.py` | Автономные шпаргалки; общие компоненты также использует помощник и пульт |
+| `cards/crafts/` (HTML, CSS, JS) и `cards/party_profile.json` | `cards/craft_embed.py` | Автономные шпаргалки; общие компоненты также использует помощник и пульт |
 | Снимок, состояние кампании, карточки, текущие источники ремесла | `session_kit.py` | «На игре» Markdown и JSON |
 | Вопросы мастеру, ядро, карточки, разрешённая часть листа, образец, `master_tpl.html` | `cards/master_panel.py` | Пульт мастера |
 | `rules_data.py`, `sim*.py` | `report.py`, `weekly_economy_report.py --write` | Экономика, симуляция, таблицы недельного бюджета |

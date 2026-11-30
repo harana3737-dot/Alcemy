@@ -1,11 +1,11 @@
 """Сборщик берёт изменяемые числа из листа и останавливается при неопределённости."""
 from pathlib import Path
 import unittest
-import json
+from party_profile import load_profile
 import helper
 
 SHEET = (Path(__file__).resolve().parents[2] / 'Талис — лист персонажа.md').read_text()
-CONFIRMED = json.loads((Path(__file__).parent / 'talis_resources.json').read_text())
+CONFIRMED = load_profile()['talis']['combat']
 
 
 class CombatLimitsTest(unittest.TestCase):

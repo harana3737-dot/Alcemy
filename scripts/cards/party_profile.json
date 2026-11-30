@@ -1,0 +1,36 @@
+{
+  "talis": {
+    "combat": {
+      "level": 5,
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 2
+      },
+      "source": "Выгрузка LSS и уточнения игрока, 12.10.2026; максимумы 5-го уровня, бой в Гильдии — срез 4-го."
+    }
+  },
+  "faenon": {
+    "forge": {
+      "attributes": {
+        "str": 5,
+        "dex": 3,
+        "int": 2,
+        "wis": 1
+      },
+      "proficiency": 3,
+      "mastery": 2,
+      "workplace": 3
+    }
+  },
+  "lael": {
+    "inscription": {
+      "intelligence": 5,
+      "proficiency": 3,
+      "home": 1,
+      "spellbook": 1,
+      "calligrapher": 1,
+      "diadem_bonus": 1
+    }
+  }
+}
