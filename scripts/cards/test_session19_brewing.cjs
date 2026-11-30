@@ -26,7 +26,7 @@ async function main() {
     await page.locator('#restoreDialog').waitFor({state: 'hidden'});
     const restoredCardLinks = await page.evaluate(() => {
       const spider=ST.bag.find(b=>b.n==='Паук');
-      return {id:spider.card_id,version:spider.card_ref_version,lookup:bagCard(spider).id,
+      return {id:spider.card_id,version:spider.card_ref_version,lookup:cardForRecord(spider).id,
         outside:ST.bag.find(b=>b.n==='Аптечка')?.card_id??null};
     });
     assert.deepEqual(restoredCardLinks,{id:'e037',version:1,lookup:'e037',outside:null});
@@ -127,6 +127,30 @@ async function main() {
     });
     assert.match(consumed.selected,/один/);
     assert.deepEqual(consumed.remaining,['два']);
+    const legacy = await page.evaluate(() => {
+      const state=snapshot(),effect=state.state.ent.find(e=>e.n==='Паук');
+      delete effect.card_id;delete effect.card_ref_version;
+      state.state.plan={title:'',expect:'',items:[{id:'plan-ref',n:'Паук',who:'p1',q:1,price:17,hours:3}]};
+      const card=D.find(c=>c.k==='eff'&&c.l===6);
+      const project={id:'volume-ref',kind:'elixir',n:card.n,l:card.l,dc:18,volume:90,prog:29,marks:1,hitch:0,def:0,t0:ST.T,last:ST.T,log:[]};
+      state.state.vol=[project,{...project,id:'ink-ref',kind:'ink',n:'Чернила VI'}];
+      state.plans.combo={who:'p1',catalog:true,items:[{n:'Паук',q:1,variant:0}]};
+      return {state,cardId:card.id,effect};
+    });
+    await page.locator('#backupFile').setInputFiles({name:'legacy-refs.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy.state))});
+    const beforeRestore=page.waitForEvent('download');
+    await page.locator('#restoreApply').click();
+    await beforeRestore;
+    await page.locator('#restoreDialog').waitFor({state:'hidden'});
+    const links=await page.evaluate(()=>({
+      effect:ST.ent.find(e=>e.n==='Паук'),plan:ST.plan.items[0],project:ST.vol[0],ink:ST.vol[1],
+      combo:COMBO.items[0],
+    }));
+    assert.deepEqual(links.effect,{...legacy.effect,card_id:'e037',card_ref_version:1});
+    assert.deepEqual(links.plan,{...legacy.state.state.plan.items[0],card_id:'e037',card_ref_version:1});
+    assert.deepEqual(links.project,{...legacy.state.state.vol[0],card_id:legacy.cardId,card_ref_version:1});
+    assert.deepEqual(links.ink,legacy.state.state.vol[1]);
+    assert.deepEqual(links.combo,{...legacy.state.plans.combo.items[0],card_id:'e037',card_ref_version:1});
     assert.deepEqual(errors, []);
     console.log('PASS: session 19 brewing results, resource use, mastery and undo');
   } finally {

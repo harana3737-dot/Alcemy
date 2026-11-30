@@ -81,7 +81,7 @@ function renderFight(){const box=$('fight');if(!box)return;const F=fight();
   if(!F.on){box.innerHTML=`<div class="row" style="align-items:center"><h2 style="margin:0;flex:1">Бой</h2><button type="button" class="btn" id="fStart">Начать бой</button></div><p class="note">В бою: «Мой ход» в начале каждого хода Талиса — сдвигает время на раунд (10 раундов = 1 минута) и показывает, что сейчас бросить и проверить. Зелье лечения, потраченное из сумки, само идёт по раундам (7.2). Чужие ходы, спасброски врагов и сроки контроля на целях ведёт мастер.</p>`;
     $('fStart').onclick=()=>mutate(()=>{Object.assign(F,{on:true,round:1,sub:0,turned:false,heals:[],ctl:false,now:['Бой начат. Нажми «Мой ход» в начале хода Талиса.']});logx('Бой начат')});return}
   const others=ST.people.filter(p=>p.id!=='p1'&&F.heals.some(h=>h.who===p.id));
-  const bagPs=ST.bag.filter(b=>b.q>0&&(/^Яд \d+\.\d+/.test(b.n)||(bagCard(b)&&bagCard(b).k==='psn')));
+  const bagPs=ST.bag.filter(b=>b.q>0&&(/^Яд \d+\.\d+/.test(b.n)||(cardForRecord(b)&&cardForRecord(b).k==='psn')));
   box.innerHTML=`<div class="row" style="align-items:center;flex-wrap:wrap"><h2 style="margin:0;flex:1">Бой · раунд ${F.round}</h2>
     <button type="button" class="btn" id="fTurn" style="background:var(--acc);color:var(--panel);border-color:var(--acc);font-weight:600">Мой ход</button>
     ${others.map(p=>`<button type="button" class="btn soft" data-ot="${p.id}">Ход: ${esc(p.name)}</button>`).join('')}
@@ -118,7 +118,7 @@ function renderFight(){const box=$('fight');if(!box)return;const F=fight();
     if(F.sub>0)ST.T+=1;F.on=false;F.heals=[];logx('Бой окончен'+(rest.length?'. Лечение доходит в следующие раунды: '+rest.join('; '):''));
     F.now=[];F.coats=F.coats.filter(c=>!c.ctl||c.left>0)});
   $('fhAdd').onclick=()=>mutate(()=>{const lv=+$('fhL').value;startHeal($('fhW').value,`Зелье лечения ${lv}.${lv}`+($('fhM').value?` (${$('fhM').value})`:''),lv,healMods($('fhM').value))});
-  $('fcAdd').onclick=()=>{const b=bagPs[+$('fcB').value];if(!b)return;mutate(()=>{const c=bagCard(b),ctl=!!(c&&c.k==='psn'),t=(b.note||'')+' '+b.n;
+  $('fcAdd').onclick=()=>{const b=bagPs[+$('fcB').value];if(!b)return;mutate(()=>{const c=cardForRecord(b),ctl=!!(c&&c.k==='psn'),t=(b.note||'')+' '+b.n;
     b.q--;F.coats.push({id:uid(),who:b.who,n:b.n,ctl,left:ctl?1:/долг/i.test(t)?6:/Коротк/i.test(t)?3:5});logx(`Бой: ${P(b.who)?P(b.who).name:''} наносит «${b.n}»`);F.now=[`«${b.n}» нанесён (действие; с чертой «Отравитель» — бонусное)`]})};
 }
 
