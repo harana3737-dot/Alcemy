@@ -2,17 +2,11 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '../..');
 const fixture = JSON.parse(fs.readFileSync(path.join(root, 'docs/architecture/basic-recipe-progression-tests.json'), 'utf8'));
-const source = fs.readFileSync(path.join(__dirname, 'table_tools.js'), 'utf8');
-// Временный адаптер к монолиту: исполняем исходные функции, не копию алгоритма.
-// После выделения чистого модуля заменить этот адаптер обычным импортом.
-const boundary = source.indexOf('\nfunction supply(');
-assert.ok(boundary > 0, 'Изменена граница адаптера table_tools.js');
-const {block, target} = vm.runInNewContext(source.slice(0, boundary) +
-  '\n;({block: basicResearchBlock, target: basicResearchTarget})', {D: []});
+const {createRecipeDomain} = require('./recipe_domain.js');
+const {BASIC, INK_RECIPE, recipeKey, knownRecipeKeys, knows, basicResearchBlock: block, basicResearchTarget: target} = createRecipeDomain();
 const key = (family, level) => (family === 'heal' ? 'Зелье лечения ' : 'Яд ') + level + '.' + level;
 const track = (family, level) => ({id: 'recipe-' + family + '-' + level + level});
 const classifications = {
@@ -49,3 +43,54 @@ assert.equal(block({...heal,cost:{...heal.cost,ess:'Тело II'}},1,[],[]),'');
 assert.equal(target({id:'recipe-heal-1010'}).l,10);
 assert.equal(target({id:'recipe-heal-23'}),null);
 console.log('Ж-153: '+checked+' сценариев фикстуры и 9 дополнительных проверок; отложено: '+deferred.join(', '));
+
+// Реальные исторические данные. Доступность формулы не означает освоение
+// конкретного варианта. Не выводить знание из предмета-пергамента автоматически.
+const read = name => JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
+const knowledge = read('docs/architecture/recipe-knowledge-migration.json');
+const catalog = read('docs/architecture/catalog-identity-baseline.json');
+const snapshot = read(knowledge.snapshot);
+const {knownRecipes: historicalKeys} = snapshot.state;
+const tracks = snapshot.tracks;
+const classes = {'эликсир-эффект':'eff','заряд-реакция':'rea','заряд':'chg',
+  'мазь':'salve','метательная склянка':'fl','масло оружия':'oilw',
+  'контрольный яд':'psn','масло кары':'oils'};
+const cards = catalog.rows.map(([id,n,l,cls,f]) => {
+  assert.ok(classes[cls], cls);
+  return {id,n,l,k:classes[cls],f};
+});
+const frozen = JSON.stringify({historicalKeys,tracks,cards});
+const available = cards.filter(c => knows(c,historicalKeys,tracks)).map(c=>c.id).sort();
+assert.deepEqual(available,knowledge.expected.available_common_effects.map(c=>c.card_id).sort());
+assert.deepEqual(BASIC.filter(c=>knows(c,historicalKeys,tracks)).map(c=>c.n),knowledge.expected.known_basic_recipes);
+assert.equal(knows(INK_RECIPE,historicalKeys,tracks),knowledge.expected.ink_recipe_open);
+assert.equal(JSON.stringify({historicalKeys,tracks,cards}),frozen);
+const mind = {n:'пример',k:'eff',l:1,f:'Эликсир Разума'};
+for(const l of [1,2,3,4,5,6,7,8,9,10]){
+  const c={...mind,l};
+  assert.equal(knows(c,['Эликсир Разума · редкая'],[]),l<=7);
+  assert.equal(knows(c,['Эликсир Разума · обычная'],[]),l<=2);
+}
+assert.equal(recipeKey({...mind,l:10}),'пример');
+assert.equal(knows({...mind,l:10},['пример'],[]),true);
+for(const k of ['chg','rea','fl','psn','oilw','salve','oils']){
+  const c={...mind,k,f:'общий рецепт'};
+  assert.equal(recipeKey(c),'общий рецепт');
+  assert.equal(knows(c,['общий рецепт'],[]),true);
+}
+assert.deepEqual(knownRecipeKeys(undefined),[key('heal',1)]);
+assert.deepEqual(knownRecipeKeys([]),[]);
+assert.equal(knows(BASIC[0],undefined,[]),true);
+assert.equal(knows(BASIC[0],[],[]),false);
+assert.equal(knows(INK_RECIPE,['Чернила'],[]),false);
+assert.equal(knows(INK_RECIPE,[],[{id:'research-ink',done:true}]),true);
+const historyGap=[key('heal',3)];
+assert.equal(knows(BASIC[2],historyGap,[]),true);
+assert.equal(knows(BASIC[1],historyGap,[]),false);
+assert.match(block(track('heal',3),3,historyGap,[]),/уже отмечен/);
+assert.match(block(track('heal',4),4,historyGap,[]),/^$/);
+// Зафиксировать существующую асимметрию для миграции: трек разрешает
+// следующее исследование, но сам по себе не открывает рецепт в списке варки.
+assert.equal(knows(BASIC[1],[],[{...track('heal',2),done:true}]),false);
+assert.equal(block(track('heal',3),3,[],[{...track('heal',2),done:true}]),'');
+console.log('Знания: '+cards.length+' карточек исторического каталога; доступно '+available.length+'; отдельные проверки ступеней, треков и отсутствующих полей.');
