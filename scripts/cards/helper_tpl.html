@@ -240,6 +240,7 @@ details.card summary{cursor:pointer;font:400 16px Prata,serif}
 <dialog id="restoreDialog"><h2>Восстановление сохранения</h2><p id="restoreSummary"></p><p class="note">Заменит сумки, материалы, деньги, журнал и настройки. Перед заменой скачивается копия текущего состояния.</p><div class="btns"><button type="button" class="btn" id="restoreApply">Восстановить</button><button type="button" class="btn ghost" id="restoreCancel" autofocus>Отмена</button></div></dialog>
 <dialog id="lssDialog" aria-labelledby="lssH"><h2 id="lssH">Блоки для листа LSS</h2><p class="note">Текст собран из сумки, материалов и журнала помощника. Скопируй блок и вставь в указанный раздел листа. Порядок разделов и журнал переносов — в «Талис — карта листа LSS».</p><div id="lssBody"></div><div class="btns"><button type="button" class="btn ghost" id="lssClose" autofocus>Закрыть</button></div></dialog>
 </header>
+<button type="button" class="btn sm soft" id="cloudRecover" hidden>Скачать локальные ресурсы и загрузить версию аккаунта</button>
 <nav class="tabs" aria-label="Разделы помощника">
   <button type="button" data-section="brew" data-tab="brew" aria-current="page">Варка</button>
   <button type="button" data-section="belt" data-tab="belt">Пояс <span id="beltBadge" class="tb"></span></button>

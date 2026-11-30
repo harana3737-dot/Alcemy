@@ -1,6 +1,10 @@
 // хранение: аккаунт (db, личный документ) или браузер
 let DOC=null,saveT=null,cloudTail=Promise.resolve(),saveGeneration=0,cloudDirty=false,cloudBase=null,cloudBootConflict=false;
 const setSave=t=>{$('savest').textContent=t};
+function showCloudConflict(){
+  setSave(cloudConflict().message);
+  $('cloudRecover').hidden=false;
+}
 let localTabBlocked=false;
 const tabConflict=$('localTabConflict');
 tabConflict.oncancel=event=>event.preventDefault();
@@ -40,6 +44,7 @@ async function checkCloudBase(doc){
 }
 function markCloudSaved(){
   cloudDirty=false;
+  $('cloudRecover').hidden=true;
   try{localStorage.removeItem(CLOUD_PENDING)}catch(e){}
 }
 function writeCloudState(doc,payload){
@@ -74,11 +79,35 @@ function save(){
       setSave(local?'сохранено в аккаунте':'Сохранено в аккаунте; в браузере не сохранилось.');
     }catch(e){
       if(generation!==saveGeneration)return;
-      if(e?.code==='alcemy_cloud_conflict'){setSave(e.message);return}
+      if(e?.code==='alcemy_cloud_conflict'){showCloudConflict();return}
       setSave(local?'в аккаунт не сохранилось, осталось в этом браузере':'Не сохранено ни в аккаунте, ни в браузере. Не закрывай страницу; скачай сохранение.');
     }
   },700);
 }
+$('cloudRecover').onclick=async()=>{
+  const button=$('cloudRecover');
+  if(!DOC?.get||button.disabled||journalWrites||undoing||JBUSY.size||$('restoreApply').disabled)return;
+  button.disabled=true;
+  document.body.inert=true;
+  cancelCloudSave();
+  try{
+    await cloudTail;
+    const stored=await DOC.get();
+    if(!stored.exists||stored.metadata?.fromCache||stored.metadata?.hasPendingWrites)throw Error('Версия ресурсов аккаунта недоступна.');
+    const remote=stored.data(), state=JSON.parse(remote.s);
+    if(state?.v!==1||!state.mat||!Array.isArray(state.bag))throw Error('Версия ресурсов аккаунта не распознана.');
+    const local={format:'alcemy-conflict-resources',version:1,state:ST};
+    if(!await downloadSnapshot(local,'alcemy-local-resources'))throw Error('Локальная копия не скачана.');
+    const latest=await DOC.get();
+    if(!latest.exists||latest.metadata?.fromCache||latest.metadata?.hasPendingWrites||!sameCloudState(remote,latest.data()))throw cloudConflict();
+    if(!ls.set('belt',remote.s))throw Error('Версия аккаунта не записалась в браузер.');
+    ST=state;cloudBase=remote;cloudBootConflict=false;UNDO=[];
+    markCloudSaved();
+    setSave('Загружены ресурсы аккаунта. Предыдущие ресурсы скачаны отдельно.');
+    renderBelt();
+  }catch(error){setSave(error.message)}
+  finally{document.body.inert=false;button.disabled=false}
+};
 function acceptCloudState(sn){
   if(!sn.exists||sn.metadata?.hasPendingWrites||sn.metadata?.fromCache||cloudDirty||$('restoreApply').disabled)return;
   const d=sn.data();
@@ -110,7 +139,7 @@ setTimeout(async()=>{
       // Сохраняем обе копии до ручной сверки.
       cloudDirty=true;
       cloudBootConflict=true;
-      setSave(cloudConflict().message);
+      showCloudConflict();
     }else{
       if(!shared){const old=await db.collection('data/users/'+id).doc('belt').get().catch(()=>null);if(old&&old.exists)snap=old}
       if(snap.exists){const d=snap.data();if(d&&d.s&&(d.u||0)>=(ST.u||0)){const x=JSON.parse(d.s);if(x&&x.v===1){ST=x;ls.set('belt',d.s)}}}

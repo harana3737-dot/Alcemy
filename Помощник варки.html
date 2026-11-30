@@ -241,6 +241,7 @@ details.card summary{cursor:pointer;font:400 16px Prata,serif}
 <dialog id="restoreDialog"><h2>Восстановление сохранения</h2><p id="restoreSummary"></p><p class="note">Заменит сумки, материалы, деньги, журнал и настройки. Перед заменой скачивается копия текущего состояния.</p><div class="btns"><button type="button" class="btn" id="restoreApply">Восстановить</button><button type="button" class="btn ghost" id="restoreCancel" autofocus>Отмена</button></div></dialog>
 <dialog id="lssDialog" aria-labelledby="lssH"><h2 id="lssH">Блоки для листа LSS</h2><p class="note">Текст собран из сумки, материалов и журнала помощника. Скопируй блок и вставь в указанный раздел листа. Порядок разделов и журнал переносов — в «Талис — карта листа LSS».</p><div id="lssBody"></div><div class="btns"><button type="button" class="btn ghost" id="lssClose" autofocus>Закрыть</button></div></dialog>
 </header>
+<button type="button" class="btn sm soft" id="cloudRecover" hidden>Скачать локальные ресурсы и загрузить версию аккаунта</button>
 <nav class="tabs" aria-label="Разделы помощника">
   <button type="button" data-section="brew" data-tab="brew" aria-current="page">Варка</button>
   <button type="button" data-section="belt" data-tab="belt">Пояс <span id="beltBadge" class="tb"></span></button>
@@ -1500,6 +1501,10 @@ function tidy(){
 // хранение: аккаунт (db, личный документ) или браузер
 let DOC=null,saveT=null,cloudTail=Promise.resolve(),saveGeneration=0,cloudDirty=false,cloudBase=null,cloudBootConflict=false;
 const setSave=t=>{$('savest').textContent=t};
+function showCloudConflict(){
+  setSave(cloudConflict().message);
+  $('cloudRecover').hidden=false;
+}
 let localTabBlocked=false;
 const tabConflict=$('localTabConflict');
 tabConflict.oncancel=event=>event.preventDefault();
@@ -1539,6 +1544,7 @@ async function checkCloudBase(doc){
 }
 function markCloudSaved(){
   cloudDirty=false;
+  $('cloudRecover').hidden=true;
   try{localStorage.removeItem(CLOUD_PENDING)}catch(e){}
 }
 function writeCloudState(doc,payload){
@@ -1573,11 +1579,35 @@ function save(){
       setSave(local?'сохранено в аккаунте':'Сохранено в аккаунте; в браузере не сохранилось.');
     }catch(e){
       if(generation!==saveGeneration)return;
-      if(e?.code==='alcemy_cloud_conflict'){setSave(e.message);return}
+      if(e?.code==='alcemy_cloud_conflict'){showCloudConflict();return}
       setSave(local?'в аккаунт не сохранилось, осталось в этом браузере':'Не сохранено ни в аккаунте, ни в браузере. Не закрывай страницу; скачай сохранение.');
     }
   },700);
 }
+$('cloudRecover').onclick=async()=>{
+  const button=$('cloudRecover');
+  if(!DOC?.get||button.disabled||journalWrites||undoing||JBUSY.size||$('restoreApply').disabled)return;
+  button.disabled=true;
+  document.body.inert=true;
+  cancelCloudSave();
+  try{
+    await cloudTail;
+    const stored=await DOC.get();
+    if(!stored.exists||stored.metadata?.fromCache||stored.metadata?.hasPendingWrites)throw Error('Версия ресурсов аккаунта недоступна.');
+    const remote=stored.data(), state=JSON.parse(remote.s);
+    if(state?.v!==1||!state.mat||!Array.isArray(state.bag))throw Error('Версия ресурсов аккаунта не распознана.');
+    const local={format:'alcemy-conflict-resources',version:1,state:ST};
+    if(!await downloadSnapshot(local,'alcemy-local-resources'))throw Error('Локальная копия не скачана.');
+    const latest=await DOC.get();
+    if(!latest.exists||latest.metadata?.fromCache||latest.metadata?.hasPendingWrites||!sameCloudState(remote,latest.data()))throw cloudConflict();
+    if(!ls.set('belt',remote.s))throw Error('Версия аккаунта не записалась в браузер.');
+    ST=state;cloudBase=remote;cloudBootConflict=false;UNDO=[];
+    markCloudSaved();
+    setSave('Загружены ресурсы аккаунта. Предыдущие ресурсы скачаны отдельно.');
+    renderBelt();
+  }catch(error){setSave(error.message)}
+  finally{document.body.inert=false;button.disabled=false}
+};
 function acceptCloudState(sn){
   if(!sn.exists||sn.metadata?.hasPendingWrites||sn.metadata?.fromCache||cloudDirty||$('restoreApply').disabled)return;
   const d=sn.data();
@@ -1609,7 +1639,7 @@ setTimeout(async()=>{
       // Сохраняем обе копии до ручной сверки.
       cloudDirty=true;
       cloudBootConflict=true;
-      setSave(cloudConflict().message);
+      showCloudConflict();
     }else{
       if(!shared){const old=await db.collection('data/users/'+id).doc('belt').get().catch(()=>null);if(old&&old.exists)snap=old}
       if(snap.exists){const d=snap.data();if(d&&d.s&&(d.u||0)>=(ST.u||0)){const x=JSON.parse(d.s);if(x&&x.v===1){ST=x;ls.set('belt',d.s)}}}
@@ -3976,6 +4006,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 15c963345bc4</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 523d2f82d095</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>
