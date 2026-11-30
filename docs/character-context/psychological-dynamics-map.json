@@ -12,7 +12,8 @@
     "historical_context — биографическая ретроспектива, не новые игровые эпизоды; additional_interview_evidence — ответы без установленной привязки к конкретной сессии. Не смешивать время события и время рассказа о нём.",
     "Для мотивации отдельно индексировать поиск удовольствия, предвкушение, непосредственное удовольствие, любопытство, желание результата, ценность процесса и практическую осуществимость; не считать их взаимозаменяемыми.",
     "Оси отношений не образуют единую шкалу. Ретроспектива и гипотетические ответы отделены от игровых событий; принадлежность и жизненные опоры не присваивать автоматически.",
-    "Автономия не тождественна независимости от помощи: с19 Талис сам просит Фаэнона помочь с оборудованием, а с14 добровольно передаёт решение Лаэлю. Не считать отстаивание решения доказательством уже восстановленной самоценности."
+    "Автономия не тождественна независимости от помощи: с19 Талис сам просит Фаэнона помочь с оборудованием, а с14 добровольно передаёт решение Лаэлю. Не считать отстаивание решения доказательством уже восстановленной самоценности.",
+    "topic_routes — компактный выбор кандидатов, не замена поиску по всем свидетельствам; при широком запросе читать релевантный временной диапазон."
   ],
   "sources": {
     "logs": {
@@ -1632,5 +1633,159 @@
         }
       ]
     }
-  ]
+  ],
+  "topic_routes": [
+    {
+      "topic": "self-worth",
+      "correction_ids": [
+        "dragon-arc",
+        "army-influence",
+        "asymmetry"
+      ],
+      "records": [
+        "pre-army-usefulness",
+        "army-competence",
+        "retirement-loss",
+        "i168-169-praise",
+        "s6-self",
+        "i820-intellect",
+        "i884-efficacy",
+        "i888-890-horizon"
+      ],
+      "boundary": "Полезность, интеллект, профессиональная самоэффективность, самоценность и горизонт будущего различны."
+    },
+    {
+      "topic": "curiosity",
+      "correction_ids": [
+        "curiosity",
+        "hoard",
+        "process"
+      ],
+      "records": [
+        "s5-reading",
+        "s8-root",
+        "s12-herbarium",
+        "s13-ore",
+        "i885-887-priorities"
+      ],
+      "boundary": "Подавление с армии; реальные ограничения и польза не исключают любопытства."
+    },
+    {
+      "topic": "pleasure",
+      "correction_ids": [
+        "pleasure",
+        "laboratory",
+        "healing-step",
+        "process",
+        "alchemy-choice"
+      ],
+      "records": [
+        "post-loss-pleasure",
+        "i676-pleasure",
+        "i836-magic-pleasure",
+        "s18-lab",
+        "i872-881-lab-motive",
+        "i885-887-priorities",
+        "s19-lab-work"
+      ],
+      "boundary": "Не предвкушает, а не слабо предвкушает; непосредственное удовольствие сохранено; восстановление предвкушения не установлено."
+    },
+    {
+      "topic": "attachment",
+      "correction_ids": [
+        "autonomy",
+        "forgiveness",
+        "support",
+        "aelius-role"
+      ],
+      "records": [
+        "army-aelius",
+        "i120-group",
+        "i690-697-trust",
+        "i710-713-memory",
+        "s14-owl",
+        "i839-843-lael",
+        "i889-companions"
+      ],
+      "boundary": "Доверие, ответственность, близость и жизненная опора различны; новая связь не замена Аэлиуса."
+    },
+    {
+      "topic": "autonomy",
+      "correction_ids": [
+        "autonomy",
+        "control",
+        "forgiveness",
+        "alchemy-choice"
+      ],
+      "records": [
+        "cave-intervention",
+        "s5-scale-choice",
+        "i124-126-bargain",
+        "s14-delegate",
+        "i869-871-pact",
+        "s19-lab-work"
+      ],
+      "boundary": "Главная точка напряжения отношений — уход; автономия не объявляется центральной темой."
+    },
+    {
+      "topic": "emotion",
+      "correction_ids": [
+        "forgiveness",
+        "asymmetry",
+        "laboratory"
+      ],
+      "records": [
+        "i61-63-discipline",
+        "s5-emotion",
+        "s12-writing",
+        "i213-215-bias",
+        "i216-219-forgiveness-boundary",
+        "i220-223-asymmetry",
+        "i839-843-lael"
+      ],
+      "boundary": "Различать осознание, выражение, регуляцию и признание значимости чувств."
+    },
+    {
+      "topic": "asymmetry",
+      "correction_ids": [
+        "asymmetry",
+        "forgiveness"
+      ],
+      "records": [
+        "i9-symmetric-error",
+        "i10-13-personal-pain",
+        "i170-174-credit",
+        "i220-223-asymmetry",
+        "i751-754-body-care",
+        "i822-830-correct-blame"
+      ],
+      "boundary": "№9 — обязательный контрпример. Сопоставлять одинаковые области требований."
+    },
+    {
+      "topic": "dragon-nature",
+      "correction_ids": [
+        "continuity",
+        "curiosity",
+        "hoard",
+        "magic-body",
+        "alchemy-choice",
+        "control"
+      ],
+      "records": [
+        "body-adaptation",
+        "s8-root",
+        "s12-herbarium",
+        "i751-754-body-care",
+        "i789-790-smell",
+        "s18-magic-embodiment"
+      ],
+      "boundary": "Усиление прежнего, новые свойства, самоописание и планы раздельны; не две личности."
+    }
+  ],
+  "audit": {
+    "checked_at_revision": "b480ea0b297e328b293bc1dfc4a5a288a4569949",
+    "source_blobs_matched": 16,
+    "address_occurrences": 139,
+    "scope": "Все SHA и максимальные номера строк источников проверены через GitHub; все идентификаторы источников и correction_ids, уникальность ID и порядок диапазонов проверены. Не повторная содержательная сверка всех адресов; исходная переписка отдельно не проверена."
+  }
 }
