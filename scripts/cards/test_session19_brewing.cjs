@@ -233,7 +233,7 @@ async function main() {
       const explicitEmpty={knownRecipes:[],recipeReferences:{version:1,ids:['basic:heal:1']}};
       recipeReferences.stamp(explicitEmpty);
       return {saved:ST.recipeReferences,legacy:ST.knownRecipes,older,
-        empty:recipeReferences.read(explicitEmpty),
+        empty:recipeReferences.read(explicitEmpty),emptyRef:explicitEmpty.recipeReferences,
         idsOnly:recipeReferences.read({recipeReferences:{version:1,ids:['basic:heal:3']}})};
     });
     assert.deepEqual(recipeLinks.saved,{version:1,ids:['basic:heal:1','formula:elixir:mind:2','formula:elixir:motion:2']});
@@ -241,6 +241,7 @@ async function main() {
     assert.deepEqual(recipeLinks.older,{knownRecipes:['Зелье лечения 3.3','Рецепт из старой записи'],
       recipeReferences:{version:1,ids:['basic:heal:3']}});
     assert.deepEqual(recipeLinks.empty,[]);
+    assert.deepEqual(recipeLinks.emptyRef,{version:1,ids:['basic:heal:1']});
     assert.deepEqual(recipeLinks.idsOnly,['Зелье лечения 3.3']);
     await page.locator('[data-tab="jour"]').click();
 
@@ -417,6 +418,33 @@ async function main() {
     console.log('PASS card reference conflict: original fields, no automatic fallback, blocked consumption and calculation');
     console.log('PASS lot identities: transfer, split, merge, undo, reload, legacy import');
     await checkInkSettlement(page);
+    // Импорт конфликтных знаний не присваивает ни одного спорного рецепта.
+    const conflict=await page.evaluate(()=>{
+      const data=snapshot();data.state.knownRecipes=['Зелье лечения 1.1','Зелье лечения 2.2','старый ключ'];
+      data.state.recipeReferences={version:1,ids:['basic:heal:1','basic:heal:3','unknown:id']};
+      data.settings.tab='brew';return data;
+    });
+    await page.locator('#backupFile').setInputFiles({name:'recipe-conflict.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(conflict))});
+    assert.match(await page.locator('#restoreSummary').innerText(),/Требуют сверки ссылки на рецепты: 4/);
+    const copy=page.waitForEvent('download');await page.locator('#restoreApply').click();await copy;
+    await page.locator('#restoreDialog').waitFor({state:'hidden'});
+    const imported=await page.evaluate(()=>({names:ST.knownRecipes,refs:ST.recipeReferences,known:knownRecipes()}));
+    assert.deepEqual(imported.names,conflict.state.knownRecipes);
+    assert.deepEqual(imported.refs,conflict.state.recipeReferences);
+    assert.deepEqual(imported.known,['Зелье лечения 1.1','старый ключ']);
+    await page.locator('[data-tab="brew"]').click();
+    await page.locator('#avMode').selectOption('all');
+    await page.locator('#avRecipe').selectOption('Зелье лечения 2.2');
+    assert.match(await page.locator('#recipeReview').innerText(),/Зелье лечения 2.2/);
+    await page.locator('#avKnown').check();
+    const resolved=await page.evaluate(()=>({refs:ST.recipeReferences,info:recipeReferences.inspect(ST)}));
+    assert.ok(resolved.refs.ids.includes('basic:heal:2'));
+    assert.ok(resolved.refs.ids.includes('basic:heal:3'));
+    assert.ok(resolved.refs.ids.includes('unknown:id'));
+    assert.deepEqual(resolved.info.conflicts,['Зелье лечения 3.3']);
+    await page.reload();await page.waitForFunction(()=>JDB&&ST.mat);
+    assert.deepEqual(await page.evaluate(()=>recipeReferences.inspect(ST).conflicts),['Зелье лечения 3.3']);
+    console.log('PASS recipe conflict import: original fields, no automatic learning, targeted confirmation, reload');
     assert.deepEqual(errors, []);
     console.log('PASS: session 19 brewing results, resource use, mastery and undo');
   } finally {

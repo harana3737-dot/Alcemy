@@ -15,8 +15,7 @@ function learnCompletedResearch(state,id,previous,next){
   if(!key)return;
   const known=recipeReferences.read(state);
   if(known.includes(key))return;
-  state.knownRecipes=[...known,key];
-  recipeReferences.stamp(state);
+  recipeReferences.setKnown(state,key,true);
 }
 function researchBlock(t){
   const current=TR.find(x=>x.id===t.id)||t;
@@ -88,10 +87,14 @@ function renderAvailability(){
   const box=$('availability');if(!box||!ST.mat||$('tab-brew').hidden)return;
   const filtered=RECIPES.filter(c=>AV.mode==='all'||AV.mode==='known'&&knows(c)||AV.mode==='ready'&&supply(c).ready);
   if(filtered.length&&!filtered.some(c=>c.n===AV.selected))AV.selected=filtered[0].n;
-  const c=RECIPES.find(c=>c.n===AV.selected)||RECIPES[0],check=supply(c,AV.q),ink=c.k==='ink';
+  const c=RECIPES.find(c=>c.n===AV.selected)||RECIPES[0],check=supply(c,AV.q),ink=c.k==='ink',knowledge=recipeReferences.inspect(ST);
+  const review=knowledge.unsupported?'Версия ссылок на рецепты не распознана; отметки заблокированы до сверки.':
+    knowledge.conflicts.length||knowledge.unknownIds.length||knowledge.unknownKeys.length?
+      'Нужна сверка рецептов: '+[...knowledge.conflicts,...knowledge.unknownIds,...knowledge.unknownKeys].join(' · ')+'. Спорные ссылки не подтверждают знание.':'';
   box.innerHTML=`<h2>Что могу сварить</h2><div class="row"><div><label class="f">Показать</label><select id="avMode"><option value="known">Известные рецепты</option><option value="ready">Есть материалы на одну попытку</option><option value="all">Все рецепты</option></select></div><div><label class="f">Рецепт</label><select id="avRecipe">${filtered.map(x=>`<option value="${esc(x.n)}">${esc(x.n)} · ${x.k==='ink'?'общая формула':ROM[x.l]}</option>`).join('')}</select></div><div><label class="f">Доз / попыток</label><input id="avQty" type="number" min="1" max="100" value="${AV.q}"></div></div>
   <p class="note">Отметь известные рецепты или ступени формул здесь — названия записей журнала могут быть произвольными. Материалы считаются на каждую попытку, без предполагаемой экономии на удачных бросках. Освоенные чернила берутся из завершённого исследования в журнале.</p>
   ${!filtered.length?'<p class="note">Подходящих рецептов нет. Можно вернуть отметку «Известно» у выбранного рецепта или показать все рецепты.</p><button id="avShowAll" type="button" class="btn soft">Показать все рецепты</button>':''}
+  ${review?`<p class="note" id="recipeReview" role="status">${esc(review)}</p>`:''}
   <label class="tg"><input id="avKnown" type="checkbox" ${knows(c)?'checked':''}><span>Известно: ${esc(recipeKey(c))}</span></label>
   <p id="avWarnings" class="note">${check.warnings.map(esc).join(' · ')||'Мастерство и оборудование подходят.'}</p>
   <div id="avShopping">${ink?'Расход материалов проверяется в форме варки после выбора уровня набора.':check.deficits.length?'<b>Докупить:</b><ul>'+check.deficits.map(d=>`<li>${esc(d.n)} — ${fmtZ(d.q)}${d.value?' зм сырья':' шт.'}; ${d.price==null?'цена у мастера':fmtZ(d.price)+' зм'}</li>`).join('')+'</ul>':'Материалов хватает; списаний не было.'}</div>
@@ -101,12 +104,12 @@ function renderAvailability(){
   $('avMode').value=AV.mode;
   if(!filtered.length){const option=document.createElement('option');option.value=c.n;option.textContent=c.n+' — не входит в фильтр';$('avRecipe').appendChild(option)}
   $('avRecipe').value=c.n;
-  $('avKnown').disabled=ink||(knows(c)&&!knownRecipes().includes(recipeKey(c)));$('avOpen').disabled=!filtered.length;
+  $('avKnown').disabled=ink||knowledge.unsupported||(knows(c)&&!knownRecipes().includes(recipeKey(c)));$('avOpen').disabled=!filtered.length;
   $('avMode').onchange=e=>{AV.mode=e.target.value;renderAvailability();if($('avRecipe').value)chooseAvailableRecipe(RECIPES.find(c=>c.n===$('avRecipe').value))};
   if($('avShowAll'))$('avShowAll').onclick=()=>{$('avMode').value='all';$('avMode').dispatchEvent(new Event('change'))};
   $('avRecipe').onchange=e=>chooseAvailableRecipe(RECIPES.find(c=>c.n===e.target.value));
   $('avQty').onchange=e=>{AV.q=Math.max(1,Math.min(100,+e.target.value||1));renderAvailability()};
-  $('avKnown').onchange=e=>{const on=e.target.checked;mutate(()=>{const keys=knownRecipes().filter(k=>k!==recipeKey(c));if(on)keys.push(recipeKey(c));ST.knownRecipes=keys;recipeReferences.stamp(ST);logx('Известные рецепты: '+recipeKey(c)+' — '+(on?'да':'нет'))})};
+  $('avKnown').onchange=e=>{if(ink||recipeReferences.inspect(ST).unsupported)return;const on=e.target.checked;mutate(()=>{recipeReferences.setKnown(ST,recipeKey(c),on);logx('Известные рецепты: '+recipeKey(c)+' — '+(on?'да':'нет'))})};
   $('avCopy').onclick=async()=>{try{await navigator.clipboard.writeText('Докупка для '+c.n+' ×'+AV.q+'\n'+check.deficits.map(d=>`${d.n}: ${fmtZ(d.q)}${d.price==null?' — цена у мастера':' — '+fmtZ(d.price)+' зм'}`).join('\n'));$('avCopy').textContent='Скопировано'}catch(e){$('avCopy').textContent='Не скопировалось'}};
   $('avOpen').onclick=()=>{if(ink){openInkRecipe();return}if(c.k==='basic'){tab('jour');const el=$('jrec');el.querySelector('.rn').value=c.n;el.querySelector('.rn').dispatchEvent(new Event('input'));el.scrollIntoView({block:'center'})}else{S.sel=D.indexOf(c);render();$('out').scrollIntoView({block:'center'})}};
 }
@@ -157,7 +160,7 @@ $('backupImport').onclick=()=>{if(restoreRaw()){showRestoreRecovery('Снача�
 $('backupFile').onchange=async e=>{
   if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   try{const file=e.target.files[0];if(!file)return;if(file.size>5*1024*1024)throw Error('Файл больше 5 МБ');PENDING_SAVE=validateSnapshot(JSON.parse(await file.text()));
-    const d=PENDING_SAVE,issues=snapshotCardIssues(d);$('restoreSummary').textContent=`В файле: ${d.state.bag.length} позиций в сумках, ${d.tracks.length} записей журнала, ${fmtZ(d.state.mat.gold)} зм. ${d.crafts?'Кузня и свитки будут восстановлены из файла.':'В старом файле нет кузни и свитков — текущие записи останутся.'} ${DOC?'Обновится и общая база помощника.':'Восстановление в этом браузере.'}${issues?' Требуют сверки ссылки на карточки: '+issues+'. Исходные поля сохранятся; спорные карточки не будут автоматически подставлены.':''}`;$('restoreDialog').showModal();
+    const d=PENDING_SAVE,issues=snapshotCardIssues(d),knowledge=recipeReferences.inspect(d.state),recipeIssues=knowledge.conflicts.length+knowledge.unknownIds.length+knowledge.unknownKeys.length+(knowledge.unsupported?1:0);$('restoreSummary').textContent=`В файле: ${d.state.bag.length} позиций в сумках, ${d.tracks.length} записей журнала, ${fmtZ(d.state.mat.gold)} зм. ${d.crafts?'Кузня и свитки будут восстановлены из файла.':'В старом файле нет кузни и свитков — текущие записи останутся.'} ${DOC?'Обновится и общая база помощника.':'Восстановление в этом браузере.'}${issues?' Требуют сверки ссылки на карточки: '+issues+'. Исходные поля сохранятся; спорные карточки не будут автоматически подставлены.':''}${recipeIssues?' Требуют сверки ссылки на рецепты: '+recipeIssues+'. Исходные значения сохранятся.':''}`;$('restoreDialog').showModal();
   }catch(err){PENDING_SAVE=null;$('backupStatus').textContent='Не восстановлено: '+err.message}
 };
 $('restoreCancel').onclick=()=>{PENDING_SAVE=null;$('restoreDialog').close()};

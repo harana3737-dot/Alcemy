@@ -39,7 +39,7 @@ const simulate=new Function('mode',actual+String.raw`
   const document={body:{inert:false}};
   const tidy=()=>{},save=()=>{},renderBelt=()=>{},renderJournal=()=>{},renderTrackViews=()=>{},jstat=()=>{},setSave=()=>{};
   const researchAllowed=()=>true,spendProbe=()=>{ST.gold-=5;return '5'},addHours=h=>ST.hours+=h,probeHours=()=>2,logx=()=>{};
-  const uid=()=>String(++serial),basicResearchTarget=()=>null,recipeReferences={read:s=>s.knownRecipes,stamp:()=>{}};
+  const uid=()=>String(++serial),basicResearchTarget=()=>null,recipeReferences={read:s=>s.knownRecipes,setKnown:(s,k,on)=>{s.knownRecipes=s.knownRecipes.filter(x=>x!==k);if(on)s.knownRecipes.push(k)}};
   const clone=x=>JSON.parse(JSON.stringify(x));
   const snap=value=>({exists:true,data:()=>clone(value)});
   const DOC=mode==='local'?null:{
