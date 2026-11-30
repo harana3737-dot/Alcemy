@@ -245,10 +245,10 @@ def select_scope(files):
             return 'full'
         elif name.endswith('.html') and not name.startswith('Для игрока — книга'):
             # Рукописные интерактивные страницы могут влиять на несколько областей.
-            if not (ROOT / name).with_suffix('.md').exists():
-                return 'full'
             if name in text_inputs:
                 areas.add('text')
+            elif not (ROOT / name).with_suffix('.md').exists():
+                return 'full'
         elif name in text_inputs:
             areas.add('text')
     if 'helper' in areas:
