@@ -36,11 +36,6 @@ class SessionKitTest(unittest.TestCase):
             ('Какой у Талиса спас Тела и есть ли преимущество?', 'talis-saves'),
             ('Бонус Фаэнона на огранку по Интеллекту за ювелирным столом?', 'jewelry'),
             ('Можно ли сразу исследовать лечение 3.3?', 'recipe-knowledge'),
-            ('Сколько действует Паук и занимает ли концентрацию?', 'spider'),
-            ('Левитация, какая СЛ первой варки?', 'levitation'),
-            ('Какой у Талиса спас Тела и есть ли преимущество?', 'talis-saves'),
-            ('Бонус Фаэнона на огранку по Интеллекту за ювелирным столом?', 'jewelry'),
-            ('Можно ли сразу исследовать лечение 3.3?', 'recipe-knowledge'),
             ('У меня есть Тело II для варки?', 'materials'),
             ('Сколько у меня осталось трав второго уровня и денег?', 'materials'),
         ]
@@ -63,18 +58,8 @@ class SessionKitTest(unittest.TestCase):
         self.assertIn('не подтверждены', blocks['jewelry'])
         self.assertIn('две обычные дозы без дополнительных свойств', blocks['kinetic-surge'])
         self.assertIn('Для II уровня СЛ 12', blocks['essence-refining'])
-
-    def test_reference_content(self):
-        blocks = {item['id']: item['text'] for item in self.kit['blocks']}
-        self.assertIn('Алхимическая концентрация (§8.9): да', blocks['spider'])
-        self.assertIn('1 час', blocks['spider'])
-        self.assertIn('СЛ 14', blocks['levitation'])
-        self.assertIn('Телосложение +6', blocks['talis-saves'])
-        self.assertIn('преимущество', blocks['talis-saves'])
-        self.assertIn('| Интеллект +2 | +6 | +7 | +9 |', blocks['jewelry'])
-        self.assertIn('не подтверждены', blocks['jewelry'])
-        self.assertIn('две обычные дозы без дополнительных свойств', blocks['kinetic-surge'])
-        self.assertIn('Для II уровня СЛ 12', blocks['essence-refining'])
+        self.assertIn('Ж-153', blocks['recipe-knowledge'])
+        self.assertIn('1.1 → 2.2 → 3.3', blocks['recipe-knowledge'])
 
     def test_campaign_search_isolation(self):
         kit = shaerra(ROOT)
