@@ -4,8 +4,6 @@ import json
 import re
 from pathlib import Path
 
-from cards.cards_data import C
-from rules_data import CARD_TIME, ELIXIR_DC
 from session_search import matching_blocks
 
 from current_inventory import POINTER, ROOT, SHEET, load, number, render_sheet
@@ -39,6 +37,10 @@ SESSION19_LOG = 'Источники/Сессия 19 — алхимия Тали�
 
 
 def quick_reference(root, sheet, work, snapshot):
+    # Поиск по готовому JSON и сборка Шаэрры не загружают каталог Талиса.
+    from cards.cards_data import C
+    from rules_data import CARD_TIME, ELIXIR_DC
+
     alchemy_bonus = int(re.search(r'общий бонус алхимии \*\*\+(\d+)', work)[1])
     inscription_bonus = int(re.search(r'Начертание дома \+(\d+) до качества', sheet)[1])
     scroll = (root / SCROLL_VIEW).read_text()
