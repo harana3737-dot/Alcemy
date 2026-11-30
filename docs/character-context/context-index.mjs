@@ -33,7 +33,7 @@ function makeRegistry(d){
 function questionRefs(d,number){
  const n=String(number).replace(/^№\s*/,"").trim().toLocaleLowerCase("ru");const results=[];
  for(const s of d.baseline.sources.filter(x=>x.kind==="interview"))for(const b of s.blocks.filter(x=>String(x.question_number)===n))results.push({campaign:"talis",kind:"original_interview",status:/ожидает ответа/i.test(b.title)?"awaiting_answer":"inspect_original",path:s.path,revision:s.revision,blob_sha:s.blob_sha,question:n,heading:b.title,start_line:b.start_line,end_line:b.end_line});
- for(const s of d.interviews.sources)for(const b of s.blocks.filter(x=>String(x.question).toLocaleLowerCase("ru")===n))results.push({campaign:"talis",kind:s.kind,status:s.kind==="reconstruction"?"assistant_reconstruction_not_author":s.kind==="author_review"?"separate_author_review":s.kind==="author_followup"?"author_followup":"reviewed_mixed_authorship",path:s.path,revision:s.revision,blob_sha:s.blob_sha,...b});
+ for(const s of d.interviews.sources)for(const b of s.blocks.filter(x=>String(x.question).toLocaleLowerCase("ru")===n))results.push({campaign:"talis",kind:s.kind,status:s.kind==="reconstruction"?"assistant_reconstruction_not_author":s.kind==="author_review"?"separate_author_review":s.kind==="author_response"?"verbatim_author_response_or_review_note":s.kind==="author_followup"?"author_followup":"reviewed_mixed_authorship",path:s.path,revision:s.revision,blob_sha:s.blob_sha,...b});
  return results;
 }
 
@@ -78,6 +78,9 @@ function runMetadataTests(d){
  test("question 791 distinguishes old pending and later editions",()=>{const r=questionRefs(d,791);return r.some(x=>x.status==="awaiting_answer")&&r.some(x=>x.kind==="reviewed")&&r.some(x=>x.kind==="author_review")&&r.some(x=>x.status==="assistant_reconstruction_not_author")});
  test("followup 836а separate",()=>questionRefs(d,"836а").some(x=>x.kind==="author_followup"));
  test("question 820 has all three late editions",()=>new Set(questionRefs(d,820).map(x=>x.kind)).size===3);
+ test("question 904 separates reconstruction, author response and comparison",()=>{const r=questionRefs(d,904);return r.length===3&&r.some(x=>x.status==="assistant_reconstruction_not_author")&&r.some(x=>x.status==="verbatim_author_response_or_review_note")&&r.some(x=>x.status==="separate_author_review")});
+ test("experience route includes biography and avoids unsupported reflection inference",()=>topicRefs(d,"experience").corrections.some(x=>x.id==="i891-experience"&&x.evidence[0].revision));
+ test("herbarium and competence accessible",()=>topicRefs(d,"practical").evidence.some(x=>x.id==="i911-organization")&&topicRefs(d,"alchemy").evidence.some(x=>x.id==="i981-competence"));
  test("unknown question returns no candidates",()=>questionRefs(d,99999).length===0);
  test("curiosity prioritizes correction",()=>topicRefs(d,"curiosity").corrections.some(x=>x.id==="curiosity"&&x.evidence[0].revision));
  test("pleasure retrieves stronger correction",()=>topicRefs(d,"pleasure").corrections.some(x=>x.id==="pleasure"&&x.current.includes("не предвкушает")));
