@@ -89,7 +89,7 @@ def build():
     data = []
     for c in ordered_cards(prepare_cards()):
         b5, b20 = quality(c)
-        data.append(dict(n=c["name"], l=c["lvl"], k=c["cls"], f=c["fam"] or "", e=c["ess"], t=c["tox"], d=c["dur"],
+        data.append(dict(id=c["id"], n=c["name"], l=c["lvl"], k=c["cls"], f=c["fam"] or "", e=c["ess"], t=c["tox"], d=c["dur"],
                          p=c["price"], b=c["base"], a=c["stacks_8_9"], s=saves(c), ar=area(c) or "", tk=c["tasks"],
                          cc=c["concentration"], up=UPCAST.get(c["name"], "none"), b5=b5, b20=b20, eff=c["eff"]))
 
