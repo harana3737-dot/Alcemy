@@ -42,6 +42,25 @@ function createRecipeDomain(){
     if(keys.includes(previous.n)||tracks.some(x=>x.done&&basicResearchTarget(x)?.n===previous.n))return '';
     return 'Ж-153: сначала открой рецепт «'+previous.n+'».';
   }
-  return {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,knows,basicResearchTarget,basicResearchBlock};
+  // Ж-154: список неизвестных вариантов уже отобран вызывающей стороной.
+  // Не решает, какие уровни и ресурсы входят в заявленную варку.
+  function variantRollTable(candidates){
+    const ids=new Set(),names=new Set();
+    for(const c of candidates){
+      if(typeof c.id!=='string'||!c.id||typeof c.n!=='string'||!c.n)
+        throw new Error('Вариант требует стабильного ID и названия');
+      if(ids.has(c.id)||names.has(c.n))throw new Error('Неоднозначный список вариантов');
+      ids.add(c.id);names.add(c.n);
+    }
+    const sorted=[...candidates].sort((a,b)=>a.n.localeCompare(b.n,'ru'));
+    return sorted.map((c,i)=>({roll:i+1,card_id:c.id,name:c.n,level:c.l}));
+  }
+  // Принимает зафиксированную таблицу на момент броска, не бросает кубик сам.
+  function resolveVariantRoll(table,roll){
+    if(!Number.isInteger(roll)||roll<1||roll>table.length||table[roll-1].roll!==roll)
+      throw new RangeError('Результат броска вне таблицы вариантов');
+    return {...table[roll-1]};
+  }
+  return {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,knows,basicResearchTarget,basicResearchBlock,variantRollTable,resolveVariantRoll};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createRecipeDomain};
