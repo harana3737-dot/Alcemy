@@ -142,7 +142,7 @@ if (!candidate) throw Error('Chromium не найден');
               if(pr.right<=width+1){clipped.push(p.id||p.className||p.tagName);break;}
             }
           }
-          return {tag:el.tagName,id:el.id,classes:typeof el.className==='string'?el.className:'',right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,clipped};
+          return {tag:el.tagName,id:el.id,classes:typeof el.className==='string'?el.className:'',left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,whiteSpace:style.whiteSpace,display:style.display,text:(el.textContent||'').trim().slice(0,80),clipped};
         }).filter(Boolean).sort((a,b)=>b.right-a.right);
         return {width,scrollWidth,overflow:overflow.filter(x=>!x.clipped.length).slice(0,15),clippedCount:overflow.filter(x=>x.clipped.length).length};
       });
