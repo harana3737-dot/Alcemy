@@ -91,6 +91,7 @@ function runMetadataTests(d){
  return results;
 }
 
+import {resolveTopic,entityVariants,matchesEntity,knowledgeCandidates,historicalTopic,characterKnowledge,parseOptions,enforceMode,temporalTests} from "./context-views.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
@@ -103,14 +104,16 @@ const git=(args)=>execFileSync("git",["-C",root,...args],{encoding:"utf8",maxBuf
 const cache=new Map();
 function read(s){const key=sourceKey(s);if(cache.has(key))return cache.get(key);const object=s.revision+":"+s.path;const sha=git(["rev-parse",object]).trim();if(sha!==s.blob_sha)throw Error("Blob mismatch: "+s.path);const content=git(["show",object]);cache.set(key,content);return content}
 function freshness(){const out={};for(const [name,branch] of Object.entries({campaign:"claude/alchemy-talis-crash-test-6g8sk7",analysis:"talis-character-analysis"})){const pinned=data.baseline.source_revisions[name];let current=null;for(const ref of ["refs/remotes/origin/"+branch,"refs/heads/"+branch]){try{current=git(["rev-parse","--verify",ref]).trim();break}catch{}}out[name]={pinned,current,status:!current?"unknown_fetch_required":current===pinned?"matches_local_ref":"stale_review_required"}}return out}
-const [cmd,...args]=process.argv.slice(2);
+const [cmd,...rawArgs]=process.argv.slice(2);
 const emit=(value)=>console.log(JSON.stringify({campaign:"talis",visibility:"player_only",coverage:"partial_selected_corpus",freshness:freshness(),...value},null,2));
 try{
+ const {args,asOf,perspective}=parseOptions(rawArgs);enforceMode(cmd,asOf,perspective);
  if(cmd==="--question"){const results=questionRefs(data,args[0]);emit({results,warning:results.length?null:"No indexed candidate; not proof of absence."})}
- else if(cmd==="--topic"){const result=topicRefs(data,args.join(" "));emit({...result,warning:"Candidate routes; check historical as_of and primary evidence before roleplay."})}
+ else if(cmd==="--topic"){const topic=resolveTopic(args.join(" "));let result=topicRefs(data,topic);if(asOf!==null)result=historicalTopic(data,topic,asOf,result);emit({...result,warning:"Player-only candidate routes; author corrections are retrospective. Check historical as_of and primary evidence before roleplay."})}
+ else if(cmd==="--knowledge"){if(perspective==="talis"){console.log(JSON.stringify(characterKnowledge(data,args.join(" "),asOf),null,2))}else{const results=knowledgeCandidates(data,args.join(" "),asOf).map(x=>recordRefs(data.knowledge,x));emit({session:asOf,results,warning:"Historical snapshots, not proof of persistence; includes player-only details."})}}
  else if(cmd==="--session"){const results=sessionRefs(data,args[0]);emit({results,warning:results.length?null:"No indexed candidate; not proof of absence."})}
- else if(cmd==="--verify"){const audit=validateData(data,read);const tests=runMetadataTests(data);emit({audit,tests});if(audit.problems.length||tests.some(t=>!t.pass))process.exitCode=1}
+ else if(cmd==="--verify"){const audit=validateData(data,read);const tests=[...runMetadataTests(data),...temporalTests(data)];emit({audit,tests});if(audit.problems.length||tests.some(t=>!t.pass))process.exitCode=1}
  else if(cmd==="--build"){const sources=makeRegistry(data).map(s=>({...s,blocks:headingBlocks(read(s),s.roles.includes("interview")?"interview":"other")}));emit({sources,note:"Generated structural headings only; annotated interview addresses and thematic maps remain separate."})}
- else if(cmd==="--find"||cmd==="--entity"){const query=normalize(args.join(" ").trim());if(!query)throw Error("Query required");const results=[];let total=0;for(const s of makeRegistry(data)){const ls=linesOf(read(s));for(let i=0;i<ls.length;i++)if(normalize(ls[i]).includes(query)){total++;if(results.length<40)results.push({path:s.path,revision:s.revision,blob_sha:s.blob_sha,start_line:i+1,end_line:i+1})}}emit({results,total,truncated:total>40,warning:"Literal case-insensitive search (ё/е normalized), no automatic alias merging or stemming; no result is not proof of absence."})}
- else {console.error("Usage: node context-index.mjs --question N | --topic ID | --session N | --find TEXT | --entity TEXT | --verify | --build");process.exitCode=2}
+ else if(cmd==="--find"||cmd==="--entity"){const query=normalize(args.join(" ").trim());if(!query)throw Error("Query required");const results=[];let total=0;for(const s of makeRegistry(data)){const ls=linesOf(read(s));for(let i=0;i<ls.length;i++)if(cmd==="--entity"?matchesEntity(ls[i],entityVariants(query)):normalize(ls[i]).includes(query)){total++;if(results.length<40)results.push({path:s.path,revision:s.revision,blob_sha:s.blob_sha,start_line:i+1,end_line:i+1})}}emit({results,total,truncated:total>40,warning:"Literal search or curated entity inflections (ё/е normalized); no automatic identity merging or general stemming; no result is not proof of absence."})}
+ else {console.error("Usage: node context-index.mjs --question N | --topic ID | --session N | --find TEXT | --entity TEXT | --knowledge TOPIC --as-of N [--perspective talis] | --verify | --build");process.exitCode=2}
 }catch(e){console.error(e.message);process.exitCode=1}
