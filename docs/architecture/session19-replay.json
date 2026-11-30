@@ -1,0 +1,657 @@
+{
+  "schema_version": 1,
+  "kind": "historical_acceptance_fixture",
+  "status": "not_live_data",
+  "campaign": "talis",
+  "source_revision": "9e927c3eb8fa4d6e6cd9dbd65b95f326179eff3a",
+  "sources": {
+    "before": "Источники/Сохранения/alcemy-save-2026-11-29-mind-essences.json",
+    "after": "Источники/Сохранения/alcemy-save-2026-11-29-session19-material-history.json",
+    "log": "Источники/Сессия 19 — алхимия Талиса.md"
+  },
+  "opening": {
+    "gold_copper": 12379,
+    "heal_ii": 12,
+    "heal_iii": 6,
+    "poison_iii": 6,
+    "mind_ii": 5,
+    "movement_ii": 0,
+    "reagents_gold": null,
+    "alchemy_hours": 20,
+    "practice": 5,
+    "mind_marks": 0,
+    "movement_marks": 0,
+    "kinetic_doses": 0,
+    "spider_doses": 0,
+    "watchful_doses": 0,
+    "hp": 42,
+    "sorcery_points": 6,
+    "slots": {
+      "1": 4,
+      "2": 3,
+      "3": 2
+    },
+    "clock": {
+      "T": 4800,
+      "dayOff": 13
+    }
+  },
+  "closing": {
+    "gold_copper": 15178,
+    "heal_ii": 25.5,
+    "heal_iii": 6,
+    "poison_iii": 6,
+    "mind_ii": 1,
+    "movement_ii": 6,
+    "reagents_gold": 20,
+    "alchemy_hours": 45,
+    "practice": 12.5,
+    "mind_marks": 3,
+    "movement_marks": 4,
+    "kinetic_doses": 2,
+    "spider_doses": 1,
+    "watchful_doses": 0,
+    "hp": 52,
+    "sorcery_points": 7,
+    "slots": {
+      "1": 4,
+      "2": 3,
+      "3": 2
+    },
+    "clock": {
+      "T": 9000,
+      "dayOff": 13
+    }
+  },
+  "settlement": {
+    "money": [
+      {
+        "id": "lael-herb-funding",
+        "delta_copper": 9000,
+        "kind": "transfer_in",
+        "note": "9 пм на отдельные травы для чернил"
+      },
+      {
+        "id": "lael-ink-payment",
+        "delta_copper": 15000,
+        "kind": "sale",
+        "note": "Три готовых набора по 50 зм"
+      },
+      {
+        "id": "ink-herbs",
+        "delta_copper": -9000,
+        "kind": "materials",
+        "note": "Отдельная закупка, не прибавлять к личным травам II"
+      },
+      {
+        "id": "heal-ii",
+        "delta_copper": -1000,
+        "kind": "materials",
+        "quantity": 20
+      },
+      {
+        "id": "movement-ii",
+        "delta_copper": -500,
+        "kind": "materials",
+        "quantity": 10
+      },
+      {
+        "id": "ink-essences",
+        "delta_copper": -100,
+        "kind": "materials",
+        "quantity": 2,
+        "note": "Типы двух эссенций II неизвестны"
+      },
+      {
+        "id": "mind-reagents",
+        "delta_copper": -1500,
+        "kind": "materials",
+        "note": "Оплачены и израсходованы отдельно"
+      },
+      {
+        "id": "reagent-stock",
+        "delta_copper": -3000,
+        "kind": "materials",
+        "note": "Отдельный запас на 30 зм"
+      },
+      {
+        "id": "lab-repair",
+        "delta_copper": -6000,
+        "kind": "repair"
+      },
+      {
+        "id": "horse",
+        "delta_copper": -101,
+        "kind": "transport"
+      }
+    ],
+    "order_confirmed": false,
+    "income_copper": 24000,
+    "expenses_copper": 21201,
+    "material_purchases_copper": 15100,
+    "note": "Расчётный порядок пополнения запасов перед блоками нужен только для теста; точная последовательность денежных операций не установлена."
+  },
+  "operations": [
+    {
+      "id": "refine",
+      "period": "day17",
+      "hours": 3,
+      "practice": 0,
+      "rolls": [
+        {
+          "die": [
+            13
+          ],
+          "bonus": 5,
+          "total": 18
+        },
+        {
+          "die": [
+            4,
+            11
+          ],
+          "bonus": 5,
+          "total": 16,
+          "reroll": "magical_guidance",
+          "sorcery_spent": 1
+        },
+        {
+          "die": [
+            10
+          ],
+          "bonus": 5,
+          "total": 15
+        }
+      ],
+      "result_essences": [
+        {
+          "source_id": "fire-gland-20261122",
+          "level": 2,
+          "quality": "ordinary",
+          "type": "Стихия: огонь"
+        },
+        {
+          "source_id": "purple-node-20261122",
+          "level": 3,
+          "quality": "ordinary",
+          "type": "Чувства"
+        },
+        {
+          "source_name": "Зерно Угасания",
+          "level": 3,
+          "quality": "excellent",
+          "type": "Смерть/душа"
+        }
+      ],
+      "association_between_rolls_and_trophies": null,
+      "note": "Порядок конкретных трофеев неизвестен. СЛ отдельных подходов не восстанавливать из результата."
+    },
+    {
+      "id": "mind-probe-1",
+      "period": "day17",
+      "hours": 2,
+      "practice": 0,
+      "delta": {
+        "heal_ii": -0.5,
+        "mind_ii": -1,
+        "mind_marks": 0
+      },
+      "reagents_gold_spent": 5,
+      "reagent_source": "mind-reagents",
+      "roll": {
+        "die": [
+          4
+        ],
+        "bonus": 7,
+        "total": 11,
+        "dc": null
+      },
+      "outcome": "failed_no_other_consequence"
+    },
+    {
+      "id": "mind-probe-2",
+      "period": "day17",
+      "hours": 2,
+      "practice": 0,
+      "delta": {
+        "heal_ii": -0.5,
+        "mind_ii": -1,
+        "mind_marks": 2
+      },
+      "reagents_gold_spent": 5,
+      "reagent_source": "mind-reagents",
+      "roll": {
+        "die": [
+          19
+        ],
+        "bonus": 7,
+        "total": 26,
+        "dc": null
+      },
+      "outcome": "success_5_plus"
+    },
+    {
+      "id": "mind-probe-3",
+      "period": "day17",
+      "hours": 2,
+      "practice": 1,
+      "delta": {
+        "heal_ii": -0.5,
+        "mind_ii": -1,
+        "mind_marks": 1
+      },
+      "reagents_gold_spent": 5,
+      "reagent_source": "mind-reagents",
+      "roll": {
+        "die": [
+          1,
+          9
+        ],
+        "bonus": 7,
+        "total": 16,
+        "dc": null,
+        "reroll": "magical_guidance",
+        "sorcery_spent": 1
+      },
+      "outcome": "success_formula_open",
+      "note": "Натуральная 1 переброшена; не применять её последствия дополнительно."
+    },
+    {
+      "id": "watchful-rest-brew",
+      "period": "day17",
+      "hours": 2,
+      "practice": 1,
+      "delta": {
+        "heal_ii": 0,
+        "mind_ii": -1,
+        "watchful_doses": 1
+      },
+      "roll": {
+        "die": [
+          15
+        ],
+        "bonus": 5,
+        "total": 20,
+        "dc": null
+      },
+      "outcome": "quality_herb_economy",
+      "mastered_card": "e027"
+    },
+    {
+      "id": "watchful-rest-consume",
+      "period": "night17_18",
+      "hours": 0,
+      "practice": 0,
+      "delta": {
+        "watchful_doses": -1
+      },
+      "outcome": "consumed",
+      "note": "8 часов работы в отдыхе входят в общий счётчик один раз; не считать дополнительно 8 часов алхимии."
+    },
+    {
+      "id": "ink-batch",
+      "period": "night17_18",
+      "hours": 6,
+      "practice": 1.5,
+      "rolls": [
+        {
+          "die": null,
+          "bonus": 5,
+          "quality": "good",
+          "reroll": false
+        },
+        {
+          "die": null,
+          "bonus": 5,
+          "quality": "good",
+          "reroll": true
+        },
+        {
+          "die": null,
+          "bonus": null,
+          "quality": "ordinary",
+          "reroll": null
+        }
+      ],
+      "actual_order": null,
+      "sorcery_spent_total": 2,
+      "output": {
+        "good": 2,
+        "ordinary": 1,
+        "level": 2
+      },
+      "inputs": {
+        "separate_herbs_gold": 90,
+        "own_fire_ii": 1,
+        "purchased_essences_ii": 2
+      },
+      "outcome": "three_sets_transferred_to_lael",
+      "note": "Не подставлять рыночную нормативную себестоимость вместо фактически переданных денег. Не приписывать неизвестный переброс третьему набору."
+    },
+    {
+      "id": "movement-probe-1",
+      "period": "night17_18",
+      "hours": 2,
+      "practice": 0,
+      "delta": {
+        "heal_ii": -0.5,
+        "movement_ii": -1,
+        "movement_marks": 2,
+        "reagents_gold": -5
+      },
+      "roll": {
+        "die": null,
+        "bonus": null,
+        "total": null,
+        "dc": null
+      },
+      "outcome": "success_5_plus"
+    },
+    {
+      "id": "movement-probe-2",
+      "period": "day18",
+      "hours": 2,
+      "practice": 1,
+      "delta": {
+        "heal_ii": -0.5,
+        "movement_ii": -1,
+        "movement_marks": 2,
+        "reagents_gold": -5
+      },
+      "roll": {
+        "die": [
+          5,
+          13
+        ],
+        "bonus": 7,
+        "total": 20,
+        "dc": 14,
+        "hints": 0,
+        "reroll": "magical_guidance",
+        "sorcery_spent": 1
+      },
+      "outcome": "success_5_plus_formula_open",
+      "note": "Прогресс 4 при цели 3, не обрезать историческое значение до 3."
+    },
+    {
+      "id": "kinetic-brew",
+      "period": "day18",
+      "hours": 2,
+      "practice": 2,
+      "delta": {
+        "heal_ii": -2,
+        "movement_ii": -1,
+        "kinetic_doses": 2
+      },
+      "roll": {
+        "die": [
+          20
+        ],
+        "bonus": 7,
+        "total": 27,
+        "dc": null
+      },
+      "outcome": "natural20_two_ordinary_doses",
+      "mastered_card": "e039"
+    },
+    {
+      "id": "spider-brew",
+      "period": "day18",
+      "hours": 2,
+      "practice": 1,
+      "delta": {
+        "heal_ii": -2,
+        "movement_ii": -1,
+        "spider_doses": 1
+      },
+      "roll": {
+        "die": [
+          9
+        ],
+        "bonus": 7,
+        "total": 16,
+        "dc": null
+      },
+      "outcome": "ordinary_success",
+      "mastered_card": "e037",
+      "note": "Сумеречный мох уже включён в две травы II; не списывать дополнительно."
+    }
+  ],
+  "checkpoints": {
+    "kind": "derived_for_test_not_observed_intermediate_saves",
+    "assumptions": [
+      "20 трав II, 10 эссенций Движения II и 30 зм реактивов предварительно доступны в модели; не утверждение о моменте покупки.",
+      "Исходный баланс реактивов отсутствует в JSON, поэтому тест отдельно моделирует подтверждённый запас 30 зм и две траты по 5 зм.",
+      "Покупные материалы чернил ведутся отдельно, без изменения личных трав II.",
+      "Доза Бдительного отдыха списывается перед ночным блоком; порядок конкретных чернил и трофеев не установлен."
+    ],
+    "values": [
+      {
+        "after": "refine",
+        "heal_ii": 32,
+        "mind_ii": 5,
+        "movement_ii": 10,
+        "reagents_gold": 30,
+        "alchemy_hours": 23,
+        "practice": 5,
+        "mind_marks": 0,
+        "movement_marks": 0,
+        "watchful_doses": 0,
+        "kinetic_doses": 0,
+        "spider_doses": 0
+      },
+      {
+        "after": "mind-probe-1",
+        "heal_ii": 31.5,
+        "mind_ii": 4,
+        "movement_ii": 10,
+        "reagents_gold": 30,
+        "alchemy_hours": 25,
+        "practice": 5,
+        "mind_marks": 0,
+        "movement_marks": 0,
+        "watchful_doses": 0,
+        "kinetic_doses": 0,
+        "spider_doses": 0
+      },
+      {
+        "after": "mind-probe-2",
+        "heal_ii": 31,
+        "mind_ii": 3,
+        "movement_ii": 10,
+        "reagents_gold": 30,
+        "alchemy_hours": 27,
+        "practice": 5,
+        "mind_marks": 2,
+        "movement_marks": 0,
+        "watchful_doses": 0,
+        "kinetic_doses": 0,
+        "spider_doses": 0
+      },
+      {
+        "after": "mind-probe-3",
+        "heal_ii": 30.5,
+        "mind_ii": 2,
+        "movement_ii": 10,
+        "reagents_gold": 30,
+        "alchemy_hours": 29,
+        "practice": 6,
+        "mind_marks": 3,
+        "movement_marks": 0,
+        "watchful_doses": 0,
+        "kinetic_doses": 0,
+        "spider_doses": 0
+      },
+      {
+        "after": "watchful-rest-brew",
+        "heal_ii": 30.5,
+        "mind_ii": 1,
+        "movement_ii": 10,
+        "reagents_gold": 30,
+        "alchemy_hours": 31,
+        "practice": 7,
+        "mind_marks": 3,
+        "movement_marks": 0,
+        "watchful_doses": 1,
+        "kinetic_doses": 0,
+        "spider_doses": 0
+      },
+      {
+        "after": "watchful-rest-consume",
+        "heal_ii": 30.5,
+        "mind_ii": 1,
+        "movement_ii": 10,
+        "reagents_gold": 30,
+        "alchemy_hours": 31,
+        "practice": 7,
+        "mind_marks": 3,
+        "movement_marks": 0,
+        "watchful_doses": 0,
+        "kinetic_doses": 0,
+        "spider_doses": 0
+      },
+      {
+        "after": "ink-batch",
+        "heal_ii": 30.5,
+        "mind_ii": 1,
+        "movement_ii": 10,
+        "reagents_gold": 30,
+        "alchemy_hours": 37,
+        "practice": 8.5,
+        "mind_marks": 3,
+        "movement_marks": 0,
+        "watchful_doses": 0,
+        "kinetic_doses": 0,
+        "spider_doses": 0
+      },
+      {
+        "after": "movement-probe-1",
+        "heal_ii": 30,
+        "mind_ii": 1,
+        "movement_ii": 9,
+        "reagents_gold": 25,
+        "alchemy_hours": 39,
+        "practice": 8.5,
+        "mind_marks": 3,
+        "movement_marks": 2,
+        "watchful_doses": 0,
+        "kinetic_doses": 0,
+        "spider_doses": 0
+      },
+      {
+        "after": "movement-probe-2",
+        "heal_ii": 29.5,
+        "mind_ii": 1,
+        "movement_ii": 8,
+        "reagents_gold": 20,
+        "alchemy_hours": 41,
+        "practice": 9.5,
+        "mind_marks": 3,
+        "movement_marks": 4,
+        "watchful_doses": 0,
+        "kinetic_doses": 0,
+        "spider_doses": 0
+      },
+      {
+        "after": "kinetic-brew",
+        "heal_ii": 27.5,
+        "mind_ii": 1,
+        "movement_ii": 7,
+        "reagents_gold": 20,
+        "alchemy_hours": 43,
+        "practice": 11.5,
+        "mind_marks": 3,
+        "movement_marks": 4,
+        "watchful_doses": 0,
+        "kinetic_doses": 2,
+        "spider_doses": 0
+      },
+      {
+        "after": "spider-brew",
+        "heal_ii": 25.5,
+        "mind_ii": 1,
+        "movement_ii": 6,
+        "reagents_gold": 20,
+        "alchemy_hours": 45,
+        "practice": 12.5,
+        "mind_marks": 3,
+        "movement_marks": 4,
+        "watchful_doses": 0,
+        "kinetic_doses": 2,
+        "spider_doses": 1
+      }
+    ]
+  },
+  "time": {
+    "period_hours": {
+      "day17": 11,
+      "night17_18": 8,
+      "day18": 6
+    },
+    "alchemy_hours": 25,
+    "calendar_start": {
+      "day": 17,
+      "hour": 8
+    },
+    "calendar_end": {
+      "day": 20,
+      "hour": 6
+    },
+    "note": "Точный час отбоя не установлен; T снимка не вычислять суммированием только алхимических часов."
+  },
+  "sorcery": {
+    "day17_and_night_spent": 4,
+    "day18_spent": 2,
+    "known_reasons": 5,
+    "unknown_reason_units": 1,
+    "detail": "Из 2 единиц на чернила одна привязана к известному перебросу, другая известна только по категории работ. Ещё 1 единица второго дня без назначения. Не выводить остаток до отдыха простым вычитанием из исходных 6."
+  },
+  "final_reconciliation": {
+    "unchanged_original_bag": true,
+    "held_body_ii": 2,
+    "stable_fire_iii": 1,
+    "stable_feelings_iii": 1,
+    "excellent_death_iii": 1,
+    "remaining_fire_ii": 0,
+    "known_recipe_keys": [
+      "Зелье лечения 1.1",
+      "Эликсир Разума · обычная",
+      "Эликсир Движения · обычная"
+    ],
+    "final_rest_confirmed": true,
+    "hp_max_change": {
+      "from": 42,
+      "to": 52,
+      "reason": "Крепкий"
+    },
+    "older_material_cost_corrections_gold": [
+      60,
+      60
+    ],
+    "note": "Две исторические траты 60+60 внесены только в счётчик закупок, не списывать из текущего кошелька. Проверка часов 20→45 и практики 5→12,5 независима от календарных минут."
+  },
+  "verified_fields": [
+    "gold_copper",
+    "heal_ii",
+    "heal_iii",
+    "poison_iii",
+    "mind_ii",
+    "movement_ii",
+    "reagents_gold",
+    "alchemy_hours",
+    "practice",
+    "mind_marks",
+    "movement_marks",
+    "watchful_doses",
+    "kinetic_doses",
+    "spider_doses"
+  ],
+  "acceptance": [
+    "Начать с исторического до-сессионного JSON, не с финального.",
+    "Ввод неизвестных бросков через подтверждённый итог, не вымышленные к20.",
+    "Перед подтверждением расход и прогресс не меняются; отмена возвращает состояние до действия, включая знания, часы и ресурсы.",
+    "Переброс учитывается как одна проба и один расход материалов; отмена переброса и ручная поправка не дублируют расход.",
+    "Сверить итоговые ресурсы и прогресс по полям closing; календарь, отдых, изменения ХП и чародейства проверять отдельно.",
+    "Повторный импорт и повторное применение исторического блока не должны незаметно удваивать расход."
+  ]
+}
