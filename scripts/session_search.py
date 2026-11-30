@@ -82,3 +82,33 @@ def matching_blocks(data, query):
     if not ranked:
         return []
     return [item for score, item in ranked if score >= ranked[0][0] * .72][:3]
+
+
+def block_references(data, markdown, items=None):
+    """Адреса блоков в готовом Markdown, только если JSON и Markdown согласованы."""
+    lines = markdown.splitlines()
+    result = []
+    ids = set()
+    for item in data['blocks']:
+        key = item['id']
+        if key in ids:
+            raise ValueError('Повторный ID блока: ' + key)
+        ids.add(key)
+        heading = '## ' + item['title']
+        starts = [i for i, line in enumerate(lines) if line == heading]
+        if len(starts) != 1:
+            raise ValueError('Неоднозначный заголовок: ' + heading)
+        start = starts[0]
+        body = item['text'].splitlines()
+        end = start + 2 + len(body)
+        if lines[start + 1:start + 2] != [''] or lines[start + 2:end] != body:
+            raise ValueError('Markdown и JSON расходятся: ' + key)
+        # Следующий раздел, пустая строка-разделитель или конец файла.
+        if end < len(lines) and lines[end] != '':
+            raise ValueError('Неверная граница блока: ' + key)
+        result.append(dict(id=key, title=item['title'], start_line=start + 1,
+                           end_line=end, text_bytes=len(item['text'].encode('utf-8'))))
+    if items is None:
+        return result
+    by_id = {item['id']: item for item in result}
+    return [by_id[item['id']] for item in items]
