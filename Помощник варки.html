@@ -2904,7 +2904,7 @@ function spendProbe(t,mult){ // внутри mutate; расчёт на теку�
   return out.join(', ');
 }
 const probeHours=t=>{const c=t.cost,l=c&&c.l||1;return c&&c.type==='probe'&&(c.ess||c.gold)?(l>=10?12:l>=8?6:2):2};
-function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSample=false}={}){
+function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSample=false,learnResearch=false}={}){
   const previous=ST, action={before:JSON.stringify(ST),journal:[],localTrack:true};
   const state=JSON.parse(action.before);
   let note;
@@ -2920,7 +2920,9 @@ function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSam
     if(!row||(requireUnusedSample&&row.sampleUsed))throw Error('Запись журнала изменилась');
     const previousFields=Object.fromEntries(Object.keys(fields).map(key=>[key,row[key]??false]));
     action.journal.push({id,d,extra:0,note,fields:previousFields});
-    return {...row,...trackProgress(row,d,note,0,fields)};
+    const next={...row,...trackProgress(row,d,note,0,fields)};
+    if(learnResearch)learnCompletedResearch(state,id,row,next);
+    return next;
   });
   UNDO.push(action);
   if(UNDO.length>30)UNDO.shift();
@@ -2929,7 +2931,7 @@ function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSam
   return true;
 }
 function localResearch(t,d,apply,options){
-  return queueJournal(()=>researchAllowed(t)&&commitLocalProgress(t.id,d,apply,options),t.id);
+  return queueJournal(()=>researchAllowed(t)&&commitLocalProgress(t.id,d,apply,{...options,learnResearch:true}),t.id);
 }
 function probe(t,d,label,mult=1){
   if(trackBusy(t.id)||!researchAllowed(t))return;
@@ -3632,6 +3634,19 @@ const recipeReferences=createRecipeReferences(D);
 // Адаптеры состояния: доменный модуль не читает и не меняет ST/TR.
 function knownRecipes(){return recipeReferences.read(ST)}
 function knows(c){return recipeKnown(c,knownRecipes(),TR)}
+const formulaResearchKeys=new Map([
+  ['formula-mind-common','Эликсир Разума · обычная'],
+  ['formula-move-common','Эликсир Движения · обычная']
+]);
+function learnCompletedResearch(state,id,previous,next){
+  if(previous.done||!next.done||next.group!=='recipe')return;
+  const key=basicResearchTarget({...next,id})?.n||formulaResearchKeys.get(id);
+  if(!key)return;
+  const known=recipeReferences.read(state);
+  if(known.includes(key))return;
+  state.knownRecipes=[...known,key];
+  recipeReferences.stamp(state);
+}
 function researchBlock(t){
   const current=TR.find(x=>x.id===t.id)||t;
   return basicResearchBlock(current,+$('m').value||1,knownRecipes(),TR);
@@ -4093,6 +4108,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 6a2da0884e7e</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 11ae3388ade4</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>

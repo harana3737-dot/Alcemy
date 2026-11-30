@@ -1547,7 +1547,7 @@ function spendProbe(t,mult){ // внутри mutate; расчёт на теку�
   return out.join(', ');
 }
 const probeHours=t=>{const c=t.cost,l=c&&c.l||1;return c&&c.type==='probe'&&(c.ess||c.gold)?(l>=10?12:l>=8?6:2):2};
-function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSample=false}={}){
+function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSample=false,learnResearch=false}={}){
   const previous=ST, action={before:JSON.stringify(ST),journal:[],localTrack:true};
   const state=JSON.parse(action.before);
   let note;
@@ -1563,7 +1563,9 @@ function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSam
     if(!row||(requireUnusedSample&&row.sampleUsed))throw Error('Запись журнала изменилась');
     const previousFields=Object.fromEntries(Object.keys(fields).map(key=>[key,row[key]??false]));
     action.journal.push({id,d,extra:0,note,fields:previousFields});
-    return {...row,...trackProgress(row,d,note,0,fields)};
+    const next={...row,...trackProgress(row,d,note,0,fields)};
+    if(learnResearch)learnCompletedResearch(state,id,row,next);
+    return next;
   });
   UNDO.push(action);
   if(UNDO.length>30)UNDO.shift();
@@ -1572,7 +1574,7 @@ function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSam
   return true;
 }
 function localResearch(t,d,apply,options){
-  return queueJournal(()=>researchAllowed(t)&&commitLocalProgress(t.id,d,apply,options),t.id);
+  return queueJournal(()=>researchAllowed(t)&&commitLocalProgress(t.id,d,apply,{...options,learnResearch:true}),t.id);
 }
 function probe(t,d,label,mult=1){
   if(trackBusy(t.id)||!researchAllowed(t))return;
