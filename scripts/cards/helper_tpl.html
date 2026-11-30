@@ -524,28 +524,8 @@ function sitList(c){
     const i=l.querySelector('input');i.checked=!!S.t[k];i.onchange=()=>{S.t[k]=i.checked;render(true)};g.appendChild(l)});
 }
 
-const batchable=c=>['eff','oilw','salve'].includes(c.k)&&c.l<=5;
-function brew(c,M,B,t){
-  let dc=DC[c.l-1], add=[];
-  if(c.l>M){dc+=5+(c.l-M);add.push(`выше мастерства: +5 + ${c.l-M}`)}
-  if(t.first){dc+=2;add.push('не освоен +2')}
-  if(t.metamagic&&!['basic','psn'].includes(c.k)){dc+=2;add.push('метамагия при варке +2')}
-  if(t.ess){dc+=2;add.push('эссенция +2')}
-  const bonus=B+(t.help?2:0);
-  let n=1, nwhy='';
-  if(!batchable(c))nwhy=c.l>=6?'VI+ — одной дозой':'заряды, склянки и масла кары партиями не варятся';
-  else if(c.l>M)nwhy='выше мастерства — одной дозой';
-  else if(t.first)nwhy='рецепт ещё не освоен';
-  else{n=Math.min(__RULE_ELIXIR_T__);nwhy='(мастерство − уровень) + 2'}
-  const time=__RULE_TIME__;
-  const tnote=c.l<=5?'':c.l<=7?'≈5 подходов по 2 часа':c.l<=9?'≈12 подходов по 2 часа':'≈24 подхода, сюжетные условия';
-  const cat=c.l<=2?'не нужен':c.l<=5?'I порядка':c.l<=7?'II порядка':c.l<=9?'III порядка':'IV порядка';
-  // шансы одной проверки
-  const p={n20:.05,hi:0,ok:0,un:0,fail:.05};
-  for(let r=2;r<=19;r++){const x=r+bonus;
-    if(x>=dc+5)p.hi+=.05;else if(x>=dc)p.ok+=.05;else if(x>=dc-4)p.un+=.05;else p.fail+=.05}
-  return {dc,add,bonus,n,nwhy,time,tnote,cat,p};
-}
+__BREW_DOMAIN__
+const {batchable,brew,batchInfo}=createBrewDomain(__BREW_TABLES__);
 
 function pickBonuses(c,t){
   const r={b5:null,w5:'',b20:null,w20:'',alt5:[],alt20:[]};
@@ -1843,16 +1823,6 @@ function renderHours(){
   box.querySelector('.hadd').onclick=()=>{const v=+box.querySelector('.hn').value;if(!v)return;const w=box.querySelector('.hw').value.trim()||'вручную';mutate(()=>{const H=hrs(),c=H.clock;H.clock=c&&v>0;addHours(v,w);H.clock=c;logx(`Часы на алхимию: ${v>0?'+':''}${fmtZ(v)} — ${w}`)})};
 }
 // размер партии (6.2) и время (6.1)
-function batchInfo(n,lvl,c,M,lab){
-  if(!c){ if(lvl>=6)return {size:1,why:'зелья 6.6+ партиями не варятся',t:2};
-    if(lvl>M)return {size:1,why:'выше мастерства — одной дозой (3.1)',t:2};
-    const sz=__RULE_POTION_BATCH__;return {size:sz,why:`партия зелий до ${sz} (6.2)`,t:2,batch:true}}
-  const t=c.l<=2?2:4;
-  if(c.l>=6)return {size:1,why:'VI+ — объём работы',t:0};
-  if(!['eff','oilw','salve'].includes(c.k))return {size:1,why:'заряды, склянки и масла кары партиями не варятся',t};
-  if(c.l>M)return {size:1,why:'выше мастерства — одной дозой',t};
-  const sz=Math.min(__RULE_ELIXIR_LAB__);return {size:sz,why:`партия эликсиров до ${sz} (6.2)`,t,batch:true};
-}
 function brewHours(n,lvl,c,att,M){const b=batchInfo(n,lvl,c,M,S.t.lab);if(!att)return 0;if(S.t.first&&b.batch)return att*b.t;return b.batch?Math.ceil(att/b.size)*b.t:att*b.t}
 // осечка (раздел 2)
 const MISHAP=['1. Ожог: 1к6 огнём или кислотой за порядок катализатора (не меньше 1к6) — тому, кто варит','2. Едкий дым: все в 10 фт — спасбросок Телосложения СЛ 12 или отравлены на 1 час','3. Посуда треснула: −1 к проверкам на этом месте, пока не починить (2 часа или 5 зм)','4. Катализатор треснул: следующая проверка нестабильности — с помехой; без катализатора — испорчены травы для следующей варки','5. Шум и вонь: соседи, стража, Гильдия; в Соборе — случайное событие','6. Странный результат: дебафф по усмотрению мастера'];
