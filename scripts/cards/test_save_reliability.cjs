@@ -437,7 +437,10 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   await fresh.waitForFunction(()=>$('restoreRecoveryStatus').textContent.includes('ручная сверка'));
   assert.equal(await fresh.evaluate(()=>ls.get('b')),'29');
   assert.ok(await fresh.evaluate(()=>restoreRaw()));
-  await fresh.evaluate(()=>{localStorage.setItem('b',JSON.parse(restoreRaw()).stored.b)});
+  await fresh.evaluate(()=>{
+    const value=JSON.parse(restoreRaw()).stored.b;
+    if(value===null)localStorage.removeItem('b');else localStorage.setItem('b',value);
+  });
   await fresh.locator('#restoreRecoveryRetry').click();
   await fresh.waitForFunction(()=>$('restoreRecoveryRetry').disabled===false);
   const recoveryDiagnostic=await fresh.evaluate(()=>{
