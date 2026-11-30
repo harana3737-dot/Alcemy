@@ -15,14 +15,17 @@ class SessionKitTest(unittest.TestCase):
         cls.kit = talis(ROOT)
 
     def test_prebuilt_search_does_not_import_catalog_or_rules(self):
-        code = (
-            "import sys, runpy; "
-            "sys.argv = ['session_kit', '--campaign', 'shaerra', '--find', 'руны']; "
-            "try_code = 'try:\\n runpy.run_module(\\"session_kit\\", run_name=\\"__main__\\")\\nexcept SystemExit as e:\\n assert e.code == 0'; "
-            "exec(try_code); "
-            "assert 'cards.cards_data' not in sys.modules; "
-            "assert 'rules_data' not in sys.modules"
-        )
+        code = """
+import runpy
+import sys
+sys.argv = ['session_kit', '--campaign', 'shaerra', '--find', 'руны']
+try:
+    runpy.run_module('session_kit', run_name='__main__')
+except SystemExit as error:
+    assert error.code == 0
+assert 'cards.cards_data' not in sys.modules
+assert 'rules_data' not in sys.modules
+"""
         result = subprocess.run([sys.executable, '-B', '-c', code],
                                 cwd=ROOT / 'scripts', capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
