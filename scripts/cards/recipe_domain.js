@@ -42,8 +42,18 @@ function createRecipeDomain(){
     if(keys.includes(previous.n)||tracks.some(x=>x.done&&basicResearchTarget(x)?.n===previous.n))return '';
     return 'Ж-153: сначала открой рецепт «'+previous.n+'».';
   }
-  // Ж-154: список неизвестных вариантов уже отобран вызывающей стороной.
-  // Не решает, какие уровни и ресурсы входят в заявленную варку.
+  // Ж-154: одна формула, один заявленный уровень, только неизвестные карточки.
+  // Освоение передаётся явно (стабильные ID); особые ингредиенты не фильтруем
+  // до подтверждения правила мастером. Подварианты одной карточки не перебираем.
+  function unknownEffectVariants(cards,{formula,level,keys,tracks,masteredIds}){
+    if(typeof formula!=='string'||!formula||!Number.isInteger(level)||level<1||level>9)
+      throw new RangeError('Требуется формула и конкретный уровень I–IX');
+    if(!Array.isArray(masteredIds))throw new Error('Требуется список подтверждённых освоенных вариантов');
+    const mastered=new Set(masteredIds);
+    return variantRollTable(cards.filter(c=>c.k==='eff'&&c.f===formula&&c.l===level&&
+      knows(c,keys,tracks)&&!mastered.has(c.id)));
+  }
+  // Нумерует уже отобранный список. Не выполняет случайный бросок.
   function variantRollTable(candidates){
     const ids=new Set(),names=new Set();
     for(const c of candidates){
@@ -61,6 +71,6 @@ function createRecipeDomain(){
       throw new RangeError('Результат броска вне таблицы вариантов');
     return {...table[roll-1]};
   }
-  return {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,knows,basicResearchTarget,basicResearchBlock,variantRollTable,resolveVariantRoll};
+  return {BASIC,INK_RECIPE,tier,recipeKey,knownRecipeKeys,knows,basicResearchTarget,basicResearchBlock,unknownEffectVariants,variantRollTable,resolveVariantRoll};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createRecipeDomain};
