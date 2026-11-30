@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {createMaterialDomain}=require('./material_domain.js');
 const tables=JSON.parse(fs.readFileSync(path.join(__dirname,'../rules.json'),'utf8')).tables;
-const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse:plan,allocateEssences}=createMaterialDomain(tables.ROM);
+const {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse:plan,allocateEssences,reviewMaterialUse}=createMaterialDomain(tables.ROM);
 const result=(n20=0,hi=0,ok=0,un=0,fl=0)=>({n20,hi,ok,un,fl});
 const card={n:'Паук',l:2,k:'eff',e:'Движение II',b:'лечебная',p:'25'};
 assert.equal(plan('Паук',2,card,result(),0),null);
@@ -101,3 +101,42 @@ for(let a=1;a<8;a++)for(let b=1;b<8;b++)for(let c=1;c<8;c++){
   }
 }
 console.log('Распределение эссенций: '+graphs+' графов сравнены с полным перебором; целевые случаи общего остатка, срока, held и дробных порций.');
+
+// Проверяется именно выбранный пользователем запас, не возможная замена.
+const useConfig={herbPrices:[0,1,2,3,4],catStable:5,instabilityCount:3};
+const usePlan={att:1,kind:'heal',lvl:2,herbs:{l:2,q:2},ess:[{type:'Тело',l:2,q:1},{type:'Разум',l:2,q:1}]};
+const useStock={herbs:[{k:'heal',l:2,q:2}],ess:[{...shared,n:'Общий',q:1},{...mind,n:'Разум'}],cat:[],other:[],gold:0};
+const review=(p,m,selection,now=0)=>reviewMaterialUse(p,m,selection,now,useConfig);
+const pristine=JSON.stringify(useStock);
+const both=review(usePlan,useStock,{essIds:['shared','mind']});
+assert.equal(both.ready,true);assert.equal(both.essenceDebits.length,2);
+const duplicate=review(usePlan,useStock,{essIds:['shared','shared']});
+assert.equal(duplicate.ready,false);assert.equal(duplicate.issues[0].code,'essence_short');
+assert.deepEqual(duplicate.essenceDebits,[{need_index:0,stock_id:'shared',q:1}]);
+assert.equal(review(usePlan,useStock,{essIds:['mind','mind']}).issues[0].code,'essence_ineligible');
+assert.equal(review(usePlan,useStock,{essIds:['','mind']}).issues[0].code,'essence_unselected');
+assert.equal(review(usePlan,useStock,{essIds:['missing','mind']}).issues[0].code,'essence_unknown');
+assert.equal(review(usePlan,{...useStock,ess:[{...useStock.ess[0],held:true},useStock.ess[1]]},{essIds:['shared','mind']}).issues[0].code,'essence_ineligible');
+const expired=review(usePlan,{...useStock,ess:[{...useStock.ess[0],exp:10},useStock.ess[1]]},{essIds:['shared','mind']},10);
+assert.equal(expired.issues[0].code,'essence_expired');assert.equal(expired.essenceDebits.length,1);
+assert.equal(review(usePlan,{...useStock,ess:[...useStock.ess,useStock.ess[0]]},{essIds:['shared','mind']}).issues[0].code,'essence_unknown');
+assert.equal(JSON.stringify(useStock),pristine);
+assert.equal(review(usePlan,{...useStock,herbs:[]},{essIds:['shared','mind']}).issues[0].code,'herbs_count');
+const valuePlan={kind:'heal',lvl:1,value:4};
+const legacyStock={...useStock,herbs:[],pool:{heal:4}};
+assert.equal(review(valuePlan,legacyStock,{}).ready,true);
+assert.equal(review({...valuePlan,lvl:2},legacyStock,{}).issues[0].code,'herbs_value');
+assert.equal(legacyStock.pools,undefined);assert.equal(legacyStock.pool.heal,4);
+const catPlan={cat:{o:1,q:2}},catStock={...useStock,cat:[{id:'cat',o:1,used:6}]};
+assert.equal(review(catPlan,catStock,{catId:'cat'}).ready,true);
+assert.equal(review({cat:{o:1,q:3}},catStock,{catId:'cat'}).issues[0].code,'catalyst_short');
+assert.equal(review(catPlan,catStock,{catId:''}).issues[0].code,'catalyst_unselected');
+const cm={k:'пыль',t:'Алмазная пыль',gp:25,use:true,q:2};
+const cmStock={...useStock,other:[{n:'Алмазная пыль',q:1}],gold:50};
+assert.equal(review({cm},cmStock,{componentMode:'other'}).issues[0].code,'component_short');
+assert.equal(review({cm},cmStock,{componentMode:'gold'}).ready,true);
+assert.equal(review({cm},{...cmStock,gold:49},{componentMode:'gold'}).issues[0].code,'gold_short');
+assert.equal(review({cm},cmStock,{}).issues[0].code,'component_unselected');
+assert.equal(review({cm:{...cm,use:false}},cmStock,{}).ready,true);
+assert.equal(review({cm:{...cm,use:false}},useStock,{}).issues[0].code,'tool_missing');
+console.log('Проверка выбранного расхода: общий остаток, ручной выбор, срок, held, травы, катализатор, компоненты и монеты.');
