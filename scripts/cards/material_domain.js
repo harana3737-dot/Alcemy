@@ -126,6 +126,67 @@ function createMaterialDomain(ROM){
     }
     return {ready:!issues.length,issues,essenceDebits};
   }
-  return {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse};
+  // Предпросмотр исследовательской пробы. Один расчёт для предупреждений
+  // и списания. Смешанные травы не заменяют поштучные; реактивы прежде монет.
+  function planProbeUse(cost,mat,mult,now,herbPrices){
+    const eps=1e-8,issues=[],herbDebits=[],essenceDebits=[];
+    const result={issues,herbDebits,essenceDebits,reagents:0,gold:0};
+    if(!cost||cost.type==='stage'||mult===0)return result;
+    if(!Number.isFinite(mult)||mult<0)throw new Error('Некорректный множитель пробы');
+    const c=cost;
+    // Расчёт на копии учитывает уже зарезервированные поштучные травы.
+    const herbs=mat.herbs.map(h=>({...h}));
+    const pools=(mat.pools??['heal','poison'].filter(k=>mat.pool?.[k]).map(k=>({k,min:1,v:mat.pool[k]}))).map(p=>({...p}));
+    const eligible=(kind,l)=>herbs.filter(h=>h.k===kind&&h.l>=l);
+    const value=(kind,l)=>kind==='any'?value('heal',l)+value('poison',l):
+      eligible(kind,l).reduce((s,h)=>s+h.q*herbPrices[h.l],0)+pools.filter(p=>p.k===kind&&p.min>=l).reduce((s,p)=>s+p.v,0);
+    function reserveValue(kind,l,amount){
+      if(kind==='any'){
+        const heal=Math.min(amount,value('heal',l));
+        reserveValue('heal',l,heal);reserveValue('poison',l,amount-heal);return;
+      }
+      for(const p of pools.filter(p=>p.k===kind&&p.min>=l&&p.v>0).sort((a,b)=>a.min-b.min)){
+        if(amount<=eps)break;const x=Math.min(p.v,amount);p.v=+(p.v-x).toFixed(2);amount-=x;
+      }
+      for(const h of eligible(kind,l).filter(h=>h.q>0).sort((a,b)=>a.l-b.l)){
+        if(amount<=eps)break;const x=Math.min(h.q,amount/herbPrices[h.l]);h.q=+(h.q-x).toFixed(4);amount-=x*herbPrices[h.l];
+      }
+    }
+    function needValue(kind,l,q){
+      if(q<=eps)return;
+      if(value(kind,l)+eps<q){issues.push('Не хватает трав на '+q+' зм (ур. '+l+'+)');return}
+      reserveValue(kind,l,q);herbDebits.push({mode:'value',kind,l,q});
+    }
+    if(c.type==='herbval'){needValue(c.k,c.l||1,c.value*mult);return result}
+    if(c.herbs){
+      const q=c.herbs*mult,hs=herbs.filter(h=>h.k===c.k&&h.l===c.l);
+      if(hs.reduce((s,h)=>s+h.q,0)+eps<q)issues.push('Не хватает трав ур. '+c.l+' ×'+q);
+      else{
+        let left=q;for(const h of hs){if(left<=eps)break;const x=Math.min(h.q,left);h.q=+(h.q-x).toFixed(4);left-=x}
+        herbDebits.push({mode:'count',kind:c.k,l:c.l,q});
+      }
+    }
+    if(c.hv)needValue(c.k,c.l,c.hv*mult);
+    const needs=[c.ess,c.ess2].filter(Boolean).map(e=>({...e,q:mult}));
+    if(needs.length){
+      try{
+        const allocation=allocateEssences(needs,mat.ess,now);
+        // Не расходовать неполный набор эссенций по догадке. Если проба
+        // состоялась, дефицит и ручную сверку записывает вызывающий код.
+        if(allocation.ready)essenceDebits.push(...allocation.allocations);
+        else{
+          for(const d of allocation.deficits)issues.push('Не хватает эссенции '+d.type+' '+ROM[d.l]+' ×'+d.q);
+          issues.push('Набор эссенций не списан целиком; сверить фактический расход');
+        }
+      }catch(e){issues.push('Сверить остатки эссенций: '+e.message)}
+    }
+    if(c.gold){
+      const need=c.gold*mult,stock=Math.min(need,mat.reagents||0),gold=+(need-stock).toFixed(2);
+      if((mat.gold||0)+eps<gold)issues.push('Не хватает запаса реактивов и монет');
+      else{result.reagents=stock;result.gold=gold}
+    }
+    return result;
+  }
+  return {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse,planProbeUse};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createMaterialDomain};
