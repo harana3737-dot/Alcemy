@@ -237,6 +237,11 @@ details.card summary{cursor:pointer;font:400 16px Prata,serif}
   <p>Закрой другую вкладку помощника, затем обнови эту. Здесь загрузятся последние сохранённые запасы и журнал.</p>
   <button type="button" class="btn" id="localTabReload">Обновить вкладку</button>
 </dialog>
+<dialog id="cloudResearchRecovery"><h2>Незавершённая запись исследования</h2>
+  <p id="cloudResearchStatus" role="status"></p>
+  <p>Не повторяй саму пробу. Можно продолжить именно эту запись после восстановления связи. При расхождении версий требуется ручная сверка.</p>
+  <div class="btns"><button type="button" class="btn" id="cloudResearchRetry">Продолжить запись</button><button type="button" class="btn ghost" id="cloudResearchDownload">Скачать данные сверки</button></div>
+</dialog>
 <dialog id="restoreDialog"><h2>Восстановление сохранения</h2><p id="restoreSummary"></p><p class="note">Заменит сумки, материалы, деньги, журнал и настройки. Перед заменой скачивается копия текущего состояния.</p><div class="btns"><button type="button" class="btn" id="restoreApply">Восстановить</button><button type="button" class="btn ghost" id="restoreCancel" autofocus>Отмена</button></div></dialog>
 <dialog id="lssDialog" aria-labelledby="lssH"><h2 id="lssH">Блоки для листа LSS</h2><p class="note">Текст собран из сумки, материалов и журнала помощника. Скопируй блок и вставь в указанный раздел листа. Порядок разделов и журнал переносов — в «Талис — карта листа LSS».</p><div id="lssBody"></div><div class="btns"><button type="button" class="btn ghost" id="lssClose" autofocus>Закрыть</button></div></dialog>
 </header>
@@ -739,6 +744,7 @@ $('undo').onclick=async()=>{
   if(action.journal.length)document.body.inert=true;
   renderUndo();
   try{
+    if(action.cloudResearch){await undoCloudResearch(action);return}
     if(action.localTrack&&JDB.commitBeltAndTrack&&!DOC){
       const {id,d,extra,fields,note}=action.journal[0];
       const restored=JSON.parse(action.before);
@@ -1586,6 +1592,7 @@ function probe(t,d,label,mult=1){
     return label+(spent?' · '+spent:'');
   };
   if(JDB?.commitBeltAndTrack&&!DOC)return localResearch(t,d,apply);
+  if(DOC)return cloudResearch(t,d,apply);
   let note;
   const action=mutate(()=>{note=apply()});
   return jAdd(t,d,note,action);
@@ -1616,6 +1623,7 @@ function sampleBtn(t){
     };
     const fields={sampleUsed:true};
     if(JDB?.commitBeltAndTrack&&!DOC)return localResearch(t,1,apply,{fields,requireUnusedSample:true});
+    if(DOC)return cloudResearch(t,1,apply,{fields,requireUnusedSample:true});
     if(!ST.bag.includes(b)||b.q<=0)return;
     const action=mutate(apply);
     return jAdd(t,1,`образец «${s}» разобран`,action,{fields});

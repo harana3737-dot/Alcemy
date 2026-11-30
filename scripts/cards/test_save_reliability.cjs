@@ -117,6 +117,49 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   assert.equal(await cloud.evaluate(()=>ls.get(CLOUD_PENDING)),null);
   assert.deepEqual(cloud.errors,[]);
   await cloud.close();
+  // Облачная проба: потерянный ответ после записи трека, затем восстановление.
+  const recovery=await open();
+  await recovery.evaluate(async()=>{
+   const id='formula-move-common';
+   mutate(()=>{ST.mat.gold=20;ST.mat.reagents=0;hrs().clock=true;ST.knownRecipes=[]});
+   await JDB.collection('tracks').doc(id).set({name:'Движение',group:'recipe',target:3,current:2,
+    cost:{type:'probe',l:2,gold:5},log:[]});
+   const stored=JSON.parse(localStorage.getItem('tracks'))[id];
+   const server={row:stored,belt:{s:JSON.stringify(ST),u:ST.u}};
+   localStorage.setItem('test-research-server',JSON.stringify(server));
+  });
+  await recovery.addInitScript(()=>{
+   const key='test-research-server',read=()=>JSON.parse(localStorage.getItem(key)),write=x=>localStorage.setItem(key,JSON.stringify(x));
+   const snap=x=>({exists:true,data:()=>x});
+   const track={get:async()=>snap(read().row),set:async row=>{write({...read(),row});if(window.rejectTrackReply)throw Error('Ответ трека потерян')}};
+   const belt={get:async()=>snap(read().belt),set:async value=>{write({...read(),belt:value});if(window.rejectBeltReply)throw Error('Ответ ресурсов потерян')},onSnapshot(){}};
+   const db={collection:name=>name==='tracks'?{doc:()=>track,onSnapshot(fn){fn({docs:[{id:'formula-move-common',data:()=>read().row}]})}}:{doc:()=>belt}};
+   window.claude={use:async name=>name==='db'?db:name==='user'?{id:async()=> 'test-research'}:null};
+  });
+  await recovery.reload();await recovery.waitForFunction(()=>DOC&&cloudAccount==='test-research'&&!cloudDirty&&!document.body.inert);
+  const originalResearch=await recovery.evaluate(()=>({gold:ST.mat.gold,T:ST.T,hours:hrs().total}));
+  await recovery.evaluate(()=>{window.rejectTrackReply=true});
+  assert.equal(await recovery.evaluate(()=>probe(TR.find(t=>t.id==='formula-move-common'),1,'успех')),false);
+  await recovery.locator('#cloudResearchRecovery').waitFor({state:'visible'});
+  assert.equal(await recovery.evaluate(()=>ST.mat.gold),20);
+  assert.equal(await recovery.evaluate(()=>JSON.parse(localStorage.getItem('test-research-server')).row.current),3);
+  assert.ok(await recovery.evaluate(()=>cloudResearchRaw()));
+  await recovery.reload();
+  await recovery.locator('#cloudResearchRecovery').waitFor({state:'visible'});
+  await recovery.evaluate(()=>{window.rejectBeltReply=true});
+  await recovery.locator('#cloudResearchRetry').click();
+  await recovery.waitForFunction(()=>$('cloudResearchStatus').textContent.includes('Ответ ресурсов потерян'));
+  assert.equal(await recovery.evaluate(()=>JSON.parse(JSON.parse(localStorage.getItem('test-research-server')).belt.s).mat.gold),15);
+  await recovery.evaluate(()=>{window.rejectBeltReply=false});
+  await recovery.locator('#cloudResearchRetry').click();
+  await recovery.locator('#cloudResearchRecovery').waitFor({state:'hidden'});
+  assert.deepEqual(await recovery.evaluate(()=>({gold:ST.mat.gold,T:ST.T,hours:hrs().total,progress:TR[0].current,known:knownRecipes().includes('Эликсир Движения · обычная'),pending:cloudResearchRaw()})),
+   {gold:15,T:originalResearch.T+120,hours:originalResearch.hours+2,progress:3,known:true,pending:null});
+  await recovery.evaluate(()=>$('undo').onclick());
+  assert.deepEqual(await recovery.evaluate(()=>({gold:ST.mat.gold,T:ST.T,hours:hrs().total,progress:TR[0].current,known:knownRecipes().includes('Эликсир Движения · обычная'),pending:cloudResearchRaw()})),
+   {...originalResearch,progress:2,known:false,pending:null});
+  assert.deepEqual(recovery.errors,[]);
+  await recovery.close();
   const page=await open();
   await page.evaluate(async()=>{await JDB.collection('tracks').doc('quota-test').set({name:'Проверка',group:'project',target:10,current:1,log:[]})});
   await failWrites(page,'tracks');

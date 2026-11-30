@@ -27,6 +27,133 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&JDB?.commitBeltAn
 document.body.inert=true;
 
 const CLOUD_PENDING='alcemy-cloud-pending-belt';
+// Устойчивое намерение для оплачиваемой пробы и разбора образца.
+// API аккаунта не обещает CAS между устройствами. Сверяем точные снимки,
+// при неизвестном результате продолжаем тот же intent, не пересчитываем расход.
+const CLOUD_RESEARCH_PENDING='alcemy-cloud-research-intent';
+let cloudAccount=null,cloudResearchActive=false;
+const cloudResearchRaw=()=>ls.get(CLOUD_RESEARCH_PENDING);
+function sameResearchRow(a,b){
+  const canonical=v=>v&&typeof v==='object'
+    ?Array.isArray(v)?v.map(canonical):Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]))
+    :v;
+  return JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+}
+function researchRow(t){const {id,...row}=t;return row}
+function researchPayload(state){return {s:JSON.stringify(state),u:state.u}}
+async function researchRead(doc){
+  if(!doc?.get)throw Error('Сверка версии аккаунта недоступна.');
+  const sn=await doc.get();
+  if(sn.metadata?.fromCache||sn.metadata?.hasPendingWrites||!sn.exists)throw Error('Подтверждённая версия аккаунта недоступна.');
+  return sn.data();
+}
+const recoveryDialog=$('cloudResearchRecovery');
+recoveryDialog.oncancel=e=>e.preventDefault();
+function showResearchRecovery(message){
+  $('cloudResearchStatus').textContent=message;
+  $('cloudResearchRetry').disabled=!DOC||!cloudAccount||cloudResearchActive;
+  document.body.inert=false;
+  if(!recoveryDialog.open)recoveryDialog.showModal();
+}
+function researchIntent(){
+  const p=JSON.parse(cloudResearchRaw()||'null');
+  if(!p||p.version!==1||p.account!==cloudAccount||!p.id||!p.beforeRow||!p.afterRow||!p.before||!p.after||
+      !['apply','undo'].includes(p.kind))throw Error('Намерение не распознано или принадлежит другому аккаунту.');
+  return p;
+}
+async function finishResearchIntent(){
+  const p=researchIntent(),doc=JDB.collection('tracks').doc(p.id);
+  const [row,belt]=await Promise.all([researchRead(doc),researchRead(DOC)]);
+  const rowBefore=sameResearchRow(row,p.beforeRow),rowAfter=sameResearchRow(row,p.afterRow);
+  const beltBefore=sameCloudState(belt,p.before),beltAfter=sameCloudState(belt,p.after);
+  if((!rowBefore&&!rowAfter)||(!beltBefore&&!beltAfter)||(beltAfter&&!rowAfter))throw cloudConflict();
+  if(!rowAfter){
+    await doc.set(p.afterRow);
+    if(!sameResearchRow(await researchRead(doc),p.afterRow))throw cloudConflict();
+  }
+  if(!beltAfter){
+    if(!sameCloudState(await researchRead(DOC),p.before))throw cloudConflict();
+    await DOC.set(p.after);
+  }
+  const [finalRow,finalBelt]=await Promise.all([researchRead(doc),researchRead(DOC)]);
+  if(!sameResearchRow(finalRow,p.afterRow)||!sameCloudState(finalBelt,p.after))throw cloudConflict();
+  // После отказа зеркала или потерянного ответа intent остаётся на диске.
+  if(!ls.set('belt',p.after.s))throw Error('Версия аккаунта записана, но зеркало не сохранено.');
+  localStorage.removeItem(CLOUD_RESEARCH_PENDING);
+  ST=JSON.parse(p.after.s);cloudBase=p.after;cloudBootConflict=false;markCloudSaved();
+  TR=TR.map(t=>t.id===p.id?{id:p.id,...p.afterRow}:t);
+  if(!TR.some(t=>t.id===p.id))TR.push({id:p.id,...p.afterRow});
+  if(p.kind==='apply'){
+    UNDO.push({before:p.before.s,journal:[],cloudResearch:{id:p.id,before:p.beforeRow,after:p.afterRow}});
+    if(UNDO.length>30)UNDO.shift();
+  }else if(UNDO.at(-1)?.cloudResearch?.id===p.id)UNDO.pop();
+  else UNDO=[];
+  setSave('сохранено в аккаунте');jstat('Сохранено');
+  if(recoveryDialog.open)recoveryDialog.close();
+  renderBelt();renderTrackViews();
+  return true;
+}
+async function runCloudResearch(prepare){
+  if(cloudResearchActive||cloudResearchRaw())return false;
+  cloudResearchActive=true;document.body.inert=true;
+  try{
+    if(!cloudAccount||!DOC||cloudDirty||cloudBootConflict||saveT!==null)
+      throw Error('Дождись подтверждения предыдущих ресурсов в аккаунте.');
+    await cloudTail;
+    const before=researchPayload(ST);
+    if(!sameCloudState(cloudBase,before)||!sameCloudState(await researchRead(DOC),before))throw cloudConflict();
+    const p=await prepare(before);
+    if(!p)return false;
+    if(!ls.set(CLOUD_RESEARCH_PENDING,JSON.stringify(p)))throw Error('Намерение не сохранено. Расход не записан.');
+    return await finishResearchIntent();
+  }catch(e){
+    if(cloudResearchRaw())showResearchRecovery(e.message);
+    else jstat('Проба не записана: '+e.message,true);
+    return false;
+  }finally{
+    cloudResearchActive=false;document.body.inert=false;
+    if(cloudResearchRaw())$('cloudResearchRetry').disabled=!DOC||!cloudAccount;
+  }
+}
+function cloudResearch(t,d,apply,{fields={},requireUnusedSample=false}={}){
+  if(journalWrites||undoing||cloudResearchActive||cloudResearchRaw()){
+    jstat('Дождись завершения предыдущей записи.',true);return false;
+  }
+  return queueJournal(()=>runCloudResearch(async before=>{
+    const row=await researchRead(JDB.collection('tracks').doc(t.id));
+    if(!sameResearchRow(row,researchRow(t))||(requireUnusedSample&&row.sampleUsed)||!researchAllowed(t))throw Error('Запись журнала изменилась.');
+    const previous=ST,state=JSON.parse(before.s);let note;
+    try{ST=state;note=apply();if(note===null)return null;tidy();state.u=Math.max(Date.now(),(previous.u||0)+1)}
+    finally{ST=previous}
+    const next={...row,...trackProgress(row,d,note,0,fields),alcemyResearchOperation:uid()+uid()+'-'+state.u};
+    learnCompletedResearch(state,t.id,row,next);
+    return {version:1,kind:'apply',account:cloudAccount,id:t.id,before,after:researchPayload(state),beforeRow:row,afterRow:next};
+  }),t.id);
+}
+function undoCloudResearch(action){
+  const r=action.cloudResearch;
+  return runCloudResearch(async before=>{
+    const row=await researchRead(JDB.collection('tracks').doc(r.id));
+    if(!sameResearchRow(row,r.after))throw Error('Трек изменился после пробы; нужна сверка.');
+    const state=JSON.parse(action.before);state.u=Math.max(Date.now(),(ST.u||0)+1);
+    return {version:1,kind:'undo',account:cloudAccount,id:r.id,before,after:researchPayload(state),
+      beforeRow:row,afterRow:r.before};
+  });
+}
+$('cloudResearchRetry').onclick=async()=>{
+  if(cloudResearchActive||!DOC||!cloudAccount)return;
+  cloudResearchActive=true;$('cloudResearchRetry').disabled=true;
+  try{await finishResearchIntent()}
+  catch(e){showResearchRecovery(e.message)}
+  finally{cloudResearchActive=false;$('cloudResearchRetry').disabled=!DOC||!cloudAccount}
+};
+$('cloudResearchDownload').onclick=async()=>{
+  try{
+    const data={format:'alcemy-research-recovery',version:1,intent:cloudResearchRaw()};
+    if(!await downloadSnapshot(data,'alcemy-research-recovery'))throw Error('Файл не сохранён.');
+  }catch(e){$('cloudResearchStatus').textContent=e.message}
+};
+
 function sameCloudState(a,b){
   return a===b||!!(a&&b&&a.u===b.u&&a.s===b.s);
 }
@@ -109,7 +236,7 @@ $('cloudRecover').onclick=async()=>{
   finally{document.body.inert=false;button.disabled=false}
 };
 function acceptCloudState(sn){
-  if(!sn.exists||sn.metadata?.hasPendingWrites||sn.metadata?.fromCache||cloudDirty||$('restoreApply').disabled)return;
+  if(!sn.exists||sn.metadata?.hasPendingWrites||sn.metadata?.fromCache||cloudDirty||cloudResearchActive||cloudResearchRaw()||$('restoreApply').disabled)return;
   const d=sn.data();
   if(!d||!d.s||(d.u||0)<=(ST.u||0))return;
   try{
@@ -124,11 +251,13 @@ setTimeout(async()=>{
     const db=await window.claude.use('db'), user=await window.claude.use('user');
     if(!db||!user)return;
     const id=await user.id();if(!id)return;
+    cloudAccount=id;
     JDB=db;db.collection('tracks').onSnapshot(sn=>{TR=sn.docs.map(d=>({id:d.id,...d.data()}));jstat('Журнал сохраняется автоматически.');renderTrackViews()},()=>jstat('Связь с журналом потеряна — обнови страницу.',true));
     DOC=db.collection('belt').doc('state');
     let snap=await DOC.get();
     const shared=snap.exists;
     cloudBase=shared?snap.data():null;
+    if(cloudResearchRaw()){DOC.onSnapshot(acceptCloudState,()=>{});return}
     const local=readLocalBelt();
     const pending=!!local&&ls.get(CLOUD_PENDING)===String(local.u);
     const localPayload=local?{s:JSON.stringify(local),u:local.u}:null;
@@ -152,6 +281,7 @@ setTimeout(async()=>{
     renderBelt();
   }catch(e){setSave('сохраняется в этом браузере')}
   finally{
+    if(cloudResearchRaw()){showResearchRecovery('Найдена незавершённая запись. Продолжи её в том же аккаунте.');return}
     if(!JDB){
       localTabBlocked=!await claimLocalTab();
       document.body.inert=false;
