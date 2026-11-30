@@ -156,17 +156,23 @@ def outputs(campaign):
     return (page, page.with_suffix('.json'))
 
 
-def build(root, campaign, check):
-    page, index = outputs(campaign)
-    data = talis(root) if campaign == 'talis' else shaerra(root)
+def render_page(data):
+    campaign = data['campaign']
     title = 'Талис' if campaign == 'talis' else 'Шаэрра'
+    _, index = outputs(campaign)
     parts = [f'# На игре — {title}', f"[Источник среза](<{data['source']}>) · [Структурированные блоки](<{index.name}>)"]
     if 'created' in data:
         parts.append('Время выгрузки: '+data['created'])
     for item in data['blocks']:
         parts.extend([f"## {item['title']}", item['text']])
     parts.append('[Открыть помощник](<Помощник варки.html>)' if campaign == 'talis' else '[Открыть тетрадь](<Руны Шаэрры.html>)')
-    for path, text in ((page,'\n\n'.join(parts)+'\n'), (index,json.dumps(data,ensure_ascii=False,indent=2)+'\n')):
+    return '\n\n'.join(parts) + '\n'
+
+
+def build(root, campaign, check):
+    page, index = outputs(campaign)
+    data = talis(root) if campaign == 'talis' else shaerra(root)
+    for path, text in ((page, render_page(data)), (index,json.dumps(data,ensure_ascii=False,indent=2)+'\n')):
         if check:
             if not (root/path).exists() or (root/path).read_text() != text:
                 raise SystemExit(f'Устарел оперативный комплект: {path}')
@@ -195,7 +201,10 @@ if __name__ == '__main__':
         if not items:
             raise SystemExit('Подходящих блоков нет')
         try:
-            refs = block_references(data, (ROOT / page).read_text(), items)
+            markdown = (ROOT / page).read_text()
+            if data['campaign'] != args.campaign or markdown != render_page(data):
+                raise ValueError('Markdown и JSON оперативной справки расходятся; пересоберите комплект')
+            refs = block_references(data, markdown, items)
         except ValueError as error:
             raise SystemExit(str(error)) from error
         result = dict(campaign=args.campaign, path=page.as_posix(),
