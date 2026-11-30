@@ -6,6 +6,7 @@ from pathlib import Path
 
 from cards.cards_data import C
 from rules_data import CARD_TIME, ELIXIR_DC
+from session_search import matching_blocks
 
 from current_inventory import POINTER, ROOT, SHEET, load, number, render_sheet
 
@@ -77,17 +78,6 @@ def quick_reference(root, sheet, work):
     yield block('clinging-grip', 'Цепкая хватка II', grip)
 
 
-def matching_blocks(data, query):
-    def words(text):
-        return set(re.findall(r'\w+', text.casefold().replace('ё', 'е')))
-
-    terms = words(query)
-    if not terms:
-        return []
-    return [item for item in data['blocks']
-            if all(any(word.startswith(term) for word in words(' '.join([item['id'], item['title'], *item.get('aliases', [])])))
-                   for term in terms)]
-
 
 def talis(root):
     snapshot = load(root)
@@ -146,7 +136,7 @@ if __name__ == '__main__':
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--campaign',choices=PAGES)
     parser.add_argument('--block', help='Прочитать один готовый блок по ID, без сборки')
-    parser.add_argument('--find', help='Поиск по ID и заголовкам готовых блоков')
+    parser.add_argument('--find', help='Поиск подходящих блоков по названию или вопросу (не готовый ответ)')
     args = parser.parse_args()
     if args.find is not None:
         if not args.campaign or args.check or args.block:
