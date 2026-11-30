@@ -36,6 +36,14 @@ header{max-width:1320px;margin:auto;padding:32px 28px 12px}.eyebrow{font-size:.7
 @media(max-width:650px){#doc-cards .table-wrap{overflow:visible;border:0}#doc-cards .table-wrap:before{display:none}#doc-cards table{table-layout:fixed}#doc-cards th,#doc-cards td{min-width:0;overflow-wrap:anywhere;padding:9px 6px}#doc-cards table[data-columns],#doc-cards table[data-columns] tbody{display:block}#doc-cards table[data-columns] thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#doc-cards table[data-columns] tr{display:block;border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:6px}#doc-cards table[data-columns] td{display:block;border:0;padding:6px;min-width:0}#doc-cards table[data-columns] td:before{content:attr(data-label);display:block;font-size:.83em;font-weight:700;color:var(--muted);margin-bottom:3px}}
 @media print{header{display:block;padding:0;margin:0}header>*{display:none}header>.header-title{display:block;font-size:20pt;margin:0 0 14pt}.book-tools,.book-intro{display:none}.route-status{font-size:10pt}.chapter>summary>h3{font-size:14pt}.chapter-content h4{font-size:12pt}}
 
+/* На узких экранах пять навигационных ссылок могут не вмещаться в одну строку.
+   Не уменьшать текст и не скрывать переполнение: позволяем второй ряд. */
+@media screen and (max-width:380px){
+  .route-nav{flex-wrap:wrap;justify-content:center}
+  .route-nav a{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  html{scroll-padding-top:112px}
+}
+
 /* Вступление читается как начало книги; справочные главы остаются закрыты. */
 .book-intro{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;margin:0 0 32px;padding-bottom:24px;scroll-margin-top:76px}.book-intro>p{font-size:inherit;color:var(--ink);margin:1em 0;max-width:68ch}.book-intro li{max-width:66ch}.route-links a{padding:12px}.route-links{margin:16px 0}.book-intro>h2{margin-bottom:18px}
 @media print{body[data-print-single] .book-intro{display:none}}

@@ -151,6 +151,11 @@ if (!candidate) throw Error('Chromium не найден');
     for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await assertPageWidth(`Переполнение страницы ${width}`);
+      assert.equal(await page.locator('.route-nav a').count(),5,'Все пять переходов сохранены');
+      assert.equal(await page.locator('.route-nav a').evaluateAll(links=>links.every(link=>{
+        const r=link.getBoundingClientRect();
+        return r.width>0&&r.height>=44&&r.left>=-1&&r.right<=innerWidth+1;
+      })),true,`Переходы доступны при ширине ${width}`);
       assert.equal(await page.locator('#chapter-02 table[data-columns="3"] td').first().evaluate(el => getComputedStyle(el).display), width < 650 ? 'grid' : 'table-cell', 'Широкие таблицы должны превращаться в карточки на телефоне');
       assert.equal(await page.locator('#chapter-03 table[data-columns="2"] td').first().evaluate(el => getComputedStyle(el).display), 'table-cell', 'Короткая справка сохраняет две колонки без повторения подписей');
       // Проверяем открытый рабочий раздел, не только свёрнутую обложку.
