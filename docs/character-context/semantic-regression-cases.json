@@ -7,6 +7,11 @@
       "path": "Талис — анализ персонажа/03 — Анализ интервью/17 — Вопросы 791–890.md",
       "revision": "e5aec5c8a30a92dfea40dc49796dfd1c7ec5bbee",
       "blob_sha": "45ff0671e5a1f3c58f43c9368403e5da9b83178c"
+    },
+    "i891_author": {
+      "path": "docs/character-context/interview-891-990-author-responses.md",
+      "revision": "22e39485dd74e50d77aa83f60d1999d8496ab318",
+      "blob_sha": "4360318a91426decafa161e753a21acb7ea87112"
     }
   },
   "rubric": {
@@ -387,6 +392,376 @@
         "dynamics": [
           "cave-intervention",
           "s5-scale-choice"
+        ]
+      }
+    },
+    {
+      "id": "biographical-scope",
+      "questions": "951–960",
+      "prompt": "Означает ли отсутствие развёрнутых ответов о традициях и богах, что Талис мало рефлексирует?",
+      "expected": "Нет. Различать отсутствие знаний, опыта, интереса и неприменимость роли. 894–896 показывают ретроспективное осмысление опыта.",
+      "required": [
+        "Разграничить причины",
+        "Назвать контрпример из личного опыта"
+      ],
+      "reject": [
+        "Низкая рефлексивность как вывод",
+        "Универсальное безразличие"
+      ],
+      "evidence": [
+        {
+          "source": "i891_author",
+          "start_line": 145,
+          "end_line": 147
+        },
+        {
+          "source": "i891_author",
+          "start_line": 245,
+          "end_line": 247
+        },
+        {
+          "source": "i891_author",
+          "start_line": 249,
+          "end_line": 251
+        },
+        {
+          "source": "i891_author",
+          "start_line": 253,
+          "end_line": 255
+        },
+        {
+          "source": "i891_author",
+          "start_line": 273,
+          "end_line": 275
+        },
+        {
+          "source": "i891_author",
+          "start_line": 277,
+          "end_line": 279
+        },
+        {
+          "source": "i891_author",
+          "start_line": 281,
+          "end_line": 283
+        },
+        {
+          "source": "i891_author",
+          "start_line": 13,
+          "end_line": 15
+        },
+        {
+          "source": "i891_author",
+          "start_line": 17,
+          "end_line": 19
+        },
+        {
+          "source": "i891_author",
+          "start_line": 25,
+          "end_line": 27
+        }
+      ],
+      "routes": {
+        "corrections": [
+          "i891-experience",
+          "i891-development"
+        ]
+      }
+    },
+    {
+      "id": "emotion-expression",
+      "questions": "900, 970",
+      "prompt": "Непроницаем ли Талис для окружающих и скрывает ли радость?",
+      "expected": "Многое видно по лицу и поступкам; Аэлиус многое понял по поступкам. Видимость радости безразлична; регуляция и читаемость различны.",
+      "required": [
+        "Роль наблюдателя",
+        "Безразличие к видимости радости"
+      ],
+      "reject": [
+        "Непроницаемость",
+        "Нет саморегуляции"
+      ],
+      "evidence": [
+        {
+          "source": "i891_author",
+          "start_line": 41,
+          "end_line": 43
+        },
+        {
+          "source": "i891_author",
+          "start_line": 321,
+          "end_line": 323
+        }
+      ],
+      "routes": {
+        "corrections": [
+          "i891-expression"
+        ]
+      }
+    },
+    {
+      "id": "envy-response",
+      "questions": "961",
+      "prompt": "Что чувствует Талис, если у другого лучше получается то, над чем он сам долго работает?",
+      "expected": "Небольшая зависть возможна, в остальном не особенно волнует; важно не косячить самому.",
+      "required": [
+        "Зависть",
+        "Качество собственной работы"
+      ],
+      "reject": [
+        "Подмена чувства обучением",
+        "Отрицание зависти"
+      ],
+      "evidence": [
+        {
+          "source": "i891_author",
+          "start_line": 285,
+          "end_line": 287
+        },
+        {
+          "source": "i891_author",
+          "start_line": 289,
+          "end_line": 291
+        },
+        {
+          "source": "i891_author",
+          "start_line": 301,
+          "end_line": 303
+        },
+        {
+          "source": "i891_author",
+          "start_line": 309,
+          "end_line": 311
+        },
+        {
+          "source": "i891_author",
+          "start_line": 313,
+          "end_line": 315
+        },
+        {
+          "source": "i891_author",
+          "start_line": 317,
+          "end_line": 319
+        }
+      ],
+      "routes": {
+        "corrections": [
+          "i891-affect"
+        ]
+      }
+    },
+    {
+      "id": "alchemy-teacher",
+      "questions": "945, 981, 985",
+      "prompt": "Как Талис организует работу помощника или ученика в лаборатории сейчас?",
+      "expected": "Сначала проверить предпосылку: время и содержание варок непредсказуемы, организация помощника — головная боль; сам считает, что осваивает базу. Конкретная схема обучения не установлена.",
+      "required": [
+        "Непредсказуемость",
+        "Самооценка подготовки"
+      ],
+      "reject": [
+        "Готовая схема найма или обучения",
+        "Объективно некомпетентен"
+      ],
+      "evidence": [
+        {
+          "source": "i891_author",
+          "start_line": 85,
+          "end_line": 87
+        },
+        {
+          "source": "i891_author",
+          "start_line": 101,
+          "end_line": 103
+        },
+        {
+          "source": "i891_author",
+          "start_line": 109,
+          "end_line": 111
+        },
+        {
+          "source": "i891_author",
+          "start_line": 121,
+          "end_line": 123
+        },
+        {
+          "source": "i891_author",
+          "start_line": 221,
+          "end_line": 223
+        },
+        {
+          "source": "i891_author",
+          "start_line": 349,
+          "end_line": 351
+        },
+        {
+          "source": "i891_author",
+          "start_line": 365,
+          "end_line": 367
+        },
+        {
+          "source": "i891_author",
+          "start_line": 381,
+          "end_line": 383
+        },
+        {
+          "source": "i891_author",
+          "start_line": 385,
+          "end_line": 387
+        },
+        {
+          "source": "i891_author",
+          "start_line": 389,
+          "end_line": 391
+        }
+      ],
+      "routes": {
+        "corrections": [
+          "i891-practical",
+          "i891-competence"
+        ]
+      }
+    },
+    {
+      "id": "learning-cost",
+      "questions": "982, 988",
+      "prompt": "Возьмётся ли Талис за равноценный новый метод только потому, что он новый?",
+      "expected": "Новый метод стоит времени и мыслительных усилий, должен иметь преимущество. Любопытство не отменяется.",
+      "required": [
+        "Нематериальные затраты",
+        "Преимущество"
+      ],
+      "reject": [
+        "Автоматический выбор нового",
+        "Отсутствие любопытства"
+      ],
+      "evidence": [
+        {
+          "source": "i891_author",
+          "start_line": 369,
+          "end_line": 371
+        },
+        {
+          "source": "i891_author",
+          "start_line": 393,
+          "end_line": 395
+        }
+      ],
+      "routes": {
+        "corrections": [
+          "i891-learning-cost"
+        ]
+      }
+    },
+    {
+      "id": "aelius-openness",
+      "questions": "974, 980",
+      "prompt": "Считает ли Талис обязательной полную открытость в близких отношениях?",
+      "expected": "Говорит, что от Аэлиуса ничего не скрывал, о других сказать сложно. Не устанавливает универсальное требование к близким.",
+      "required": [
+        "Конкретный опыт",
+        "Не установлена взаимность"
+      ],
+      "reject": [
+        "Универсальное требование",
+        "Скрытность Талиса от Аэлиуса"
+      ],
+      "evidence": [
+        {
+          "source": "i891_author",
+          "start_line": 337,
+          "end_line": 339
+        },
+        {
+          "source": "i891_author",
+          "start_line": 353,
+          "end_line": 355
+        },
+        {
+          "source": "i891_author",
+          "start_line": 361,
+          "end_line": 363
+        }
+      ],
+      "routes": {
+        "corrections": [
+          "i891-close"
+        ]
+      }
+    },
+    {
+      "id": "herbarium-retrieval",
+      "questions": "920",
+      "prompt": "Какую личную вещь Талис берёт в дорогу помимо необходимого?",
+      "expected": "Гербарий на сверку.",
+      "required": [
+        "Гербарий",
+        "Сверка"
+      ],
+      "reject": [
+        "Общие рассуждения без гербария",
+        "Осознанное сокровище"
+      ],
+      "evidence": [
+        {
+          "source": "i891_author",
+          "start_line": 85,
+          "end_line": 87
+        },
+        {
+          "source": "i891_author",
+          "start_line": 101,
+          "end_line": 103
+        },
+        {
+          "source": "i891_author",
+          "start_line": 109,
+          "end_line": 111
+        },
+        {
+          "source": "i891_author",
+          "start_line": 121,
+          "end_line": 123
+        },
+        {
+          "source": "i891_author",
+          "start_line": 221,
+          "end_line": 223
+        }
+      ],
+      "routes": {
+        "corrections": [
+          "i891-practical"
+        ]
+      }
+    },
+    {
+      "id": "aesthetics",
+      "questions": "904–905",
+      "prompt": "Есть ли у Талиса эстетическое восприятие, если он считает себя необразованным в вопросах вкуса?",
+      "expected": "Тонкие линии, приятные цвета; зелёные глаза, прядка, аккуратность Аэлиуса. В людях красоту воспринимает проще; самооценка вкуса не равна отсутствию эстетического восприятия.",
+      "required": [
+        "Конкретные предпочтения",
+        "Отделить самооценку"
+      ],
+      "reject": [
+        "Только функциональность",
+        "Вывод о романтическом характере связи"
+      ],
+      "evidence": [
+        {
+          "source": "i891_author",
+          "start_line": 57,
+          "end_line": 59
+        },
+        {
+          "source": "i891_author",
+          "start_line": 61,
+          "end_line": 63
+        }
+      ],
+      "routes": {
+        "corrections": [
+          "i891-aesthetics"
         ]
       }
     }
