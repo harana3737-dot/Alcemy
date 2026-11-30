@@ -1,0 +1,1155 @@
+{
+  "schema_version": 1,
+  "status": "proposal_not_applied",
+  "source_revision": "f971149c69dd5ed9f928a8e87372c7d0b60ff581",
+  "root_count": 94,
+  "role_counts": {
+    "repository_entry": 7,
+    "compatibility_entry": 1,
+    "generated_status_views": 2,
+    "editing_guidance": 2,
+    "existing_tree": 3,
+    "rule_source_and_reference": 5,
+    "html_delivery": 28,
+    "generated_rules_catalog_views": 3,
+    "historical_combat": 1,
+    "analysis_mixed_generated_sections": 13,
+    "player_book_source": 1,
+    "campaign_entry": 2,
+    "master_documents": 6,
+    "technical_guidance": 3,
+    "delivery_tree": 1,
+    "decision_and_question_sources": 3,
+    "active_tasks": 2,
+    "plans_not_state": 3,
+    "historical_state": 1,
+    "mixed_source_tree": 1,
+    "generated_session_kit": 2,
+    "craft_open_questions": 1,
+    "mixed_character_source": 2,
+    "campaign_tree": 1
+  },
+  "root": [
+    {
+      "old": ".claude",
+      "new_candidate": ".claude",
+      "type": "dir",
+      "bytes": 0,
+      "role": "repository_entry",
+      "action": "keep"
+    },
+    {
+      "old": ".gitattributes",
+      "new_candidate": ".gitattributes",
+      "type": "file",
+      "bytes": 779,
+      "role": "repository_entry",
+      "action": "keep"
+    },
+    {
+      "old": ".github",
+      "new_candidate": ".github",
+      "type": "dir",
+      "bytes": 0,
+      "role": "repository_entry",
+      "action": "keep"
+    },
+    {
+      "old": ".gitignore",
+      "new_candidate": ".gitignore",
+      "type": "file",
+      "bytes": 276,
+      "role": "repository_entry",
+      "action": "keep"
+    },
+    {
+      "old": "AGENTS.md",
+      "new_candidate": "AGENTS.md",
+      "type": "file",
+      "bytes": 19346,
+      "role": "repository_entry",
+      "action": "keep"
+    },
+    {
+      "old": "CLAUDE.md",
+      "new_candidate": "CLAUDE.md",
+      "type": "file",
+      "bytes": 29424,
+      "role": "compatibility_entry",
+      "action": "keep_short_pointer_or_local_guidance"
+    },
+    {
+      "old": "STATUS.md",
+      "new_candidate": "docs/development/STATUS.md",
+      "type": "file",
+      "bytes": 3036,
+      "role": "generated_status_views",
+      "action": "regenerate"
+    },
+    {
+      "old": "WRITING.md",
+      "new_candidate": "docs/writing/WRITING.md",
+      "type": "file",
+      "bytes": 40991,
+      "role": "editing_guidance",
+      "action": "move_with_agent_references"
+    },
+    {
+      "old": "WRITING_QUICK.md",
+      "new_candidate": "docs/writing/WRITING_QUICK.md",
+      "type": "file",
+      "bytes": 10813,
+      "role": "editing_guidance",
+      "action": "move_with_agent_references"
+    },
+    {
+      "old": "docs",
+      "new_candidate": "docs",
+      "type": "dir",
+      "bytes": 0,
+      "role": "existing_tree",
+      "action": "keep_or_refactor_separately"
+    },
+    {
+      "old": "questions.csv",
+      "new_candidate": "docs/development/questions.csv",
+      "type": "file",
+      "bytes": 72643,
+      "role": "generated_status_views",
+      "action": "regenerate"
+    },
+    {
+      "old": "ruff.toml",
+      "new_candidate": "ruff.toml",
+      "type": "file",
+      "bytes": 213,
+      "role": "repository_entry",
+      "action": "keep"
+    },
+    {
+      "old": "scripts",
+      "new_candidate": "scripts",
+      "type": "dir",
+      "bytes": 0,
+      "role": "existing_tree",
+      "action": "keep_or_refactor_separately"
+    },
+    {
+      "old": "Алхимия Талиса — полные правила v0.3.md",
+      "new_candidate": "Правила/Телессия/Алхимия/Алхимия Талиса — полные правила v0.3.md",
+      "type": "file",
+      "bytes": 201398,
+      "role": "rule_source_and_reference",
+      "action": "move_with_rules_consumers"
+    },
+    {
+      "old": "Алхимия Талиса — правила v0.3.html",
+      "new_candidate": "dist/Талис/Алхимия Талиса — правила v0.3.html",
+      "type": "file",
+      "bytes": 247687,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Алхимия Талиса — правила за столом.html",
+      "new_candidate": "dist/Талис/Алхимия Талиса — правила за столом.html",
+      "type": "file",
+      "bytes": 210519,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Алхимия Талиса — правила за столом.md",
+      "new_candidate": "Правила/Телессия/Алхимия/Алхимия Талиса — правила за столом.md",
+      "type": "file",
+      "bytes": 173143,
+      "role": "generated_rules_catalog_views",
+      "action": "regenerate"
+    },
+    {
+      "old": "Алхимия Талиса — ядро правил.html",
+      "new_candidate": "dist/Талис/Алхимия Талиса — ядро правил.html",
+      "type": "file",
+      "bytes": 42072,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Алхимия Талиса — ядро правил.md",
+      "new_candidate": "Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.md",
+      "type": "file",
+      "bytes": 35249,
+      "role": "rule_source_and_reference",
+      "action": "move_with_rules_consumers"
+    },
+    {
+      "old": "Архив",
+      "new_candidate": "Архив",
+      "type": "dir",
+      "bytes": 0,
+      "role": "existing_tree",
+      "action": "keep_or_refactor_separately"
+    },
+    {
+      "old": "Бой с Вордтом — журнал.html",
+      "new_candidate": "dist/Талис/Бой с Вордтом — журнал.html",
+      "type": "file",
+      "bytes": 33997,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Бой с Вордтом — журнал.md",
+      "new_candidate": "Кампании/Талис/Сессии/Бой с Вордтом — журнал.md",
+      "type": "file",
+      "bytes": 27080,
+      "role": "historical_combat",
+      "action": "move_preserve_text"
+    },
+    {
+      "old": "Бонусы за 5+ и 20 — что выгоднее брать.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Бонусы за 5+ и 20 — что выгоднее брать.md",
+      "type": "file",
+      "bytes": 15082,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Бонусы качества по карточкам.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Бонусы качества по карточкам.md",
+      "type": "file",
+      "bytes": 40966,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Глоссарий.md",
+      "new_candidate": "Правила/Телессия/Алхимия/Глоссарий.md",
+      "type": "file",
+      "bytes": 10504,
+      "role": "rule_source_and_reference",
+      "action": "move_with_rules_consumers"
+    },
+    {
+      "old": "Группа — баффы и расходники.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Группа — баффы и расходники.md",
+      "type": "file",
+      "bytes": 133231,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Для игрока — книга алхимии.html",
+      "new_candidate": "dist/Талис/Для игрока — книга алхимии.html",
+      "type": "file",
+      "bytes": 2557268,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Для игрока — книга алхимии.md",
+      "new_candidate": "Кампании/Талис/Для игрока — книга алхимии.md",
+      "type": "file",
+      "bytes": 130968,
+      "role": "player_book_source",
+      "action": "move_with_book"
+    },
+    {
+      "old": "Для игрока — книга экономики.html",
+      "new_candidate": "dist/Талис/Для игрока — книга экономики.html",
+      "type": "file",
+      "bytes": 123153,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Для игрока — книга экономики.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Для игрока — книга экономики.md",
+      "type": "file",
+      "bytes": 101317,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Для игрока — логи, записки и предыстория.html",
+      "new_candidate": "dist/Талис/Для игрока — логи, записки и предыстория.html",
+      "type": "file",
+      "bytes": 2162661,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Для игрока — начни отсюда.md",
+      "new_candidate": "Кампании/Талис/Для игрока — начни отсюда.md",
+      "type": "file",
+      "bytes": 7456,
+      "role": "campaign_entry",
+      "action": "move_with_session_kit"
+    },
+    {
+      "old": "Для мастера — вопросы и изменения.html",
+      "new_candidate": "dist/Талис/Для мастера — вопросы и изменения.html",
+      "type": "file",
+      "bytes": 31513,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Для мастера — вопросы и изменения.md",
+      "new_candidate": "Кампании/Талис/Материалы мастеру/Для мастера — вопросы и изменения.md",
+      "type": "file",
+      "bytes": 18975,
+      "role": "master_documents",
+      "action": "move_preserve_visibility_allowlist"
+    },
+    {
+      "old": "Для мастера — коротко на утверждение.html",
+      "new_candidate": "dist/Талис/Для мастера — коротко на утверждение.html",
+      "type": "file",
+      "bytes": 9125,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Для мастера — коротко на утверждение.md",
+      "new_candidate": "Кампании/Талис/Материалы мастеру/Для мастера — коротко на утверждение.md",
+      "type": "file",
+      "bytes": 4855,
+      "role": "master_documents",
+      "action": "move_preserve_visibility_allowlist"
+    },
+    {
+      "old": "Для мастера — начни отсюда.html",
+      "new_candidate": "dist/Талис/Для мастера — начни отсюда.html",
+      "type": "file",
+      "bytes": 13028,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Для мастера — начни отсюда.md",
+      "new_candidate": "Кампании/Талис/Материалы мастеру/Для мастера — начни отсюда.md",
+      "type": "file",
+      "bytes": 6689,
+      "role": "master_documents",
+      "action": "move_preserve_visibility_allowlist"
+    },
+    {
+      "old": "Для мастера — сводка варки.html",
+      "new_candidate": "dist/Талис/Для мастера — сводка варки.html",
+      "type": "file",
+      "bytes": 33288,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Для мастера — сводка варки.md",
+      "new_candidate": "Кампании/Талис/Материалы мастеру/Для мастера — сводка варки.md",
+      "type": "file",
+      "bytes": 24460,
+      "role": "master_documents",
+      "action": "move_preserve_visibility_allowlist"
+    },
+    {
+      "old": "Для ревьюера — памятка.md",
+      "new_candidate": "docs/development/Для ревьюера — памятка.md",
+      "type": "file",
+      "bytes": 10701,
+      "role": "technical_guidance",
+      "action": "move"
+    },
+    {
+      "old": "Дополнительные материалы",
+      "new_candidate": "dist/Талис/Дополнительные материалы",
+      "type": "dir",
+      "bytes": 0,
+      "role": "delivery_tree",
+      "action": "move_after_builder_and_link_audit"
+    },
+    {
+      "old": "Журнал решений.md",
+      "new_candidate": "Правила/Телессия/Решения мастера/Журнал решений.md",
+      "type": "file",
+      "bytes": 40392,
+      "role": "decision_and_question_sources",
+      "action": "move_then_normalize"
+    },
+    {
+      "old": "Задание Codex — реорганизация и архитектура Alcemy.md",
+      "new_candidate": "docs/tasks/Задание Codex — реорганизация и архитектура Alcemy.md",
+      "type": "file",
+      "bytes": 66631,
+      "role": "active_tasks",
+      "action": "move"
+    },
+    {
+      "old": "Задание Codex — ювелирное дело.md",
+      "new_candidate": "docs/tasks/Задание Codex — ювелирное дело.md",
+      "type": "file",
+      "bytes": 18600,
+      "role": "active_tasks",
+      "action": "move"
+    },
+    {
+      "old": "Заметки на будущее.md",
+      "new_candidate": "Кампании/Талис/Планы/Заметки на будущее.md",
+      "type": "file",
+      "bytes": 90156,
+      "role": "plans_not_state",
+      "action": "move"
+    },
+    {
+      "old": "История проверок — оглавление.md",
+      "new_candidate": "docs/development/История проверок — оглавление.md",
+      "type": "file",
+      "bytes": 22874,
+      "role": "technical_guidance",
+      "action": "move"
+    },
+    {
+      "old": "История состояния Талиса — 29.11.2026.md",
+      "new_candidate": "Архив/Талис/История состояния Талиса — 29.11.2026.md",
+      "type": "file",
+      "bytes": 77831,
+      "role": "historical_state",
+      "action": "move_preserve_text"
+    },
+    {
+      "old": "Источники",
+      "new_candidate": "Кампании/Талис/Источники",
+      "type": "dir",
+      "bytes": 0,
+      "role": "mixed_source_tree",
+      "action": "split_by_provenance_after_inventory"
+    },
+    {
+      "old": "Кампании.md",
+      "new_candidate": "Кампании.md",
+      "type": "file",
+      "bytes": 1346,
+      "role": "repository_entry",
+      "action": "keep"
+    },
+    {
+      "old": "Карточки эликсиров.html",
+      "new_candidate": "dist/Талис/Карточки эликсиров.html",
+      "type": "file",
+      "bytes": 628088,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Карточки эликсиров.md",
+      "new_candidate": "Правила/Телессия/Алхимия/Карточки эликсиров.md",
+      "type": "file",
+      "bytes": 567147,
+      "role": "generated_rules_catalog_views",
+      "action": "regenerate"
+    },
+    {
+      "old": "Конверсия заклинаний.html",
+      "new_candidate": "dist/Талис/Конверсия заклинаний.html",
+      "type": "file",
+      "bytes": 54887,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Конверсия заклинаний.md",
+      "new_candidate": "Правила/Телессия/Алхимия/Конверсия заклинаний.md",
+      "type": "file",
+      "bytes": 44690,
+      "role": "rule_source_and_reference",
+      "action": "move_with_rules_consumers"
+    },
+    {
+      "old": "На игре.json",
+      "new_candidate": "Кампании/Талис/На игре.json",
+      "type": "file",
+      "bytes": 12959,
+      "role": "generated_session_kit",
+      "action": "regenerate"
+    },
+    {
+      "old": "На игре.md",
+      "new_candidate": "Кампании/Талис/На игре.md",
+      "type": "file",
+      "bytes": 12111,
+      "role": "generated_session_kit",
+      "action": "regenerate"
+    },
+    {
+      "old": "Недельная варка — расчётные сценарии.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Недельная варка — расчётные сценарии.md",
+      "type": "file",
+      "bytes": 33546,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Образец — кровь шахтёра.html",
+      "new_candidate": "dist/Талис/Образец — кровь шахтёра.html",
+      "type": "file",
+      "bytes": 7855,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Образец — кровь шахтёра.md",
+      "new_candidate": "Кампании/Талис/Материалы мастеру/Образец — кровь шахтёра.md",
+      "type": "file",
+      "bytes": 4142,
+      "role": "master_documents",
+      "action": "move_preserve_visibility_allowlist"
+    },
+    {
+      "old": "Очередь вопросов мастеру.html",
+      "new_candidate": "dist/Талис/Очередь вопросов мастеру.html",
+      "type": "file",
+      "bytes": 40657,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Очередь вопросов мастеру.md",
+      "new_candidate": "Правила/Телессия/Решения мастера/Очередь вопросов мастеру.md",
+      "type": "file",
+      "bytes": 32873,
+      "role": "decision_and_question_sources",
+      "action": "move_then_normalize"
+    },
+    {
+      "old": "Первая варка — по шагам.md",
+      "new_candidate": "Правила/Телессия/Алхимия/Первая варка — по шагам.md",
+      "type": "file",
+      "bytes": 6669,
+      "role": "rule_source_and_reference",
+      "action": "move_with_rules_consumers"
+    },
+    {
+      "old": "Помощник варки.html",
+      "new_candidate": "dist/Талис/Помощник варки.html",
+      "type": "file",
+      "bytes": 380920,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Потенциальные предложения мастеру.md",
+      "new_candidate": "Правила/Телессия/Решения мастера/Потенциальные предложения мастеру.md",
+      "type": "file",
+      "bytes": 4301,
+      "role": "decision_and_question_sources",
+      "action": "move_then_normalize"
+    },
+    {
+      "old": "Пульт мастера.html",
+      "new_candidate": "dist/Талис/Пульт мастера.html",
+      "type": "file",
+      "bytes": 233790,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Реестр расхождений с источниками.md",
+      "new_candidate": "docs/development/Реестр расхождений с источниками.md",
+      "type": "file",
+      "bytes": 21162,
+      "role": "technical_guidance",
+      "action": "move"
+    },
+    {
+      "old": "Реестр эликсиров.csv",
+      "new_candidate": "Правила/Телессия/Алхимия/Реестр эликсиров.csv",
+      "type": "file",
+      "bytes": 91766,
+      "role": "generated_rules_catalog_views",
+      "action": "regenerate"
+    },
+    {
+      "old": "Ремёсла союзников — спорные места.md",
+      "new_candidate": "Правила/Телессия/Ремёсла/Ремёсла союзников — спорные места.md",
+      "type": "file",
+      "bytes": 17759,
+      "role": "craft_open_questions",
+      "action": "move"
+    },
+    {
+      "old": "Симуляция экономики зелий.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Симуляция экономики зелий.md",
+      "type": "file",
+      "bytes": 63028,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Состояние проекта.md",
+      "new_candidate": "Кампании/Талис/Состояние кампании.md",
+      "type": "file",
+      "bytes": 4778,
+      "role": "campaign_entry",
+      "action": "move_with_session_kit"
+    },
+    {
+      "old": "Талис — алхимия, заклинания и метамагия.html",
+      "new_candidate": "dist/Талис/Талис — алхимия, заклинания и метамагия.html",
+      "type": "file",
+      "bytes": 203088,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Талис — алхимия, заклинания и метамагия.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Талис — алхимия, заклинания и метамагия.md",
+      "type": "file",
+      "bytes": 166947,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Талис — аудит алхимических формул.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Талис — аудит алхимических формул.md",
+      "type": "file",
+      "bytes": 40399,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Талис — карта листа LSS.html",
+      "new_candidate": "dist/Талис/Талис — карта листа LSS.html",
+      "type": "file",
+      "bytes": 22233,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Талис — карта листа LSS.md",
+      "new_candidate": "Кампании/Талис/Персонажи/Талис — карта листа LSS.md",
+      "type": "file",
+      "bytes": 16493,
+      "role": "mixed_character_source",
+      "action": "move_then_split_current_and_history"
+    },
+    {
+      "old": "Талис — карточки оснащения лаборатории.md",
+      "new_candidate": "Кампании/Талис/Планы/Талис — карточки оснащения лаборатории.md",
+      "type": "file",
+      "bytes": 21956,
+      "role": "plans_not_state",
+      "action": "move"
+    },
+    {
+      "old": "Талис — лист персонажа.html",
+      "new_candidate": "dist/Талис/Талис — лист персонажа.html",
+      "type": "file",
+      "bytes": 87216,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Талис — лист персонажа.md",
+      "new_candidate": "Кампании/Талис/Персонажи/Талис — лист персонажа.md",
+      "type": "file",
+      "bytes": 76196,
+      "role": "mixed_character_source",
+      "action": "move_then_split_current_and_history"
+    },
+    {
+      "old": "Талис — план исследований.md",
+      "new_candidate": "Кампании/Талис/Планы/Талис — план исследований.md",
+      "type": "file",
+      "bytes": 24358,
+      "role": "plans_not_state",
+      "action": "move"
+    },
+    {
+      "old": "Талис — пробелы в алхимических формулах.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Талис — пробелы в алхимических формулах.md",
+      "type": "file",
+      "bytes": 54440,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Талис — стратегия развития алхимии — расчёты.html",
+      "new_candidate": "dist/Талис/Талис — стратегия развития алхимии — расчёты.html",
+      "type": "file",
+      "bytes": 200113,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Талис — стратегия развития алхимии — расчёты.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Талис — стратегия развития алхимии — расчёты.md",
+      "type": "file",
+      "bytes": 174198,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Талис — стратегия развития алхимии.html",
+      "new_candidate": "dist/Талис/Талис — стратегия развития алхимии.html",
+      "type": "file",
+      "bytes": 21561,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Талис — стратегия развития алхимии.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Талис — стратегия развития алхимии.md",
+      "type": "file",
+      "bytes": 15197,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Талис — тактическая памятка.html",
+      "new_candidate": "dist/Талис/Талис — тактическая памятка.html",
+      "type": "file",
+      "bytes": 12220,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Талис — тактическая памятка.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Талис — тактическая памятка.md",
+      "type": "file",
+      "bytes": 7432,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Цены эликсиров — проверка прибыли.html",
+      "new_candidate": "dist/Талис/Цены эликсиров — проверка прибыли.html",
+      "type": "file",
+      "bytes": 10444,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Цены эликсиров — проверка прибыли.md",
+      "new_candidate": "Кампании/Талис/Аналитика/Цены эликсиров — проверка прибыли.md",
+      "type": "file",
+      "bytes": 6084,
+      "role": "analysis_mixed_generated_sections",
+      "action": "move_with_generators"
+    },
+    {
+      "old": "Шаэрра",
+      "new_candidate": "Кампании/Шаэрра",
+      "type": "dir",
+      "bytes": 0,
+      "role": "campaign_tree",
+      "action": "move_tree_after_path_registry"
+    },
+    {
+      "old": "Шпаргалка варки.html",
+      "new_candidate": "dist/Талис/Шпаргалка варки.html",
+      "type": "file",
+      "bytes": 21791,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Шпаргалка кузнеца.html",
+      "new_candidate": "dist/Талис/Шпаргалка кузнеца.html",
+      "type": "file",
+      "bytes": 38134,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Шпаргалка свитков.html",
+      "new_candidate": "dist/Талис/Шпаргалка свитков.html",
+      "type": "file",
+      "bytes": 34481,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Экономика алхимии — для мастера.html",
+      "new_candidate": "dist/Талис/Экономика алхимии — для мастера.html",
+      "type": "file",
+      "bytes": 53560,
+      "role": "html_delivery",
+      "action": "verify_generator_or_handwritten_then_move"
+    },
+    {
+      "old": "Экономика алхимии — для мастера.md",
+      "new_candidate": "Кампании/Талис/Материалы мастеру/Экономика алхимии — для мастера.md",
+      "type": "file",
+      "bytes": 39557,
+      "role": "master_documents",
+      "action": "move_preserve_visibility_allowlist"
+    }
+  ],
+  "source_tree_first_level": [
+    {
+      "old": "Источники/Алхимия Талиса — оригинал v0.1 (текст).txt",
+      "new_candidate": "Кампании/Талис/Источники/Правила/Алхимия Талиса — оригинал v0.1 (текст).txt",
+      "type": "file",
+      "role": "master_original_or_extraction"
+    },
+    {
+      "old": "Источники/Алхимия Талиса — оригинал v0.1.pdf",
+      "new_candidate": "Кампании/Талис/Источники/Правила/Алхимия Талиса — оригинал v0.1.pdf",
+      "type": "file",
+      "role": "master_original_or_extraction"
+    },
+    {
+      "old": "Источники/Аэлитриакс — арт.jpg",
+      "new_candidate": "Кампании/Талис/Источники/Иллюстрации/Аэлитриакс — арт.jpg",
+      "type": "file",
+      "role": "asset"
+    },
+    {
+      "old": "Источники/Аэлиус — арт.jpg",
+      "new_candidate": "Кампании/Талис/Источники/Иллюстрации/Аэлиус — арт.jpg",
+      "type": "file",
+      "role": "asset"
+    },
+    {
+      "old": "Источники/Записки Талиса о зельях, ч. 6.md",
+      "new_candidate": "Кампании/Талис/Записки/Записки Талиса о зельях, ч. 6.md",
+      "type": "file",
+      "role": "author_text"
+    },
+    {
+      "old": "Источники/Записки Талиса о первом этаже Собора после обновления (версия для Гильдии).md",
+      "new_candidate": "Кампании/Талис/Записки/Записки Талиса о первом этаже Собора после обновления (версия для Гильдии).md",
+      "type": "file",
+      "role": "author_text"
+    },
+    {
+      "old": "Источники/Записки Талиса обо всём, что накопилось.md",
+      "new_candidate": "Кампании/Талис/Записки/Записки Талиса обо всём, что накопилось.md",
+      "type": "file",
+      "role": "author_text"
+    },
+    {
+      "old": "Источники/Карты",
+      "new_candidate": "Кампании/Талис/Источники/Карты",
+      "type": "dir",
+      "role": "asset"
+    },
+    {
+      "old": "Источники/Корневая метка — памятка мастера v0.2.docx",
+      "new_candidate": "Кампании/Талис/Источники/Правила/Корневая метка — памятка мастера v0.2.docx",
+      "type": "file",
+      "role": "master_original_or_extraction"
+    },
+    {
+      "old": "Источники/Кузнечное дело v0.1 (текст).txt",
+      "new_candidate": "Кампании/Талис/Источники/Правила/Кузнечное дело v0.1 (текст).txt",
+      "type": "file",
+      "role": "master_original_or_extraction"
+    },
+    {
+      "old": "Источники/Кузнечное дело v0.1.pdf",
+      "new_candidate": "Кампании/Талис/Источники/Правила/Кузнечное дело v0.1.pdf",
+      "type": "file",
+      "role": "master_original_or_extraction"
+    },
+    {
+      "old": "Источники/Логи сессий 1–13 и записки Талиса.html",
+      "new_candidate": "Кампании/Талис/Сессии/Логи сессий 1–13 и записки Талиса.html",
+      "type": "file",
+      "role": "historical_html_verify_provenance"
+    },
+    {
+      "old": "Источники/Логи сессий 1–13 и записки Талиса.md",
+      "new_candidate": "Кампании/Талис/Сессии/Логи сессий 1–13 и записки Талиса.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Материалы мастера.html",
+      "new_candidate": "Кампании/Талис/Источники/Материалы мастера.html",
+      "type": "file",
+      "role": "manual_review"
+    },
+    {
+      "old": "Источники/Материалы мастера.md",
+      "new_candidate": "Кампании/Талис/Источники/Материалы мастера.md",
+      "type": "file",
+      "role": "manual_review"
+    },
+    {
+      "old": "Источники/Мир и сеттинг — от мастера.html",
+      "new_candidate": "Кампании/Талис/Источники/Мир и сеттинг — от мастера.html",
+      "type": "file",
+      "role": "manual_review"
+    },
+    {
+      "old": "Источники/Мир и сеттинг — от мастера.md",
+      "new_candidate": "Кампании/Талис/Источники/Мир и сеттинг — от мастера.md",
+      "type": "file",
+      "role": "manual_review"
+    },
+    {
+      "old": "Источники/Наработки сцен Талиса",
+      "new_candidate": "Кампании/Талис/Источники/Наработки сцен Талиса",
+      "type": "dir",
+      "role": "manual_review"
+    },
+    {
+      "old": "Источники/Начертание свитков — система (союзники) (текст).txt",
+      "new_candidate": "Кампании/Талис/Источники/Правила/Начертание свитков — система (союзники) (текст).txt",
+      "type": "file",
+      "role": "master_original_or_extraction"
+    },
+    {
+      "old": "Источники/Начертание свитков — система (союзники).pdf",
+      "new_candidate": "Кампании/Талис/Источники/Правила/Начертание свитков — система (союзники).pdf",
+      "type": "file",
+      "role": "master_original_or_extraction"
+    },
+    {
+      "old": "Источники/Пакт Покорителя Звенящего Собора (текст).txt",
+      "new_candidate": "Кампании/Талис/Источники/Правила/Пакт Покорителя Звенящего Собора (текст).txt",
+      "type": "file",
+      "role": "master_original_or_extraction"
+    },
+    {
+      "old": "Источники/Пакт Покорителя Звенящего Собора.pdf",
+      "new_candidate": "Кампании/Талис/Источники/Правила/Пакт Покорителя Звенящего Собора.pdf",
+      "type": "file",
+      "role": "master_original_or_extraction"
+    },
+    {
+      "old": "Источники/Разбор сессий 11–12 с мастером.html",
+      "new_candidate": "Кампании/Талис/Источники/Разбор сессий 11–12 с мастером.html",
+      "type": "file",
+      "role": "manual_review"
+    },
+    {
+      "old": "Источники/Разбор сессий 11–12 с мастером.md",
+      "new_candidate": "Кампании/Талис/Источники/Разбор сессий 11–12 с мастером.md",
+      "type": "file",
+      "role": "manual_review"
+    },
+    {
+      "old": "Источники/Решения мастера",
+      "new_candidate": "Правила/Телессия/Решения мастера/Источники",
+      "type": "dir",
+      "role": "primary_decision_tree"
+    },
+    {
+      "old": "Источники/Сессия 1 — бой с бандитами.html",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 1 — бой с бандитами.html",
+      "type": "file",
+      "role": "historical_html_verify_provenance"
+    },
+    {
+      "old": "Источники/Сессия 1 — бой с бандитами.md",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 1 — бой с бандитами.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Сессия 14 — Вордт, баррикады и Ренгамар.html",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 14 — Вордт, баррикады и Ренгамар.html",
+      "type": "file",
+      "role": "historical_html_verify_provenance"
+    },
+    {
+      "old": "Источники/Сессия 14 — Вордт, баррикады и Ренгамар.md",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 14 — Вордт, баррикады и Ренгамар.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Сессия 15 — туман, Гильдия и статуя богини.html",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 15 — туман, Гильдия и статуя богини.html",
+      "type": "file",
+      "role": "historical_html_verify_provenance"
+    },
+    {
+      "old": "Источники/Сессия 15 — туман, Гильдия и статуя богини.md",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 15 — туман, Гильдия и статуя богини.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Сессия 16 — отчёт Гильдии, алхимия и призраки Собора.html",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 16 — отчёт Гильдии, алхимия и призраки Собора.html",
+      "type": "file",
+      "role": "historical_html_verify_provenance"
+    },
+    {
+      "old": "Источники/Сессия 16 — отчёт Гильдии, алхимия и призраки Собора.md",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 16 — отчёт Гильдии, алхимия и призраки Собора.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Сессия 17 — упокоение призраков и два якоря.html",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 17 — упокоение призраков и два якоря.html",
+      "type": "file",
+      "role": "historical_html_verify_provenance"
+    },
+    {
+      "old": "Источники/Сессия 17 — упокоение призраков и два якоря.md",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 17 — упокоение призраков и два якоря.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Сессия 18 — Ворзех и тайны Пакта.html",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 18 — Ворзех и тайны Пакта.html",
+      "type": "file",
+      "role": "historical_html_verify_provenance"
+    },
+    {
+      "old": "Источники/Сессия 18 — Ворзех и тайны Пакта.md",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 18 — Ворзех и тайны Пакта.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Сессия 19 — Два дня простоя.md",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 19 — Два дня простоя.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Сессия 19 — алхимия Талиса.md",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 19 — алхимия Талиса.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Сессия 3 — бой с бандитами.html",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 3 — бой с бандитами.html",
+      "type": "file",
+      "role": "historical_html_verify_provenance"
+    },
+    {
+      "old": "Источники/Сессия 3 — бой с бандитами.md",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 3 — бой с бандитами.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Сессия 5 — бой в голубятне.md",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 5 — бой в голубятне.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Сессия 9 — бой с гоблинами и червём.html",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 9 — бой с гоблинами и червём.html",
+      "type": "file",
+      "role": "historical_html_verify_provenance"
+    },
+    {
+      "old": "Источники/Сессия 9 — бой с гоблинами и червём.md",
+      "new_candidate": "Кампании/Талис/Сессии/Сессия 9 — бой с гоблинами и червём.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Сова — арт мастера.jpg",
+      "new_candidate": "Кампании/Талис/Источники/Иллюстрации/Сова — арт мастера.jpg",
+      "type": "file",
+      "role": "asset"
+    },
+    {
+      "old": "Источники/Сохранения",
+      "new_candidate": "Кампании/Талис/Сохранения",
+      "type": "dir",
+      "role": "immutable_snapshot_tree"
+    },
+    {
+      "old": "Источники/Талис — арт.jpg",
+      "new_candidate": "Кампании/Талис/Источники/Иллюстрации/Талис — арт.jpg",
+      "type": "file",
+      "role": "asset"
+    },
+    {
+      "old": "Источники/Талис — интервью 1–348 (исходник).md",
+      "new_candidate": "Кампании/Талис/Источники/Интервью/Талис — интервью 1–348 (исходник).md",
+      "type": "file",
+      "role": "interview_or_analysis_not_canon"
+    },
+    {
+      "old": "Источники/Талис — интервью 349–649 (исходник).md",
+      "new_candidate": "Кампании/Талис/Источники/Интервью/Талис — интервью 349–649 (исходник).md",
+      "type": "file",
+      "role": "interview_or_analysis_not_canon"
+    },
+    {
+      "old": "Источники/Талис — интервью 650–740 (исходник).md",
+      "new_candidate": "Кампании/Талис/Источники/Интервью/Талис — интервью 650–740 (исходник).md",
+      "type": "file",
+      "role": "interview_or_analysis_not_canon"
+    },
+    {
+      "old": "Источники/Талис — интервью 741–790 (исходник).md",
+      "new_candidate": "Кампании/Талис/Источники/Интервью/Талис — интервью 741–790 (исходник).md",
+      "type": "file",
+      "role": "interview_or_analysis_not_canon"
+    },
+    {
+      "old": "Источники/Талис — предыстория.md",
+      "new_candidate": "Кампании/Талис/Предыстория/Талис — предыстория.md",
+      "type": "file",
+      "role": "author_text"
+    },
+    {
+      "old": "Источники/Талис — прошлое по интервью 349–649.md",
+      "new_candidate": "Кампании/Талис/Источники/Интервью/Талис — прошлое по интервью 349–649.md",
+      "type": "file",
+      "role": "interview_or_analysis_not_canon"
+    },
+    {
+      "old": "Источники/Талис — сверка добычи и запасов 22.11.2026.md",
+      "new_candidate": "Кампании/Талис/Источники/Срезы/Талис — сверка добычи и запасов 22.11.2026.md",
+      "type": "file",
+      "role": "historical_evidence"
+    },
+    {
+      "old": "Источники/Талис — срез LSS 22.11.2026.json",
+      "new_candidate": "Кампании/Талис/Источники/Срезы/Талис — срез LSS 22.11.2026.json",
+      "type": "file",
+      "role": "historical_evidence"
+    },
+    {
+      "old": "Источники/Талис — срез LSS после сессии 17.json",
+      "new_candidate": "Кампании/Талис/Источники/Срезы/Талис — срез LSS после сессии 17.json",
+      "type": "file",
+      "role": "historical_evidence"
+    },
+    {
+      "old": "Источники/Текущая сессия — журнал 2026-11-01.md",
+      "new_candidate": "Кампании/Талис/Сессии/Текущая сессия — журнал 2026-11-01.md",
+      "type": "file",
+      "role": "historical_session_source"
+    },
+    {
+      "old": "Источники/Томас Олдер — арт.jpg",
+      "new_candidate": "Кампании/Талис/Источники/Иллюстрации/Томас Олдер — арт.jpg",
+      "type": "file",
+      "role": "asset"
+    },
+    {
+      "old": "Источники/Хири и Леон — предыстория (другая кампания).md",
+      "new_candidate": null,
+      "type": "file",
+      "role": "other_campaign_do_not_merge"
+    },
+    {
+      "old": "Источники/Ювелирное дело v0.2 (текст).txt",
+      "new_candidate": "Кампании/Талис/Источники/Правила/Ювелирное дело v0.2 (текст).txt",
+      "type": "file",
+      "role": "master_original_or_extraction"
+    }
+  ],
+  "notes": [
+    "Предлагаемые пути не являются действующими; не создавать папки и дубли без доказанной пользы.",
+    "Правила явно ограничены Телессией; Шаэрра отдельная кампания. Хири и Леон — другая кампания, путь требует отдельной идентификации.",
+    "HTML доставки: часть генерируется, часть рукописная. Сначала установить происхождение; не удалять исходные интерактивные файлы как производные.",
+    "Проверять также ссылки из вложенных документов, ключи и якоря, архивы и внешние опубликованные адреса. Никакие пути не перенесены.",
+    "Оригиналы и извлечения в Источниках сохранить; ювелирное дело v0.2 было PDF, а не DOCX. В Git извлечённый TXT."
+  ]
+}
