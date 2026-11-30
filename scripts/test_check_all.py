@@ -120,6 +120,42 @@ class CheckAllTests(unittest.TestCase):
             with self.subTest(files=files):
                 self.assertEqual(select_scope(files), expected)
 
+    def test_helper_only_sources_do_not_trigger_full_project(self):
+        for filename in ('table_storage.js', 'table_combat.js', 'table_materials.js',
+                         'table_combinations.js', 'table_tools.js', 'talis_resources.json'):
+            path = 'scripts/cards/' + filename
+            with self.subTest(path=path):
+                self.assertEqual(select_scope({path}), 'helper')
+                builders, checks, _, outputs = scoped_plan('helper', Path('.'), {path})
+                self.assertIn(('scripts/cards/helper.py',), builders)
+                self.assertIn(('scripts/cards/test_import_snapshot.cjs',), checks)
+                self.assertIn('Помощник варки.html', outputs)
+        self.assertEqual(select_scope({'scripts/cards/cards_data.py'}), 'full')
+        self.assertEqual(select_scope({'scripts/rules.json'}), 'full')
+
+    def test_text_scope_resolves_relocated_html_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = 'Бонусы качества по карточкам.md'
+            output = 'Дополнительные материалы/Бонусы качества по карточкам.html'
+            (root / source).write_text('Источник')
+            (root / output).parent.mkdir()
+            (root / output).write_text('HTML')
+            builders, _, _, outputs = scoped_plan('text', root, {output})
+            self.assertIn(('scripts/master_html.py', 'Бонусы качества по карточкам'), builders)
+            self.assertIn(output, outputs)
+
+    def test_checks_plan_requires_node_without_browser(self):
+        output = io.StringIO()
+        with patch('sys.argv', ['check_all', '--quick', '--browser', '--plan',
+                                '--files', 'docs/architecture/recipe-price-impact.json']), \
+                contextlib.redirect_stdout(output):
+            self.assertEqual(main(), 0)
+        plan = json.loads(output.getvalue())
+        self.assertEqual(plan['scope'], 'checks')
+        self.assertTrue(plan['node'])
+        self.assertFalse(plan['browser'])
+
     def test_architecture_acceptance_fixtures_have_addressed_routes(self):
         for file in ('docs/architecture/basic-recipe-progression-tests.json',
                      'scripts/cards/check_basic_recipe_progression.cjs'):
@@ -221,7 +257,8 @@ class CheckAllTests(unittest.TestCase):
                 self.assertEqual(main(), 0)
                 run.assert_not_called()
             self.assertEqual(json.loads(output.getvalue()), dict(scope=scope, automatic=automatic,
-                                                               browser=browser, python=python, files=files))
+                                                               browser=browser, python=python,
+                                                               node=browser or scope == 'checks', files=files))
 
     def test_inventory_plan_excludes_unrelated_campaign_and_master(self):
         builders, checks, browsers, outputs = scoped_plan('inventory', Path('.'))
