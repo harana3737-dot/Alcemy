@@ -108,4 +108,35 @@ for(const [kind,tool] of [['smith','smith'],['jewelry','jeweler']]){
 }
 const ins=pL.confirmed_skill_bonuses.arcana+sum(Object.values(ctx.inscription.home));
 for(const [quality,value] of Object.entries(e.inscription))eq(ins+ctx.inscription.ink_quality_bonus[quality],value,'ink.'+quality);
+// Ж-155: историческая оценка предложения, не канонический прайс.
+const catalog=fixture('catalog-identity-baseline'),impact=fixture('recipe-price-impact');
+eq(impact.status,'not_live_data','price impact status');
+eq(impact.source_revision,catalog.source_revision,'price revision');
+eq(impact.source_blob_sha,catalog.source_blob_sha,'price source blob');
+eq(impact.multiplier_proposed,10,'proposal factor');
+const all=impact.groups.flatMap(g=>g.cards);
+eq(all.length,catalog.expected_count,'price coverage');
+eq(new Set(all.map(c=>c.id)).size,all.length,'unique price IDs');
+const byId=new Map(catalog.rows.map(row=>[row[0],row]));
+const tiers=l=>l<=2?'обычный':l<=5?'необычный':l<=7?'редкий':'очень редкий';
+for(const group of impact.groups){
+  eq(group.confirmed_purchase_price_gold,null,group.knowledge_group+' not approved');
+  eq(group.card_count,group.cards.length,group.knowledge_group+' count');
+  const numbers=group.cards.map(c=>c.illustrative_10x_gold).filter(x=>x!==null);
+  eq(group.illustrative_min_gold,numbers.length?Math.min(...numbers):null,group.knowledge_group+' min');
+  eq(group.illustrative_max_gold,numbers.length?Math.max(...numbers):null,group.knowledge_group+' max');
+  eq(group.unpriced_count,group.cards.length-numbers.length,group.knowledge_group+' unpriced');
+  for(const c of group.cards){
+    const row=byId.get(c.id);
+    assert.ok(row,c.id+' unknown legacy ID');
+    eq([c.name,c.level],row.slice(1,3),c.id+' identity');
+    const raw=c.catalog_price_raw;
+    const gold=/^\d[\d ]*$/.test(raw)?Number(raw.replaceAll(' ','')):null;
+    eq(c.catalog_price_gold,gold,c.id+' catalog price');
+    eq(c.illustrative_10x_gold,gold===null||c.level===10?null:gold*10,c.id+' illustrative');
+    const formula=row[4];
+    const key=c.level===10?'Сюжетное открытие X':formula.startsWith('Эликсир ')?formula+' / '+tiers(c.level):formula.replace(/^(Заряд|Склянка) /,'Заряды и склянки ');
+    eq(group.knowledge_group,key,c.id+' knowledge group');
+  }
+}
 console.log('Исторические фикстуры: '+checks+' проверок; интеграция приложения не проверена.');
