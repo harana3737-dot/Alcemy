@@ -187,6 +187,40 @@ function createMaterialDomain(ROM){
     }
     return result;
   }
-  return {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse,planProbeUse};
+  // Чернила и противоядия: две равные по ценности части матрицы.
+  // Цены передаются из существующих таблиц; экономия только для противоядия.
+  function inkMaterialPlan(level,price){
+    const l=Math.max(1,level),o=ORD(l);
+    return {lvl:l,value:price/6,ess:{l,q:level===0?.5:1},cat:o?{o,q:1}:null};
+  }
+  function antidoteMaterialPlan(tier,save=false){
+    return {lvl:tier.m,value:tier.p/6/(save?2:1),ess:null,cat:{o:tier.o,q:1}};
+  }
+  function reviewSpecialMaterialUse(plan,mat,selection,now,config){
+    const result={ready:false,issues:[],herbDebits:[],essenceDebits:[],catDebit:null,essType:''};
+    if(!mat){result.issues.push({code:'missing_stock',message:'Нет снимка материалов'});return result}
+    for(const kind of ['heal','poison']){
+      const r=reviewMaterialUse({kind,lvl:plan.lvl,value:plan.value},mat,{},now,config);
+      if(r.ready)result.herbDebits.push({kind,l:plan.lvl,q:plan.value});
+      else result.issues.push(...r.issues.map(x=>({...x,message:(kind==='heal'?'Лечебные':'Ядовитые')+': '+x.message})));
+    }
+    // Для чернил подходит любой тип; резонанс записывается только при
+    // полном списании выбранной эссенции, не из отсутствующего трофея.
+    const chosen=mat.ess.find(e=>e.id===selection.essId);
+    const type=chosen?.types?.[0]||'';
+    const needs=plan.ess?[{...plan.ess,type}]:[];
+    const r=reviewMaterialUse({ess:needs,cat:plan.cat},mat,
+      {essIds:[selection.essId],catId:selection.catId},now,config);
+    result.issues.push(...r.issues);
+    if(plan.ess&&r.essenceDebits.length){
+      if(type){result.essenceDebits=r.essenceDebits;result.essType=type}
+      else result.issues.push({code:'essence_type',message:'Не определён тип эссенции для резонанса'});
+    }
+    if(plan.cat&&!r.issues.some(x=>x.code.startsWith('catalyst_')))
+      result.catDebit={stock_id:selection.catId,q:plan.cat.q};
+    result.ready=!result.issues.length;
+    return result;
+  }
+  return {ORD,potKind,essParse,essParseAll,essMatch,planMaterialUse,allocateEssences,reviewMaterialUse,planProbeUse,inkMaterialPlan,antidoteMaterialPlan,reviewSpecialMaterialUse};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createMaterialDomain};
