@@ -95,6 +95,29 @@ const assert=require('node:assert/strict');
  await page.waitForFunction(()=>document.getElementById('restoreSummary').textContent.includes('Предыдущее состояние возвращено'));assert.equal(await page.evaluate(()=>ST.mat.gold),77.25);await page.locator('#restoreCancel').click();await page.evaluate(()=>{JDB=oldJDB});
  // Ж-153: проверяем запрет до любых расходов, независимо от отображения кнопок.
  // Проверка реальных адаптеров исследования на отдельной копии состояния.
+ // Специальные формы: проверка выбранного ресурса и подтверждение отклонения.
+ const special=await page.evaluate(()=>{
+  const old=ST;
+  try{
+   ST=JSON.parse(JSON.stringify(old));
+   ST.mat.herbs=[];ST.mat.pools=[{k:'heal',min:1,v:2.5},{k:'poison',min:1,v:2.5}];
+   ST.mat.ess=[{id:'ink-test',n:'Разум I',types:['Разум'],l:1,q:.5}];ST.mat.cat=[];
+   const box=document.createElement('div');
+   box.innerHTML='<select class="ie"><option value="ink-test">Разум I</option></select><span class="imsg"></span>';
+   const plan=inkMaterialPlan(0,INK.price[0]),before=JSON.stringify(ST);
+   const review=specialExpense(plan,box,'.ie',null),pure=JSON.stringify(ST)===before;
+   const spent=applySpecialExpense(review,box);
+   const shortage=specialExpense(plan,box,'.ie',null),request={kind:'ink',l:0,o:'ok'};
+   const first=confirmSpecialExpense(box,shortage,request,'.imsg');
+   ST.mat.ess.push({id:'ink-test',n:'Разум I',types:['Разум'],l:1,q:.25});
+   const changed=specialExpense(plan,box,'.ie',null);
+   const second=confirmSpecialExpense(box,changed,request,'.imsg');
+   const third=confirmSpecialExpense(box,changed,request,'.imsg');
+   return {ready:review.ready,pure,type:review.essType,spent:spent.includes('0,5'),
+    pools:ST.mat.pools.length,missing:!shortage.ready,first,second,third};
+  }finally{ST=old}
+ });
+ assert.deepEqual(special,{ready:true,pure:true,type:'Разум',spent:true,pools:0,missing:true,first:false,second:false,third:true});
  const researchExpenseCheck=await page.evaluate(()=>{
   const old=ST;
   try{
