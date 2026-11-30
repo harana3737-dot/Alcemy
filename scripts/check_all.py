@@ -245,7 +245,7 @@ def select_scope(files):
     from document_paths import html_path
     from player_book import BOOK, DOCUMENTS
     from master_pack import FILES as pack_inputs
-    text_inputs = {'Журнал решений.md', 'Очередь вопросов мастеру.md', BOOK + '.md',
+    text_inputs = {'Журнал решений.md', 'Очередь вопросов мастеру.md', BOOK + '.md', BOOK + '.html',
                    *(doc.filename for doc in DOCUMENTS)}
     for source in paired_html_sources(ROOT, SPECIAL_HTML):
         text_inputs.add(source.relative_to(ROOT).as_posix())
@@ -276,7 +276,11 @@ def select_scope(files):
             areas.add('master')
         elif name.startswith('scripts/') and name not in {'scripts/README.md'}:
             return 'full'
-        elif name in {'Алхимия Талиса — полные правила v0.3.md', 'Алхимия Талиса — правила за столом.md', 'Алхимия Талиса — ядро правил.md'}:
+        elif name in {'Алхимия Талиса — полные правила v0.3.md', 'Алхимия Талиса — правила за столом.md',
+                       'Алхимия Талиса — ядро правил.md', 'Алхимия Талиса — правила v0.3.html',
+                       'Алхимия Талиса — правила за столом.html', 'Карточки эликсиров.md',
+                       'Карточки эликсиров.html'}:
+            # Не заменять специализированные производители обычным HTML-рендером.
             return 'full'
         elif not name.endswith(('.md', '.html')):
             return 'full'
@@ -370,7 +374,7 @@ def single_scope_plan(scope, root, files):
             checks.append(('scripts/question_registry.py',))
             outputs |= {'questions.csv','STATUS.md'}
     from player_book import BOOK, DOCUMENTS
-    book_inputs = {BOOK + '.md', *(doc.filename for doc in DOCUMENTS)}
+    book_inputs = {BOOK + '.md', BOOK + '.html', *(doc.filename for doc in DOCUMENTS)}
     if scope in {'inventory', 'helper', 'economy', 'master'} or book_inputs.intersection(files):
         builders.append(('scripts/player_book.py',))
         outputs.add('Для игрока — книга алхимии.html')

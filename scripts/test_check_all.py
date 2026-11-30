@@ -177,11 +177,29 @@ class CheckAllTests(unittest.TestCase):
             (root / source).write_text('Источник')
             (root / output).parent.mkdir()
             (root / output).write_text('HTML')
-            with patch('check_all.ROOT', root):
-                self.assertEqual(select_scope({output}), 'text')
-            builders, _, _, outputs = scoped_plan('text', root, {output})
-            self.assertIn(('scripts/master_html.py', 'Бонусы качества по карточкам'), builders)
-            self.assertIn(output, outputs)
+            for present in (True, False):
+                if not present:
+                    (root / output).unlink()
+                for changed in (source, output):
+                    with self.subTest(present=present, changed=changed):
+                        with patch('check_all.ROOT', root):
+                            self.assertEqual(select_scope({changed}), 'text')
+                        builders, _, _, outputs = scoped_plan('text', root, {changed})
+                        self.assertIn(('scripts/master_html.py', 'Бонусы качества по карточкам'), builders)
+                        self.assertIn(output, outputs)
+
+    def test_specialized_generated_outputs_have_nonempty_routes(self):
+        for name in ('Алхимия Талиса — правила v0.3.html',
+                     'Алхимия Талиса — правила за столом.html',
+                     'Карточки эликсиров.md', 'Карточки эликсиров.html'):
+            with self.subTest(name=name):
+                self.assertEqual(select_scope({name}), 'full')
+        from player_book import BOOK
+        file = BOOK + '.html'
+        self.assertEqual(select_scope({file}), 'text')
+        builders, _, _, outputs = scoped_plan('text', Path('.'), {file})
+        self.assertEqual(builders, [('scripts/player_book.py',)])
+        self.assertEqual(outputs, {file})
 
     def test_checks_plan_requires_node_without_browser(self):
         output = io.StringIO()
