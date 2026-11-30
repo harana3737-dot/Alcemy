@@ -85,14 +85,15 @@ const assert=require('node:assert/strict');
  assert.equal(await page.locator('#b').inputValue(),'5','старое сохранение без бонуса: текущее значение +5');
  await page.reload();await page.waitForFunction(()=>JDB&&ST.mat);assert.equal(await page.evaluate(()=>ST.mat.gold),77.25);assert.equal(await page.locator('#b').inputValue(),'5');
  const rollback=await page.evaluate(()=>{
-  const s=snapshot();s.state.mat.gold=22;window.oldJDB=JDB;let fail=true;
+  // Импорт неизменённых треков больше не вызывает set. Меняем именно трек, чтобы отказ был реальным.
+   const s=snapshot();s.state.mat.gold=22;s.tracks.find(t=>t.id==='test-root').current=2;window.oldJDB=JDB;let fail=true;
   JDB={collection:()=>({doc:id=>{
    const d=oldJDB.collection('tracks').doc(id);
    return {...d,set:async value=>{if(fail){fail=false;throw Error('Проверочный сбой записи')}return d.set(value)}};
   }})};return s;
  });
  await page.locator('#backupFile').setInputFiles({name:'rollback.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rollback))});await page.locator('#restoreApply').click();
- await page.waitForFunction(()=>document.getElementById('restoreSummary').textContent.includes('Предыдущее состояние возвращено'));assert.equal(await page.evaluate(()=>ST.mat.gold),77.25);await page.locator('#restoreCancel').click();await page.evaluate(()=>{JDB=oldJDB});
+ await page.waitForFunction(()=>document.getElementById('restoreSummary').textContent.includes('Предыдущее состояние возвращено'));assert.equal(await page.evaluate(()=>ST.mat.gold),77.25);assert.equal(await page.evaluate(()=>TR.find(t=>t.id==='test-root').current),0);assert.equal(await page.evaluate(()=>restoreRaw()),null);await page.locator('#restoreCancel').click();await page.evaluate(()=>{JDB=oldJDB});
  // Ж-153: проверяем запрет до любых расходов, независимо от отображения кнопок.
  // Проверка реальных адаптеров исследования на отдельной копии состояния.
  // Специальные формы: проверка выбранного ресурса и подтверждение отклонения.

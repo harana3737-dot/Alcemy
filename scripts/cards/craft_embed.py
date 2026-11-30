@@ -37,6 +37,8 @@ def components(root, filename):
 
 
 def embed_craft(root, fname, host):
+    # Встроенная форма не пишет во время восстановления; автономная форма
+    # использует собственный адаптер и не зависит от функций помощника.
     css, body, code = components(root, fname)
     doc = compressed_text('<style>'+css+HOST_STYLE+'</style>'+body)
     code = code.replace('</','<\\/')
