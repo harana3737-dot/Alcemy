@@ -49,5 +49,29 @@ function createBrewDomain(tables){
     if(c.l>M)return {size:1,why:'выше мастерства — одной дозой',t};
     const sz=elixirBatch(M,c.l,lab);return {size:sz,why:`партия эликсиров до ${sz} (6.2)`,t,batch:true};
   }
-  return {batchable,brew,batchInfo};
+
+  // Долгая варка: чистое вычисление следующего состояния, без часов и записи.
+  function volumeIdle(v,now,week,month){const idle=now-v.last;return {weeks:Math.floor(idle/week),def:Math.max(0,Math.floor(idle/week)-1),ruined:idle>=month}}
+  function volumeModifier(v,now,week,month){const d=v.def+volumeIdle(v,now,week,month).def;return Math.max(-2,Math.min(2,v.marks-d))}
+  const d20ok=x=>Number.isInteger(x)&&x>=1&&x<=20;
+  function volumeApproach(project,face,total,help,minus,now,week,month){
+    const v={...project,log:[...project.log]};
+    if(!d20ok(face)||(face===1&&!d20ok(minus))||(face!==1&&!Number.isInteger(total)))return null;
+    if(volumeIdle(v,now,week,month).ruined||v.prog>=v.volume)return null; // испорчена или объём уже набран
+    const dc=v.dc;let add=0,txt='';if(help&&face!==1)total+=2; // помощник: +2 к проверке подхода (Ж-96)
+    if(face===20){add=2*total;v.marks++;txt='нат. 20: прогресс ×2, +1 метка'}
+    else if(face===1){add=-minus;v.def++;txt=`нат. 1: −${minus} прогресса, +1 дефект`}
+    else if(total>=dc+10){add=total;v.marks+=2;txt='успех на 10+: +2 метки'}
+    else if(total>=dc+5){add=total;v.marks++;txt='успех на 5+: +1 метка'}
+    else if(total>=dc){add=total;txt='успех'}
+    else if(total>=dc-4){add=Math.floor(total/2);v.hitch++;txt='провал на 1–4: половина, +1 заминка'}
+    else{add=0;v.def++;txt='провал на 5+: +1 дефект'}
+    if(help&&face!==1)txt+=', помощник +2 к проверке';
+    if(v.hitch>=3){v.hitch-=3;v.def++;txt+='; три заминки → дефект'}
+    const idl=volumeIdle(v,now,week,month);if(idl.def){v.def+=idl.def;txt+=`; простой — +${idl.def} дефект`}
+    v.prog=Math.max(0,v.prog+add);v.last=now;
+    v.log.unshift({T:now,t:`к20 ${face}, итог ${total}: ${txt} (${add>=0?'+':''}${add})`});v.log=v.log.slice(0,12);
+    return {project:v,text:txt};
+  }
+  return {batchable,brew,batchInfo,d20ok,volumeIdle,volumeModifier,volumeApproach};
 }
