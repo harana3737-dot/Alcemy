@@ -118,6 +118,32 @@ const assert=require('node:assert/strict');
   }finally{ST=old}
  });
  assert.deepEqual(special,{ready:true,pure:true,type:'Разум',spent:true,pools:0,missing:true,first:false,second:false,third:true});
+ // Устаревший выбор сырья не должен списать соседнюю строку; удержанный
+ // трофей не перерабатывается даже при сохранённом селекторе.
+ const craftSelection=await page.evaluate(()=>{
+  const old=ST;
+  try{
+   ST=JSON.parse(JSON.stringify(old));
+   ST.mat.other=[{n:'Сырой катализатор I порядка',q:1},{n:'Другой трофей',q:1}];
+   ST.mat.ess=[{id:'refine-test',n:'Трофей',types:['Разум'],l:2,q:1,st:'fresh'}];
+   const catBox=document.createElement('div'),essBox=document.createElement('div');
+   catForm(catBox);essForm(essBox);
+   const selected=catBox.querySelector('.cr').value;
+   ST.mat.other.shift();
+   const before=JSON.stringify(ST);
+   catBox.querySelector('.cout [data-o="ok"]').click();
+   const safe=JSON.stringify(ST)===before,empty=catBox.querySelector('.cr').value==='';
+   ST.mat.ess[0].held=true;
+   const beforeEss=JSON.stringify(ST);
+   essBox.querySelector('.eout [data-o="ok"]').click();
+   const heldSafe=JSON.stringify(ST)===beforeEss;
+   essBox._upd();
+   return {selected,safe,empty,heldSafe,essEmpty:essBox.querySelector('.er').value==='',
+     catWarning:catBox.querySelector('.cmsg').textContent.includes('Выбранное сырьё'),
+     essWarning:essBox.querySelector('.emsg').textContent.includes('удержан')};
+  }finally{ST=old}
+ });
+ assert.deepEqual(craftSelection,{selected:'0',safe:true,empty:true,heldSafe:true,essEmpty:true,catWarning:true,essWarning:true});
  const researchExpenseCheck=await page.evaluate(()=>{
   const old=ST;
   try{
