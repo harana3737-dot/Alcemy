@@ -24,6 +24,12 @@ async function main() {
     await page.locator('#restoreApply').click();
     await download;
     await page.locator('#restoreDialog').waitFor({state: 'hidden'});
+    const restoredCardLinks = await page.evaluate(() => {
+      const spider=ST.bag.find(b=>b.n==='Паук');
+      return {id:spider.card_id,version:spider.card_ref_version,lookup:bagCard(spider).id,
+        outside:ST.bag.find(b=>b.n==='Аптечка')?.card_id??null};
+    });
+    assert.deepEqual(restoredCardLinks,{id:'e037',version:1,lookup:'e037',outside:null});
     await page.locator('[data-tab="jour"]').click();
 
     const form = page.locator('#jrec');
@@ -98,6 +104,19 @@ async function main() {
     assert.equal(await page.evaluate(() => TR.find(track => track.id === 'mastery-2-3').current), 1);
     await page.reload();
     await page.waitForFunction(() => TR.some(track => track.id === 'mastery-2-3' && track.current === 1));
+    await page.locator('[data-tab="belt"]').click();
+    const transfer = await page.evaluate(() => {
+      mutate(()=>{
+        putBagLot({n:'Паук',who:'p1',q:1,note:'Передача',variant:'один'});
+        putBagLot({n:'Паук',who:'pF',q:1,note:'Передача',variant:'два'});
+      });
+      const row=[...$('bag').querySelectorAll('.bagi')].find(x=>x.textContent.includes('Передача'));
+      const owner=row.querySelector('.give');
+      owner.value='pF';owner.onchange();
+      const rows=ST.bag.filter(b=>b.who==='pF'&&b.note==='Передача');
+      return rows.map(b=>({id:b.card_id,variant:b.variant,q:b.q}));
+    });
+    assert.deepEqual(transfer,[{id:'e037',variant:'два',q:1},{id:'e037',variant:'один',q:1}]);
     assert.deepEqual(errors, []);
     console.log('PASS: session 19 brewing results, resource use, mastery and undo');
   } finally {

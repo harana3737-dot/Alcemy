@@ -1452,7 +1452,36 @@ const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let DM={};
 const SEED=JSON.parse($('seed').textContent);
 const TALIS_LIMITS={"level": 5, "hp": 52, "sp": 5, "meta": 2, "slots": {"1": 4, "2": 3, "3": 2}, "costs": {"1": 2, "2": 3, "3": 5, "4": 6, "5": 7}};
-const bagCard=b=>byName(b.card||b.n);
+const bagCardIds=new Map(D.map(c=>[c.id,c]));
+function bagCard(b){
+  const named=byName(b.card||b.n);
+  if(b.card_ref_version!==1)return named;
+  const linked=bagCardIds.get(b.card_id);
+  return linked&&(!named||named===linked)?linked:named;
+}
+function stampBagCard(b){
+  if(Object.hasOwn(b,'card_id')||Object.hasOwn(b,'card_ref_version'))return b;
+  const named=byName(b.card||b.n), label=byName(b.n);
+  if(named&&(!label||label===named)){
+    b.card_id=named.id;
+    b.card_ref_version=1;
+  }
+  return b;
+}
+function bagLotKey(b){
+  const lot=stampBagCard({...b});
+  if(lot.note==='')delete lot.note;
+  if(lot.card===lot.n)delete lot.card;
+  return JSON.stringify(Object.keys(lot).sort().filter(key=>key!=='q'&&key!=='who')
+    .map(key=>[key,lot[key]]));
+}
+function putBagLot(lot){
+  stampBagCard(lot);
+  const key=bagLotKey(lot);
+  const existing=ST.bag.find(b=>b.who===lot.who&&b.n===lot.n&&bagLotKey(b)===key);
+  if(existing){stampBagCard(existing);existing.q+=lot.q}
+  else ST.bag.push(lot);
+}
 const uid=()=>Math.random().toString(36).slice(2,9);
 const NEW=()=>({v:1,u:0,T:8*60,dayOff:13,people:[{id:'p1',name:'Талис',limit:8,exh:0,intox:false},{id:'pF',name:'Фаэнон',limit:7,exh:0,intox:false},{id:'pL',name:'Лаэль',limit:7,exh:0,intox:false}],allies:1,ent:[],rests:[],r10:[],lrs:[],trig:[],bag:[],log:[]});
 let ST=NEW(), UNDO=[], OD=null, BAGPICK=null, BAGWHO='p1';
@@ -1674,7 +1703,7 @@ const sk=it=>it.who+'|'+it.n;
 const seedQ=()=>Object.fromEntries(SEED.items.map(it=>[sk(it),it.q]));
 const normQ=q=>q&&Object.fromEntries(Object.entries(q).map(([k,v])=>[k.includes('|')?k:'p1|'+k,v]));
 function applySeed(){mutate(()=>{
-  SEED.items.forEach(it=>{const b=ST.bag.find(b=>b.who===it.who&&b.n===it.n);if(b){b.q=it.q;b.note=it.note;if(it.card)b.card=it.card}else ST.bag.push({...it})});
+  SEED.items.forEach(it=>{const b=ST.bag.find(b=>b.who===it.who&&b.n===it.n);if(b){b.q=it.q;b.note=it.note;if(it.card)b.card=it.card}else ST.bag.push(stampBagCard({...it}))});
   ST.seed=SEED.id;ST.seedQ=seedQ();logx('Сумки взяты из листа персонажа')})}
 // лист изменился: прибавить к сумке только разницу между старым и новым листом, отмеченное в трекере не трогать
 const LEGACY={"73c0a59648":{"Зелье лечения 2.2":2,"Зелье 3.3":3}};
@@ -1683,7 +1712,7 @@ function syncSeed(){
   if(!old){renderBelt();return}
   mutate(()=>{const nw=seedQ(),ch=[];
     new Set([...Object.keys(old),...Object.keys(nw)]).forEach(n=>{const d=(nw[n]||0)-(old[n]||0);if(!d)return;
-      const [w,nm]=[n.split('|')[0],n.slice(n.indexOf('|')+1)];let b=ST.bag.find(b=>b.who===w&&b.n===nm);if(!b){const it=SEED.items.find(i=>sk(i)===n);if(!it)return;b={...it,q:0};ST.bag.push(b)}
+      const [w,nm]=[n.split('|')[0],n.slice(n.indexOf('|')+1)];let b=ST.bag.find(b=>b.who===w&&b.n===nm);if(!b){const it=SEED.items.find(i=>sk(i)===n);if(!it)return;b=stampBagCard({...it,q:0});ST.bag.push(b)}
       b.q=Math.max(0,b.q+d);ch.push(`${P(b.who)?P(b.who).name+': ':''}«${b.n}» ${d>0?'+':''}${d}`)});
     ST.seed=SEED.id;ST.seedQ=nw;logx('Сумки обновлены по листу: '+(ch.join(', ')||'без изменений'))})}
 
@@ -1810,7 +1839,9 @@ function renderOD(){
 }
 
 // сумка
-function addBag(n,q,w='p1'){mutate(()=>{const b=ST.bag.find(b=>b.who===w&&b.n===n);if(b)b.q+=q;else ST.bag.push({n,q,who:w});logx(`В сумку ${P(w).name}: «${n}» ×${q}`)})}
+function addBag(n,q,w='p1'){
+  mutate(()=>{putBagLot({n,q,who:w});logx(`В сумку ${P(w).name}: «${n}» ×${q}`)});
+}
 function renderBag(){
   const box=$('bag');box.innerHTML='';
   if(!ST.people.some(p=>p.id===BAGWHO))BAGWHO=ST.people[0].id;
@@ -1828,15 +1859,16 @@ function renderBag(){
     if(b.note==='дефект: ещё не назначен'){const base=b.n.replace(/ \(нестабильное\)$/,''),cc=bagCard(b)||byName(base),lv=cc?cc.l:+((base.match(/(\d+)\.\1/)||[])[1]||1);
       const sel=document.createElement('select');sel.style.cssText='width:auto;max-width:100%;padding:3px 4px;font-size:12px;margin-top:4px;display:block';sel.setAttribute('aria-label','Назначить дефект');
       sel.innerHTML='<option value="">назначить дефект…</option>'+defectList(base,lv,cc).map((d,j)=>`<option value="${esc(d)}">${j+1}. ${esc(d)}</option>`).join('');
-      sel.onchange=()=>{if(!sel.value)return;const nt='дефект: '+defShort(sel.value);mutate(()=>{const same=ST.bag.find(x=>x!==b&&x.who===b.who&&x.n===b.n&&x.note===nt);
-        if(b.q>1){b.q--;if(same)same.q++;else ST.bag.push({...b,q:1,note:nt})}else if(same){same.q++;b.q=0}else b.note=nt;logx(`«${b.n}»: ${nt}`)})};
+      sel.onchange=()=>{if(!sel.value)return;const nt='дефект: '+defShort(sel.value);mutate(()=>{const lot={...b,q:1,note:nt}, key=bagLotKey(lot);
+        const same=ST.bag.find(x=>x!==b&&x.who===b.who&&x.n===b.n&&bagLotKey(x)===key);
+        if(b.q>1){b.q--;if(same)same.q++;else ST.bag.push(stampBagCard(lot))}else if(same){same.q++;b.q=0}else b.note=nt;logx(`«${b.n}»: ${nt}`)})};
       r.querySelector('.nm').appendChild(sel)}
     const bs=r.querySelectorAll('button');
     bs[0].onclick=()=>mutate(()=>{b.q--});bs[1].onclick=()=>mutate(()=>{b.q++});
     bs[2].onclick=drink?()=>{$('dq').value=c.n;$('dwho').value=b.who;DM={};const NM={'Долгое действие':'long','Двойной срок':'dbl','Чистый':'clean','Долгое окно':'lwin','Двойной заряд':'twin','дефект: Короткое':'short','дефект: Тяжёлое':'heavy'};String(b.note||'').split(' + ').forEach(x=>{if(NM[x])DM[NM[x]]=true});BAGPICK=b.who+'\u0001'+(b.note||'');fillDrink();$('dq').scrollIntoView({behavior:'smooth',block:'center'})}
       :()=>mutate(()=>{b.q--;logx(`${P(b.who).name}: потрачено «${b.n}», осталось ${b.q}`);const lv=healLvl(b.n);if(lv&&ST.fight&&ST.fight.on)startHeal(b.who,b.n,lv,healMods(b.n+' '+(b.note||'')))});
     const g=r.querySelector('.give');if(g)g.onchange=()=>{const to=g.value;if(!to)return;mutate(()=>{b.q--;
-      const t=ST.bag.find(x=>x.who===to&&x.n===b.n&&(x.note||'')===(b.note||'')&&(x.card||'')===(b.card||''));if(t)t.q++;else ST.bag.push({n:b.n,q:1,who:to,...(b.card?{card:b.card}:{}),...(b.note?{note:b.note}:{})});
+      putBagLot({...b,q:1,who:to});
       logx(`${P(b.who).name} → ${P(to).name}: «${b.n}»`)})};
     box.appendChild(r)});
   const f=document.createElement('div');f.className='row';f.style.marginTop='10px';
@@ -2583,7 +2615,7 @@ function recForm(box,opts){
       else doses.push({n,note:v})});
     let spent='';
     const apply=()=>{
-      const add=(nm,q,note,card)=>{if(!q)return;const b=ST.bag.find(b=>b.who==='p1'&&b.n===nm&&(b.note||'')===(note||''));if(b)b.q+=q;else ST.bag.push({n:nm,q,who:'p1',...(note?{note}:{}),...(card?{card}:{})})};
+      const add=(nm,q,note,card)=>{if(q)putBagLot({n:nm,q,who:'p1',...(note?{note}:{}),...(card?{card}:{})})};
       doses.forEach(d=>add(d.n,1,d.note));
       const dfs=[...box.querySelectorAll('.dfs')].map(x=>x.value);for(let i=0;i<k.un;i++){const d=dfs[i];add(n+' (нестабильное)',1,d?'дефект: '+defShort(d):'дефект: ещё не назначен',c?c.n:null)}
       spent=opts.noUse?'':applyUse(box,review);
@@ -3712,6 +3744,7 @@ $('restoreApply').onclick=async()=>{
     for(const t of next.tracks){const {id,...data}=t;await col.doc(id).set(data)}
     for(const t of old.tracks)if(!next.tracks.some(n=>n.id===t.id))await col.doc(t.id).delete();
     const restored=JSON.parse(JSON.stringify(next.state));restored.u=Math.max(Date.now(),(ST.u||0)+1);
+    restored.bag.forEach(stampBagCard);
     migrateWatchfulRestEssence(restored.mat);
     if(migrateHeldShadow(restored.mat))restored.log.unshift({T:restored.T,t:'Уточнение учёта: Эктоплазма полтергейста / Сгусток удержанной тени — одна непереработанная эссенция II'});
     if(restoreConfirmedSpark(restored.mat)===2)restored.log.unshift({T:restored.T,t:'Исправлен неполный старый снимок: восстановлена запись Искры заблудшей души; тип и число порций не назначены'});
@@ -4006,6 +4039,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 523d2f82d095</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка de3e843fcc99</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>
