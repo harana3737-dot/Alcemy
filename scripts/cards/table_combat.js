@@ -2,11 +2,7 @@
 const HEAL_R=__RULE_HEAL_R__, HEAL_F=__RULE_HEAL_F__;
 // кубики в порядке потери: сначала меньший, затем основные (7.2)
 const HEAL_D=__RULE_HEAL_D__;
-const healLvl=n=>{const m=String(n).match(/^Зелье(?: лечения)? (\d+)\.\1\b/);return m&&+m[1]<=10?+m[1]:0};
-const healMods=t=>({strong:/\+2 к лечению|Крепк/i.test(t),twin:/Сдвоен/i.test(t),weak:/Слаб/i.test(t),slow:/Медлен/i.test(t)});
-function healRound(lv,k,md){const d=HEAL_D[lv].slice(Math.min(k,HEAL_D[lv].length-1)),f=HEAL_F[lv]+(md.strong?2:0),cnt={};
-  d.forEach(x=>cnt[x]=(cnt[x]||0)+1);const dice=Object.keys(cnt).map(Number).sort((a,b)=>b-a).map(x=>`${cnt[x]}к${x}`).join('+');
-  return dice+(f>0?'+'+f:f<0?'−'+(-f):'')+(md.weak?' −2 (не ниже 1)':'')}
+const {healLvl,healMods,healRound,healingStep,sorceryTotal:poolTotal,sorceryChange,damageResult}=createCombatDomain({HEAL_R,HEAL_F,HEAL_D});
 const fight=()=>ST.fight||(ST.fight={on:false,round:0,sub:0,turned:false,heals:[],coats:[],ctl:false,now:[]});
 // Ресурсы Талиса живут в том же ST, что сумки: belt/state и резервная копия.
 function talis(){
@@ -18,18 +14,16 @@ function talis(){
   return ST.talis;
 }
 // Ж-145: обе части запаса доступны для любых расходов чародейства.
-function sorceryTotal(){const r=talis();return r.sp+r.meta;}
+function sorceryTotal(){return poolTotal(talis())}
 function spendSorcery(n){
-  const r=talis();if(!Number.isSafeInteger(n)||n<0||n>sorceryTotal())return false;
-  const main=Math.min(r.sp,n);r.sp-=main;r.meta-=n-main;return true;
+  const r=talis(),patch=sorceryChange(r,n,TALIS_LIMITS);
+  if(!patch)return false;Object.assign(r,patch);return true;
 }
 function gainSorcery(n){
-  const r=talis();if(!Number.isSafeInteger(n)||n<0||sorceryTotal()+n>TALIS_LIMITS.sp+TALIS_LIMITS.meta)return false;
-  const main=Math.min(TALIS_LIMITS.sp-r.sp,n);r.sp+=main;r.meta+=n-main;return true;
+  const r=talis(),patch=sorceryChange(r,n,TALIS_LIMITS,true);
+  if(!patch)return false;Object.assign(r,patch);return true;
 }
-function damageTalis(n){const r=talis(),used=Math.min(r.temp,n);r.temp-=used;r.hp=Math.max(0,r.hp-(n-used));
-  r.lastDamage=n;r.dc=n>0&&r.concentration?Math.max(10,Math.floor(n/2)):null;
-  if(r.hp===0)r.concentration='';
+function damageTalis(n){const r=talis(),{used,patch}=damageResult(r,n);Object.assign(r,patch);
   logx(`Талис: урон ${n}, временных потрачено ${used}, хиты ${r.hp}${r.dc?'; СЛ концентрации '+r.dc:''}`);
 }
 function renderTalis(){const box=$('talis');if(!box)return;const r=talis(),L=TALIS_LIMITS;
@@ -63,7 +57,7 @@ function renderTalis(){const box=$('talis');if(!box)return;const r=talis(),L=TAL
 }
 
 // раунды, которые сейчас приходят у последовательности: сдвоенная — первые два сразу
-function healTick(h,first){const out=[];const n=first&&h.md.twin?2:1;for(let j=0;j<n&&h.i<HEAL_R[h.lv];j++){out.push(healRound(h.lv,h.i,h.md));h.i++}
+function healTick(h,first){const {i,out}=healingStep(h,first);h.i=i;
   const who=P(h.who)?P(h.who).name:'';return `${who}: «${h.n}» — бросить ${out.join(' и ')} (раунд ${h.i} из ${HEAL_R[h.lv]})`}
 function startHeal(who,n,lv,md){const F=fight(),h={id:uid(),who,n,lv,md,i:0};
   if(md.slow){F.now=[`${P(who)?P(who).name:''}: «${n}» медленное — лечение с начала следующего хода`];h.wait=true}else F.now=[healTick(h,true)];
