@@ -57,4 +57,26 @@ assert.equal(a.entries[4].status,'ink_project');
 assert.equal(a.known_recipes_field_present,false);
 assert.equal(JSON.stringify(synthetic),before);
 assert.throws(()=>createIdentityAudit([...baseline.rows,baseline.rows[0]]),/Неоднозначный/);
+const folder='Источники/Сохранения';
+const archive=fs.readdirSync(path.join(root,folder),{withFileTypes:true})
+  .filter(item=>item.isFile()&&item.name.endsWith('.json')&&item.name!=='current.json')
+  .map(item=>item.name).sort();
+let snapshots=0,total=0;
+const counts=new Map(),issues=[];
+for(const name of archive){
+  const data=read(path.join(folder,name));
+  if(data.format!=='alcemy-helper'||data.version!==1||!data.state)continue;
+  snapshots++;
+  const result=audit(data);
+  total+=result.entries.length;
+  for(const entry of result.entries){
+    counts.set(entry.status,(counts.get(entry.status)||0)+1);
+    if(/^(conflicting|unverified|unresolved)/.test(entry.status))
+      issues.push([name,entry.path,entry.name,entry.status]);
+  }
+}
+assert.ok(snapshots>=2);
+console.log('Исторические сохранения: '+snapshots+' файлов, '+total+' ссылок.');
+for(const [status,count] of [...counts].sort())console.log('  '+status+': '+count);
+for(const [file,position,name,status] of issues)console.log('  '+file+' '+position+' «'+name+'» — '+status);
 console.log('Идентичность: '+baseline.rows.length+' карточек × 2 способа ссылки, '+positions+' исторических позиций, 3 подтверждённых трека, конфликтные и синтетические ссылки. Не миграция.');
