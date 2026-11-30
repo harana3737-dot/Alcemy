@@ -195,11 +195,12 @@
       "query": "Цепкая хватка открывает формулу Тела?",
       "expected_block": "clinging-grip",
       "coverage": "full",
-      "expected_answer": "Нет, отдельный рецепт. 2 травы II, 1 Тело II; Тело у Анариэль не возвращено",
+      "expected_answer": "Нет, отдельный рецепт. 2 травы II, 1 Тело II, формула Тела закрыта.",
       "fallback": "Источники/Сессия 19 — алхимия Талиса.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "note": "Для вопроса о наличии Тела нужен materials; этот запрос только о знании."
     },
     {
       "id": "materials-natural",
@@ -247,7 +248,8 @@
       "fallback": "Алхимия Талиса — полные правила v0.3.md",
       "baseline_search_matches": [],
       "baseline_expected_block_found": false,
-      "baseline_direct_answer": false
+      "baseline_direct_answer": false,
+      "note": "В блоке research есть факт открытия Движения, но нет самой Левитации или её СЛ; нужны каталог и §8.4."
     },
     {
       "id": "heal-next",
