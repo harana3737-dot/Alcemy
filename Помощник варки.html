@@ -1461,20 +1461,39 @@ let DM={};
 const SEED=JSON.parse($('seed').textContent);
 const TALIS_LIMITS={"level": 5, "hp": 52, "sp": 5, "meta": 2, "slots": {"1": 4, "2": 3, "3": 2}, "costs": {"1": 2, "2": 3, "3": 5, "4": 6, "5": 7}};
 const catalogById=new Map(D.map(c=>[c.id,c]));
+// Спорная ссылка не заменяется совпадением имени. Не меняем входные данные:
+ // исходное название нужно сохранить для последующей сверки.
+function cardReferenceIssue(b){
+  const explicit=byName(b.card),label=byName(b.n);
+  if(explicit&&label&&explicit!==label)return 'Название карточки противоречит названию записи';
+  const hasId=Object.hasOwn(b,'card_id')||Object.hasOwn(b,'card_ref_version');
+  if(hasId){
+    if(b.card_ref_version!==1)return 'Версия ссылки на карточку не подтверждена';
+    const linked=catalogById.get(b.card_id);
+    if(!linked)return 'ID карточки отсутствует в каталоге';
+    if(explicit&&explicit!==linked||label&&label!==linked)return 'ID карточки противоречит названию';
+    // Неизвестное отображаемое имя при известном ID допустимо:
+    // переименование не должно ломать сохранение.
+  }else if(b.card&&!explicit)return 'Явная карточка не найдена в каталоге';
+  return '';
+}
 function cardForRecord(b){
-  const named=byName(b.card||b.n);
-  if(b.card_ref_version!==1)return named;
-  const linked=catalogById.get(b.card_id);
-  return linked&&(!named||named===linked)?linked:named;
+  if(cardReferenceIssue(b))return undefined;
+  return b.card_ref_version===1?catalogById.get(b.card_id):byName(b.card||b.n);
 }
 function stampCardReference(b){
-  if(Object.hasOwn(b,'card_id')||Object.hasOwn(b,'card_ref_version'))return b;
-  const named=byName(b.card||b.n), label=byName(b.n);
-  if(named&&(!label||label===named)){
+  if(Object.hasOwn(b,'card_id')||Object.hasOwn(b,'card_ref_version')||cardReferenceIssue(b))return b;
+  const named=byName(b.card||b.n);
+  if(named){
     b.card_id=named.id;
     b.card_ref_version=1;
   }
   return b;
+}
+function snapshotCardIssues(data){
+  return [data.state.bag,data.state.ent,data.state.plan?.items||[],
+    (data.state.vol||[]).filter(v=>v.kind==='elixir'),data.plans?.combo?.items||[]]
+    .flat().filter(b=>cardReferenceIssue(b)).length;
 }
 // lot_id — идентификатор строки запасов, а не карточки или исторической
 // физической дозы. Старые строки получают ID только при импорте/изменении.
@@ -2168,17 +2187,19 @@ function renderBag(){
     if(b.lot_id)r.dataset.lotId=b.lot_id;
     const drink=c.k&&DRINK(c);
     r.innerHTML=`<span class="nm"></span><button type="button" class="btn sm" aria-label="Меньше">−</button><span class="q">${b.q}</span><button type="button" class="btn sm" aria-label="Больше">+</button><button type="button" class="btn sm soft">${drink?'Выпить':'Потратить'}</button>${others.length?`<select class="give" aria-label="Отдать один" style="width:auto;padding:3px 4px;font-size:12px"><option value="">отдать</option>${others.map(p=>`<option value="${p.id}">→ ${esc(p.name)}</option>`).join('')}</select>`:''}`;
-    const sub=[c.l?ROM[c.l]+' · '+CLS[c.k]:'',b.note||''].filter(Boolean).join(' · ');
+    const issue=cardReferenceIssue(b);
+    const sub=[c.l?ROM[c.l]+' · '+CLS[c.k]:'',b.note||'',issue?'Нужна сверка: '+issue:''].filter(Boolean).join(' · ');
     r.querySelector('.nm').innerHTML=`${esc(b.n)}<small>${esc(sub)}</small>`;
-    if(b.note==='дефект: ещё не назначен'){const base=b.n.replace(/ \(нестабильное\)$/,''),cc=cardForRecord(b)||byName(base),lv=cc?cc.l:+((base.match(/(\d+)\.\1/)||[])[1]||1);
+    if(!issue&&b.note==='дефект: ещё не назначен'){const base=b.n.replace(/ \(нестабильное\)$/,''),cc=cardForRecord(b)||byName(base),lv=cc?cc.l:+((base.match(/(\d+)\.\1/)||[])[1]||1);
       const sel=document.createElement('select');sel.style.cssText='width:auto;max-width:100%;padding:3px 4px;font-size:12px;margin-top:4px;display:block';sel.setAttribute('aria-label','Назначить дефект');
       sel.innerHTML='<option value="">назначить дефект…</option>'+defectList(base,lv,cc).map((d,j)=>`<option value="${esc(d)}">${j+1}. ${esc(d)}</option>`).join('');
       sel.onchange=()=>{if(!sel.value||!resolveBagLot(b))return;const nt='дефект: '+defShort(sel.value);mutate(()=>{if(changeOneBagDose(b,{note:nt}))logx(`«${b.n}»: ${nt}`)})};
       r.querySelector('.nm').appendChild(sel)}
     const bs=r.querySelectorAll('button');
     bs[0].onclick=()=>{const row=resolveBagLot(b);if(row)mutate(()=>{stampBagLot(row);row.q--})};bs[1].onclick=()=>{const row=resolveBagLot(b);if(row)mutate(()=>{stampBagLot(row);row.q++})};
-    bs[2].onclick=drink?()=>{$('dq').value=c.n;$('dwho').value=b.who;DM={};const NM={'Долгое действие':'long','Двойной срок':'dbl','Чистый':'clean','Долгое окно':'lwin','Двойной заряд':'twin','дефект: Короткое':'short','дефект: Тяжёлое':'heavy'};String(b.note||'').split(' + ').forEach(x=>{if(NM[x])DM[NM[x]]=true});BAGPICK=b;fillDrink();$('dq').scrollIntoView({behavior:'smooth',block:'center'})}
-      :()=>{const row=resolveBagLot(b);if(row)mutate(()=>{stampBagLot(row);row.q--;logx(`${P(row.who).name}: потрачено «${row.n}», осталось ${row.q}`);const lv=healLvl(row.n);if(lv&&ST.fight&&ST.fight.on)startHeal(row.who,row.n,lv,healMods(row.n+' '+(row.note||'')))})};
+    bs[2].disabled=!!issue;if(issue)bs[2].title=issue;
+    bs[2].onclick=()=>{if(cardReferenceIssue(b))return;return drink?(()=>{$('dq').value=c.n;$('dwho').value=b.who;DM={};const NM={'Долгое действие':'long','Двойной срок':'dbl','Чистый':'clean','Долгое окно':'lwin','Двойной заряд':'twin','дефект: Короткое':'short','дефект: Тяжёлое':'heavy'};String(b.note||'').split(' + ').forEach(x=>{if(NM[x])DM[NM[x]]=true});BAGPICK=b;fillDrink();$('dq').scrollIntoView({behavior:'smooth',block:'center'})})()
+      :(()=>{const row=resolveBagLot(b);if(row&&!cardReferenceIssue(row))mutate(()=>{stampBagLot(row);row.q--;logx(`${P(row.who).name}: потрачено «${row.n}», осталось ${row.q}`);const lv=healLvl(row.n);if(lv&&ST.fight&&ST.fight.on)startHeal(row.who,row.n,lv,healMods(row.n+' '+(row.note||'')))})})();};
     const g=r.querySelector('.give');if(g)g.onchange=()=>{const to=g.value;if(!to||!resolveBagLot(b))return;const from=b.who;mutate(()=>{
       if(changeOneBagDose(b,{who:to}))logx(`${P(from).name} → ${P(to).name}: «${b.n}»`)})};
     box.appendChild(r)});
@@ -2381,7 +2402,7 @@ function renderFight(){const box=$('fight');if(!box)return;const F=fight();
   if(!F.on){box.innerHTML=`<div class="row" style="align-items:center"><h2 style="margin:0;flex:1">Бой</h2><button type="button" class="btn" id="fStart">Начать бой</button></div><p class="note">В бою: «Мой ход» в начале каждого хода Талиса — сдвигает время на раунд (10 раундов = 1 минута) и показывает, что сейчас бросить и проверить. Зелье лечения, потраченное из сумки, само идёт по раундам (7.2). Чужие ходы, спасброски врагов и сроки контроля на целях ведёт мастер.</p>`;
     $('fStart').onclick=()=>mutate(()=>{Object.assign(F,{on:true,round:1,sub:0,turned:false,heals:[],ctl:false,now:['Бой начат. Нажми «Мой ход» в начале хода Талиса.']});logx('Бой начат')});return}
   const others=ST.people.filter(p=>p.id!=='p1'&&F.heals.some(h=>h.who===p.id));
-  const bagPs=ST.bag.filter(b=>b.q>0&&(/^Яд \d+\.\d+/.test(b.n)||(cardForRecord(b)&&cardForRecord(b).k==='psn')));
+  const bagPs=ST.bag.filter(b=>b.q>0&&!cardReferenceIssue(b)&&(/^Яд \d+\.\d+/.test(b.n)||(cardForRecord(b)&&cardForRecord(b).k==='psn')));
   box.innerHTML=`<div class="row" style="align-items:center;flex-wrap:wrap"><h2 style="margin:0;flex:1">Бой · раунд ${F.round}</h2>
     <button type="button" class="btn" id="fTurn" style="background:var(--acc);color:var(--panel);border-color:var(--acc);font-weight:600">Мой ход</button>
     ${others.map(p=>`<button type="button" class="btn soft" data-ot="${p.id}">Ход: ${esc(p.name)}</button>`).join('')}
@@ -2418,8 +2439,8 @@ function renderFight(){const box=$('fight');if(!box)return;const F=fight();
     if(F.sub>0)ST.T+=1;F.on=false;F.heals=[];logx('Бой окончен'+(rest.length?'. Лечение доходит в следующие раунды: '+rest.join('; '):''));
     F.now=[];F.coats=F.coats.filter(c=>!c.ctl||c.left>0)});
   $('fhAdd').onclick=()=>mutate(()=>{const lv=+$('fhL').value;startHeal($('fhW').value,`Зелье лечения ${lv}.${lv}`+($('fhM').value?` (${$('fhM').value})`:''),lv,healMods($('fhM').value))});
-  $('fcAdd').onclick=()=>{const b=bagPs[+$('fcB').value];if(!b)return;mutate(()=>{const c=cardForRecord(b),ctl=!!(c&&c.k==='psn'),t=(b.note||'')+' '+b.n;
-    b.q--;F.coats.push({id:uid(),who:b.who,n:b.n,ctl,left:ctl?1:/долг/i.test(t)?6:/Коротк/i.test(t)?3:5});logx(`Бой: ${P(b.who)?P(b.who).name:''} наносит «${b.n}»`);F.now=[`«${b.n}» нанесён (действие; с чертой «Отравитель» — бонусное)`]})};
+  $('fcAdd').onclick=()=>{const b=resolveBagLot(bagPs[+$('fcB').value]);if(!b||cardReferenceIssue(b))return;mutate(()=>{const c=cardForRecord(b),ctl=!!(c&&c.k==='psn'),t=(b.note||'')+' '+b.n;
+    stampBagLot(b);b.q--;F.coats.push({id:uid(),who:b.who,n:b.n,ctl,left:ctl?1:/долг/i.test(t)?6:/Коротк/i.test(t)?3:5});logx(`Бой: ${P(b.who)?P(b.who).name:''} наносит «${b.n}»`);F.now=[`«${b.n}» нанесён (действие; с чертой «Отравитель» — бонусное)`]})};
 }
 
 // ===== Вылазка: что есть, что заказано и что хотим; цена, время, кому; без автосписаний =====
@@ -2459,16 +2480,16 @@ function renderPlan(){
     if(!it.length)H.insertAdjacentHTML('beforeend','<div class="note">Пусто</div>');
     it.forEach(b=>{const c=cardForRecord(b),r=document.createElement('div');r.className='bagi';
       r.innerHTML=`<span class="nm"></span><span class="q">×${b.q}</span>`;
-      r.querySelector('.nm').innerHTML=`${esc(b.n)}<small>${esc([c?ROM[c.l]+' · '+CLS[c.k]:'',c&&DRINK(c)?'токс. '+doseTox(c):'',c&&c.a?'алх. концентрация':'',b.note||''].filter(Boolean).join(' · '))}</small>`;H.appendChild(r)});
+      r.querySelector('.nm').innerHTML=`${esc(b.n)}<small>${esc([c?ROM[c.l]+' · '+CLS[c.k]:'',c&&DRINK(c)?'токс. '+doseTox(c):'',c&&c.a?'алх. концентрация':'',b.note||'',cardReferenceIssue(b)].filter(Boolean).join(' · '))}</small>`;H.appendChild(r)});
     if(it.length){const over=now+tox>p.limit;H.insertAdjacentHTML('beforeend',`<div class="note">По одной каждого вида: токсичность ${fmtZ(now)}${now?' (уже есть)':''} + ${fmtZ(tox)} = <b${over?' style="color:var(--bad)"':''}>${fmtZ(now+tox)}</b> из ${p.limit}${over?' — выше предела, будет спасбросок':''}${ac>1?` · алхимическая концентрация у ${ac} видов — держится одна`:''}</div>`)}});
   // заказано / хотим
   const W=$('plWant');W.innerHTML='';
   const items=P0.items;if(!items.length)W.innerHTML='<div class="note">Пока ничего</div>';
   items.forEach(i=>{const c=cardForRecord(i),r=document.createElement('div');r.className='bagi';
     r.innerHTML=`<span class="nm"></span><button type="button" class="btn sm" aria-label="Меньше">−</button><span class="q">${i.q}</span><button type="button" class="btn sm" aria-label="Больше">+</button><select class="pst" aria-label="Статус" style="width:auto"><option value="want">хотим</option><option value="work">в работе</option><option value="got">получено</option></select><button type="button" class="btn sm ghost" aria-label="Убрать">×</button>`;
-    r.querySelector('.nm').innerHTML=`${esc(i.n)}<small>${esc([P(i.who)?P(i.who).name:'?',i.how==='buy'?'купить':'сварить',i.price!=null?fmtZ(i.price)+' зм за дозу':'цена не указана',i.how==='brew'?(i.hours!=null?i.hours+' ч':'часы не указаны'):'',c&&DRINK(c)?'токс. '+doseTox(c):''].filter(Boolean).join(' · '))}</small>`;
+    r.querySelector('.nm').innerHTML=`${esc(i.n)}<small>${esc([P(i.who)?P(i.who).name:'?',i.how==='buy'?'купить':'сварить',i.price!=null?fmtZ(i.price)+' зм за дозу':'цена не указана',i.how==='brew'?(i.hours!=null?i.hours+' ч':'часы не указаны'):'',c&&DRINK(c)?'токс. '+doseTox(c):'',cardReferenceIssue(i)].filter(Boolean).join(' · '))}</small>`;
     const b=r.querySelectorAll('button'),sel=r.querySelector('.pst');sel.value=i.st;
-    const rh=()=>{if(i.ha){const h=planHours(i.n,Math.max(1,i.q));if(h)i.hours=h.h}};b[0].onclick=()=>mutate(()=>{i.q=Math.max(0,i.q-1);rh()});b[1].onclick=()=>mutate(()=>{i.q++;rh()});b[2].onclick=()=>mutate(()=>{P0.items=P0.items.filter(x=>x!==i)});
+    const rh=()=>{if(i.ha&&!cardReferenceIssue(i)){const h=planHours(c?.n||i.n,Math.max(1,i.q));if(h)i.hours=h.h}};b[0].onclick=()=>mutate(()=>{i.q=Math.max(0,i.q-1);rh()});b[1].onclick=()=>mutate(()=>{i.q++;rh()});b[2].onclick=()=>mutate(()=>{P0.items=P0.items.filter(x=>x!==i)});
     sel.onchange=()=>mutate(()=>{i.st=sel.value;if(sel.value==='got')logx(`Вылазка: «${i.n}» ×${i.q} получено — положи в сумку ${P(i.who)?P(i.who).name:''} вручную`)});
     if(i.st==='got')r.style.opacity='.55';W.appendChild(r)});
   // итог: деньги и время только по тому, что ещё не получено
@@ -3329,7 +3350,7 @@ function n1Pick(card,t){
 }
 function sampleBtn(t){
   const s=t.cost&&t.cost.sample;if(!s||t.sampleUsed)return null;
-  const b=ST.bag.find(x=>x.who==='p1'&&x.n===s&&x.q>0);
+  const b=ST.bag.find(x=>x.who==='p1'&&x.n===s&&x.q>0&&!cardReferenceIssue(x));
   const btn=document.createElement('button');btn.type='button';btn.className='btn sm soft';
   btn.textContent=b?`Разобрать образец «${s}» (+1)`:`Образца «${s}» нет в сумке`;btn.disabled=!b||trackBusy(t.id)||!!researchBlock(t);
   btn.onclick=()=>{
@@ -3337,7 +3358,7 @@ function sampleBtn(t){
     const legacyIndex=ST.bag.indexOf(b);
     const apply=()=>{
       const sample=resolveBagLot(b,legacyIndex);
-      if(!sample)return null;
+      if(!sample||cardReferenceIssue(sample))return null;
       stampBagLot(sample);sample.q--;
       logx(`Разобран образец «${s}» для «${t.name}»`);
       return `образец «${s}» разобран`;
@@ -4170,7 +4191,7 @@ $('backupImport').onclick=()=>{if(restoreRaw()){showRestoreRecovery('Снача�
 $('backupFile').onchange=async e=>{
   if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   try{const file=e.target.files[0];if(!file)return;if(file.size>5*1024*1024)throw Error('Файл больше 5 МБ');PENDING_SAVE=validateSnapshot(JSON.parse(await file.text()));
-    const d=PENDING_SAVE;$('restoreSummary').textContent=`В файле: ${d.state.bag.length} позиций в сумках, ${d.tracks.length} записей журнала, ${fmtZ(d.state.mat.gold)} зм. ${d.crafts?'Кузня и свитки будут восстановлены из файла.':'В старом файле нет кузни и свитков — текущие записи останутся.'} ${DOC?'Обновится и общая база помощника.':'Восстановление в этом браузере.'}`;$('restoreDialog').showModal();
+    const d=PENDING_SAVE,issues=snapshotCardIssues(d);$('restoreSummary').textContent=`В файле: ${d.state.bag.length} позиций в сумках, ${d.tracks.length} записей журнала, ${fmtZ(d.state.mat.gold)} зм. ${d.crafts?'Кузня и свитки будут восстановлены из файла.':'В старом файле нет кузни и свитков — текущие записи останутся.'} ${DOC?'Обновится и общая база помощника.':'Восстановление в этом браузере.'}${issues?' Требуют сверки ссылки на карточки: '+issues+'. Исходные поля сохранятся; спорные карточки не будут автоматически подставлены.':''}`;$('restoreDialog').showModal();
   }catch(err){PENDING_SAVE=null;$('backupStatus').textContent='Не восстановлено: '+err.message}
 };
 $('restoreCancel').onclick=()=>{PENDING_SAVE=null;$('restoreDialog').close()};
@@ -4406,7 +4427,12 @@ const COMBO_KITS={
   'Урон и реакция':['Психическая плеть','Щит']
 };
 function comboMatches(c){return (!COMBO.search||c.n.toLocaleLowerCase('ru').includes(COMBO.search.toLocaleLowerCase('ru')))&&(!COMBO.filter||COMBO.filter==='soft'&&toxVars(c).some(v=>v.t===0)||COMBO.filter==='alchemy'&&c.a||COMBO.filter==='normal'&&c.cc||COMBO.filter==='none'&&!c.a&&!c.cc)}
-function checkCombo(items,context){return checkEffectCombo(items.map(item=>({...item,n:cardForRecord(item)?.n||item.n})),context,byName)}
+function checkCombo(items,context){
+  const unresolved=items.filter(item=>!cardForRecord(item));
+  const result=checkEffectCombo(items.filter(item=>cardForRecord(item)).map(item=>({...item,n:cardForRecord(item).n})),context,byName);
+  for(const item of unresolved)result.warnings.push(`«${item.n}»: не учтён в расчёте; ${cardReferenceIssue(item)||'карточка не найдена'}.`);
+  return result;
+}
 function comboStock(pid){
   const stock=new Map();
   for(const b of myBag(pid)){const c=cardForRecord(b);if(c&&DRINK(c)&&b.q>0)stock.set(c.n,(stock.get(c.n)||0)+b.q)}
@@ -4622,6 +4648,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 9143bc5e138a</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка df4efb387155</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>
