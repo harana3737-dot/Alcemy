@@ -1,0 +1,87 @@
+// Повтор трёх подтверждённых результатов варки через форму журнала.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {chromium} = require('playwright');
+
+const base = process.env.ALCEMY_URL || 'http://127.0.0.1:8770';
+const save = path.resolve(__dirname, '../../Источники/Сохранения/alcemy-save-2026-11-29-session19-material-history.json');
+
+async function main() {
+  const browser = await chromium.launch({
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || '/opt/pw-browsers/chromium',
+    headless: true,
+    args: ['--no-sandbox'],
+  });
+  try {
+    const page = await browser.newPage({acceptDownloads: true});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('https://**/*', route => route.abort());
+    await page.goto(base + '/' + encodeURIComponent('Помощник варки.html'));
+    await page.waitForFunction(() => JDB && ST.mat);
+    await page.locator('#backupFile').setInputFiles(save);
+    const download = page.waitForEvent('download');
+    await page.locator('#restoreApply').click();
+    await download;
+    await page.locator('#restoreDialog').waitFor({state: 'hidden'});
+    await page.locator('[data-tab="jour"]').click();
+
+    const form = page.locator('#jrec');
+    const scenarios = [
+      {name: 'Бдительный отдых', result: 'hi', bonus: 'Экономия трав', type: 'Разум', herbs: 0, doses: 1, practice: 1},
+      {name: 'Кинетический рывок', result: 'n20', bonus: 'Ещё одна доза', type: 'Движение', herbs: 2, doses: 2, practice: 2},
+      {name: 'Паук', result: 'ok', type: 'Движение', herbs: 2, doses: 1, practice: 1},
+    ];
+
+    async function resources({name, type}) {
+      return page.evaluate(({name, type}) => ({
+        doses: ST.bag.filter(item => item.who === 'p1' && item.n === name && !item.note)
+          .reduce((sum, item) => sum + item.q, 0),
+        herbs: ST.mat.herbs.filter(item => item.k === 'heal' && item.l === 2)
+          .reduce((sum, item) => sum + item.q, 0),
+        essences: ST.mat.ess.filter(item => item.l === 2 && item.types.includes(type))
+          .reduce((sum, item) => sum + item.q, 0),
+        hours: ST.hrs.total,
+        practice: TR.find(track => track.id === 'mastery-2-3').current,
+        gold: ST.mat.gold,
+      }), {name, type});
+    }
+
+    for (const scenario of scenarios) {
+      const before = await resources(scenario);
+      await form.locator('.rn').fill(scenario.name);
+      await form.locator(`[data-k="${scenario.result}"]`).fill('1');
+      if (scenario.bonus) {
+        const bonus = scenario.result === 'hi' ? '.b5s' : '.b20s';
+        await form.locator(bonus).selectOption({value: scenario.bonus});
+      }
+      assert.deepEqual(await resources(scenario), before, 'Предпросмотр ничего не списывает');
+      await form.locator('.rgo').click();
+      await form.getByText(`В рост мастерства 2 → 3: +${scenario.practice}`, {exact: false}).waitFor();
+      assert.deepEqual(await resources(scenario), {
+        doses: before.doses + scenario.doses,
+        herbs: before.herbs - scenario.herbs,
+        essences: before.essences - 1,
+        hours: before.hours + 2,
+        practice: before.practice + scenario.practice,
+        gold: before.gold,
+      }, scenario.name);
+      await page.locator('[data-tab="belt"]').click();
+      await page.locator('#tab-belt #undo').click();
+      await page.waitForFunction(practice => TR.find(track => track.id === 'mastery-2-3').current === practice,
+        before.practice);
+      assert.deepEqual(await resources(scenario), before, 'Отмена возвращает запасы, дозы, время и практику');
+      await page.locator('[data-tab="jour"]').click();
+    }
+
+    assert.deepEqual(errors, []);
+    console.log('PASS: session 19 brewing results, resource use, mastery and undo');
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
