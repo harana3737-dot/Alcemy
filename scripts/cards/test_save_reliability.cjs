@@ -121,7 +121,7 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   const recovery=await open();
   await recovery.evaluate(async()=>{
    const id='formula-move-common';
-   mutate(()=>{ST.mat.gold=20;ST.mat.reagents=0;hrs().clock=true;ST.knownRecipes=[]});
+   mutate(()=>{ST.mat.gold=20;ST.mat.reagents=0;hrs().clock=true;ST.knownRecipes=[];delete ST.recipeReferences;recipeReferences.stamp(ST)});
    await JDB.collection('tracks').doc(id).set({name:'Движение',group:'recipe',target:3,current:2,
     cost:{type:'probe',l:2,gold:5},log:[]});
    const stored=JSON.parse(localStorage.getItem('tracks'))[id];
