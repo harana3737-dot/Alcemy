@@ -243,6 +243,9 @@ details.card summary{cursor:pointer;font:400 16px Prata,serif}
   <p>Не повторяй пробу или варку. Можно продолжить именно эту запись после восстановления связи. При расхождении версий требуется ручная сверка.</p>
   <div class="btns"><button type="button" class="btn" id="cloudResearchRetry">Продолжить запись</button><button type="button" class="btn ghost" id="cloudResearchDownload">Скачать данные сверки</button></div>
 </dialog>
+<dialog id="restoreRecovery" aria-labelledby="restoreRecoveryTitle"><h2 id="restoreRecoveryTitle">Незавершённое восстановление</h2>
+<p id="restoreRecoveryStatus" role="status"></p><p>Состояние может быть частично изменено. Обычные действия и экспорт заблокированы до сверки. Можно скачать предыдущую копию и повторить откат; неизвестные изменения автоматически не перезаписываются.</p>
+<div class="btns"><button type="button" class="btn" id="restoreRecoveryRetry">Повторить откат</button><button type="button" class="btn ghost" id="restoreRecoveryDownload">Скачать предыдущую копию</button></div></dialog>
 <dialog id="restoreDialog"><h2>Восстановление сохранения</h2><p id="restoreSummary"></p><p class="note">Заменит сумки, материалы, деньги, журнал и настройки. Перед заменой скачивается копия текущего состояния.</p><div class="btns"><button type="button" class="btn" id="restoreApply">Восстановить</button><button type="button" class="btn ghost" id="restoreCancel" autofocus>Отмена</button></div></dialog>
 <dialog id="lssDialog" aria-labelledby="lssH"><h2 id="lssH">Блоки для листа LSS</h2><p class="note">Текст собран из сумки, материалов и журнала помощника. Скопируй блок и вставь в указанный раздел листа. Порядок разделов и журнал переносов — в «Талис — карта листа LSS».</p><div id="lssBody"></div><div class="btns"><button type="button" class="btn ghost" id="lssClose" autofocus>Закрыть</button></div></dialog>
 </header>
@@ -1507,7 +1510,7 @@ const P=id=>ST.people.find(p=>p.id===id);
 
 let journalWrites=0, undoing=false;
 function mutate(change){
-  if(localTabBlocked)return null;
+  if(localTabBlocked||restoreRaw())return null;
   const action={before:JSON.stringify(ST),journal:[]};
   change();
   UNDO.push(action);
@@ -1519,7 +1522,7 @@ function mutate(change){
   return action;
 }
 function renderUndo(){
-  $('undo').disabled=!UNDO.length||journalWrites>0||undoing;
+  $('undo').disabled=!UNDO.length||journalWrites>0||undoing||!!restoreRaw();
 }
 function logx(t){ST.log.unshift({T:ST.T,t});ST.log=ST.log.slice(0,80)}
 function tidy(){
@@ -1565,6 +1568,8 @@ const CLOUD_PENDING='alcemy-cloud-pending-belt';
 // API аккаунта не обещает CAS между устройствами. Сверяем точные снимки,
 // при неизвестном результате продолжаем тот же intent, не пересчитываем расход.
 const CLOUD_RESEARCH_PENDING='alcemy-cloud-research-intent';
+const RESTORE_PENDING='alcemy-restore-intent';
+const restoreRaw=()=>ls.get(RESTORE_PENDING);
 let cloudAccount=null,cloudResearchActive=false,cloudOperationRecoveryReset=null;
 const cloudResearchRaw=()=>ls.get(CLOUD_RESEARCH_PENDING);
 const cloudResearchUnfinished=()=>cloudResearchActive||!!cloudResearchRaw();
@@ -1670,7 +1675,7 @@ async function finishResearchIntent(){
   return true;
 }
 async function runCloudResearch(prepare){
-  if(cloudResearchActive||cloudResearchRaw())return false;
+  if(cloudResearchActive||cloudResearchRaw()||restoreRaw())return false;
   cloudResearchActive=true;document.body.inert=true;
   try{
     if(!cloudAccount||!DOC||cloudDirty||cloudBootConflict||saveT!==null)
@@ -1828,7 +1833,7 @@ function cancelCloudSave(){
   saveGeneration++;
 }
 function save(){
-  if(localTabBlocked)return;
+  if(localTabBlocked||restoreRaw())return;
   const payload={s:JSON.stringify(ST),u:ST.u};
   const local=ls.set('belt',payload.s);
   if(!DOC){if(local)setSave('сохранено в этом браузере');return}
@@ -1852,7 +1857,7 @@ function save(){
 }
 $('cloudRecover').onclick=async()=>{
   const button=$('cloudRecover');
-  if(!DOC?.get||button.disabled||journalWrites||undoing||JBUSY.size||$('restoreApply').disabled)return;
+  if(!DOC?.get||button.disabled||journalWrites||undoing||JBUSY.size||$('restoreApply').disabled||restoreRaw())return;
   button.disabled=true;
   document.body.inert=true;
   cancelCloudSave();
@@ -1875,7 +1880,7 @@ $('cloudRecover').onclick=async()=>{
   finally{document.body.inert=false;button.disabled=false}
 };
 function acceptCloudState(sn){
-  if(!sn.exists||sn.metadata?.hasPendingWrites||sn.metadata?.fromCache||cloudDirty||cloudResearchActive||cloudResearchRaw()||$('restoreApply').disabled)return;
+  if(!sn.exists||sn.metadata?.hasPendingWrites||sn.metadata?.fromCache||cloudDirty||cloudResearchActive||cloudResearchRaw()||restoreRaw()||$('restoreApply').disabled)return;
   const d=sn.data();
   if(!d||!d.s||(d.u||0)<=(ST.u||0))return;
   try{
@@ -1896,7 +1901,7 @@ setTimeout(async()=>{
     let snap=await DOC.get();
     const shared=snap.exists;
     cloudBase=shared?snap.data():null;
-    if(cloudResearchRaw()){DOC.onSnapshot(acceptCloudState,()=>{});return}
+    if(cloudResearchRaw()||restoreRaw()){DOC.onSnapshot(acceptCloudState,()=>{});return}
     const local=readLocalBelt();
     const pending=!!local&&ls.get(CLOUD_PENDING)===String(local.u);
     const localPayload=local?{s:JSON.stringify(local),u:local.u}:null;
@@ -1930,6 +1935,7 @@ setTimeout(async()=>{
       JDB.collection('tracks').onSnapshot(sn=>{TR=sn.docs.map(d=>({id:d.id,...d.data()}));jstat('Журнал сохраняется только в этом браузере (не на claude.ai).');renderTrackViews()});
     }
     document.body.inert=false;
+    if(restoreRaw()){showRestoreRecovery('Найдено незавершённое восстановление. Повтори откат после сверки связи.');return}
     if(matInit()){ST.u=Math.max(Date.now(),(ST.u||0)+1);save()}
     migrate();if(ST.seed===undefined)applySeed();else renderBelt();
   }
@@ -1965,7 +1971,7 @@ $('restL').onclick=()=>mutate(()=>{ST.T+=480;ST.lrs.push(ST.T);ST.rests.push(ST.
   logx('Долгий отдых завершён: остаточная токсичность пересчитана (действующие эффекты держат свою), истощение −1'+(left.length?'. Интоксикация остаётся: '+left.join(', '):''))});
 $('undo').onclick=async()=>{
   const action=UNDO.at(-1);
-  if(!action||journalWrites||undoing)return;
+  if(!action||journalWrites||undoing||restoreRaw())return;
   undoing=true;
   if(action.journal.length)document.body.inert=true;
   renderUndo();
@@ -2471,7 +2477,7 @@ function tab(t){
       else button.removeAttribute('aria-current');
     }
   }
-  ls.set('tab',activeTab);
+  if(!restoreRaw())ls.set('tab',activeTab);
   renderActiveTab();
 }
 tabButtons.forEach(button=>button.onclick=()=>{tab(button.dataset.tab||button.dataset.view);window.scrollTo(0,0)});
@@ -2549,6 +2555,7 @@ function journalErrorMessage(error){
     :'Журнал не сохранён. Проверь связь и попробуй ещё раз.';
 }
 function queueJournal(write,id){
+  if(restoreRaw()){jstat('Сначала заверши откат восстановления.',true);return Promise.resolve(false)}
   journalWrites++;
   if(id)pendingTracks.set(id,(pendingTracks.get(id)||0)+1);
   renderUndo();
@@ -4110,35 +4117,131 @@ function validateSnapshot(data){
   return validateSnapshotContract(data, TALIS_LIMITS, LEGACY_BREWING_NEEDS);
 }
 let PENDING_SAVE=null;
-$('backupExport').onclick=async()=>{if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}if(!JDB||JBUSY.size||journalWrites||undoing){$('backupStatus').textContent='Дождись загрузки и сохранения журнала.';return}try{$('backupStatus').textContent=await downloadSnapshot(snapshot())?'Сохранение скачано: сумки, материалы, журнал, кузня, свитки и настройки.':'Файл не сохранён.'}catch(err){$('backupStatus').textContent='Файл не сохранён: '+err.message}};
-$('backupImport').onclick=()=>{if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}$('backupFile').value='';$('backupFile').click()};
+$('backupExport').onclick=async()=>{if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}if(!JDB||JBUSY.size||journalWrites||undoing){$('backupStatus').textContent='Дождись загрузки и сохранения журнала.';return}try{$('backupStatus').textContent=await downloadSnapshot(snapshot())?'Сохранение скачано: сумки, материалы, журнал, кузня, свитки и настройки.':'Файл не сохранён.'}catch(err){$('backupStatus').textContent='Файл не сохранён: '+err.message}};
+$('backupImport').onclick=()=>{if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}$('backupFile').value='';$('backupFile').click()};
 $('backupFile').onchange=async e=>{
-  if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
+  if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   try{const file=e.target.files[0];if(!file)return;if(file.size>5*1024*1024)throw Error('Файл больше 5 МБ');PENDING_SAVE=validateSnapshot(JSON.parse(await file.text()));
     const d=PENDING_SAVE;$('restoreSummary').textContent=`В файле: ${d.state.bag.length} позиций в сумках, ${d.tracks.length} записей журнала, ${fmtZ(d.state.mat.gold)} зм. ${d.crafts?'Кузня и свитки будут восстановлены из файла.':'В старом файле нет кузни и свитков — текущие записи останутся.'} ${DOC?'Обновится и общая база помощника.':'Восстановление в этом браузере.'}`;$('restoreDialog').showModal();
   }catch(err){PENDING_SAVE=null;$('backupStatus').textContent='Не восстановлено: '+err.message}
 };
 $('restoreCancel').onclick=()=>{PENDING_SAVE=null;$('restoreDialog').close()};
 $('restoreDialog').oncancel=e=>{if($('restoreApply').disabled)e.preventDefault();else PENDING_SAVE=null};
-$('restoreApply').onclick=async()=>{
-  if(cloudResearchUnfinished()){$('restoreSummary').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
-  if(!PENDING_SAVE||!JDB||JBUSY.size||journalWrites||undoing){$('restoreSummary').textContent='Дождись загрузки и сохранения журнала.';return}
-  const next=PENDING_SAVE,col=JDB.collection('tracks');let old,stored;
-  try{old=snapshot();stored=Object.fromEntries(['belt','combo','brewing-plan',...SAVE_SETTINGS,...Object.values(CRAFT_KEYS)].map(k=>[k,localStorage.getItem(k)]))}catch(err){$('restoreSummary').textContent='Не удалось прочитать текущее сохранение: '+err.message;return}
-  const undo=UNDO;$('restoreApply').disabled=true;$('restoreCancel').disabled=true;
-  if(!await downloadSnapshot(old,'alcemy-before-restore')){$('restoreSummary').textContent='Копия текущего состояния не сохранена — восстановление отменено.';$('restoreApply').disabled=false;$('restoreCancel').disabled=false;return}
-  cancelCloudSave();
-  if(DOC){
-    try{await cloudTail;await checkCloudBase(DOC)}
-    catch(err){
-      $('restoreSummary').textContent='Не восстановлено: '+err.message;
-      $('restoreApply').disabled=false;$('restoreCancel').disabled=false;
-      return;
-    }
+// Устойчивый откат импорта. Старый JSON остаётся обычным файлом сохранения;
+// служебное намерение хранится отдельно и никогда не импортируется как JSON игрока.
+const restoreKeys=['belt','combo','brewing-plan',...SAVE_SETTINGS,...Object.values(CRAFT_KEYS)];
+const restoreDialog=$('restoreRecovery');
+restoreDialog.oncancel=e=>e.preventDefault();
+let restoreBusy=false;
+function showRestoreRecovery(message){
+  $('restoreRecoveryStatus').textContent=message;
+  $('restoreRecoveryRetry').disabled=restoreBusy||!JDB||localTabBlocked;
+  document.body.inert=false;
+  if(!restoreDialog.open)restoreDialog.showModal();
+}
+function restoreIntent(){
+  const p=JSON.parse(restoreRaw()||'null');
+  const validRow=r=>r===null||r&&typeof r==='object'&&!Array.isArray(r);
+  if(!p||p.version!==1||!p.old?.state||!Array.isArray(p.old.tracks)||!p.stored||!p.target||
+    !Array.isArray(p.rows)||!p.after||!['local','cloud'].includes(p.mode)||
+    Object.keys(p.stored).length!==restoreKeys.length||Object.keys(p.target).length!==restoreKeys.length||
+    restoreKeys.some(k=>![p.stored[k],p.target[k]].every(v=>v===null||typeof v==='string'))||
+    new Set(p.rows.map(r=>r?.id)).size!==p.rows.length||
+    p.rows.some(r=>!r||typeof r.id!=='string'||!/^[\w-]+$/.test(r.id)||!validRow(r.before)||!validRow(r.after)))
+    throw Error('Данные отката не распознаны. Не изменяй сохранение.');
+  return p;
+}
+async function restoreReadRow(doc){
+  const sn=await doc.get();
+  if(sn.metadata?.fromCache||sn.metadata?.hasPendingWrites||typeof sn.exists!=='boolean')
+    throw Error('Подтверждённая версия журнала недоступна.');
+  return sn.exists?sn.data():null;
+}
+function restoreSetKey(key,value){
+  if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
+}
+async function restoreCheckRows(rows,col,allowTarget){
+  const actual=await Promise.all(rows.map(r=>restoreReadRow(col.doc(r.id))));
+  if(rows.some((r,i)=>!sameResearchRow(actual[i],r.before)&&!(allowTarget&&sameResearchRow(actual[i],r.after))))
+    throw Error('Журнал изменился независимо от восстановления; нужна ручная сверка.');
+  return actual;
+}
+async function restoreRollback(p){
+  if(localTabBlocked||!JDB||p.mode!==(DOC?'cloud':'local')||(p.mode==='cloud'&&(!cloudAccount||p.account!==cloudAccount)))
+    throw Error('Откат доступен только в исходном хранилище и аккаунте.');
+  const col=JDB.collection('tracks');
+  const readBelt=()=>researchRead(DOC);
+  const allowedBelt=x=>sameCloudState(x,p.cloudBefore)||sameCloudState(x,p.after);
+  // Сначала сверка всего известного набора. При неизвестных изменениях
+  // не начинаем компенсацию. Между чтением и записью серверной CAS нет.
+  await restoreCheckRows(p.rows,col,true);
+  for(const key of restoreKeys){
+    const v=localStorage.getItem(key);
+    if(v!==p.stored[key]&&v!==p.target[key])throw Error('Настройки или локальные данные изменились; нужна ручная сверка.');
   }
+  if(DOC&&!allowedBelt(await readBelt()))throw cloudConflict();
+  for(const r of p.rows){
+    const doc=col.doc(r.id),current=await restoreReadRow(doc);
+    if(sameResearchRow(current,r.before))continue;
+    if(!sameResearchRow(current,r.after))throw Error('Журнал изменился; нужна ручная сверка.');
+    if(r.before===null)await doc.delete();else await doc.set(r.before);
+    if(!sameResearchRow(await restoreReadRow(doc),r.before))throw Error('Откат журнала не подтверждён.');
+  }
+  for(const key of restoreKeys){
+    const v=localStorage.getItem(key);
+    if(v===p.stored[key])continue;
+    if(v!==p.target[key])throw Error('Локальные данные изменились; нужна ручная сверка.');
+    restoreSetKey(key,p.stored[key]);
+    if(localStorage.getItem(key)!==p.stored[key])throw Error('Откат браузера не подтверждён.');
+  }
+  if(DOC){
+    const remote=await readBelt();
+    if(!allowedBelt(remote))throw cloudConflict();
+    if(!sameCloudState(remote,p.cloudBefore))await DOC.set(p.cloudBefore);
+    if(!sameCloudState(await readBelt(),p.cloudBefore))throw Error('Откат ресурсов аккаунта не подтверждён.');
+    cloudBase=p.cloudBefore;cloudBootConflict=false;markCloudSaved();
+  }
+  await restoreCheckRows(p.rows,col,false);
+  if(restoreKeys.some(k=>localStorage.getItem(k)!==p.stored[k]))throw Error('Откат браузера не подтверждён.');
+}
+function applyRestoreView(old,undo=[]){
+  ST=old.state;TR=old.tracks;S.t={...old.situation};COMBO=old.plans.combo;legacyBrewingPlan=old.plans.brewing;UNDO=undo;
+  refreshRestoredUI(old.crafts);
+}
+$('restoreRecoveryRetry').onclick=async()=>{
+  if(restoreBusy||localTabBlocked||!JDB)return;
+  restoreBusy=true;$('restoreRecoveryRetry').disabled=true;
   try{
-    for(const t of next.tracks){const {id,...data}=t;await col.doc(id).set(data)}
-    for(const t of old.tracks)if(!next.tracks.some(n=>n.id===t.id))await col.doc(t.id).delete();
+    const p=restoreIntent();
+    await restoreRollback(p);
+    applyRestoreView(p.old);
+    localStorage.removeItem(RESTORE_PENDING);
+    restoreDialog.close();PENDING_SAVE=null;
+    $('backupStatus').textContent='Предыдущее состояние возвращено.';
+  }catch(err){showRestoreRecovery('Откат не завершён: '+err.message)}
+  finally{restoreBusy=false;$('restoreRecoveryRetry').disabled=!JDB||localTabBlocked;renderUndo()}
+};
+$('restoreRecoveryDownload').onclick=async()=>{
+  try{
+    const p=restoreIntent();
+    if(!await downloadSnapshot(p.old,'alcemy-before-restore'))throw Error('Файл не сохранён.');
+  }catch(err){$('restoreRecoveryStatus').textContent=err.message}
+};
+$('restoreApply').onclick=async()=>{
+  if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}
+  if(cloudResearchUnfinished()){$('restoreSummary').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
+  if(restoreBusy||!PENDING_SAVE||!JDB||JBUSY.size||journalWrites||undoing){$('restoreSummary').textContent='Дождись загрузки и сохранения журнала.';return}
+  const next=PENDING_SAVE,col=JDB.collection('tracks');let old,stored;
+  try{old=snapshot();stored=Object.fromEntries(restoreKeys.map(k=>[k,localStorage.getItem(k)]))}
+  catch(err){$('restoreSummary').textContent='Не удалось прочитать текущее сохранение: '+err.message;return}
+  const undo=UNDO;$('restoreApply').disabled=true;$('restoreCancel').disabled=true;restoreBusy=true;
+  let p=null;
+  try{
+    if(!await downloadSnapshot(old,'alcemy-before-restore'))throw Error('Копия текущего состояния не сохранена — восстановление отменено.');
+    if(DOC){
+      if(cloudDirty||cloudBootConflict||!cloudAccount||!cloudBase)throw Error('Сначала дождись подтверждения ресурсов аккаунта или разреши конфликт.');
+      await cloudTail;await checkCloudBase(DOC);
+    }
     const restored=JSON.parse(JSON.stringify(next.state));restored.u=Math.max(Date.now(),(ST.u||0)+1);
     recipeReferences.stamp(restored);
     for(const records of [restored.bag,restored.ent,restored.plan?.items])records?.forEach(stampCardReference);
@@ -4147,26 +4250,56 @@ $('restoreApply').onclick=async()=>{
     migrateWatchfulRestEssence(restored.mat);
     if(migrateHeldShadow(restored.mat))restored.log.unshift({T:restored.T,t:'Уточнение учёта: Эктоплазма полтергейста / Сгусток удержанной тени — одна непереработанная эссенция II'});
     if(restoreConfirmedSpark(restored.mat)===2)restored.log.unshift({T:restored.T,t:'Исправлен неполный старый снимок: восстановлена запись Искры заблудшей души; тип и число порций не назначены'});
-    // Сначала проверить запись браузера; только затем заменять общее состояние.
-    localStorage.setItem('belt',JSON.stringify(restored));
-    writeCrafts(next.crafts);
-    if(next.plans){localStorage.setItem('combo',JSON.stringify(next.plans.combo));localStorage.setItem('brewing-plan',JSON.stringify(next.plans.brewing))}
-    for(const key of SAVE_SETTINGS)if(Object.hasOwn(next.settings,key)){const value=next.settings[key];if(value==null)localStorage.removeItem(key);else localStorage.setItem(key,String(value))}
-    if(DOC){await writeCloudState(DOC,{s:JSON.stringify(restored),u:restored.u});markCloudSaved()}
+    const target={...stored,belt:JSON.stringify(restored)};
+    if(next.crafts)for(const [name,key] of Object.entries(CRAFT_KEYS))target[key]=next.crafts[name]===null?null:JSON.stringify(next.crafts[name]);
+    if(next.plans){target.combo=JSON.stringify(next.plans.combo);target['brewing-plan']=JSON.stringify(next.plans.brewing)}
+    for(const key of SAVE_SETTINGS)if(Object.hasOwn(next.settings,key))target[key]=next.settings[key]==null?null:String(next.settings[key]);
+    const beforeRows=new Map(old.tracks.map(t=>[t.id,researchRow(t)])),afterRows=new Map(next.tracks.map(t=>[t.id,researchRow(t)]));
+    const rows=[...new Set([...beforeRows.keys(),...afterRows.keys()])].map(id=>({id,before:beforeRows.get(id)??null,after:afterRows.get(id)??null}));
+    await restoreCheckRows(rows,col,false);
+    if(restoreKeys.some(k=>localStorage.getItem(k)!==stored[k]))throw Error('Локальное состояние изменилось перед восстановлением.');
+    p={version:1,mode:DOC?'cloud':'local',account:DOC?cloudAccount:null,old,stored,target,rows,
+      cloudBefore:DOC?cloudBase:null,after:researchPayload(restored)};
+    // До первой записи: отказ квоты здесь оставляет всё состояние прежним.
+    if(!ls.set(RESTORE_PENDING,JSON.stringify(p)))throw Error('Не удалось сохранить данные отката. Импорт не начат.');
+    for(const r of rows){
+      const doc=col.doc(r.id);
+      if(!sameResearchRow(await restoreReadRow(doc),r.before))throw Error('Журнал изменился перед записью.');
+      if(sameResearchRow(r.before,r.after))continue;
+      if(r.after===null)await doc.delete();else await doc.set(r.after);
+      if(!sameResearchRow(await restoreReadRow(doc),r.after))throw Error('Запись журнала не подтверждена.');
+    }
+    for(const key of restoreKeys){
+      if(localStorage.getItem(key)!==stored[key])throw Error('Локальное состояние изменилось перед записью.');
+      if(stored[key]!==target[key])restoreSetKey(key,target[key]);
+      if(localStorage.getItem(key)!==target[key])throw Error('Локальная запись не подтверждена.');
+    }
+    if(DOC){
+      await writeCloudState(DOC,p.after);
+      if(!sameCloudState(await researchRead(DOC),p.after))throw Error('Запись ресурсов аккаунта не подтверждена.');
+      markCloudSaved();
+    }
     ST=restored;TR=next.tracks;S.t={...(next.situation||{})};UNDO=[];
     if(next.plans){COMBO=JSON.parse(JSON.stringify(next.plans.combo));legacyBrewingPlan={...next.plans.brewing}}
     refreshRestoredUI(next.crafts);
+    localStorage.removeItem(RESTORE_PENDING);
     PENDING_SAVE=null;$('restoreDialog').close();$('backupStatus').textContent='Сохранение восстановлено.';
   }catch(err){
-    let rolled=true;
-    for(const t of old.tracks){try{const {id,...data}=t;await col.doc(id).set(data)}catch(e){rolled=false}}
-    for(const t of next.tracks)if(!old.tracks.some(o=>o.id===t.id)){try{await col.doc(t.id).delete()}catch(e){rolled=false}}
-    for(const [key,value] of Object.entries(stored)){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(e){rolled=false}}
-    ST=old.state;TR=old.tracks;S.t={...old.situation};COMBO=old.plans.combo;legacyBrewingPlan=old.plans.brewing;UNDO=undo;
-    if(DOC&&err.code!=='alcemy_cloud_conflict'){try{await writeCloudState(DOC,{s:JSON.stringify(ST),u:Date.now()});markCloudSaved()}catch(e){cloudDirty=true;rolled=false}}
-    try{refreshRestoredUI(old.crafts)}catch(e){rolled=false}
-    $('restoreSummary').textContent='Не восстановлено: '+err.message+(rolled?'. Предыдущее состояние возвращено.':'. Откат не завершён: восстанови скачанную копию после восстановления связи.');
-  }finally{$('restoreApply').disabled=false;$('restoreCancel').disabled=false}
+    if(p&&restoreRaw()){
+      try{
+        await restoreRollback(p);applyRestoreView(old,undo);
+        localStorage.removeItem(RESTORE_PENDING);
+        $('restoreSummary').textContent='Не восстановлено: '+err.message+'. Предыдущее состояние возвращено.';
+      }catch(rollbackError){
+        $('restoreSummary').textContent='Не восстановлено: '+err.message+'. Откат не завершён.';
+        $('restoreDialog').close();
+        showRestoreRecovery('Откат не завершён: '+rollbackError.message);
+      }
+    }else $('restoreSummary').textContent='Не восстановлено: '+err.message;
+  }finally{
+    restoreBusy=false;$('restoreApply').disabled=false;$('restoreCancel').disabled=false;
+    $('restoreRecoveryRetry').disabled=!JDB||localTabBlocked;renderUndo();
+  }
 };
 
 // ===== Блоки для листа LSS: текст для ручного переноса (лист в LSS правит игрок) =====
@@ -4202,7 +4335,7 @@ function lssBlocks(){
   return out;
 }
 $('lssOpen').onclick=()=>{
-  if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
+  if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   if(!JDB||!ST.mat){$('backupStatus').textContent='Дождись загрузки сумки и журнала.';return}
   const box=$('lssBody');box.innerHTML='';
   lssBlocks().forEach(b=>{const d=document.createElement('div');d.className='lb';
@@ -4302,7 +4435,7 @@ function renderActiveBrews(){
 
 
 
-(()=>{const h=document.getElementById('craft-scroll');if(!h||!h.attachShadow)return;const r=h.attachShadow({mode:'open'});r.innerHTML=unpackHtmlPayload(["alcemy-deflate",30100,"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"]);const th=()=>{const t=document.documentElement.getAttribute('data-theme');t?h.setAttribute('data-theme',t):h.removeAttribute('data-theme')};th();new MutationObserver(th).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});try{function initCraft(R){
+(()=>{const h=document.getElementById('craft-scroll');if(!h||!h.attachShadow)return;const r=h.attachShadow({mode:'open'});r.innerHTML=unpackHtmlPayload(["alcemy-deflate",30100,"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"]);const th=()=>{const t=document.documentElement.getAttribute('data-theme');t?h.setAttribute('data-theme',t):h.removeAttribute('data-theme')};th();new MutationObserver(th).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});try{function initCraft(R,canSave=()=>true){
   const MAT={0:15,1:30,2:120,3:300,4:1200,5:2500};
   const $=id=>R.getElementById(id);
   const ids=['lvl','when','nth','base','ink','place'];
@@ -4312,7 +4445,7 @@ function renderActiveBrews(){
     if(!s)return;
     for(const k in s){const el=$(k);if(!el)continue;if(el.type==='checkbox')el.checked=s[k];else el.value=s[k];}}catch(e){}}
   function snapshot(){const s={};fields.forEach(el=>{s[el.id]=el.type==='checkbox'?el.checked:el.value});return s;}
-  function save(){try{localStorage.setItem('scroll-calc-3',JSON.stringify(snapshot()));storageStatus.textContent=''}catch(e){storageStatus.textContent='Не удалось сохранить свитки в браузере. Не закрывай страницу до переноса записей.'}}
+  function save(){if(!canSave())return;try{localStorage.setItem('scroll-calc-3',JSON.stringify(snapshot()));storageStatus.textContent=''}catch(e){storageStatus.textContent='Не удалось сохранить свитки в браузере. Не закрывай страницу до переноса записей.'}}
   function pFace(k,dis){return dis?((21-k)**2-(20-k)**2)/400:1/20}
   function calc(){
     const lvl=+$('lvl').value, when=$('when').value;
@@ -4351,7 +4484,7 @@ function renderActiveBrews(){
   calc();
 }
 
-initCraft(r);}catch(e){console.error(e)}})();
+initCraft(r,()=>!(typeof restoreRaw==='function'&&restoreRaw())&&!(typeof cloudResearchUnfinished==='function'&&cloudResearchUnfinished()));}catch(e){console.error(e)}})();
 (()=>{const h=document.getElementById('craft-smith');if(!h||!h.attachShadow)return;const r=h.attachShadow({mode:'open'});r.innerHTML=unpackHtmlPayload(["alcemy-deflate",30141,"3V1rbxvZef7uX3EqYwExoijOUJRkUlbatGjQAgECtN8W+2EojiR2KZIhKcuuIMCS1peNN9baSTbBZne9u0nTFIsClGRaFGXRgPsHhn/Bv6Tv5ZyZc+ZGyXaAoh9sk8OZc97znvfyvJczXu5079TdlWtzPxLeM6/nvRwfjve9odcT4z1vNH7snXoX3sAbjg9KeOXY64/vju+ND4T3Ynwwvgs/9rxz4Y285/Bx5J0JuNbzjuDR/fEjMe29wp/G9+jvRwK/CluMH3g9GKwn3tx/CtfgkZF3An/3x3vjvazwXsInJGIAn0+RKKDgQn5/Dr994vWBIpyABoC58LJ3jnRnsteEEET0C68v4Cck59wbjO8rAvAvWMUhPATrEjT96fgRkjB+NH7o9XLC+x6o4wH24NE9GKYPZPSyQDt8HonXP3h/gXF68PAJsoBYBuzBC0Do63O48z6xa1+8ufsb5NCQ7sOV0J0vabk4Fl4HFg1wncAauAz3Ii9h8biqPq4mJ340d63Ubja72dJGs9PdgWXOzlbWS9fX8m7VdcrwreU03DpcqKzdWFvEC7XGx6Xr9oKdt1bx6+ZW162Wri9UimtF+r1ea7il69XVqr3qlGlAZ3XVbXRL1x17vsIP8ZXZTnMNLq8V3Hy1gJfXm00YynYWFxbmaewafF1aW1iz1vBrxYGvjlWo2lX8uu20G2qIedep2jxbtdZp1Z07pam/q7vrbfeOI/7l76eyP3Wb7fWak+247RoP1qwa9ziNzlS2c6fTdTdnt2rZDnyf9W/ebDaapal/+snPxM/r7m3xM/g6ld2q0fVOy1l1s/6n8rXda3+76VZrjphutd01t92ZXW3Wm+3ZzuqGu+mWqk7748wOcb3UaHanP6w6XWe2i7/dnKrX1je6Ux9leD+mk2/IBHtlLVoFK6/tlW1ZFSvYK3fVna+62l45SzduLLnBXhWcQt4O7ZV7Y6lSLEb2Cnjv8GbwXhWrlYpT8PeqWqjkFxb8vXLzi5WFG6G9gtlsG8iNMGV3l2XRWC/+MPWRZEfML/8f+XDtw41ateo2PtpRstxoNty/qW22mu2u0+juXkPhlSpbcVY/Xm83txrV0i2nPY2syJRpTPkd1p4przVhMdZC6/aclSsKeSMMktm9lttuO62dTef27Hat2t0oLdn51u3ypgPq0ijlhbPVbZZbTrVaa6zDWMQpHMi/Vqk3Vz8u2fOt22J+Ca4rmtfbtWp53WmVLLi6e23D2iEiFvN5sVp3NlvTVm6x7W5mi7e2s3auAB8zQJwliZOjZHxCyl33dncWaS1VnLrTWHWB9Dqo/Y68A2gSeZE31k4bjWsEtW5FWUVykilXmu2q2y5ZMECnWa9VJQm4VPXjbNup1rY6JSsfrLxk4ZqJF5E1IyM2aw3J0rykQGzYzIQiMAHWWoRFh9dbd7tdmA9tCc6RyxfczYAJaqI1MEPMXCTIAavQmK2B6eoAczouUh7LL0mEqARk5JY0KtCKmdLDUp/RFmPlFtxNf6yCtqArrmaeN0wN1cryv1t1+aFZV1vr36P/puSv7oI2WTkbBo5sg42SlyMp2InKBWnFbKf2724pd8Nu06q62zvNW257rd7cnr1dQuHfvdZ1KnV3RwoCDFN3Wh23pD4Yo8zDKHwBJqqBrs42tjbBi6yWYJCtutPG7x0YciPbraohK81ut7mZIH9K2EjWbFQyZBvvLu17CRlQBpq7tVWnLq91my2chDZndttFp4F7FKsc3Wquke1u5Bp895qzWavfKekCoU3WxqF83advpAfl7Q2QP9poF8wVyh1wc63Z3oRVx8oIDx3RSc3MhpVPszqk7ST7kd3Ktd2O6FZLa7V2pzu7ulGrV3eixJV1zoBNgueqza5vcNnQsW0rs9yj2Jc3+AH6bBJXzH8gBVtyBakN7UouXyQhW4+aInQjmV2R24z+BB4Ff6nEmHqHjFt3u7ljij78NQvWAK7AsmHPtzYbnVLbbblOdxq5NLtW62ZBpcHqT9sLwMastdbOZNiisNLAoCvV2q0d04q5t5XQktoVQiKrrIWpm3ka8BdR+n1vGN7pJW2nl6Tg4xCiXtsJqxsqOHhNzaIt2mkWDdmZZPK13xQp8xopeZEk6WuAW9z2BBuztETkYlj0hRboGNENAPJcB7xjHYTPaTRgTEmqncDqt2MqqU5UBeTMzYbINbe6We379XpzXXQRMujbyCJFOw3qAtZtHecCuqatQrHqrmd1PwvGHkjIRtVcqC3OmCR0a2h2g9m6bQDlLaftIgRijD0d4Jb5JVgTwUGkdUc6q3z+g12mfQOxgg6odoM1Zflj2/+dFH9XjqX/MFm/Ckqx8lKprmLlCcQE81YlYWChTdKUAOd1/xBxCqaktjedemAuCRk4jTvbG27b8GFL7Al9Ekqligt23AXhbnQREzvdbnuakHjdqSB+MilL0IFSblEDGhJ7+pN8CE8BnQB5ibfM0pI1N2vtkhhIxMIkWrk8a9LutWs5sK6rmm8OAxd0QjW3Xu28g4W0CiELyQaNxxXEhJ046BHR/TjemPZVjpmDK26UFdcA2rmr3Wyt0drqfti903JvApyouO2P2PrVGrCZtW4U/scGCVeAvbrnRfyxYMLbcqBs8OBtXDLe6Qs+cKuyBdLf0Iz0jbA0GFQrZB6PDjKB+E9ACKgVq1vtDgzcatZAftuKlNx6OHzSzEssBE7gly9opbXm6lZn9latU0O8CAaUgqUkwy1/n22urXXcroSq7eb2joHx8S/WVUItKrbQEb/bqPKT7yqKvIuLOQYpQN+76Ixl6swSg4qQRZ8I+ZbiIJ9Blak/ZCvQkOgwIWG96vaKHpMVQtAB0YWLrl0iPyIghPzwSnhNrEXK2pY4oFeDiVrImvuDowIlyXywSgC1LR3vLEVQdQqEKSaBdRwVoGlUDQF80m+bKb9V4n5TibBWG1RPS3ldpwsyybUjM45ra+Ug20hfKGtjWVbZz9gUi8WyytZUKpVyKCvjum7ZSKdQtmxXRv9t1/kYxuyAaS05t5q16i47DwMTgBoTUeb+aFnFn7fB84XziSqd+FOYvCP+FdxwQi5RpRL/2e3+pO0AMem5xATrpLlC2M1dzuD40G5JJkICaEQrW57jtPwyoHrMwHQ6N6fwwakVcMPLiI7cNn7EL9ZKXCZ6OD6g1H1/fN/rLc/BXXx7Sw2H6ZipFe9L/74HlMDvC5lKH4lb+ZzFuWscDBPZmPbHJPkBzPcKs+l/gml/Rc9d5IT3rcLGSMDAez5+As/oFQBO5YerAFlOyO/DHS/F+BPOkHvn48/w3/FhKL8P8zwjFH4MN57jTBdI9EvMko8PKdG/N/4sK2g8HGTIGf8+1hdwXZjVh1sflTG1T5UA/CbHoIx8j4l+SUyhe8Uy2inFOgxhplaCp70R7Bf8vgKrprKJd0QU4oNAJpYiTscHueW5Fm3fnNo//NIBjFBr+kNTwgQlfUpgToJRW92tVu7cnMLLsxtTat9tUasGF5crK2++fLo8V1lJjFdgYls+rIkVoxg5KvxEMwoAkTen/q1ZmfKlDzQRxEXf4mnvGPiG3+6i0JzDVuF0wMIHuPO0sbQ3WMJ5hfuCPJGbGhDm9cr87ZQ3GfxGRhJD/EEURUtFclaA03QFPhClcXTfataB1G9gF345fgIyxUUfIpb3JVKq8vrLhNNoHnxcEGCbYsQ2JcBx3ZyypsBu17fgMtj+qTQCqqsw/3feH646Mzw3YeL51HmdCsglqceIK3VsC4DjOh/pruVmi+RODtzptolkUClQclZ6GmTI+ik1boi2hJ8Mj1B1b8MIf5APjVCRxp/J0peuv6CZaEDwFqw0DpLGA6cD4/0elGifHj3nmh+NSEWyu/TDCyoK9ljcUdGSxtuugZB7X8HUz5E/Jn2ss4+43AccQNOkk3YJoXMqODxZuQEZMVgr2iBQjuUORHP1Fd1alqRosLnaHx+UBdX9ztE8ktLAUtio0R+0MDSIJi0wY0ha5FKLqULSQkKfoumkTUHrRNNdECG4N2xL96W1jqW+OItSfKAkDW7/jK04LgGG+zVJ0mfIDG/wFmtrJa2tkLq2zTptQo8LtrAY/PcYGW34QzGdf3P312Bn/MU9g3tgObhfDyRZg/FjpPSE1kiCm1/KYc3qyovZjLcnefjXuY3WxF+dnbq67Y5mgdEzaT5r5C9FefQBrVTfNuVqJ630skuMtdJIZEj18lKRQ/IF3nEmn6SulrTgj4hKggFDY2EzVtKjhSnB9LjVFe8/yEWPsKofM0YBnJgmGSFuZZJmKIaljJQ9OnxxggVZngNHrLlk5J+RUPTdb+gqhyhs6gckA3els9X9amg5gJy+JnUN+19lBR/ITocBmsYwbZIQiDQVNKndAla0IFruugF80G7FgA1kgZCR9wRpALnbU/0eyj8NJHZartDym7Ngnt7c/TMiGY2ElJGfme0j4eEAM+fnwGFffsCvVPeJmAu1n+AFo/8kPNkmeNY83EV/Lj/jb8efjp+YSBkYlMU9uU8qR37XnAqThsip34SmSdg3imWnRLtZR9+6ua7jy5tTYSYauBHIrKm9cdpooWorCbO0m9uxSLJqgw2Av0LRgA594I4E7ENGEn+GoG7V3WjWATzDD2DB7XQY1tkCL0I6tVWZrQdac8x+mZAYEjVNFmaf3JkeeFgZjUAaLJ3ACC2cvWJnXa2qx/kqmJDfBbiYwIjOHNhVui1uLAgxm6HB1AZQogxNJyzxpTTu+4ZvpkatgXeWNkHb7bjdCTPEm5K0UdmGTRj2mWyUOvV5Epg4c/AEEeyCBC5TFZgmrTfX8TuGXPBPGz+qO2EL3nzyxfJcdyN0FWQi5qr3ewopT9RPeGFPbVbk7pmoXYqO+BS2pA9R+4h/nEP65hStmKXAr+pfXJKhdy1a4Fqt4dR9NiIIl3GmHuxTSmZKwRzgJobGDwg2o/Mn+2+i0+9kdD1TFGSzCa4jTH4JZimM8mcKcDEK1WdsuBxG3DNWFoNiE36CI6a2OICVLwNYSdgjCVSC1n4xaxUQj+GT8/gkYXhMXczYEFPeo5xID0khXyOdGxlyXPHrH7DLjyE4s0CicZkuoOViXPHC61E/nx6kwsPf6f2R2PKXAQ8bHwGQSL8gs36WThjtzQvcBjYHKvIiNQYaCEPJjSN8x8E1ZitI1wULlBZ0kTkbAWlXwPwhuMwYE+fHHshJ4NoW0zNWhgO1PRS4PUq7HBsYUwS896F1LkVyDVSb5SmfY5fqPcnwfUOCszy9L0kIzs6lmbqrtoXEyPucrD3uwq+QWcCoP0Yu8l6cKyQaMxJcnp4pZLLI/zOBix2GMmsvVWatzzmiEXEPoAbzUaXY7qUDVhD3HmWyLrihFsffT2Nc4GQGMLjMSx3SrIehJNmxGP9KpuE4X0FzU+IMuBIguJtpIgxExui3QH4pABiVoXDCEh/wI5ssq8+QuKq1yuLmaUIkpsNhDct4OIBDLX1GuzmiHCK14w7YtissfAQDnFLPLinHiWrCHR/Cw98EoAzNQD8WvL0+lwpAm/WcSGJrRpADIdY+mcmD8ae4HI1BuAFBslAmCBOzhRLhWEFeEHOBFmUC00B3bC6QW4AYqs1ceZcvb1Bm4g2JvuuJ7r0ZH2z4bl8LS9nfYxCYuI7Am39JAvBcXUJnHBqpuqLcIvxa5QsJWTLVw94jd4hJr/3xofdi/AS/hcMv9sd+Cly2i8vYFzzamZ6VOuO548kLOWafTBr5QkWpoXwcaQj7mLvBaswsHTfl8xM4BEk7OhoVnCTTFMEFAfO0tB3nGwPxGYKcDGheLQaKcjWcCES60BoMjUAtncAQQgnI+5ZElA897Bu+l3dFp4bmlscn0F/gM5+inoXmjQFyVxDkrwLtiKJJX9sDmf5cuYp0qY5PzoRrSMwWHePmfV5RHJrM4rRMTtzAlj+wDWFeEVHOS4I6zFjadUGqOGCveqH2LX7+tCxQ3PwFf34LM4U2U1CGcMbIg+LhkQMfcZkmTvkRKhOdE1Cg1BkG6ymyODGrFEduMZDZ52TFUItHlBMaEsP2UH7ZMbEB9PqXkcyJIZb/bCCgEat+SVH9Tz4Kg7YJne4jRAWoXhG5VbzKp0ukBMXk1CV2PqAMF3xG7EPlv540t6FioTIGiOVAZshzDwSnRQbydM7LKAMlYdYkwvzhZSmoT3Re0B6dSkj5QNpm9ANk/NHAEU/I12ZVIfZIuRNZugQgicDtPmKVRApRqQrpemdQ2Rd0YIpp6GcNmgWaOboLE1ZHFCKNqOTVD7uJQSJB86jlcQTZAUHHaNrRUBH7IySFcHPIQWUZ0SLFyWxZACoW081ByI0Hg2bNMhLBGwk2CLM+Spx1CWa9ETfrfDArY8gho6zI0FkVYr1QBjZM1gUna+hZYEpwymwwvpcsx/kJtuZlyFgNpJ4cyJBY5tKYIQMVOsdIZsT0XBr22ibstQn2+pXfrOAqLDgJRHZ9LbqOB8Aplu1bPckVtWj+nHE/AhGBoUv14Qw57snzlAOpNPEGEEO7wFZo+qD4a2ycFadflmaWBnEgIOYZKp3JdI0YP8S8qTdMFCJcLsHGQcjWxYxs598TibppEJau+3NsrYSdTPC3mm1TD8qmFZWIQjmI43EhdgH2hAVgVWGSi5f5h7548/ApMP9L7zclUUhew1My3ewQWPc5DQyreUE+guDrkKJfvHBO1SNQjdgNQG8RuzLrPazMftdVUJtOrDShU5m0I2Z+Rbax+NmekUzORjY68FdXITzVh8XKE3qk2CXMJywh5t4UQp/JtihCqDJyBetzTlF7L0kY5q/E1Jh746IFLcQekavQ8v/xOCRm4IV3payY/0BwvJniscMkXnFXqRj5bjt6KSqfYsgle8FGBBmH0mFztvgypJISWfFsLeJPi0mqNBeCZAnLmOGwRIVIvcsyne34/xkROAfXf0LZvMeBt3kcz9G4q4W/Ln1BGnL8eBKFdrx4BrgvNUX9vgj2cfZklhaK+Zk4ihdn/uoky0KAROUGsh5xnh9tw5kWCkcdO63MSIzpi8DowLaSFjInIiA8XtX04CQNq0XXYGCpGevqSyATYtvJYUMPwxSKYJHjrygMDsU4V1tRfLE0VBeJ+uhzlcguSesi5rO+ZofiKrGQ1ZXqELsF8pEsLzY89KlcSaKGNTguHp2w39XikZIR+o8PtITrIJolMKJbeoWJnqylIIwfwLLDmbaK8Fgawg1SCqRyfjeQfEUKIS4GRBJzyY4iLjGejg9LQZu1jydoIczeaMweaDXVmC/gl3OqsATpOk69cJ4PY69zkk7pu7SQEpExJtxCcsNlRwxV7CKhwQ+4zgIU4+D+0Mf03pc+p1tk0/CAgscrF2IKZkRaoIj0WVAcKpmd7xzo9cIFGnWByhTHHMZO7uXWeh9UQ46rtXarUPYJQyosbwVhaUK7gmxOSgxCjcb4arMr1qlHm9qavo7tqrHDqTCt7YhTvFopTfzP7wLLMWMFrwbqMZp5IIPpY35hkf96okQbl0YvMnkG9FhoIhFM7hcJY4pp6h5be3fRO5BQfHsKdBa9NQVvO3saro/MuWkIisB+rnn/vU36tK8Si7XGsvVOvSssvWKSUZyJ0pA35tHqSm87S1yvWTCb4DaQgSzdqg61fvBSq3zmkhRdyhN+j9Yy3Ol4k00TfDXGZxcWUVv/sA8XGz5LlhVs1pddxa/IVUg5UyXktzG586bJnSeT+6cJ54g0C9rSir8xi3uOngh9On3UfISq8lzNdKt+Kq1cjHUAIFxKsa/B6Dw533PKuQltmysr2Eal+sdobXhvkWmcKWotIVd3EJFOty8NUzt6K2+grGtg/UMOnTzjniyE9yLFA+WsLUFNEgOJ1y4CxPt2tjYOW/eRGsun5vKFjAnzaWv3K6KjFET+lkbTHN3s2lKYE5uNKPQ+CvrLBLcOSPnTqgSYZ8NDbL8EeHvxXm0rQcUROXtguRFssOgPVRfXBR2SCRC4nwlVgvH6B9n400NrpIoh1LnHcF5bOVXycXFoY/cjxeNL2c0keKOOTxkqwyiUz/ogTOYTM9L4EUaO9Qo8lrL70/65DM6y0uCwx5lJ2h7R8FiFDmDgc+56FNPmwTwrk1yMeBbsY4AHPn1oFy8TSX8T1QZ+vEgZUBjjcgcwk2cwQgp/hkXKYQGNWe3Ii2x2ZKUf0nb1uIMlpskgWIJpzIIGAoo87Hwe57gg4e6jU0V3S43OGGhFCihvXxErms6wGMQfmimdVpYN3ZFu9siXRGItvqoX8DK6+wwrhlYqYzNz7GfUObTck+cMzbK7PELK2G6kolxuDDpR/bByFXzSl88chwtmITNCHSR6DUjQphd9s4DJ/AUzUE9Qp7doPfvGyK9KJfvv8ScaYEtsy/leb9oyGgMC6ZqjePYsCL2PZHAnDTrxBVgtK3Ykz0eYmpJGNb016juyMhD/BT1PRxRXYxPpXiwVfpGMIA71B3K38qGYCZnztJn/yKkU0rpgdm76xZMAoZmzbGSoVfc7Iy2jQnwuSlHYX+KT3xiCHwWhMDaT8sF3QgYWdkB6T7yv9D5HzBvc93v9qKbuyUZPOvks89gqq5TK2y9BMh57w6yQrcQjqvCbMc2Q0CY2o2oifaz69qnuf2RekcEzMu9E/yWV1xIHqJPZQS5J64ZDcgxcm0zY4aTJevLM/RmD6QPVhMDZQb///UgJMXXnwY2H3CubNvzXtA19VRM3KPZTXfGCazbrnhnZvBEjoMA/+L6z7x/q9sfHPKk3nH/PvX9PtP6Vq9mRP4bhstDkdBDIKTPkOVnqEwZ9FDKBa75HcAsWJWSKELeiL+30kKz4Y+2KvmH9oIaaZGSG0vtcqGYRg7ygxJ9CHu1cT7aNYgv+jAKHhggoo3RM850JLjrFQnqNQjx4ciQbXOi12A8kN/u6vBN9QDSjnQMWAtLhz8mb9mXPcZB2/Bxb3RiCq9/SyPgCYuw9Tu3IIjW1sD0Pe4ShdOj7CroHbJJBNygRNZ5r8FRnU8isHAruf+jLzHGfdnWipmN7CveGXeg9WUNpTYdXELsFocIwv9+cigbSHahOObbH9I0SRrDGh5P29pkMOKXx25PWWKdOLl2msF/RyHep5VjrfY/vFFGrGmmHcnBd/IaUE7Qc1FN4l49/YGPiezYb/yXrpFczGX+RzeDDYM2KTaNLilqiRoZfLI/4sCiArv10QKAZMdW/0tM7iVZ8Ze4FTYkvBWthxCJRGiZ0giHdtfyaipH3uGvzgGOP96t2+/JcHrkuicKP5DtVHl3OvdIJAAopzji8xHlPrwAqdNYhDUekSkP/cEASnng3KY26qGkzOAjliqS+97SEUSZWyKkWxgcIUlvgvzf7Ok/gCX4D0L483UV2y8guy+MfMloMALUM9R9inc8P8ct6bWmmSNEgJaDsbDQvQaDkWPUWyLeyXLlt/NS3vyaoBB0sx3SRYqklq1MJ38vypQJ7ymoHfdl8fmwvpqUUF2hdqb380sHtghncLlBwGxMCCpXQPpGnao6TDz29VVj3tToBGNfE+Wdd3MyffhsEmWnS+BVvSahYy3YvtqOIziekdE8mIC8f71JdmOH1MK6GX0yawC6mxzjaGUheT/IkxcRVFPOXFH5ZaD5Tx2J7QZBqNmAl8yv/ni3b70JS2LuExOCJnFOzES9dVJIarIxlctu/1j2JjknrAWVMQsA04sq0JssJooRBd2z/kEkLZntoau0o1YMyAiZEbXfprAb/hNE1veyhrCKNz7CtzT+saQWHGZIDbXTXF4ltaCZpaT3+fpJQO/olUw+p55+4VyWpOecV91SYBvkgvayaflonnJOzjPwWcu7Th8KS56pimiZyIiK45tl0rqX1Ai+l/4c23N/ArSixHRn0Ugc+Bn2qEkRBhUeeun0lj00bJrB/5ergoukzFqXPGPFJ/5izyFc+GiC7aBPfBWG9uf/Ujrluw/VCzPUCXJ+PuT4P14vJGfivCcrJ3XnAJ1OF3z3bS+2tn3RQILZrMWL7L1U2eSazXSdBUMm2SC+OUMBA8nGskojjx4iP9swj4BTDm4fAE185oJ3/Dp2cwNGxfJ3PFkVw9VQ2mcgXN4Ra4ab5nZtUJ6Ms4ykEMWiP7GwxUyZC6dQ6h36zrBfG+whij8HLKJu3jGvqupqp7ZSHy405ZPJPvvKvTwn746BIlBOcadET7pKpZnPZcXJnnIhqLV1TB/SxD+CAtknbSq2/qigL5ilkXrLSkzNe9yCoEH7GdkdmuqPs7Qu7xPXxgirF4IRW8ao25RemSfkxmZTvkl4mKt9EoV5NIM8wHBgUJlkdmGl5S3u5UQ3nS3t9gdlM1qMsBFWJS0ikv1Hamw3kiWVZaJRgn17AI6XGeJ/oHp+hVJWdlBclLM8BtSHCE0umKjen3qDQZ3Jf/xBpx6CcD65soEciWRFqDuOmcj7FMVDVO1zQ6/PwkiIDBtUqgiZ+K8sgsBRBm5f6L+XCzSzYtSxfAYq50T2/FBO00MjXGpExUZPY88o7chWimJEv5RB6b1ksc83SrdEDANZB7v+xWFBv9eXsDhY8OBw9Nt5wg3LDN6oabOyk3+r14YKSvFec5vAu5Kx6WUhbOEnqgbR1h8b/1cdvj5Vlbv9Ea9BpZNn0f/9Z8/GsME9/SipUYVdmVLjBUMdF3KsqX6piNvqoDZFvSDH/n8NEGtLyhETTNEj4sUqr+mjYb23A5gXUgcQc5evzjMxFyd4tTSN4LcOgsymogIaSmEFA71sBUh/1yt5R3ALpDUjJVbTX57RAOiIfruXJdGiQvuV55ZP+YVbJsx/zG5+1HL6WBKbkoWtIe/DyKoUnQ6/FSBDkZEQYOtsvxclwXPL/lvSRDWG+N3f/TJhNpSM0zEFQ49Q4tolJopBLDyEGc4grYYWrIQKFGbUDvLq8Z821au6d2nDUKfnX5ymuOB8va4YyLc+B70vKEvF/48NvYfN9qzcsocJMeKs5EDb983/4x6xYDL1QK2O+5Qs21aIGEVwXmBoRf0JimDwbvwWCXjDCL/o5U9j0jA77P5f9kuFkJ72igQIerA08Un2Rcs3XJE/+Fw=="]);const th=()=>{const t=document.documentElement.getAttribute('data-theme');t?h.setAttribute('data-theme',t):h.removeAttribute('data-theme')};th();new MutationObserver(th).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});try{const forgeModifiers={"str": 5, "dex": 3, "int": 2, "wis": 1};
   function step(d,b,dc,sub){
     const t=d+b;
@@ -4366,7 +4499,7 @@ initCraft(r);}catch(e){console.error(e)}})();
     r.minus=0;return r;
   }
   function avg(b,dc){let s=0;for(let d=2;d<=20;d++)s+=step(d,b,dc).p;s-=10.5;return s/20;}
-function initCraft(R){
+function initCraft(R,canSave=()=>true){
   const JOBS=[['Заточка оружия',15,10],['Мелкий ремонт',20,10],['Ремонт брони после боя',30,12],['Восстановить ржавый кинжал или нож',20,11],
     ['Восстановить ржавый меч',35,12],['Восстановить воинское оружие',50,14],['Переплавка хлама в заготовки',25,12],['Создать простое оружие',60,12],
     ['Создать воинское оружие',100,14],['Вычурное / кастомное оружие',140,16],['Создать щит',60,12],['Создать лёгкую броню',120,13],
@@ -4382,7 +4515,7 @@ function initCraft(R){
   const storageStatus=document.createElement('p');storageStatus.className='muted';storageStatus.setAttribute('role','status');R.querySelector('.calc').appendChild(storageStatus);
   function load(value){try{const s=value===undefined?JSON.parse(localStorage.getItem('smith-log-5')||'null'):value;if(s){F.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});st.rolls=s.rolls||[];st.sample=s.sample===true;if(s.mods)st.mods=s.mods;}}catch(e){}}
   function snapshot(){const s={rolls:st.rolls,sample:st.sample,mods:st.mods};F.forEach(k=>s[k]=$(k).value);return s;}
-  function save(){try{localStorage.setItem('smith-log-5',JSON.stringify(snapshot()));storageStatus.textContent=''}catch(e){storageStatus.textContent='Не удалось сохранить кузню в браузере. Не закрывай страницу до переноса записей.'}}
+  function save(){if(!canSave())return;try{localStorage.setItem('smith-log-5',JSON.stringify(snapshot()));storageStatus.textContent=''}catch(e){storageStatus.textContent='Не удалось сохранить кузню в браузере. Не закрывай страницу до переноса записей.'}}
   const mlb=l=>l<=1?0:l<=3?1:l<=5?2:l<=7?3:l<=9?4:5;
   const bonus=()=>(+$('ab').value||0)+(+$('pb').value||0)+mlb(+$('ml').value||0)+(+$('ws').value||0);
   const fmt=x=>(Math.round(x*10)/10).toLocaleString('ru-RU');
@@ -4433,13 +4566,13 @@ function initCraft(R){
   render();
 }
 
-initCraft(r);}catch(e){console.error(e)}})();
+initCraft(r,()=>!(typeof restoreRaw==='function'&&restoreRaw())&&!(typeof cloudResearchUnfinished==='function'&&cloudResearchUnfinished()));}catch(e){console.error(e)}})();
 
 const saved=ls.get('sel'), si=D.findIndex(c=>c.n===saved);
 if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.find(c=>['basic','ink'].includes(c.k)&&c.n===saved)||BASIC[0];AV.selected=BASIC_SELECTED.n;if(saved)AV.mode='all'}
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка b379673efc3e</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка a5d6a6717aea</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>

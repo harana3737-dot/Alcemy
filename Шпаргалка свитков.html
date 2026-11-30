@@ -292,7 +292,7 @@ select,input[type=number]{font:inherit;color:var(--ink);background:var(--bg);bor
 </div>
 
 <script>
-function initCraft(R){
+function initCraft(R,canSave=()=>true){
   const MAT={0:15,1:30,2:120,3:300,4:1200,5:2500};
   const $=id=>R.getElementById(id);
   const ids=['lvl','when','nth','base','ink','place'];
@@ -302,7 +302,7 @@ function initCraft(R){
     if(!s)return;
     for(const k in s){const el=$(k);if(!el)continue;if(el.type==='checkbox')el.checked=s[k];else el.value=s[k];}}catch(e){}}
   function snapshot(){const s={};fields.forEach(el=>{s[el.id]=el.type==='checkbox'?el.checked:el.value});return s;}
-  function save(){try{localStorage.setItem('scroll-calc-3',JSON.stringify(snapshot()));storageStatus.textContent=''}catch(e){storageStatus.textContent='Не удалось сохранить свитки в браузере. Не закрывай страницу до переноса записей.'}}
+  function save(){if(!canSave())return;try{localStorage.setItem('scroll-calc-3',JSON.stringify(snapshot()));storageStatus.textContent=''}catch(e){storageStatus.textContent='Не удалось сохранить свитки в браузере. Не закрывай страницу до переноса записей.'}}
   function pFace(k,dis){return dis?((21-k)**2-(20-k)**2)/400:1/20}
   function calc(){
     const lvl=+$('lvl').value, when=$('when').value;

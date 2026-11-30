@@ -311,7 +311,7 @@ const forgeModifiers={"str": 5, "dex": 3, "int": 2, "wis": 1};
     r.minus=0;return r;
   }
   function avg(b,dc){let s=0;for(let d=2;d<=20;d++)s+=step(d,b,dc).p;s-=10.5;return s/20;}
-function initCraft(R){
+function initCraft(R,canSave=()=>true){
   const JOBS=[['Заточка оружия',15,10],['Мелкий ремонт',20,10],['Ремонт брони после боя',30,12],['Восстановить ржавый кинжал или нож',20,11],
     ['Восстановить ржавый меч',35,12],['Восстановить воинское оружие',50,14],['Переплавка хлама в заготовки',25,12],['Создать простое оружие',60,12],
     ['Создать воинское оружие',100,14],['Вычурное / кастомное оружие',140,16],['Создать щит',60,12],['Создать лёгкую броню',120,13],
@@ -327,7 +327,7 @@ function initCraft(R){
   const storageStatus=document.createElement('p');storageStatus.className='muted';storageStatus.setAttribute('role','status');R.querySelector('.calc').appendChild(storageStatus);
   function load(value){try{const s=value===undefined?JSON.parse(localStorage.getItem('smith-log-5')||'null'):value;if(s){F.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});st.rolls=s.rolls||[];st.sample=s.sample===true;if(s.mods)st.mods=s.mods;}}catch(e){}}
   function snapshot(){const s={rolls:st.rolls,sample:st.sample,mods:st.mods};F.forEach(k=>s[k]=$(k).value);return s;}
-  function save(){try{localStorage.setItem('smith-log-5',JSON.stringify(snapshot()));storageStatus.textContent=''}catch(e){storageStatus.textContent='Не удалось сохранить кузню в браузере. Не закрывай страницу до переноса записей.'}}
+  function save(){if(!canSave())return;try{localStorage.setItem('smith-log-5',JSON.stringify(snapshot()));storageStatus.textContent=''}catch(e){storageStatus.textContent='Не удалось сохранить кузню в браузере. Не закрывай страницу до переноса записей.'}}
   const mlb=l=>l<=1?0:l<=3?1:l<=5?2:l<=7?3:l<=9?4:5;
   const bonus=()=>(+$('ab').value||0)+(+$('pb').value||0)+mlb(+$('ml').value||0)+(+$('ws').value||0);
   const fmt=x=>(Math.round(x*10)/10).toLocaleString('ru-RU');
