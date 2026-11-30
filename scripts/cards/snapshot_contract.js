@@ -41,7 +41,14 @@ function validateSnapshotContract(data, limits, brewingNeeds){
     if(!n(r.hp)||r.hp>limits.hp||!n(r.temp)||!n(r.sp)||r.sp>limits.sp||!n(r.meta)||r.meta>limits.meta||
       !r.slots||![1,2].every(l=>n(r.slots[l]))||Object.keys(r.slots).some(l=>!Object.hasOwn(limits.slots,l)||!n(r.slots[l]))||typeof r.concentration!=='string'||typeof r.reaction!=='boolean'||
       (r.dc!==null&&(!n(r.dc)||r.dc<10))||!n(r.lastDamage))fail();}
-  for(const b of s.bag)if(typeof b.n!=='string'||!ids.has(b.who)||!Number.isFinite(b.q)||b.q<0)fail();
+  const lotIds=new Set();
+  for(const b of s.bag){
+    if(typeof b.n!=='string'||!ids.has(b.who)||!Number.isFinite(b.q)||b.q<0)fail();
+    if(Object.hasOwn(b,'lot_id')){
+      if(typeof b.lot_id!=='string'||!/^lot-v1-[a-z0-9-]{1,80}$/.test(b.lot_id)||lotIds.has(b.lot_id))fail();
+      lotIds.add(b.lot_id);
+    }
+  }
   for(const h of s.mat.herbs)if(!['heal','poison'].includes(h.k)||!Number.isInteger(h.l)||h.l<1||h.l>10||!Number.isFinite(h.q)||h.q<0)fail();
   for(const e of s.mat.ess)if(typeof e.id!=='string'||typeof e.n!=='string'||!Array.isArray(e.types)||e.types.some(t=>typeof t!=='string')||!Number.isInteger(e.l)||e.l<1||e.l>10||!Number.isFinite(e.q)||e.q<0)fail();
   for(const c of s.mat.cat)if(typeof c.id!=='string'||!Number.isInteger(c.o)||c.o<1||c.o>4||!Number.isFinite(c.used)||c.used<0||

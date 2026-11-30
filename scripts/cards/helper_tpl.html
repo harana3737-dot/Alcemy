@@ -651,19 +651,58 @@ function stampCardReference(b){
   }
   return b;
 }
+// lot_id — идентификатор строки запасов, а не карточки или исторической
+// физической дозы. Старые строки получают ID только при импорте/изменении.
+function stampBagLot(b,bag=ST.bag){
+  stampCardReference(b);
+  if(!Object.hasOwn(b,'lot_id')){
+    let id;
+    do{id='lot-v1-'+(globalThis.crypto?.randomUUID?.()||uid()+uid()+uid())}
+    while(bag.some(x=>x.lot_id===id));
+    b.lot_id=id;
+  }
+  return b;
+}
 function bagLotKey(b){
   const lot=stampCardReference({...b});
   if(lot.note==='')delete lot.note;
   if(lot.card===lot.n)delete lot.card;
-  return JSON.stringify(Object.keys(lot).sort().filter(key=>key!=='q'&&key!=='who')
+  // ID не входит в свойства объединяемой строки. Происхождение/вариант,
+  // если они известны, остаются в ключе, как и остальные поля.
+  return JSON.stringify(Object.keys(lot).sort().filter(key=>!['q','who','lot_id'].includes(key))
     .map(key=>[key,lot[key]]));
 }
-function putBagLot(lot){
-  stampCardReference(lot);
-  const key=bagLotKey(lot);
-  const existing=ST.bag.find(b=>b.who===lot.who&&b.n===lot.n&&bagLotKey(b)===key);
-  if(existing){stampCardReference(existing);existing.q+=lot.q}
-  else ST.bag.push(lot);
+function putBagLot(lot,exclude=null){
+  const incoming=stampCardReference({...lot});
+  const key=bagLotKey(incoming);
+  const existing=ST.bag.find(b=>b!==exclude&&b.who===incoming.who&&b.n===incoming.n&&bagLotKey(b)===key);
+  if(existing){stampBagLot(existing);existing.q+=incoming.q;return existing}
+  // При разделении/передаче создаётся новая строка; не копируем ID источника.
+  if(ST.bag.some(b=>b.lot_id&&b.lot_id===incoming.lot_id))delete incoming.lot_id;
+  ST.bag.push(stampBagLot(incoming));return incoming;
+}
+function resolveBagLot(ref,legacyIndex=-1){
+  if(!ref||ref==='')return null;
+  const current=ref.lot_id?ST.bag.find(b=>b.lot_id===ref.lot_id):
+    ST.bag.includes(ref)?ref:ST.bag[legacyIndex];
+  return current&&current.q>0&&current.who===ref.who&&bagLotKey(current)===bagLotKey(ref)?current:null;
+}
+function changeOneBagDose(b,patch){
+  const source=resolveBagLot(b);
+  if(!source||source.q<1)return false;
+  stampBagLot(source);
+  const next={...source,...patch,q:1},key=bagLotKey(next);
+  const same=ST.bag.find(x=>x!==source&&x.who===next.who&&bagLotKey(x)===key);
+  if(same){stampBagLot(same);same.q++;source.q--}
+  else if(source.q===1&&next.who===source.who)Object.assign(source,patch);
+  else if(source.q===1&&!SEED.items.some(it=>it.who===source.who&&it.n===source.n)){
+    // Вся строка переносится без смены ID; нулевые строки листа
+    // сохраняются как отдельные позиции учёта по старому правилу.
+    ST.bag.splice(ST.bag.indexOf(source),1);ST.bag.push(next);
+  }else{
+    source.q--;delete next.lot_id;putBagLot(next,source);
+  }
+  return true;
 }
 const uid=()=>Math.random().toString(36).slice(2,9);
 const NEW=()=>({v:1,u:0,T:8*60,dayOff:13,people:[{id:'p1',name:'Талис',limit:8,exh:0,intox:false},{id:'pF',name:'Фаэнон',limit:7,exh:0,intox:false},{id:'pL',name:'Лаэль',limit:7,exh:0,intox:false}],allies:1,ent:[],rests:[],r10:[],lrs:[],trig:[],bag:[],log:[]});
@@ -720,7 +759,7 @@ const sk=it=>it.who+'|'+it.n;
 const seedQ=()=>Object.fromEntries(SEED.items.map(it=>[sk(it),it.q]));
 const normQ=q=>q&&Object.fromEntries(Object.entries(q).map(([k,v])=>[k.includes('|')?k:'p1|'+k,v]));
 function applySeed(){mutate(()=>{
-  SEED.items.forEach(it=>{const b=ST.bag.find(b=>b.who===it.who&&b.n===it.n);if(b){b.q=it.q;b.note=it.note;if(it.card)b.card=it.card}else ST.bag.push(stampCardReference({...it}))});
+  SEED.items.forEach(it=>{const b=ST.bag.find(b=>b.who===it.who&&b.n===it.n);if(b){b.q=it.q;b.note=it.note;if(it.card)b.card=it.card;stampBagLot(b)}else ST.bag.push(stampBagLot({...it}))});
   ST.seed=SEED.id;ST.seedQ=seedQ();logx('Сумки взяты из листа персонажа')})}
 // лист изменился: прибавить к сумке только разницу между старым и новым листом, отмеченное в трекере не трогать
 const LEGACY={"73c0a59648":{"Зелье лечения 2.2":2,"Зелье 3.3":3}};
@@ -729,8 +768,8 @@ function syncSeed(){
   if(!old){renderBelt();return}
   mutate(()=>{const nw=seedQ(),ch=[];
     new Set([...Object.keys(old),...Object.keys(nw)]).forEach(n=>{const d=(nw[n]||0)-(old[n]||0);if(!d)return;
-      const [w,nm]=[n.split('|')[0],n.slice(n.indexOf('|')+1)];let b=ST.bag.find(b=>b.who===w&&b.n===nm);if(!b){const it=SEED.items.find(i=>sk(i)===n);if(!it)return;b=stampCardReference({...it,q:0});ST.bag.push(b)}
-      b.q=Math.max(0,b.q+d);ch.push(`${P(b.who)?P(b.who).name+': ':''}«${b.n}» ${d>0?'+':''}${d}`)});
+      const [w,nm]=[n.split('|')[0],n.slice(n.indexOf('|')+1)];let b=ST.bag.find(b=>b.who===w&&b.n===nm);if(!b){const it=SEED.items.find(i=>sk(i)===n);if(!it)return;b=stampBagLot({...it,q:0});ST.bag.push(b)}
+      stampBagLot(b);b.q=Math.max(0,b.q+d);ch.push(`${P(b.who)?P(b.who).name+': ':''}«${b.n}» ${d>0?'+':''}${d}`)});
     ST.seed=SEED.id;ST.seedQ=nw;logx('Сумки обновлены по листу: '+(ch.join(', ')||'без изменений'))})}
 
 // время и отдых
@@ -836,7 +875,7 @@ function preview(){
   if(c.a){const cur=ST.ent.find(e=>e.who===p.id&&e.a&&isActive(e));if(cur)h+=` <span class="wr">Алхимическая концентрация: «${esc(cur.n)}» прекратится.</span>`}
   const own=ST.bag.filter(b=>cardForRecord(b)===c&&b.q>0);
   if(own.length){
-    const selected=BAGPICK===null?(own.find(b=>b.who===p.id)||own[0]):BAGPICK;
+    const selected=BAGPICK===null?(own.find(b=>b.who===p.id)||own[0]):resolveBagLot(BAGPICK);
     h+=`<div style="margin-top:8px"><label class="f" for="fromBag">Списать из сумки</label><select id="fromBag">${own.map((b,i)=>
       `<option value="${i}" ${b===selected?'selected':''}>${esc(P(b.who).name)} · ${esc(b.n)}${b.note?' · '+esc(b.note):''}${typeof b.variant==='string'?' · '+esc(b.variant):''} (там ${b.q})</option>`).join('')}
       <option value="" ${own.includes(selected)?'':'selected'}>не списывать</option></select></div>`;
@@ -853,9 +892,9 @@ $('dwho').onchange=preview;$('dtox').oninput=preview;$('ddur').oninput=preview;
 $('drink').onclick=()=>{
   const c=drinkCard();if(!c||!DRINK(c)){fillDrink();return}
   const p=P($('dwho').value);if(!p)return;
-  const fb=$('fromBag'), useBag=fb?.value?fb._lots[+fb.value]:null;
-  if((fb?.value&&(!ST.bag.includes(useBag)||useBag.q<=0||cardForRecord(useBag)!==c))||
-    (BAGPICK&&(!ST.bag.includes(BAGPICK)||BAGPICK.q<=0)&&!useBag)){
+  const fb=$('fromBag'), useBag=fb?.value?resolveBagLot(fb._lots[+fb.value]):null;
+  if((fb?.value&&(!useBag||cardForRecord(useBag)!==c))||
+    (BAGPICK&&!resolveBagLot(BAGPICK)&&!useBag)){
     $('dprev').textContent='Выбранной дозы больше нет. Выбери дозу заново.';
     return;
   }
@@ -864,7 +903,7 @@ $('drink').onclick=()=>{
     if(c.a){ST.ent.filter(e=>e.who===p.id&&e.a&&isActive(e)).forEach(e=>{e.stopped=ST.T;logx(`${p.name}: «${e.n}» прекратился (алхимическая концентрация)`)})}
     const before=toxOfP(p.id);
     ST.ent.push(stampCardReference({id:uid(),who:p.id,n:c.n,k,t0:ST.T,tox,dur:k==='eff'?d:0,win:k==='chg'?d:0,uses:0,max:DM.twin?2:1,a:!!c.a,clean:!!DM.clean,stopped:null}));
-    if(useBag)useBag.q--;
+    if(useBag){stampBagLot(useBag);useBag.q--}
     const aft=before+tox, ex=tox>0?aft-p.limit:0;
     logx(`${p.name} выпивает «${c.n}» (+${tox}, всего ${aft} из ${p.limit})`);
     OD=ex>0?{who:p.id,ex,n:c.n}:null;
@@ -894,6 +933,7 @@ function renderBag(){
   const items=myBag(BAGWHO).filter(b=>b.q>0).sort(ABC), others=ST.people.filter(p=>p.id!==BAGWHO);
   if(!items.length){const e=document.createElement('div');e.className='note';e.textContent='Пусто';box.appendChild(e)}
   items.forEach(b=>{const c=cardForRecord(b)||{};const r=document.createElement('div');r.className='bagi';
+    if(b.lot_id)r.dataset.lotId=b.lot_id;
     const drink=c.k&&DRINK(c);
     r.innerHTML=`<span class="nm"></span><button type="button" class="btn sm" aria-label="Меньше">−</button><span class="q">${b.q}</span><button type="button" class="btn sm" aria-label="Больше">+</button><button type="button" class="btn sm soft">${drink?'Выпить':'Потратить'}</button>${others.length?`<select class="give" aria-label="Отдать один" style="width:auto;padding:3px 4px;font-size:12px"><option value="">отдать</option>${others.map(p=>`<option value="${p.id}">→ ${esc(p.name)}</option>`).join('')}</select>`:''}`;
     const sub=[c.l?ROM[c.l]+' · '+CLS[c.k]:'',b.note||''].filter(Boolean).join(' · ');
@@ -901,17 +941,14 @@ function renderBag(){
     if(b.note==='дефект: ещё не назначен'){const base=b.n.replace(/ \(нестабильное\)$/,''),cc=cardForRecord(b)||byName(base),lv=cc?cc.l:+((base.match(/(\d+)\.\1/)||[])[1]||1);
       const sel=document.createElement('select');sel.style.cssText='width:auto;max-width:100%;padding:3px 4px;font-size:12px;margin-top:4px;display:block';sel.setAttribute('aria-label','Назначить дефект');
       sel.innerHTML='<option value="">назначить дефект…</option>'+defectList(base,lv,cc).map((d,j)=>`<option value="${esc(d)}">${j+1}. ${esc(d)}</option>`).join('');
-      sel.onchange=()=>{if(!sel.value)return;const nt='дефект: '+defShort(sel.value);mutate(()=>{const lot={...b,q:1,note:nt}, key=bagLotKey(lot);
-        const same=ST.bag.find(x=>x!==b&&x.who===b.who&&x.n===b.n&&bagLotKey(x)===key);
-        if(b.q>1){b.q--;if(same)same.q++;else ST.bag.push(stampCardReference(lot))}else if(same){same.q++;b.q=0}else b.note=nt;logx(`«${b.n}»: ${nt}`)})};
+      sel.onchange=()=>{if(!sel.value||!resolveBagLot(b))return;const nt='дефект: '+defShort(sel.value);mutate(()=>{if(changeOneBagDose(b,{note:nt}))logx(`«${b.n}»: ${nt}`)})};
       r.querySelector('.nm').appendChild(sel)}
     const bs=r.querySelectorAll('button');
-    bs[0].onclick=()=>mutate(()=>{b.q--});bs[1].onclick=()=>mutate(()=>{b.q++});
+    bs[0].onclick=()=>{const row=resolveBagLot(b);if(row)mutate(()=>{stampBagLot(row);row.q--})};bs[1].onclick=()=>{const row=resolveBagLot(b);if(row)mutate(()=>{stampBagLot(row);row.q++})};
     bs[2].onclick=drink?()=>{$('dq').value=c.n;$('dwho').value=b.who;DM={};const NM={'Долгое действие':'long','Двойной срок':'dbl','Чистый':'clean','Долгое окно':'lwin','Двойной заряд':'twin','дефект: Короткое':'short','дефект: Тяжёлое':'heavy'};String(b.note||'').split(' + ').forEach(x=>{if(NM[x])DM[NM[x]]=true});BAGPICK=b;fillDrink();$('dq').scrollIntoView({behavior:'smooth',block:'center'})}
-      :()=>mutate(()=>{b.q--;logx(`${P(b.who).name}: потрачено «${b.n}», осталось ${b.q}`);const lv=healLvl(b.n);if(lv&&ST.fight&&ST.fight.on)startHeal(b.who,b.n,lv,healMods(b.n+' '+(b.note||'')))});
-    const g=r.querySelector('.give');if(g)g.onchange=()=>{const to=g.value;if(!to)return;mutate(()=>{b.q--;
-      putBagLot({...b,q:1,who:to});
-      logx(`${P(b.who).name} → ${P(to).name}: «${b.n}»`)})};
+      :()=>{const row=resolveBagLot(b);if(row)mutate(()=>{stampBagLot(row);row.q--;logx(`${P(row.who).name}: потрачено «${row.n}», осталось ${row.q}`);const lv=healLvl(row.n);if(lv&&ST.fight&&ST.fight.on)startHeal(row.who,row.n,lv,healMods(row.n+' '+(row.note||'')))})};
+    const g=r.querySelector('.give');if(g)g.onchange=()=>{const to=g.value;if(!to||!resolveBagLot(b))return;const from=b.who;mutate(()=>{
+      if(changeOneBagDose(b,{who:to}))logx(`${P(from).name} → ${P(to).name}: «${b.n}»`)})};
     box.appendChild(r)});
   const f=document.createElement('div');f.className='row';f.style.marginTop='10px';
   f.innerHTML=`<div><input id="bagN" data-list="bagList" type="search" placeholder="Положить: название" autocomplete="off"></div><div style="flex:.35"><input id="bagQ" type="number" min="1" value="1" aria-label="Сколько"></div><div style="flex:none"><button type="button" class="btn" id="bagAdd">+</button></div>`;
@@ -1699,10 +1736,11 @@ function sampleBtn(t){
   btn.textContent=b?`Разобрать образец «${s}» (+1)`:`Образца «${s}» нет в сумке`;btn.disabled=!b||trackBusy(t.id)||!!researchBlock(t);
   btn.onclick=()=>{
     if(!b||trackBusy(t.id)||!researchAllowed(t))return;
+    const legacyIndex=ST.bag.indexOf(b);
     const apply=()=>{
-      const sample=ST.bag.find(x=>x.who==='p1'&&x.n===s&&x.q>0);
+      const sample=resolveBagLot(b,legacyIndex);
       if(!sample)return null;
-      sample.q--;
+      stampBagLot(sample);sample.q--;
       logx(`Разобран образец «${s}» для «${t.name}»`);
       return `образец «${s}» разобран`;
     };
@@ -1821,7 +1859,7 @@ function inkForm(box){
       const essT=review.essType;
       spent=applySpecialExpense(review,box);
       if(INKQ[o]){const [q,mod]=INKQ[o];const nm=`${inkName(l)} — ${q} (${mod})`;const note=[essT?`эссенция: ${essT}`:'',sp?`для «${sp}»`:''].filter(Boolean).join(' · ');
-        const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===note);if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})});res=`В сумку: «${nm}».`}
+        putBagLot({n:nm,q:1,who:'p1',...(note?{note}:{})});res=`В сумку: «${nm}».`}
       else res=o==='n1'?'Осечка (таблица раздела 2), материалы испорчены.':'Набор не создан, материалы потеряны.';
       addHours(l<=2?2:4,`чернила ${l?ROM[l]:'заговора'}`);
       logx(`Варка чернил ${l?ROM[l]:'заговора'}: ${b.textContent}. ${res} Расход: ${spent}`)};
@@ -1926,7 +1964,7 @@ function antiForm(box){
     let spent='',res='';
     const apply=()=>{
       spent=(save?'Экономия трав: половина матрицы. ':'')+applySpecialExpense(review,box);
-      const put=(nm,note)=>{const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===(note||''));if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})})};
+      const put=(nm,note)=>putBagLot({n:nm,q:1,who:'p1',...(note?{note}:{})});
       const bon0=box.querySelector('.abon')?.value||'', bon=o==='hi'&&['Ещё одно','Два бонуса'].includes(bon0)?'':bon0, two=bon==='Два бонуса'?[box.querySelector('.abon2').value,box.querySelector('.abon3').value]:[bon], def=box.querySelector('.adef')?.value||'';
       if(o==='ok'){put(antiName(a),'');res=`В сумку: «${antiName(a)}».`}
       else if(o==='hi'){put(antiName(a),bon==='Экономия трав'?'':bon);res=`В сумку: «${antiName(a)}»${bon?` (${bon})`:''}.`}
@@ -2115,7 +2153,7 @@ function renderVol(){
         const status=document.createElement('p');status.className='note vmsg';fin.append(status);
         fin.querySelectorAll('.chip').forEach(b=>b.onclick=async()=>{const blocked=guard('finish');if(blocked){b.title=blocked;return}const o=b.dataset.o,M=Math.max(1,Math.min(10,+$('m').value||1));
           const apply=()=>{if(INKQ[o]){const [q,md]=INKQ[o];const nm=`${inkName(v.l)} — ${q} (${md})`;const note=[v.ess?`эссенция: ${v.ess}`:'',v.spell?`для «${v.spell}»`:''].filter(Boolean).join(' · ');
-              const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===note);if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})})}
+              putBagLot({n:nm,q:1,who:'p1',...(note?{note}:{})})}
             ST.vol=vols().filter(x=>x.id!==v.id);logx(`Долгая варка «${v.n}» завершена: ${b.textContent}${o==='n1'?'; осечка — мастер ещё не назначил':''}`)};
           const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
           const note=`${inkName(v.l)}: ${b.textContent}`;

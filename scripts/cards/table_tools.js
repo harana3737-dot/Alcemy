@@ -279,7 +279,8 @@ $('restoreApply').onclick=async()=>{
     }
     const restored=JSON.parse(JSON.stringify(next.state));restored.u=Math.max(Date.now(),(ST.u||0)+1);
     recipeReferences.stamp(restored);
-    for(const records of [restored.bag,restored.ent,restored.plan?.items])records?.forEach(stampCardReference);
+    restored.bag.forEach(b=>stampBagLot(b,restored.bag));
+    for(const records of [restored.ent,restored.plan?.items])records?.forEach(stampCardReference);
     if(Array.isArray(restored.vol))restored.vol.filter(v=>v?.kind==='elixir'&&cardForRecord(v)?.l===v.l).forEach(stampCardReference);
     next.plans?.combo.items.forEach(stampCardReference);
     migrateWatchfulRestEssence(restored.mat);
