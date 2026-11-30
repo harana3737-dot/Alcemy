@@ -234,7 +234,7 @@ def select_scope(files):
             areas.add('library')
         elif name in {'scripts/current_inventory.py', 'scripts/test_current_inventory.py', 'scripts/cards/test_session19_brewing.cjs', 'Талис — лист персонажа.md', 'Талис — лист персонажа.html'} or name.startswith('Источники/Сохранения/'):
             areas.add('inventory')
-        elif name in {'scripts/cards/helper.py', 'Помощник варки.html', 'scripts/cards/helper_tpl.html', 'scripts/cards/brew_domain.js', 'scripts/cards/check_brew_domain.cjs', 'scripts/cards/table_tools.js', 'scripts/cards/table_storage.js', 'scripts/cards/table_combat.js', 'scripts/cards/table_materials.js', 'scripts/cards/table_combinations.js', 'scripts/cards/talis_resources.json', 'scripts/cards/snapshot_contract.js', 'scripts/cards/check_basic_recipe_progression.cjs', 'docs/architecture/basic-recipe-progression-tests.json'}:
+        elif name in {'scripts/cards/helper.py', 'Помощник варки.html', 'scripts/cards/helper_tpl.html', 'scripts/cards/brew_domain.js', 'scripts/cards/check_brew_domain.cjs', 'scripts/cards/recipe_domain.js', 'scripts/cards/table_tools.js', 'scripts/cards/table_storage.js', 'scripts/cards/table_combat.js', 'scripts/cards/table_materials.js', 'scripts/cards/table_combinations.js', 'scripts/cards/talis_resources.json', 'scripts/cards/snapshot_contract.js', 'scripts/cards/check_basic_recipe_progression.cjs', 'docs/architecture/basic-recipe-progression-tests.json'}:
             areas.add('helper')
         elif name.startswith('Для мастера —') or name in {'Пульт мастера.html', 'Образец — кровь шахтёра.md', 'Образец — кровь шахтёра.html', 'scripts/master_pack.py', 'scripts/test_master_pack.py', 'scripts/cards/master_panel.py', 'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}:
             areas.add('master')
@@ -313,7 +313,7 @@ def single_scope_plan(scope, root, files):
         checks = [('scripts/campaign_library.py', '--check')]
         outputs.add(PAGE)
     elif scope == 'checks':
-        checks = [('scripts/test_check_all.py',), ('scripts/test_campaign_library.py',), ('scripts/cards/check_architecture_fixtures.cjs',)]
+        checks = [('scripts/test_check_all.py',), ('scripts/test_campaign_library.py',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',)]
     elif scope == 'text':
         from document_paths import html_path, paired_html_sources
         for source in paired_html_sources(root, SPECIAL_HTML):
