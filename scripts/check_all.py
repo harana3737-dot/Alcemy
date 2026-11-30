@@ -185,6 +185,19 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
     return int(bool((stale and not sources) or failures))
 
 
+# Источники запасов и ремёсел собираются до зависимых представлений.
+BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'text', 'library',
+                     'session', 'shaerra', 'economy', 'checks')
+LATE_BUILDERS = ('scripts/session_kit.py', 'scripts/player_book.py')
+
+
+def scope_argument(value):
+    scopes = value.split('+')
+    if value == 'full' or (len(scopes) == len(set(scopes)) and set(scopes) <= set(BUILD_SCOPE_ORDER)):
+        return value
+    raise argparse.ArgumentTypeError('Неизвестная область: '+value)
+
+
 def select_scope(files):
     """Небольшая явная карта областей; неизвестный общий код проверяется полностью."""
     if files is None:
@@ -230,13 +243,28 @@ def select_scope(files):
                 areas.add('text')
         elif name in text_inputs:
             areas.add('text')
-    if areas <= {'inventory', 'helper'} and areas:
-        return 'helper' if 'helper' in areas else 'inventory'
-    return next(iter(areas)) if len(areas) == 1 else 'full' if areas else 'text'
+    if 'helper' in areas:
+        areas.discard('inventory')
+    return '+'.join(area for area in BUILD_SCOPE_ORDER if area in areas) or 'text'
 
 
 def scoped_plan(scope, root, files=()):
-    """Сборщики, проверки, браузерные сценарии и разрешённые результаты."""
+    """Объединить адресные маршруты, сохраняя порядок и исключая дубли."""
+    scopes = set(scope.split('+'))
+    if len(scopes) == 1:
+        return single_scope_plan(scope, root, files)
+    if 'helper' in scopes:
+        scopes.discard('inventory')
+    plans = [single_scope_plan(area, root, files) for area in BUILD_SCOPE_ORDER if area in scopes]
+    builders, checks, browsers = (
+        list(dict.fromkeys(command for plan in plans for command in plan[index]))
+        for index in range(3))
+    builders.sort(key=lambda command: command[0] in LATE_BUILDERS)
+    return builders, checks, browsers, set().union(*(plan[3] for plan in plans))
+
+
+def single_scope_plan(scope, root, files):
+    """Сборщики, проверки, браузерные сценарии и разрешённые результаты области."""
     builders, checks, browsers, outputs = [], [], [], set()
     def html(name):
         from document_paths import markdown_path, html_path
@@ -369,7 +397,7 @@ def main():
     parser.add_argument('--sources', action='store_true', help='Проверить исходники и свежую сборку; устаревшие готовые документы сообщить без ошибки')
     parser.add_argument('--quick', action='store_true',
                         help='Выбрать область по изменённым файлам; неизвестные общие изменения требуют полного прогона')
-    parser.add_argument('--scope', choices=('crafts','session','text','library','checks','inventory','helper','master','economy','shaerra','full'), help='Явно выбрать затронутую часть проекта')
+    parser.add_argument('--scope', type=scope_argument, help='Явно выбрать область или несколько областей через + (например library+shaerra)')
     parser.add_argument('--files', nargs='*', help='Изменённые файлы; пустой список означает отсутствие изменений')
     parser.add_argument('--plan', action='store_true', help='Вывести JSON плана без запуска проверок и сборки')
     parser.add_argument('--details', action='store_true', help='Добавить команды и выходы адресного плана')

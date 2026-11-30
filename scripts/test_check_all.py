@@ -116,18 +116,32 @@ class CheckAllTests(unittest.TestCase):
                                 ({'.github/workflows/check.yml'}, 'checks'),
                                 ({'scripts/campaign_library.py'}, 'full'),
                                 ({'scripts/campaign_library_tpl.html'}, 'full'),
-                                ({'Шаэрра/README.md', 'Талис — лист персонажа.md'}, 'full')):
+                                ({'Шаэрра/README.md', 'Талис — лист персонажа.md'}, 'inventory+shaerra')):
             with self.subTest(files=files):
                 self.assertEqual(select_scope(files), expected)
 
-    def test_mixed_log_and_document_require_full_build(self):
+    def test_mixed_log_and_document_keep_both_addressed_routes(self):
         from campaign_library import LOGS
         document = 'Талис — тактическая памятка.md'
         for changed in (document, document.replace('.md', '.html')):
             with self.subTest(changed=changed):
-                self.assertEqual(select_scope({LOGS, changed}), 'full')
+                self.assertEqual(select_scope({LOGS, changed}), 'text+library')
         self.assertEqual(select_scope({LOGS, 'README.md'}), 'library')
         self.assertEqual(select_scope({document}), 'text')
+
+    def test_combined_plan_deduplicates_and_orders_builders(self):
+        files = {'Источники/Сохранения/current.json', 'Шаэрра/README.md', 'Журнал решений.md'}
+        scope = select_scope(files)
+        self.assertEqual(scope, 'inventory+text+shaerra')
+        builders, checks, browsers, outputs = scoped_plan(scope, Path('.'), files)
+        self.assertEqual(builders.count(('scripts/player_book.py',)), 1)
+        self.assertLess(builders.index(('scripts/current_inventory.py', '--write')),
+                        builders.index(('scripts/session_kit.py', '--campaign', 'talis')))
+        self.assertLess(builders.index(('scripts/question_registry.py', '--write')),
+                        builders.index(('scripts/player_book.py',)))
+        self.assertIn(('scripts/session_kit.py', '--campaign', 'shaerra', '--check'), checks)
+        self.assertIn('scripts/test_shaerra.cjs', browsers)
+        self.assertIn('Шаэрра/На игре.json', outputs)
 
     def test_scope_selection_does_not_read_campaign_texts(self):
         from campaign_library import INPUTS
@@ -147,7 +161,7 @@ class CheckAllTests(unittest.TestCase):
         self.assertEqual(checks, [('scripts/campaign_library.py', '--check')])
         self.assertEqual(browsers, [])
         self.assertEqual(outputs, {PAGE})
-        self.assertEqual(select_scope({next(iter(inputs)), 'Талис — лист персонажа.md'}), 'full')
+        self.assertEqual(select_scope({next(iter(inputs)), 'Талис — лист персонажа.md'}), 'inventory+library')
 
     def test_empty_plan_is_a_skip_even_with_build_or_sources(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -166,7 +180,7 @@ class CheckAllTests(unittest.TestCase):
     def test_plan_cli_does_not_run_checks_or_request_browser_for_log(self):
         from campaign_library import LOGS
         for files, scope, automatic, browser, python in (([LOGS], 'library', True, False, False),
-                                                        ([LOGS, 'Талис — тактическая памятка.md'], 'full', True, True, True),
+                                                        ([LOGS, 'Талис — тактическая памятка.md'], 'text+library', True, False, False),
                                                         ([], 'text', False, False, False),
                                                         (['scripts/check_all.py'], 'checks', True, False, True),
                                                         (['scripts/report.py'], 'full', True, True, True)):
