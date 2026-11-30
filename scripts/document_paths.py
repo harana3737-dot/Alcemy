@@ -24,6 +24,38 @@ EXTRA_HTML = (
     'Недельная варка — расчётные сценарии',
 )
 
+# Явный реестр существовавших пар. HISTORY содержит также документы без HTML.
+# Специализированные пары исключаются вызывающим сборщиком через special.
+PAIRED_ROOT = (
+    'Алхимия Талиса — правила за столом',
+    'Алхимия Талиса — ядро правил',
+    'Бой с Вордтом — журнал',
+    'Для игрока — книга алхимии',
+    'Для игрока — книга экономики',
+    'Для мастера — вопросы и изменения',
+    'Для мастера — коротко на утверждение',
+    'Для мастера — начни отсюда',
+    'Для мастера — сводка варки',
+    'Карточки эликсиров',
+    'Конверсия заклинаний',
+    'Образец — кровь шахтёра',
+    'Очередь вопросов мастеру',
+    'Талис — алхимия, заклинания и метамагия',
+    'Талис — карта листа LSS',
+    'Талис — лист персонажа',
+    'Талис — стратегия развития алхимии — расчёты',
+    'Талис — стратегия развития алхимии',
+    'Талис — тактическая памятка',
+    'Цены эликсиров — проверка прибыли',
+    'Экономика алхимии — для мастера',
+)
+PAIRED_HISTORY = (
+    'Волна после Вордта — расчёт',
+    'Исключения — что можно сократить',
+    'Простой — чернила и остаток дня',
+    'Сочетания — проверка баланса',
+)
+
 
 def markdown_path(root, name):
     name = Path(name)
@@ -41,13 +73,22 @@ def html_path(root, source):
     return source.with_suffix('.html')
 
 
-def paired_html_sources(root, special=()):
-    """Только результаты проекта; оригинальные HTML в Источниках не собираем."""
+def html_pairs(root):
+    """Явные пары независимо от существования исходника или результата."""
     root = Path(root)
-    for folder in (root, root / HISTORY_DIR, root / EXTRA_DIR):
-        for result in sorted(folder.glob('*.html')):
-            if result.stem in special:
-                continue
-            source = markdown_path(root, result.stem)
-            if source.exists():
-                yield source
+    for names in (PAIRED_ROOT, PAIRED_HISTORY, EXTRA_HTML):
+        for name in sorted(names):
+            source = markdown_path(root, name)
+            yield source, html_path(root, source)
+
+
+def paired_html_sources(root, special=()):
+    """Вернуть источники, даже если результат ещё не создан или удалён.
+
+    Допускает частичное дерево в тестах. Целостность полного реестра проверяет
+    test_document_manifest.py. Если остался только HTML, сборщик должен
+    сообщить об отсутствии источника, а не молча пропустить его.
+    """
+    for source, output in html_pairs(root):
+        if source.stem not in special and (source.is_file() or output.is_file()):
+            yield source
