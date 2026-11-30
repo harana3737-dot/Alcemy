@@ -6,7 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const fixture = JSON.parse(fs.readFileSync(path.join(root, 'docs/architecture/basic-recipe-progression-tests.json'), 'utf8'));
 const {createRecipeDomain} = require('./recipe_domain.js');
-const {BASIC, INK_RECIPE, recipeKey, knownRecipeKeys, knows, basicResearchBlock: block, basicResearchTarget: target} = createRecipeDomain();
+const {BASIC, INK_RECIPE, recipeKey, knownRecipeKeys, knows, basicResearchBlock: block, basicResearchTarget: target, variantRollTable, resolveVariantRoll} = createRecipeDomain();
 const key = (family, level) => (family === 'heal' ? 'Зелье лечения ' : 'Яд ') + level + '.' + level;
 const track = (family, level) => ({id: 'recipe-' + family + '-' + level + level});
 const classifications = {
@@ -94,3 +94,27 @@ assert.match(block(track('heal',4),4,historyGap,[]),/^$/);
 assert.equal(knows(BASIC[1],[],[{...track('heal',2),done:true}]),false);
 assert.equal(block(track('heal',3),3,[],[{...track('heal',2),done:true}]),'');
 console.log('Знания: '+cards.length+' карточек исторического каталога; доступно '+available.length+'; отдельные проверки ступеней, треков и отсутствующих полей.');
+
+// Ж-154: альтернативные исторические списки, не решение об области выбора.
+let rolls=0;
+for(const group of knowledge.variant_roll_examples.groups){
+  const mastered=new Set(knowledge.expected.mastered_effect_card_ids);
+  const candidates=cards.filter(c=>c.k==='eff'&&c.f===group.formula&&group.levels.includes(c.l)&&knows(c,historicalKeys,tracks)&&!mastered.has(c.id));
+  const before=JSON.stringify(candidates);
+  const table=variantRollTable(candidates);
+  assert.deepEqual(table,group.candidates);
+  assert.equal(table.length,group.die_faces);
+  for(let roll=1;roll<=table.length;roll++){
+    assert.deepEqual(resolveVariantRoll(table,roll),group.candidates[roll-1]);
+    rolls++;
+  }
+  for(const bad of [0,-1,table.length+1,1.5,NaN,'1'])
+    assert.throws(()=>resolveVariantRoll(table,bad),RangeError);
+  assert.equal(JSON.stringify(candidates),before);
+  assert.deepEqual(variantRollTable([...candidates].reverse()),table);
+}
+assert.deepEqual(variantRollTable([]),[]);
+assert.throws(()=>resolveVariantRoll([],1),RangeError);
+assert.throws(()=>variantRollTable([cards[0],cards[0]]),/Неоднозначный/);
+assert.throws(()=>variantRollTable([{n:'Без ID',l:1}]),/ID/);
+console.log('Ж-154: '+knowledge.variant_roll_examples.groups.length+' исторических таблиц, '+rolls+' возможных результатов; область списка не назначается.');
