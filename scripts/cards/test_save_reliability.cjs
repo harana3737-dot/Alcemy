@@ -91,6 +91,51 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   await research.evaluate(()=>$('undo').onclick());
   assert.deepEqual(await sampleState(),{q:2,used:false,progress:1});
   assert.deepEqual(research.errors,[]);
+  // Все формы с практикой используют согласованную запись, включая удаление долгого проекта.
+  const special=await open();
+  for(const kind of ['ink','antidote','long-ink','long-elixir']){
+   await special.evaluate(kind=>{
+    const long=kind.startsWith('long-'),level=long?6:4;
+    $('m').value=String(level);
+    mutate(()=>{
+     ST.mat.herbs=[{k:'heal',l:4,q:1000},{k:'poison',l:4,q:1000}];
+     ST.mat.ess=[{id:'special-test',n:'Проверочная эссенция',types:['Разум'],l:4,q:5}];
+     ST.mat.cat=[1,2].map(o=>({id:'special-cat-'+o,o,used:0}));
+     ST.vol=long?[{id:'special-volume',kind:kind==='long-ink'?'ink':'elixir',
+      n:kind==='long-ink'?inkName(level):D.find(c=>c.k==='eff'&&c.l===level).n,l:level,
+      dc:19,volume:90,prog:90,marks:0,hitch:0,def:0,t0:ST.T,last:ST.T,log:[]}]:[];
+    });
+    tab('jour');
+    if(kind==='ink'){
+     $('jink').querySelector('.il').value='4';
+     $('jink')._upd();
+    }
+   },kind);
+   const read=()=>special.evaluate(()=>({state:ST,tracks:TR}));
+   const submit=()=>special.evaluate(kind=>{
+    const selectors={ink:'#jink .iout [data-o="ok"]',antidote:'#janti .aout [data-o="ok"]',
+     'long-ink':'#jvol .vfin [data-o="ok"]','long-elixir':'#jvol .vfin .rgo'};
+    if(kind==='long-elixir')document.querySelector('#jvol .vfin [data-k="ok"]').value='1';
+    return document.querySelector(selectors[kind]).onclick();
+   },kind);
+   const before=await read();
+   await failWrites(special,'tracks');
+   await submit();
+   assert.deepEqual(await read(),before,kind);
+   assert.match(await special.locator('.imsg,.amsg,#jvol .vmsg,#jvol .rmsg').allTextContents().then(x=>x.join(' ')),/Варка не сохранена/);
+   await allowWrites(special);
+   await submit();
+   const after=await read(),level=kind.startsWith('long-')?6:4;
+   const progress=x=>x.tracks.find(t=>t.id===`mastery-${level}-${level+1}`)?.current||0;
+   assert.equal(progress(after)-progress(before),kind==='long-elixir'?1:0.5,kind);
+   assert.equal(after.state.bag.reduce((sum,b)=>sum+b.q,0),before.state.bag.reduce((sum,b)=>sum+b.q,0)+1,kind);
+   assert.equal(after.state.vol.length,0,kind);
+   await special.evaluate(()=>$('undo').onclick());
+   const undone=await read();
+   assert.equal(progress(undone),progress(before),kind);
+   assert.deepEqual({...undone.state,u:before.state.u},before.state,kind);
+  }
+  assert.deepEqual(special.errors,[]);
   // Две быстрые варки и ручная запись образуют три независимых изменения журнала.
   // Первую запись задерживаем до регистрации второй варки.
   const undoPage=await open();
