@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 from document_paths import paired_html_sources
+from ci.build_handoff import emit_handoff
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECKS = ('cards/craft_embed.py', 'session_kit.py', 'development_strategy.py', 'current_inventory.py', 'elixir_price_audit.py', 'campaign_library.py', 'bestiary_report.py', 'alchemy_bestiary_report.py', 'alchemy_magic_review.py', 'downtime_day.py')
@@ -155,6 +156,8 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
         run(['node', 'scripts/cards/check_combat_domain.cjs'], copy, env, failures)
         run(['node', 'scripts/cards/check_architecture_fixtures.cjs'], copy, env, failures)
         run(['node', 'scripts/cards/check_identity_audit.cjs'], copy, env, failures)
+        run(['node', 'scripts/cards/check_transaction_baseline.cjs'], copy, env, failures)
+        run(['node', 'scripts/ci/check_build_handoff.cjs'], copy, env, failures)
         run(py+['scripts/cards/check.py'], copy, env, failures)
         run(py+['scripts/economy_book.py', '--check'], copy, env, failures)
         for script in CHECKS:
@@ -262,7 +265,7 @@ def select_scope(files):
             areas.add('crafts')
         elif name.startswith('Шаэрра/') or name == 'scripts/test_shaerra.cjs':
             areas.add('shaerra')
-        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_campaign_library.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
+        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_build_handoff.py', 'scripts/ci/build_handoff.py', 'scripts/ci/read_build_handoff.cjs', 'scripts/ci/check_build_handoff.cjs', 'scripts/cards/check_transaction_baseline.cjs', 'scripts/test_campaign_library.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
             areas.add('checks')
         elif name in {'scripts/player_book_tpl.html', 'scripts/test_player_book.cjs', BOOK + '.html'}:
             areas.add('book')
@@ -332,7 +335,7 @@ def single_scope_plan(scope, root, files):
         html('Талис — лист персонажа')
         checks += [('scripts/current_inventory.py', '--check'), ('scripts/test_current_inventory.py',),
                    ('scripts/cards/test_seed_inventory.py',), ('scripts/cards/test_combat_limits.py',), ('scripts/cards/test_catalog_identity.py',),
-                   ('scripts/cards/test_import_snapshot.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/check_brew_domain.cjs',), ('scripts/cards/check_material_domain.cjs',), ('scripts/cards/check_effect_domain.cjs',), ('scripts/cards/check_combat_domain.cjs',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',)]
+                   ('scripts/cards/test_import_snapshot.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/check_brew_domain.cjs',), ('scripts/cards/check_material_domain.cjs',), ('scripts/cards/check_effect_domain.cjs',), ('scripts/cards/check_combat_domain.cjs',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',), ('scripts/cards/check_transaction_baseline.cjs',)]
         browsers = ['scripts/cards/'+n for n in ('test_held_shadow.cjs','test_save_reliability.cjs','test_session17_snapshot.cjs','test_session19_brewing.cjs','test_table_tools.cjs')]
         if scope == 'helper':
             browsers = sorted(p.relative_to(root).as_posix() for p in (root/'scripts/cards').glob('test_*.cjs') if p.name != 'test_import_snapshot.cjs')
@@ -376,7 +379,7 @@ def single_scope_plan(scope, root, files):
         browsers = ['scripts/test_player_book.cjs']
         outputs.add('Для игрока — книга алхимии.html')
     elif scope == 'checks':
-        checks = [('scripts/test_check_all.py',), ('scripts/test_campaign_library.py',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/test_catalog_identity.py',)]
+        checks = [('scripts/test_check_all.py',), ('scripts/test_build_handoff.py',), ('scripts/ci/check_build_handoff.cjs',), ('scripts/cards/check_transaction_baseline.cjs',), ('scripts/test_campaign_library.py',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/test_catalog_identity.py',)]
     elif scope == 'text':
         from document_paths import html_path, paired_html_sources
         for source in paired_html_sources(root, SPECIAL_HTML):
@@ -458,6 +461,8 @@ def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,
             print('Перенесены только результаты выбранной области.')
         elif stale:
             print('Устаревшие файлы:\n'+'\n'.join('  '+p for p in stale))
+            if not failures and not sources:
+                emit_handoff(copy, root, stale, outputs, scope)
         print(f'Время: {time.monotonic()-started:.1f} с')
         return int(bool(failures or stale and not (sources or build)))
 
