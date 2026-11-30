@@ -311,7 +311,6 @@ def prepare_cards():
         c["fam"] = formula(c)
 
     for c in C:
-        c["id"] = f"e{c['_n']:03d}"
         c["src_raw"] = c["src"]
         c["src"] = add_en(c["src"])
 
