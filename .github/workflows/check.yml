@@ -35,10 +35,10 @@ jobs:
           if [ "$EVENT_NAME" = workflow_dispatch ]; then
             args=(--scope full --browser --plan)
           elif [ "$EVENT_NAME" = pull_request ]; then
-            mapfile -d '' -t files < <(git diff --name-only -z "$PR_BASE_SHA...HEAD")
+            mapfile -d '' -t files < <(git diff --no-renames --name-only -z "$PR_BASE_SHA...HEAD")
             args+=(--files "${files[@]}")
           elif git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
-            mapfile -d '' -t files < <(git diff --name-only -z "$BEFORE_SHA" HEAD)
+            mapfile -d '' -t files < <(git diff --no-renames --name-only -z "$BEFORE_SHA" HEAD)
             args+=(--files "${files[@]}")
           fi
           python3 -B scripts/check_all.py "${args[@]}" > "$RUNNER_TEMP/check-plan.json"
