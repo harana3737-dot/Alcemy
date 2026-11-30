@@ -112,7 +112,10 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     before = (ROOT / SHEET).read_text()
-    after = render_sheet(before)
+    from cards.party_profile import load_profile, render_talis_profile
+    from rules_data import MB
+
+    after = render_talis_profile(render_sheet(before), load_profile(), MB)
     if args.write:
         (ROOT / SHEET).write_text(after)
     elif before != after:

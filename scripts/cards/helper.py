@@ -4,33 +4,6 @@
 
 
 
-def combat_limits(sheet, confirmed):
-    """Числа боя из листа; отсутствующие ячейки — явное подтверждение игрока."""
-    import re
-    def number(pattern, text=sheet):
-        match = re.search(pattern, text)
-        if not match:
-            raise ValueError('Ресурсы боя: не найдено однозначное число в листе: ' + pattern)
-        return int(match.group(1))
-    main = sheet.split('## Основное', 1)[1].split('## Алхимия', 1)[0]
-    level = number(r'Чародей (\d+)', main)
-    hp = number(r'- Хиты (\d+),', main)
-    pools = re.search(r'Единиц чародейства (\d+): (\d+) класса \+ (\d+) от Адепта метамагии', main)
-    if not pools or int(pools[1]) != int(pools[2]) + int(pools[3]):
-        raise ValueError('Ресурсы боя: неоднозначные запасы единиц чародейства')
-    costs = dict((int(a), int(b)) for a,b in re.findall(r'^(\d+)-й уровень — (\d+) единиц', sheet, re.M))
-    if set(costs) != set(range(1,6)):
-        raise ValueError('Ресурсы боя: неполная стоимость создания ячеек')
-    expected_slots = {str(n) for n in range(1, min(9, (level + 1) // 2) + 1)}
-    if confirmed.get('level') != level or set(confirmed.get('slots', {})) != expected_slots:
-        raise ValueError('Ресурсы боя: максимумы ячеек требуют подтверждения для этого уровня')
-    if any(type(n) is not int or n < 0 for n in confirmed['slots'].values()):
-        raise ValueError('Ресурсы боя: неверные максимумы ячеек')
-    return dict(level=level, hp=hp, sp=int(pools[2]), meta=int(pools[3]),
-                slots=confirmed['slots'], costs=costs)
-
-
-
 def bag_discrepancies(sheet, seed):
     """Независимо сверить сумку Талиса с именами и количествами в снаряжении."""
     import re
@@ -106,8 +79,11 @@ def build():
     # Работающая сумка браузера по нему автоматически не сбрасывается.
     from current_inventory import seed as inventory_seed
     sheet = (pathlib.Path(ROOT) / 'Талис — лист персонажа.md').read_text(encoding='utf-8')
-    from party_profile import load_profile
-    limits = combat_limits(sheet, load_profile(ROOT)['talis']['combat'])
+    from party_profile import alchemy_values, combat_limits, load_profile
+    from rules_data import MB
+    profile = load_profile(ROOT)
+    limits = combat_limits(profile)
+    alchemy = alchemy_values(profile, MB)
     seed, MAT = inventory_seed(pathlib.Path(ROOT))
     validate_seed(sheet, seed)
     seed_id = hashlib.sha1(json.dumps([{k: v for k, v in it.items() if k != "u"} for it in seed], ensure_ascii=False).encode()).hexdigest()[:10]
@@ -161,6 +137,7 @@ def build():
     html = html.replace("__TABLE_TOOLS__", recipe_domain + "\n" + (HERE / "table_tools.js").read_text(encoding="utf-8")).replace("__CRAFTS__", CRAFTS)
     for marker, value in helper_values().items():
         html = html.replace(marker, value)
+    html = html.replace("__TALIS_MASTERY__", str(alchemy["mastery"])).replace("__TALIS_BREW_BONUS__", str(alchemy["ordinary_bonus"]))
     html = html.replace("__COMBAT_LIMITS__", json.dumps(limits, ensure_ascii=False))
     html = html.replace("__DATA__", js).replace("__CLS__", json.dumps(CLS, ensure_ascii=False)).replace("__N__", str(len(data)))
     html = html.replace("__SEED__", json.dumps(dict(id=seed_id, items=seed, mat=MAT, mid=hashlib.sha1(json.dumps(MAT, ensure_ascii=False).encode()).hexdigest()[:10]), ensure_ascii=False).replace("</", "<\\/"))
