@@ -58,6 +58,11 @@ def quick_reference(root, sheet, work, snapshot):
                 'Порог на к20 зависит от бонуса этой проверки. '
                 f'[§9.3](<{RULES_PAGE}#93-переработка-и-хранение>).')
 
+    known = snapshot['state'].get('knownRecipes')
+    mastered_ids = {t['id'] for t in snapshot.get('tracks', []) if t.get('done')}
+    variant_tracks = {'spider': 'session19-variant-spider-climb',
+                      'kinetic-surge': 'session19-variant-kinetic-jaunt',
+                      'watchful-rest': 'session19-variant-watchful-rest'}
     for key, name, synonym in [('spider', 'Паук', 'Паучье лазание'),
                                ('kinetic-surge', 'Кинетический рывок', 'Kinetic Jaunt'),
                                ('watchful-rest', 'Бдительный отдых', 'Watchful Rest'),
@@ -65,6 +70,8 @@ def quick_reference(root, sheet, work, snapshot):
         card = next(item for item in C if item['name'] == name and item['lvl'] == 2)
         level = card['lvl']
         dc = ELIXIR_DC[level]
+        mastery_note = ('Вариант освоен по снимку. ' if variant_tracks.get(key) in mastered_ids
+                        else 'Освоение конкретного варианта не подтверждено этим снимком. ')
         effect = f"Эффект: {card['eff']} Алхимическая концентрация (§8.9): {card['a89']}. Токсичность: {card['tox']}. "
         yield block(key, f'{name} II',
                     f"Обычная варка освоенного варианта — **СЛ {dc}**, "
@@ -75,14 +82,14 @@ def quick_reference(root, sheet, work, snapshot):
                     f"Натуральные 1 и 20 — [особые исходы](<{RULES_PAGE}#812-успех-на-5-и-натуральная-20-для-эликсиров>). "
                     f"{level} {card['base'][:-2]}ых трав II, 1 эссенция ({card['ess']}), "
                     f"{CARD_TIME[level]}. "
-                    effect + f"[Карточки эликсиров](<Карточки эликсиров.md>).", aliases=(synonym, "первая варка", "концентрация"))
+                    + mastery_note + effect + '[Карточки эликсиров](<Карточки эликсиров.md>).',
+                    aliases=(synonym,))
     # Do not infer mastery of an individual variant from an unlocked formula.
-    known = snapshot['state'].get('knownRecipes')
     if known is not None:
         yield block('recipe-knowledge', 'Известные рецепты и исследование лечения и ядов',
                     'В снимке явно отмечены: ' + (', '.join(known) or 'нет') + '. '
                     + next((line for line in rules.splitlines()
-                            if line.startswith('- **Порядок открытия (Ж-153')), 
+                            if line.startswith('- **Порядок открытия (Ж-153')),
                            'Порядок открытия сверять с актуальной редакцией §8.4.'),
                     aliases=('зелье лечения', 'обычный яд', '3.3', '2.2', 'исследовать рецепт'))
     saves = next(line for line in sheet.splitlines() if line.startswith('- Спасброски:'))
