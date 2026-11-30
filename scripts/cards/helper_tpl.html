@@ -695,10 +695,13 @@ function changeOneBagDose(b,patch){
   const same=ST.bag.find(x=>x!==source&&x.who===next.who&&bagLotKey(x)===key);
   if(same){stampBagLot(same);same.q++;source.q--}
   else if(source.q===1&&next.who===source.who)Object.assign(source,patch);
-  else if(source.q===1&&!SEED.items.some(it=>it.who===source.who&&it.n===source.n)){
-    // Вся строка переносится без смены ID; нулевые строки листа
-    // сохраняются как отдельные позиции учёта по старому правилу.
-    ST.bag.splice(ST.bag.indexOf(source),1);ST.bag.push(next);
+  else if(source.q===1){
+    // Переносим ID действительной строки. Нулевому остатку листа,
+    // если он нужен для прежнего механизма учёта, выделяем другой ID.
+    if(SEED.items.some(it=>it.who===source.who&&it.n===source.n)){
+      source.q=0;delete source.lot_id;stampBagLot(source,[...ST.bag,next]);
+    }else ST.bag.splice(ST.bag.indexOf(source),1);
+    ST.bag.push(next);
   }else{
     source.q--;delete next.lot_id;putBagLot(next,source);
   }
