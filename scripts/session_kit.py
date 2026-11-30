@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from session_search import matching_blocks
+from session_search import block_references, matching_blocks
 
 from current_inventory import POINTER, ROOT, SHEET, load, number, render_sheet
 
@@ -180,7 +180,30 @@ if __name__ == '__main__':
     parser.add_argument('--campaign',choices=PAGES)
     parser.add_argument('--block', help='Прочитать один готовый блок по ID, без сборки')
     parser.add_argument('--find', help='Поиск подходящих блоков по названию или вопросу (не готовый ответ)')
+    parser.add_argument('--refs', action='store_true', help='Адреса и размеры готовых блоков без их текста; можно с --find или --block')
     args = parser.parse_args()
+    if args.refs:
+        if not args.campaign or args.check or (args.find is not None and args.block):
+            parser.error('--refs требует --campaign, без --check; допустим один из --find и --block')
+        page, index = outputs(args.campaign)
+        data = json.loads((ROOT / index).read_text())
+        items = data['blocks']
+        if args.find is not None:
+            items = matching_blocks(data, args.find)
+        elif args.block:
+            items = [item for item in items if item['id'] == args.block]
+        if not items:
+            raise SystemExit('Подходящих блоков нет')
+        try:
+            refs = block_references(data, (ROOT / page).read_text(), items)
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
+        result = dict(campaign=args.campaign, path=page.as_posix(),
+                      source=data['source'], blocks=refs)
+        if 'created' in data:
+            result['created'] = data['created']
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        raise SystemExit(0)
     if args.find is not None:
         if not args.campaign or args.check or args.block:
             parser.error('--find требует --campaign и отдельного запуска от --block и --check')
