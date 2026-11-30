@@ -31,8 +31,10 @@ def load(root=ROOT, *, snapshot=None):
     return data
 
 
-def seed(root=ROOT):
-    data = load(root)
+def seed(root=ROOT, *, data=None):
+    """Использовать уже проверенный load() снимок, если его передал сборщик."""
+    if data is None:
+        data = load(root)
     materials = deepcopy(data['state']['mat'])
     # В текущем снимке Искра уже есть; новая сумка не должна выдавать её после расхода.
     if any(e['n'] == 'Искра заблудшей души' for e in materials['other'] + materials['ess']):
@@ -59,8 +61,8 @@ def replace_block(text, name, body, initial_pattern):
     return updated
 
 
-def render_sheet(text, root=ROOT):
-    bag, mat = seed(root)
+def render_sheet(text, root=ROOT, *, data=None):
+    bag, mat = seed(root, data=data)
     sections = []
     for title, disassemble in (('Зелья и расходники', False), ('На разборку', True)):
         rows = [title]
