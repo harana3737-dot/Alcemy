@@ -221,7 +221,7 @@ def select_scope(files):
             areas.add('crafts')
         elif name.startswith('Шаэрра/') or name == 'scripts/test_shaerra.cjs':
             areas.add('shaerra')
-        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_campaign_library.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json'}:
+        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_campaign_library.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
             areas.add('checks')
         elif name in library_inputs or name == PAGE:
             areas.add('library')
