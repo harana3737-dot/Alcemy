@@ -2,7 +2,7 @@
 import unittest
 
 from check_all import scoped_plan, select_scope
-from session_kit import ROOT, SCROLL_VIEW, SESSION19_LOG, matching_blocks, talis
+from session_kit import ROOT, SCROLL_VIEW, SESSION19_LOG, matching_blocks, shaerra, talis
 
 
 class SessionKitTest(unittest.TestCase):
@@ -23,6 +23,30 @@ class SessionKitTest(unittest.TestCase):
                 match, = matching_blocks(self.kit, query)
                 self.assertIn(expected, match['text'])
         self.assertEqual(matching_blocks(self.kit, 'несуществующий рецепт'), [])
+
+    def test_natural_questions(self):
+        queries = [
+            ('Сколько у Лаэля с качественными чернилами?', 'inscription-ink'),
+            ('У Фаэнона сколько на ковку в хорошей кузнице?', 'forge'),
+            ('Какая СЛ переработки эссенции третьего уровня?', 'essence-refining'),
+            ('Сколько трав нужно на Паука?', 'spider'),
+            ('Сколько ещё практики до третьего мастерства?', 'research'),
+            ('У меня есть Тело II для варки?', 'materials'),
+            ('Сколько у меня осталось трав второго уровня и денег?', 'materials'),
+        ]
+        for query, expected in queries:
+            with self.subTest(query=query):
+                matches = matching_blocks(self.kit, query)
+                self.assertTrue(matches)
+                self.assertEqual(matches[0]['id'], expected)
+        self.assertEqual(matching_blocks(self.kit, 'Сколько и когда?'), [])
+        self.assertEqual(matching_blocks(self.kit, 'неизвестная квазимолекула'), [])
+
+    def test_campaign_search_isolation(self):
+        kit = shaerra(ROOT)
+        self.assertEqual(matching_blocks(kit, 'Какие руны сейчас у Шаэрры?')[0]['id'], 'runes')
+        self.assertEqual(matching_blocks(kit, 'Кто сейчас хранит железную флягу?')[0]['id'], 'party')
+        self.assertEqual(matching_blocks(kit, 'Лаэль чернила'), [])
 
     def test_routes_for_source_changes(self):
         for path in (SESSION19_LOG, str(SCROLL_VIEW)):
