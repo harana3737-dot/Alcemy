@@ -73,5 +73,19 @@ function createBrewDomain(tables){
     v.log.unshift({T:now,t:`к20 ${face}, итог ${total}: ${txt} (${add>=0?'+':''}${add})`});v.log=v.log.slice(0,12);
     return {project:v,text:txt};
   }
-  return {batchable,brew,batchInfo,d20ok,volumeIdle,volumeModifier,volumeApproach};
+  // Отображённый проект должен оставаться тем же объектом и состоянием.
+  // После undo/import, другого подхода или завершения старый обработчик
+  // не вправе менять новый снимок или повторно выдавать предмет.
+  function volumeActionBlock(projects,project,expected,phase,now,week,month){
+    if(!projects.includes(project)||JSON.stringify(project)!==expected)
+      return 'Состояние варки изменилось. Открой актуальную запись.';
+    if(phase==='abandon')return '';
+    if(volumeIdle(project,now,week,month).ruined)
+      return 'Варка испорчена (месяц простоя).';
+    const done=project.prog>=project.volume;
+    if(phase==='approach')return done?'Объём уже набран.':'';
+    if(phase==='finish')return done?'':'Объём ещё не набран.';
+    throw new Error('Неизвестное действие долгой варки');
+  }
+  return {batchable,brew,batchInfo,d20ok,volumeIdle,volumeModifier,volumeApproach,volumeActionBlock};
 }
