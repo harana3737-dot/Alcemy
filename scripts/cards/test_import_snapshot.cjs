@@ -1,13 +1,13 @@
 // Проверка валидатора без браузера: обычный JSON, граница глубины и опасные ключи.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync(require('node:path').join(__dirname,'table_tools.js'),'utf8');
-const start=source.indexOf('function validateSnapshot('),end=source.indexOf('\nlet PENDING_SAVE',start);
-assert(start>=0&&end>start,'validator source must be found');
-const context=vm.createContext({});vm.runInContext(source.slice(start,end),context);
+const path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'snapshot_contract.js'),'utf8');
+const context=vm.createContext({});
+vm.runInContext(source,context);
 const valid={format:'alcemy-helper',version:1,settings:{},tracks:[],state:{v:1,T:0,
  people:[{id:'p1',name:'Талис',limit:7}],bag:[],ent:[],rests:[],r10:[],lrs:[],trig:[],log:[],
  mat:{gold:1,herbs:[],ess:[],cat:[],other:[]}}};
-const validate=data=>{context.data=data;return vm.runInContext('validateSnapshot(data)',context)};
+const validate=data=>{context.data=data;return vm.runInContext('validateSnapshotContract(data, typeof TALIS_LIMITS === "undefined" ? {} : TALIS_LIMITS, typeof LEGACY_BREWING_NEEDS === "undefined" ? [] : LEGACY_BREWING_NEEDS)',context)};
 assert.equal(validate(valid),valid);
 const crafts={...valid,crafts:{version:1,smith:{rolls:[{d:10,b:7,dc:14}],mods:{str:4},sample:false},scroll:{lvl:'1',when:'rush','c-more':true}}};
 assert.equal(validate(crafts),crafts);
@@ -32,5 +32,11 @@ context.TALIS_LIMITS=JSON.parse(helper.match(/const TALIS_LIMITS=(.*);/)[1]);
 vm.runInContext(helper.match(/^const LEGACY_BREWING_NEEDS=.*;$/m)[0],context);
 const current=JSON.parse(fs.readFileSync(require('node:path').join(folder,'current.json'),'utf8'));
 assert.equal(require('node:path').basename(current.snapshot),current.snapshot);
-assert.doesNotThrow(()=>validate(JSON.parse(fs.readFileSync(require('node:path').join(folder,current.snapshot),'utf8'))));
+const archived=fs.readdirSync(folder).filter(name=>name.endsWith('.json')&&name!=='current.json');
+assert.ok(archived.includes(current.snapshot));
+for(const name of archived){
+ const data=JSON.parse(fs.readFileSync(path.join(folder,name),'utf8'));
+ assert.deepEqual(validate(data),data,name);
+}
+console.log(`PASS: ${archived.length} historical exports`);
 console.log('PASS: valid snapshot, legacy and craft data, invalid crafts, depth boundary, deep input, unsafe keys');
