@@ -99,9 +99,8 @@ function resArea(box,n,lvl,c,k){
   if(P.ess)P.ess.forEach((E,ei)=>{const opts=ST.mat.ess.filter(e=>e.q>0&&!e.held).sort((a,b)=>(essMatch(b,E.type)-essMatch(a,E.type))||(a.l-b.l));
     const fit=opts.filter(e=>essMatch(e,E.type)&&e.l>=E.l), def=fit.find(e=>e.q>=P.att)||fit[0];
     rows.push(`Эссенция ${esc(E.type)} ${ROM[E.l]||''} ×${P.att}: <select class="res-e res-e${ei}" aria-label="Эссенция">${opts.map(e=>`<option value="${esc(e.id)}" ${def&&e.id===def.id?'selected':''}>${esc(e.n)} — ${e.types.map(esc).join(' / ')} ${ROM[e.l]} (${e.q})</option>`).join('')}<option value="" ${def?'':'selected'}>не списывать</option></select>${!def?' <span class="bad">подходящей нет</span>':def.q<P.att?` <span class="bad">есть только ${def.q}</span>`:''}${def&&def.l>E.l?' <small>(эссенция выше уровня)</small>':''}${def&&def.st==='good'?' <small>(отличная: +1 к проверке)</small>':''}${def&&def.st==='bad'?' <span class="wr">нестабильная: +2 к СЛ</span>':''}${def&&essExpired(def)?' <span class="bad">просрочена — только с разрешения мастера</span>':''}`)})
-  if(P.cat){const opts=ST.mat.cat.filter(x=>x.o===P.cat.o&&x.used<cmax(x));const def=opts[0];
-    let w='';if(def){const from=def.used+1,to=def.used+P.att;if(to>cmax(def))w=' <span class="bad">не хватит применений</span>';else if(to>stab(def)){const f=Math.max(stab(def)+1,from);w=` <span class="wr">применения ${f}–${to}: проверки нестабильности, СЛ ${instDC(def,f)}${to>f?'–'+instDC(def,to):''} (5.2)</span>`}}
-    rows.push(`Катализатор ${ROM[P.cat.o]} порядка ×${P.att}: <select class="res-c" aria-label="Катализатор">${opts.map(x=>`<option value="${esc(x.id)}">${ROM[x.o]} порядка — ${x.used}/${cmax(x)}</option>`).join('')}<option value="" ${def?'':'selected'}>не списывать</option></select>${def?w:' <span class="bad">нет катализатора</span>'}${def&&def.used+P.att>stab(def)?'<label class="tg" style="padding:4px 0 0"><input type="checkbox" class="res-crack"><span>Проверка нестабильности провалена — катализатор треснул (доза испорчена; дозы после неё не варились — убери их из счёта; на нат. 1 — ещё и осечка)</span></label>':''}`)}
+  if(P.cat){const opts=ST.mat.cat.filter(x=>x.o===P.cat.o&&x.used<cmax(x));
+    rows.push(`Катализатор ${ROM[P.cat.o]} порядка ×${P.att}: <select class="res-c" aria-label="Катализатор">${opts.map(x=>`<option value="${esc(x.id)}">${x.used}/${cmax(x)}</option>`).join('')}<option value="" ${opts.length?'':'selected'}>не списывать</option></select><span class="res-cat-warning"></span>`)}
   if(P.cm){const have=ST.mat.other.filter(o=>o.q>0&&o.n.toLowerCase().includes(P.cm.k));
     if(P.cm.use){const it=have[0],gold=ST.mat.gold||0,need=P.cm.gp*P.cm.q;
       rows.push(`Компонент: ${esc(P.cm.t)} ×${P.cm.q} — тратится при каждой попытке (8.10): <select class="res-m" aria-label="Компонент"><option value="other" ${it?'selected':''} ${it?'':'disabled'}>из «Прочего»${it?` (${esc(it.n)}: ${it.q})`:' — нет'}</option><option value="gold" ${!it&&gold>=need?'selected':''}>оплатить монетами (−${need} зм)</option><option value="" ${!it&&gold<need?'selected':''}>не списывать</option></select>${!it&&gold<need?' <span class="bad">нет компонента и монет</span>':it&&it.q<P.cm.q?` <span class="bad">есть только ${it.q}</span>`:''}`)}
@@ -109,6 +108,21 @@ function resArea(box,n,lvl,c,k){
   const pl=n=>n%10===1&&n%100!==11?'попытку':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'попытки':'попыток';
   ar.innerHTML=`<div class="sect">Расход на ${P.att} ${pl(P.att)}</div><div class="resb">${rows.map(r=>`<div>${r}</div>`).join('')}</div>`;
   ar.querySelectorAll('select').forEach(x=>{if(keep[x.className]!==undefined&&[...x.options].some(o=>o.value===keep[x.className]))x.value=keep[x.className]});
+  const catSelect=ar.querySelector('.res-c'),catWarning=ar.querySelector('.res-cat-warning');
+  if(catSelect&&catWarning){
+    const showCat=()=>{
+      const matches=ST.mat.cat.filter(x=>x.id===catSelect.value&&x.o===P.cat.o),def=matches.length===1?matches[0]:null;
+      if(!def){catWarning.innerHTML=' <span class="bad">нет выбранного катализатора</span>';return}
+      const from=def.used+1,to=def.used+P.cat.q;
+      let w=to>cmax(def)?' <span class="bad">не хватит применений</span>':'';
+      if(to>stab(def)&&from<=cmax(def)){
+        const first=Math.max(stab(def)+1,from),last=Math.min(to,cmax(def));
+        w+=` <span class="wr">применения ${first}–${last}: проверки нестабильности, СЛ ${instDC(def,first)}${last>first?'–'+instDC(def,last):''} (5.2)</span><label class="tg" style="padding:4px 0 0"><input type="checkbox" class="res-crack"><span>Проверка нестабильности провалена — катализатор треснул (доза испорчена; дозы после неё не варились — убери их из счёта; на нат. 1 — ещё и осечка)</span></label>`;
+      }
+      catWarning.innerHTML=w;
+    };
+    catSelect.addEventListener('change',showCat);showCat();
+  }
   const summary=document.createElement('p');summary.className='note';ar.appendChild(summary);
   const refresh=()=>{
     const r=reviewSelectedUse(box);
