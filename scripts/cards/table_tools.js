@@ -17,6 +17,39 @@ function knows(c){
   if(c.k==='eff'&&c.f&&c.l<10)return [2,5,7,9].filter(l=>l>tier(c.l)).some(l=>knownRecipes().includes(recipeKey({...c,l})));
   return false;
 }
+// Ж-153: только исследования обычных рецептов. Исторический ID или
+// точный образец + тип расхода; произвольное название проекта не определяет вид.
+function basicResearchTarget(t){
+  const id=String(t.id||'').match(/^recipe-(heal|poison)-(\d+)$/);
+  const c=t.cost;
+  if(id){
+    const l=Number(id[2].slice(0,id[2].length/2));
+    if(Number.isInteger(l)&&l>=1&&l<=10&&id[2]===String(l)+String(l))
+      return BASIC.find(x=>x.l===l&&x.b===(id[1]==='heal'?'лечебная':'ядовитая'));
+  }
+  if(!c||c.type!=='probe'||c.gold||c.ess||c.ess2||!c.sample)return null;
+  return BASIC.find(x=>x.n===c.sample&&x.l===c.l&&x.b===(c.k==='heal'?'лечебная':c.k==='poison'?'ядовитая':''))||null;
+}
+function basicResearchBlock(t, mastery, keys, tracks){
+  const target=basicResearchTarget(t);
+  if(!target)return '';
+  if(t.done||keys.includes(target.n))return 'Рецепт уже отмечен открытым; повторное исследование не требуется.';
+  if(target.l>mastery)return 'Исследование выше текущего мастерства.';
+  if(target.l===10)return 'Рецепт 10.10 открывается только по сюжету.';
+  if(target.l===1)return '';
+  const previous=BASIC.find(x=>x.b===target.b&&x.l===target.l-1);
+  if(keys.includes(previous.n)||tracks.some(x=>x.done&&basicResearchTarget(x)?.n===previous.n))return '';
+  return 'Ж-153: сначала открой рецепт «'+previous.n+'».';
+}
+function researchBlock(t){
+  const current=TR.find(x=>x.id===t.id)||t;
+  return basicResearchBlock(current,+$('m').value||1,knownRecipes(),TR);
+}
+function researchAllowed(t){
+  const reason=researchBlock(t);
+  if(reason){jstat(reason,true);return false}
+  return true;
+}
 function supply(c,q=1){
   if(c.k==='ink')return {deficits:[],warnings:['Уровень, резонанс и материалы выбери в форме варки чернил.'],ready:false};
   const deficits=[], warnings=[], M=+$('m').value||1;

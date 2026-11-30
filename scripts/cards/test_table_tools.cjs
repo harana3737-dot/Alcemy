@@ -71,6 +71,28 @@ const assert=require('node:assert/strict');
  });
  await page.locator('#backupFile').setInputFiles({name:'rollback.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rollback))});await page.locator('#restoreApply').click();
  await page.waitForFunction(()=>document.getElementById('restoreSummary').textContent.includes('Предыдущее состояние возвращено'));assert.equal(await page.evaluate(()=>ST.mat.gold),77.25);await page.locator('#restoreCancel').click();await page.evaluate(()=>{JDB=oldJDB});
+ // Ж-153: проверяем запрет до любых расходов, независимо от отображения кнопок.
+ const research=await page.evaluate(async()=>{
+  const oldKeys=ST.knownRecipes, oldMastery=$('m').value;
+  ST.knownRecipes=['Зелье лечения 1.1'];$('m').value='3';
+  const t={id:'test-basic-33',name:'Проверка последовательности',mode:'marks',target:4,current:0,done:false,cost:{type:'probe',k:'heal',l:3,herbs:.75,sample:'Зелье лечения 3.3'}};
+  const p={...t,id:'test-poison-22',cost:{type:'probe',k:'poison',l:2,herbs:.5,sample:'Яд 2.2'}};
+  const before=JSON.stringify(ST);
+  const reason=researchBlock(t), separate=researchBlock(p);
+  await probe(t,1,'тест');
+  const unchanged=before===JSON.stringify(ST);
+  const button=jCard(t);const disabled=[...button.querySelectorAll('button')].filter(b=>['успех +1','Добавить'].includes(b.textContent)).every(b=>b.disabled);
+  const allowed=basicResearchBlock(t,3,['Зелье лечения 1.1','Зелье лечения 2.2'],[]);
+  const above=basicResearchBlock(t,2,['Зелье лечения 2.2'],[]);
+  const fromTrack=basicResearchBlock(t,3,['Зелье лечения 1.1'],[{id:'recipe-heal-22',done:true}]);
+  const unrelated=basicResearchBlock({...t,cost:{...t.cost,sample:'Паук'}},1,[],[]);
+  if(oldKeys===undefined)delete ST.knownRecipes;else ST.knownRecipes=oldKeys;$('m').value=oldMastery;
+  return {reason,separate,unchanged,disabled,allowed,above,fromTrack,unrelated};
+ });
+ assert.match(research.reason,/2\.2/);assert.match(research.separate,/Яд 1\.1/);
+ assert.equal(research.unchanged,true);assert.equal(research.disabled,true);
+ assert.equal(research.allowed,'');assert.match(research.above,/мастерства/);
+ assert.equal(research.fromTrack,'');assert.equal(research.unrelated,'');
  const before=await page.evaluate(()=>JSON.stringify(ST));
  await page.locator('#backupFile').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"version":99}')});
  await page.waitForFunction(()=>document.getElementById('backupStatus').textContent.includes('Не восстановлено'));assert.equal(await page.evaluate(()=>JSON.stringify(ST)),before);

@@ -1178,20 +1178,21 @@ function jExpect(t){
   return ''}
 function jCard(t){
   const c=document.createElement('div');c.className='card jc'+(t.done?' done':'');c.dataset.id=t.id;
-  const cur=+t.current||0, tgt=Math.max(1,+t.target||1), dis=trackBusy(t.id);
+  const cur=+t.current||0, tgt=Math.max(1,+t.target||1), dis=trackBusy(t.id), blocked=!t.done&&researchBlock(t);
   c.innerHTML=`<div class="phead"><b class="jn"></b><span class="tox">${t.done?'готово':fmtZ(cur)+' / '+tgt}</span></div>
    <div class="track" style="margin:8px 0"><span class="fill" style="display:block;width:${Math.min(100,cur/tgt*100)}%;background:${t.done?'var(--gold)':'var(--acc)'}"></span></div>
    <p class="note jr" style="margin:0 0 6px"></p>`;
   c.querySelector('.jn').textContent=t.name||'Без названия';c.querySelector('.jr').textContent=t.rule||'';
   if(!t.done){
     const row=document.createElement('div');row.className='btns';
+    if(blocked){const p=document.createElement('p');p.className='note';p.textContent=blocked;c.appendChild(p)}
     const quick=t.cost&&t.mode==='marks'?PROBE_OUT:(JQ[t.mode]||[]);
-    quick.forEach(([d,lab])=>{const b=document.createElement('button');b.type='button';b.className='btn sm'+(d?'':' ghost');b.textContent=lab;b.disabled=dis;
-      b.onclick=()=>{if(t.cost&&lab==='нат. 1')return n1Pick(c,t);t.cost?probe(t,d,lab):jAdd(t,d,'')};row.appendChild(b)});
+    quick.forEach(([d,lab])=>{const b=document.createElement('button');b.type='button';b.className='btn sm'+(d?'':' ghost');b.textContent=lab;b.disabled=dis||!!blocked;
+      b.onclick=()=>{if(!researchAllowed(t))return;if(t.cost&&lab==='нат. 1')return n1Pick(c,t);t.cost?probe(t,d,lab):jAdd(t,d,'')};row.appendChild(b)});
     const hv=t.cost&&t.cost.type==='herbval', stg=t.cost&&t.cost.type==='stage';
     row.insertAdjacentHTML('beforeend',`<input type="number" placeholder="${t.mode==='roll'?'бросок':'число'}" aria-label="Сколько добавить" style="width:84px;padding:4px 8px">${hv?'<select aria-label="Исход" style="width:auto;padding:4px 6px;font-size:13px"><option value="1">обычный</option><option value="0">нат. 20</option><option value="2">нат. 1</option></select>':''}${stg?'<select aria-label="Исход подхода" style="width:auto;padding:4px 6px;font-size:13px"><option value="ok">успех</option><option value="hi">успех 5+</option><option value="un">провал 1–4</option><option value="fl">провал 5+</option><option value="n20">нат. 20</option><option value="n1">нат. 1</option></select>':''}<input type="search" placeholder="заметка" aria-label="Заметка" style="flex:1;min-width:90px;width:auto;padding:4px 8px"><button type="button" class="btn sm soft">Добавить</button>`);
-    const ins=row.querySelectorAll('input'), n=ins[0], m=ins[ins.length-1], ms=row.querySelector('select'), go=row.lastElementChild;go.disabled=dis;
-    go.onclick=()=>{if(trackBusy(t.id))return;const v=+n.value;if(!n.value||!isFinite(v))return n.focus();
+    const ins=row.querySelectorAll('input'), n=ins[0], m=ins[ins.length-1], ms=row.querySelector('select'), go=row.lastElementChild;go.disabled=dis||!!blocked;
+    go.onclick=()=>{if(trackBusy(t.id)||!researchAllowed(t))return;const v=+n.value;if(!n.value||!isFinite(v))return n.focus();
       if(hv){const mult=+ms.value;let spent='';const action=mutate(()=>{spent=spendProbe(t,mult);addHours(2,`попытка «${t.name}»`);logx(`Попытка «${t.name}»: +${v}${spent?'. Расход: '+spent:''}`)});
         jAdd(t,v,[m.value.trim(),mult===0?'нат. 20, травы не тратились':'',spent].filter(Boolean).join(' · '),action)}
       else if(stg){const o=ms.value,L=t.cost.loss||[0,0,0];const add=o==='ok'?v:o==='hi'?v+5:o==='un'?v/2:o==='n20'?2*v:0;const loss=o==='un'?L[0]:o==='fl'?L[1]:o==='n1'?L[2]:0;
@@ -1432,16 +1433,16 @@ function spendProbe(t,mult){ // внутри mutate; возвращает тек
 }
 const probeHours=t=>{const c=t.cost,l=c&&c.l||1;return c&&c.type==='probe'&&(c.ess||c.gold)?(l>=10?12:l>=8?6:2):2};
 function probe(t,d,label,mult=1){
-  if(trackBusy(t.id))return;
+  if(trackBusy(t.id)||!researchAllowed(t))return;
   let spent='',action;
   if(t.cost&&ST.mat)action=mutate(()=>{spent=spendProbe(t,mult);addHours(probeHours(t),`проба «${t.name}»`);logx(`Проба «${t.name}»: ${label}${spent?'. Расход: '+spent:''}`)});
   return jAdd(t,d,label+(spent?' · '+spent:''),action);
 }
 // натуральная 1 на пробе (8.4): проба потеряна, мастер выбирает одно из трёх
 function n1Pick(card,t){
-  if(card.querySelector('.n1p'))return;const d=document.createElement('div');d.className='btns n1p';d.style.marginTop='6px';
+  if(card.querySelector('.n1p')||!researchAllowed(t))return;const d=document.createElement('div');d.className='btns n1p';d.style.marginTop='6px';
   d.innerHTML='<span class="note" style="flex-basis:100%">Нат. 1: проба потеряна, мастер выбирает:</span><button type="button" class="btn sm" data-x="m">−1 отметка</button><button type="button" class="btn sm" data-x="o">осечка</button><button type="button" class="btn sm" data-x="d">двойная трата</button>';
-  d.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const x=b.dataset.x;d.remove();
+  d.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const x=b.dataset.x;d.remove();if(!researchAllowed(t))return;
     if(x==='m')await probe(t,(+t.current||0)>0?-1:0,'нат. 1: −1 отметка');
     else if(x==='d')await probe(t,0,'нат. 1: двойная трата материалов',2);
     else{await probe(t,0,'нат. 1: осечка');const host=document.querySelector(`#jgroups .jc[data-id="${t.id}"]`)||card;mishapPicker(host,`проба «${t.name}»`)}});
@@ -1451,9 +1452,9 @@ function sampleBtn(t){
   const s=t.cost&&t.cost.sample;if(!s||t.sampleUsed)return null;
   const b=ST.bag.find(x=>x.who==='p1'&&x.n===s&&x.q>0);
   const btn=document.createElement('button');btn.type='button';btn.className='btn sm soft';
-  btn.textContent=b?`Разобрать образец «${s}» (+1)`:`Образца «${s}» нет в сумке`;btn.disabled=!b||trackBusy(t.id);
+  btn.textContent=b?`Разобрать образец «${s}» (+1)`:`Образца «${s}» нет в сумке`;btn.disabled=!b||trackBusy(t.id)||!!researchBlock(t);
   btn.onclick=()=>{
-    if(!b||trackBusy(t.id))return;
+    if(!b||trackBusy(t.id)||!researchAllowed(t))return;
     const action=mutate(()=>{b.q--;logx(`Разобран образец «${s}» для «${t.name}»`)});
     return jAdd(t,1,`образец «${s}» разобран`,action,{fields:{sampleUsed:true}});
   };
