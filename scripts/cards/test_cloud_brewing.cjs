@@ -1,0 +1,146 @@
+// Настоящие формы + управляемый имитатор облака, не живой аккаунт/CAS.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
+const key='test-cloud-brewing';
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+ try{
+  for(const kind of ['brew','ink','antidote','long-ink','long-elixir']){
+   const context=await browser.newContext({viewport:{width:390,height:844}});
+   try{
+    const page=await context.newPage(),errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.route('https://**/*',r=>r.abort());
+    await page.goto(base+'/'+encodeURIComponent('Помощник варки.html'));
+    await page.waitForFunction(()=>JDB&&ST.mat&&!document.body.inert);
+    const level=kind.startsWith('long-')?6:kind==='brew'?2:4;
+    const id='mastery-'+level+'-'+(level+1);
+    await page.evaluate(({kind,level,id,key})=>{
+     $('m').value=String(level);ls.set('m',String(level));
+     mutate(()=>{
+      ST.mat.herbs=[{k:'heal',l:level,q:1000},{k:'poison',l:level,q:1000}];
+      ST.mat.ess=[{id:'cloud-ess',n:'Проверочная эссенция',types:['Разум'],l:level,q:5}];
+      ST.mat.cat=[1,2,3].map(o=>({id:'cloud-cat-'+o,o,used:0}));
+      ST.vol=kind.startsWith('long-')?[{id:'cloud-volume',kind:kind==='long-ink'?'ink':'elixir',
+       n:kind==='long-ink'?inkName(level):D.find(c=>c.k==='eff'&&c.l===level).n,l:level,
+       dc:19,volume:90,prog:90,marks:0,hitch:0,def:0,t0:ST.T,last:ST.T,log:[]}]:[];
+      hrs().clock=true;
+     });
+     // Обычная варка создаёт первый трек; остальные используют существующий.
+     const row=kind==='brew'?null:{...masteryTrackData(level),current:2};
+     localStorage.setItem(key,JSON.stringify({id,row,belt:{s:JSON.stringify(ST),u:ST.u},trackWrites:0,beltWrites:0}));
+    },{kind,level,id,key});
+    await page.addInitScript(key=>{
+     const read=()=>JSON.parse(localStorage.getItem(key)),write=value=>localStorage.setItem(key,JSON.stringify(value));
+     const snap=(x,cache=false)=>({exists:x!==null,data:()=>x,metadata:{fromCache:cache}});
+     let notify=()=>{};
+     const track={
+      get:async()=>snap(read().row,!!window.cachedTrack),
+      set:async row=>{
+       const s=read();
+       if(window.rejectBefore)throw Error('Трек не записан');
+       write({...s,row,trackWrites:s.trackWrites+1});notify();
+       if(window.rejectTrackReply)throw Error('Ответ трека потерян');
+      }
+     };
+     const belt={get:async()=>snap(read().belt),set:async value=>{
+      const s=read();write({...s,belt:value,beltWrites:s.beltWrites+1});
+      if(window.rejectBeltReply)throw Error('Ответ ресурсов потерян');
+     },onSnapshot(){}};
+     const db={collection:name=>name==='tracks'?{doc:id=>{
+      if(id!==read().id)throw Error('Неожиданный трек: '+id);
+      return track;
+     },onSnapshot(fn){
+      notify=()=>{const s=read();fn({docs:s.row===null?[]:[{id:s.id,data:()=>s.row}]})};notify();
+     }}:{doc:()=>belt}};
+     window.claude={use:async name=>name==='db'?db:name==='user'?{id:async()=> 'cloud-brew-test'}:null};
+    },key);
+    await page.reload();
+    await page.waitForFunction(()=>DOC&&cloudAccount==='cloud-brew-test'&&!cloudDirty&&!document.body.inert);
+    const prepare=()=>page.evaluate(({kind,level})=>{
+     $('m').value=String(level);tab('jour');
+     if(kind==='ink'){$('jink').querySelector('.il').value=String(level);$('jink')._upd()}
+     if(kind==='brew'){
+      const input=$('jrec').querySelector('.rn');input.value='Зелье лечения 2.2';input.dispatchEvent(new Event('input'));
+      const count=$('jrec').querySelector('[data-k=ok]');count.value='1';count.dispatchEvent(new Event('input'));
+     }
+     if(kind==='long-elixir')document.querySelector('#jvol .vfin [data-k="ok"]').value='1';
+    },{kind,level});
+    const submit=()=>page.evaluate(kind=>{
+     const selectors={brew:'#jrec .rgo',ink:'#jink .iout [data-o="ok"]',antidote:'#janti .aout [data-o="ok"]',
+      'long-ink':'#jvol .vfin [data-o="ok"]','long-elixir':'#jvol .vfin .rgo'};
+     return document.querySelector(selectors[kind]).onclick();
+    },kind);
+    const read=()=>page.evaluate(key=>({state:JSON.parse(JSON.stringify(ST)),server:JSON.parse(localStorage.getItem(key)),
+     tracks:TR,pending:cloudResearchRaw(),undo:UNDO.length}),key);
+    const retry=async()=>{
+     await page.locator('#cloudResearchRetry').click();
+     await page.locator('#cloudResearchRecovery').waitFor({state:'hidden'});
+    };
+    await prepare();
+    const before=await read();
+    if(kind==='brew'){
+     // Кэшированное «нет документа» не разрешает создать трек.
+     await page.evaluate(()=>{window.cachedTrack=true});
+     await submit();await submit();
+     const refused=await read();
+     assert.deepEqual(refused,before,'cached missing must not spend');
+     await page.evaluate(()=>{window.cachedTrack=false});
+     assert.equal(await page.locator('#jrec [data-k=ok]').inputValue(),'1');
+    }
+    await page.evaluate(()=>{window.rejectTrackReply=true});
+    await submit();
+    if(!await page.locator('#cloudResearchRecovery').isVisible())await submit();
+    await page.locator('#cloudResearchRecovery').waitFor({state:'visible'});
+    const failed=await read(),delta=kind==='brew'||kind==='long-elixir'?1:0.5;
+    assert.deepEqual(failed.state,before.state,kind);
+    assert.equal(failed.server.row.current,(before.server.row?.current||0)+delta,kind);
+    assert.equal(failed.server.beltWrites,0,kind);
+    assert.equal(failed.server.trackWrites,1,kind);
+    const intent=JSON.parse(failed.pending);
+    assert.equal(intent.version,2);assert.equal(intent.operation,'brew');assert.equal(intent.delta,delta);
+    if(kind==='brew'){
+     assert.equal(intent.beforeRow,null);
+     // Повтор в том же DOM очищает поля; второй клик не тратит повторно.
+     await page.evaluate(()=>{window.rejectTrackReply=false});
+     await retry();
+     assert.equal(await page.locator('#jrec [data-k=ok]').inputValue(),'0');
+     await submit();
+    }else{
+     // Сохраняем намерение при перезагрузке и потере ответа ресурсов.
+     await page.reload();
+     await page.locator('#cloudResearchRecovery').waitFor({state:'visible'});
+     await page.evaluate(()=>{window.rejectBeltReply=true});
+     await page.locator('#cloudResearchRetry').click();
+     await page.waitForFunction(()=>$('cloudResearchStatus').textContent.includes('Ответ ресурсов потерян'));
+     const split=await read();
+     assert.equal(split.server.trackWrites,1);
+     assert.equal(split.server.beltWrites,1);
+     await page.evaluate(()=>{window.rejectBeltReply=false});
+     await retry();
+    }
+    const after=await read();
+    assert.equal(after.pending,null);assert.equal(after.server.trackWrites,1);assert.equal(after.server.beltWrites,1);
+    assert.equal(after.undo,1);assert.equal(after.tracks.find(t=>t.id===id).current,(before.server.row?.current||0)+delta);
+    assert.equal(after.state.bag.reduce((s,b)=>s+b.q,0),before.state.bag.reduce((s,b)=>s+b.q,0)+1,kind);
+    assert.equal(after.state.vol.length,0,kind);
+    if(!kind.startsWith('long-'))assert.ok(after.state.hrs.total>before.state.hrs.total,kind);
+    assert.deepEqual(JSON.parse(after.server.belt.s),after.state);
+    // При потере ответа отмены retry не применяет отрицательную отметку дважды.
+    await page.evaluate(()=>{window.rejectTrackReply=true;return $('undo').onclick()});
+    await page.locator('#cloudResearchRecovery').waitFor({state:'visible'});
+    const undoFailed=await read();assert.equal(undoFailed.server.trackWrites,2);
+    await page.evaluate(()=>{window.rejectTrackReply=false});
+    await retry();
+    const undone=await read();
+    assert.equal(undone.pending,null);assert.equal(undone.undo,0);assert.equal(undone.server.trackWrites,2);
+    assert.equal(undone.server.beltWrites,2);assert.equal(undone.server.row.current,before.server.row?.current||0);
+    assert.equal(undone.server.row.log.at(-1).note,'отмена');
+    assert.deepEqual({...undone.state,u:before.state.u},before.state,kind);
+    assert.deepEqual(errors,[],kind);
+    console.log('PASS cloud brew: '+kind+'; one expense, reload/retry, undo');
+   }finally{await context.close()}
+  }
+ }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

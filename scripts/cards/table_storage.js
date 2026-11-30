@@ -27,11 +27,11 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&JDB?.commitBeltAn
 document.body.inert=true;
 
 const CLOUD_PENDING='alcemy-cloud-pending-belt';
-// Устойчивое намерение для оплачиваемой пробы и разбора образца.
+// Устойчивое намерение для оплачиваемой пробы, разбора образца и варки с мастерством.
 // API аккаунта не обещает CAS между устройствами. Сверяем точные снимки,
 // при неизвестном результате продолжаем тот же intent, не пересчитываем расход.
 const CLOUD_RESEARCH_PENDING='alcemy-cloud-research-intent';
-let cloudAccount=null,cloudResearchActive=false;
+let cloudAccount=null,cloudResearchActive=false,cloudBrewRecoveryReset=null;
 const cloudResearchRaw=()=>ls.get(CLOUD_RESEARCH_PENDING);
 const cloudResearchUnfinished=()=>cloudResearchActive||!!cloudResearchRaw();
 function sameResearchRow(a,b){
@@ -42,11 +42,15 @@ function sameResearchRow(a,b){
 }
 function researchRow(t){const {id,...row}=t;return row}
 function researchPayload(state){return {s:JSON.stringify(state),u:state.u}}
-async function researchRead(doc){
+async function researchRead(doc,allowMissing=false){
   if(!doc?.get)throw Error('Сверка версии аккаунта недоступна.');
   const sn=await doc.get();
-  if(sn.metadata?.fromCache||sn.metadata?.hasPendingWrites||!sn.exists)throw Error('Подтверждённая версия аккаунта недоступна.');
-  return sn.data();
+  if(sn.metadata?.fromCache||sn.metadata?.hasPendingWrites)throw Error('Подтверждённая версия аккаунта недоступна.');
+  if(allowMissing&&sn.exists===false)return null;
+  if(!sn.exists)throw Error('Подтверждённая версия аккаунта недоступна.');
+  const row=sn.data();
+  if(!row||typeof row!=='object'||Array.isArray(row))throw Error('Версия аккаунта не распознана.');
+  return row;
 }
 const recoveryDialog=$('cloudResearchRecovery');
 recoveryDialog.oncancel=e=>e.preventDefault();
@@ -58,13 +62,15 @@ function showResearchRecovery(message){
 }
 function researchIntent(){
   const p=JSON.parse(cloudResearchRaw()||'null');
-  if(!p||p.version!==1||p.account!==cloudAccount||!p.id||!p.beforeRow||!p.afterRow||!p.before||!p.after||
+  const brew=p?.version===2&&p.operation==='brew'&&Number.isFinite(p.delta)&&p.delta>0;
+  const missing=brew&&p.kind==='apply'&&p.beforeRow===null;
+  if(!p||!(p.version===1||brew)||p.account!==cloudAccount||!p.id||(!p.beforeRow&&!missing)||!p.afterRow||!p.before||!p.after||
       !['apply','undo'].includes(p.kind))throw Error('Намерение не распознано или принадлежит другому аккаунту.');
   return p;
 }
 async function finishResearchIntent(){
   const p=researchIntent(),doc=JDB.collection('tracks').doc(p.id);
-  const [row,belt]=await Promise.all([researchRead(doc),researchRead(DOC)]);
+  const [row,belt]=await Promise.all([researchRead(doc,p.beforeRow===null),researchRead(DOC)]);
   const rowBefore=sameResearchRow(row,p.beforeRow),rowAfter=sameResearchRow(row,p.afterRow);
   const beltBefore=sameCloudState(belt,p.before),beltAfter=sameCloudState(belt,p.after);
   if((!rowBefore&&!rowAfter)||(!beltBefore&&!beltAfter)||(beltAfter&&!rowAfter))throw cloudConflict();
@@ -85,7 +91,8 @@ async function finishResearchIntent(){
   TR=TR.map(t=>t.id===p.id?{id:p.id,...p.afterRow}:t);
   if(!TR.some(t=>t.id===p.id))TR.push({id:p.id,...p.afterRow});
   if(p.kind==='apply'){
-    UNDO.push({before:p.before.s,journal:[],cloudResearch:{id:p.id,before:p.beforeRow,after:p.afterRow}});
+    UNDO.push({before:p.before.s,journal:[],cloudResearch:{id:p.id,before:p.beforeRow,after:p.afterRow,
+      ...(p.version===2?{delta:p.delta}:{})}});
     if(UNDO.length>30)UNDO.shift();
   }else if(UNDO.at(-1)?.cloudResearch?.id===p.id)UNDO.pop();
   else UNDO=[];
@@ -109,7 +116,7 @@ async function runCloudResearch(prepare){
     return await finishResearchIntent();
   }catch(e){
     if(cloudResearchRaw())showResearchRecovery(e.message);
-    else jstat('Проба не записана: '+e.message,true);
+    else jstat('Операция не записана: '+e.message,true);
     return false;
   }finally{
     cloudResearchActive=false;document.body.inert=false;
@@ -131,12 +138,41 @@ function cloudResearch(t,d,apply,{fields={},requireUnusedSample=false}={}){
     return {version:1,kind:'apply',account:cloudAccount,id:t.id,before,after:researchPayload(state),beforeRow:row,afterRow:next};
   }),t.id);
 }
+// Та же точка фиксации, что для исследования. Для первого мастерства
+// null означает подтверждённое отсутствие документа, а не ошибку чтения.
+async function cloudBrew(id,track,initial,d,note,apply,onRecovered){
+  if(journalWrites||undoing||cloudResearchUnfinished()){
+    jstat('Дождись завершения предыдущей записи.',true);return false;
+  }
+  const expected=track?researchRow(track):null;
+  const result=await queueJournal(()=>runCloudResearch(async before=>{
+    const row=await researchRead(JDB.collection('tracks').doc(id),!track);
+    if(!sameResearchRow(row,expected))throw Error('Трек мастерства изменился; обнови журнал.');
+    const previous=ST,state=JSON.parse(before.s);
+    try{ST=state;apply();tidy();state.u=Math.max(Date.now(),(previous.u||0)+1)}
+    finally{ST=previous}
+    const base=row||initial;
+    const next={...base,...trackProgress(base,d,note),alcemyResearchOperation:uid()+uid()+'-'+state.u};
+    return {version:2,operation:'brew',delta:d,kind:'apply',account:cloudAccount,id,before,
+      after:researchPayload(state),beforeRow:row,afterRow:next};
+  }),id);
+  if(!result&&cloudResearchRaw())cloudBrewRecoveryReset=onRecovered||null;
+  return result;
+}
 function undoCloudResearch(action){
   const r=action.cloudResearch;
   return runCloudResearch(async before=>{
     const row=await researchRead(JDB.collection('tracks').doc(r.id));
-    if(!sameResearchRow(row,r.after))throw Error('Трек изменился после пробы; нужна сверка.');
+    if(!sameResearchRow(row,r.after))throw Error('Трек изменился после операции; нужна сверка.');
     const state=JSON.parse(action.before);state.u=Math.max(Date.now(),(ST.u||0)+1);
+    if(r.delta!==undefined){
+      // Как при локальной отмене: сохраняем трек (даже первый, с нулём)
+      // и добавляем обратную запись. Не удаляем документ и чужую историю.
+      const afterRow={...row,...trackProgress(row,-r.delta,'отмена',0,{},true),
+        alcemyResearchOperation:uid()+uid()+'-'+state.u};
+      return {version:2,operation:'brew',delta:r.delta,kind:'undo',account:cloudAccount,id:r.id,before,
+        after:researchPayload(state),beforeRow:row,afterRow};
+    }
     return {version:1,kind:'undo',account:cloudAccount,id:r.id,before,after:researchPayload(state),
       beforeRow:row,afterRow:r.before};
   });
@@ -144,8 +180,12 @@ function undoCloudResearch(action){
 $('cloudResearchRetry').onclick=async()=>{
   if(cloudResearchActive||!DOC||!cloudAccount)return;
   cloudResearchActive=true;$('cloudResearchRetry').disabled=true;
-  try{await finishResearchIntent()}
-  catch(e){showResearchRecovery(e.message)}
+  try{
+    await finishResearchIntent();
+    const reset=cloudBrewRecoveryReset;cloudBrewRecoveryReset=null;
+    // Ошибка обновления формы не превращает уже подтверждённую запись в незаписанную.
+    try{reset?.()}catch(e){jstat('Запись завершена; обнови форму перед следующей варкой.',true)}
+  }catch(e){showResearchRecovery(e.message)}
   finally{cloudResearchActive=false;$('cloudResearchRetry').disabled=!DOC||!cloudAccount}
 };
 $('cloudResearchDownload').onclick=async()=>{

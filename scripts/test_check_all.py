@@ -109,6 +109,7 @@ class CheckAllTests(unittest.TestCase):
                                 ({'Талис — лист персонажа.md'}, 'inventory'),
                                 ({'scripts/cards/helper.py'}, 'helper'),
                                 ({'scripts/cards/test_save_reliability.cjs'}, 'helper'),
+                                ({'scripts/cards/test_cloud_brewing.cjs'}, 'helper'),
                                 ({'Для мастера — начни отсюда.md'}, 'master'),
                                 ({'Шаэрра/README.md'}, 'shaerra'),
                                 (None, 'full'), ({'x.json'}, 'full'),

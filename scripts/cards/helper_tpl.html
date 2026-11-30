@@ -237,9 +237,9 @@ details.card summary{cursor:pointer;font:400 16px Prata,serif}
   <p>Закрой другую вкладку помощника, затем обнови эту. Здесь загрузятся последние сохранённые запасы и журнал.</p>
   <button type="button" class="btn" id="localTabReload">Обновить вкладку</button>
 </dialog>
-<dialog id="cloudResearchRecovery"><h2>Незавершённая запись исследования</h2>
+<dialog id="cloudResearchRecovery"><h2>Незавершённая облачная операция</h2>
   <p id="cloudResearchStatus" role="status"></p>
-  <p>Не повторяй саму пробу. Можно продолжить именно эту запись после восстановления связи. При расхождении версий требуется ручная сверка.</p>
+  <p>Не повторяй пробу или варку. Можно продолжить именно эту запись после восстановления связи. При расхождении версий требуется ручная сверка.</p>
   <div class="btns"><button type="button" class="btn" id="cloudResearchRetry">Продолжить запись</button><button type="button" class="btn ghost" id="cloudResearchDownload">Скачать данные сверки</button></div>
 </dialog>
 <dialog id="restoreDialog"><h2>Восстановление сохранения</h2><p id="restoreSummary"></p><p class="note">Заменит сумки, материалы, деньги, журнал и настройки. Перед заменой скачивается копия текущего состояния.</p><div class="btns"><button type="button" class="btn" id="restoreApply">Восстановить</button><button type="button" class="btn ghost" id="restoreCancel" autofocus>Отмена</button></div></dialog>
@@ -1223,13 +1223,20 @@ function masteryTrackData(M){
   return {name:`Мастерство ${M} → ${M+1}`,group:'mastery',mode:'count',target:MGOAL(M),current:0,done:false,log:[],order:M,
     rule:`Успешные зелья ${M}.${M} (каждая доза партии), натуральная 20 = 2. Эликсир ${ROM[M]} = зелье ${M}.`};
 }
-function recordBrewResult(M,d,note,apply){
-  if(!d||!JDB?.commitBeltAndTrack||DOC)return {action:mutate(apply)};
+async function recordBrewResult(M,d,note,apply,onRecovered){
+  if(DOC&&cloudResearchUnfinished())return {error:'Варка ожидает завершения облачной записи. Не повторяй её.'};
+  if(!d||(!DOC&&!JDB?.commitBeltAndTrack))return {action:mutate(apply)};
   if(journalWrites||undoing)return {error:'Дождись сохранения журнала и повтори запись.'};
   const initial=masteryTrackData(M);
-  const track=TR.find(t=>t.group==='mastery'&&t.name===initial.name);
+  const track=TR.find(t=>t.group==='mastery'&&t.name===initial.name),id=track?.id||`mastery-${M}-${M+1}`;
+  if(DOC){
+    const ok=await cloudBrew(id,track,initial,d,note,apply,onRecovered);
+    return ok?{atomic:true}:{error:cloudResearchRaw()
+      ?'Варка ожидает восстановления. Не записывай её повторно.'
+      :'Варка не сохранена. Сверь журнал и связь.'};
+  }
   try{
-    commitLocalProgress(track?.id||`mastery-${M}-${M+1}`,d,()=>{
+    commitLocalProgress(id,d,()=>{
       apply();
       return note;
     },{initial:track?null:initial});
@@ -1496,11 +1503,16 @@ function recForm(box,opts){
     const grow=k.ok+k.hi+2*k.n20;
     const practice=grow&&lvl===M;
     const practiceNote=`${n}: ${good} успешных${k.n20?`, нат. 20 ×${k.n20}`:''}`;
-    const {action,atomic,error}=recordBrewResult(M,practice?grow:0,practiceNote,apply);
+    const reset=()=>{
+      box.querySelectorAll('[data-k]').forEach(i=>i.value=0);
+      box.querySelector('.rn1').value=0;
+      if(!opts.finish&&box.isConnected)upd();
+    };
+    const {action,atomic,error}=await recordBrewResult(M,practice?grow:0,practiceNote,apply,()=>{
+      reset();box.querySelector('.rmsg').textContent='Варка восстановлена и записана. Не повторяй её.';
+    });
     if(error){box.querySelector('.rmsg').textContent=error;return}
-    box.querySelectorAll('[data-k]').forEach(i=>i.value=0);
-    box.querySelector('.rn1').value=0;
-    if(!opts.finish)upd();
+    reset();
     const notes=doses.filter(d=>d.note||d.n!==n).map(d=>d.n!==n?d.n:d.note);
     let msg=(spent?`Расход: ${spent}. `:'')+`В сумку Талиса: ${doses.length}${k.un?` + ${k.un} нестабильных`:''}${notes.length?` (${notes.join(', ')})`:''}.`;
     if(practice){if(atomic||await addPractice(action,M,grow,practiceNote))msg+=` В рост мастерства ${M} → ${M+1}: +${grow}.`;else if(!JDB)msg+=' Журнал ещё не загрузился.'}
@@ -1742,7 +1754,9 @@ function inkForm(box){
       logx(`Варка чернил ${l?ROM[l]:'заговора'}: ${b.textContent}. ${res} Расход: ${spent}`)};
     const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
     const note=`${inkName(l)}: ${b.textContent}`;
-    const {action,atomic,error}=recordBrewResult(M,l===M?g:0,note,apply);
+    const {action,atomic,error}=await recordBrewResult(M,l===M?g:0,note,apply,()=>{
+      box.querySelector('.imsg').textContent='Варка восстановлена и записана. Не повторяй её.';upd();
+    });
     if(error){box.querySelector('.imsg').textContent=error;return}
     if(o==='n1')setTimeout(()=>mishapPicker(box,'чернила'),0);
     // рост мастерства: 2 набора своего уровня = 1 зелье, нат. 20 — сам по себе 1 (3.2)
@@ -1850,7 +1864,9 @@ function antiForm(box){
       logx(`Варка противоядия (${a.t}): ${b.textContent}. ${res} Расход: ${spent}`)};
     const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
     const note=`${antiName(a)}: ${b.textContent}`;
-    const {action,atomic,error}=recordBrewResult(M,a.m===M?g:0,note,apply);
+    const {action,atomic,error}=await recordBrewResult(M,a.m===M?g:0,note,apply,()=>{
+      box.querySelector('.amsg').textContent='Варка восстановлена и записана. Не повторяй её.';upd();
+    });
     if(error){box.querySelector('.amsg').textContent=error;return}
     if(o==='n1')setTimeout(()=>mishapPicker(box,'противоядие'),0);
     let msg=res+' Расход: '+spent+'.';
@@ -2030,7 +2046,7 @@ function renderVol(){
             ST.vol=vols().filter(x=>x.id!==v.id);logx(`Долгая варка «${v.n}» завершена: ${b.textContent}${o==='n1'?'; осечка — мастер ещё не назначил':''}`)};
           const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
           const note=`${inkName(v.l)}: ${b.textContent}`;
-          const {action,atomic,error}=recordBrewResult(M,v.l===M?g:0,note,apply);
+          const {action,atomic,error}=await recordBrewResult(M,v.l===M?g:0,note,apply);
           if(error){status.textContent=error;return}
           if(o==='n1')mishapPicker($('jvol'),`завершение «${v.n}»`);
           if(g&&v.l===M&&!atomic)await addPractice(action,M,g,note)})}
