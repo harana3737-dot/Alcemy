@@ -41,7 +41,7 @@ def snapshot(root):
         directories[:] = [name for name in directories if name not in {'.git', '__pycache__'}]
         for name in names:
             path = Path(folder) / name
-            if name != '.git' and path.suffix not in ('.zip', '.pyc') and path.is_file():
+            if name not in {'.git', '__pycache__'} and path.suffix not in ('.zip', '.pyc') and path.is_file():
                 result[path.relative_to(root).as_posix()] = file_digest(path)
     return result
 
