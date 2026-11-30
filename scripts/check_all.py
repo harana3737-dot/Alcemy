@@ -35,9 +35,15 @@ def file_digest(path):
 
 def snapshot(root):
     """Архивы выдаются по запросу и в Git не хранятся; байткод не артефакт."""
-    return {p.relative_to(root).as_posix(): file_digest(p) for p in root.rglob('*')
-            if p.is_file() and '.git' not in p.relative_to(root).parts
-            and '__pycache__' not in p.parts and p.suffix not in ('.zip', '.pyc')}
+    result = {}
+    for folder, directories, names in os.walk(root):
+        # Не обходить тысячи служебных объектов, которые всё равно не хешируются.
+        directories[:] = [name for name in directories if name not in {'.git', '__pycache__'}]
+        for name in names:
+            path = Path(folder) / name
+            if name != '.git' and path.suffix not in ('.zip', '.pyc') and path.is_file():
+                result[path.relative_to(root).as_posix()] = file_digest(path)
+    return result
 
 
 def outdated(before, after):
@@ -227,7 +233,7 @@ def select_scope(files):
             areas.add('library')
         elif name in {'scripts/current_inventory.py', 'scripts/test_current_inventory.py', 'scripts/cards/test_session19_brewing.cjs', 'Талис — лист персонажа.md', 'Талис — лист персонажа.html'} or name.startswith('Источники/Сохранения/'):
             areas.add('inventory')
-        elif name in {'scripts/cards/helper.py', 'Помощник варки.html', 'scripts/cards/helper_tpl.html', 'scripts/cards/table_tools.js', 'scripts/cards/snapshot_contract.js', 'scripts/cards/check_basic_recipe_progression.cjs', 'docs/architecture/basic-recipe-progression-tests.json'}:
+        elif name in {'scripts/cards/helper.py', 'Помощник варки.html', 'scripts/cards/helper_tpl.html', 'scripts/cards/table_tools.js', 'scripts/cards/table_storage.js', 'scripts/cards/table_combat.js', 'scripts/cards/table_materials.js', 'scripts/cards/table_combinations.js', 'scripts/cards/talis_resources.json', 'scripts/cards/snapshot_contract.js', 'scripts/cards/check_basic_recipe_progression.cjs', 'docs/architecture/basic-recipe-progression-tests.json'}:
             areas.add('helper')
         elif name.startswith('Для мастера —') or name in {'Пульт мастера.html', 'Образец — кровь шахтёра.md', 'Образец — кровь шахтёра.html', 'scripts/master_pack.py', 'scripts/test_master_pack.py', 'scripts/cards/master_panel.py', 'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}:
             areas.add('master')
@@ -308,9 +314,9 @@ def single_scope_plan(scope, root, files):
     elif scope == 'checks':
         checks = [('scripts/test_check_all.py',), ('scripts/test_campaign_library.py',), ('scripts/cards/check_architecture_fixtures.cjs',)]
     elif scope == 'text':
-        from document_paths import paired_html_sources
+        from document_paths import html_path, paired_html_sources
         for source in paired_html_sources(root, SPECIAL_HTML):
-            if source.relative_to(root).as_posix() in files or source.with_suffix('.html').relative_to(root).as_posix() in files:
+            if source.relative_to(root).as_posix() in files or html_path(root, source).relative_to(root).as_posix() in files:
                 html(source.relative_to(root).with_suffix('').as_posix())
         if any(n in files for n in ('Журнал решений.md','Очередь вопросов мастеру.md')):
             builders.append(('scripts/question_registry.py','--write'))
@@ -412,6 +418,7 @@ def main():
         scope = args.scope or (select_scope(files) if args.quick else 'full')
         builders, checks, browsers, outputs = scoped_plan(scope, ROOT, files or ())
         plan = dict(scope=scope, automatic=scope == 'full' or bool(builders or checks or browsers),
+                    node=scope == 'full' or bool(browsers) or any(command[0].endswith('.cjs') for command in builders + checks),
                     browser=args.browser if scope == 'full' else bool(browsers),
                     python=scope == 'full' or any(p.endswith('.py') for p in files or ()),
                     files=sorted(files) if files is not None else None)
