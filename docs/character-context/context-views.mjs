@@ -1,5 +1,13 @@
 const aliases={
   "самооценка": "self-worth",
+  "эстетика": "aesthetics",
+  "эстетическое восприятие": "aesthetics",
+  "опыт": "experience",
+  "биографический опыт": "experience",
+  "мораль": "morality",
+  "справедливость": "morality",
+  "быт": "practical",
+  "развитие характера": "development",
   "любопытство": "curiosity",
   "удовольствие": "pleasure",
   "ангедония": "pleasure",
