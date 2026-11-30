@@ -36,13 +36,13 @@ RULES_PAGE = 'Алхимия Талиса — полные правила v0.3.m
 SESSION19_LOG = 'Источники/Сессия 19 — алхимия Талиса.md'
 
 
-def quick_reference(root, sheet, work, snapshot, profile):
+def quick_reference(root, sheet, snapshot, profile):
     # Поиск по готовому JSON и сборка Шаэрры не загружают каталог Талиса.
     from cards.cards_data import C
-    from cards.party_profile import inscription_values
-    from rules_data import CARD_TIME, ELIXIR_DC
+    from cards.party_profile import alchemy_values, inscription_values
+    from rules_data import CARD_TIME, ELIXIR_DC, MB
 
-    alchemy_bonus = int(re.search(r'общий бонус алхимии \*\*\+(\d+)', work)[1])
+    alchemy_bonus = alchemy_values(profile, MB)['laboratory_bonus']
     inscription_bonus = inscription_values(profile)['total']
     scroll = (root / SCROLL_VIEW).read_text()
     quality, excellent = (int(re.search(rf'<option value="[^"]+\|(-?\d+)">{label}', scroll)[1])
@@ -124,7 +124,7 @@ def quick_reference(root, sheet, work, snapshot, profile):
 
 
 def talis(root):
-    from cards.party_profile import load_profile
+    from cards.party_profile import alchemy_values, load_profile
     from rules_data import MB
 
     profile = load_profile(root)
@@ -147,10 +147,16 @@ def talis(root):
     plan = (root / PLAN).read_text()
     latest = next(line for line in plan.splitlines() if line.startswith('## '))
     current = section(state,'## Текущее положение').split('\n\n')
+    alchemy = alchemy_values(profile, MB)
+    work = re.sub(r'её [+-]\d+ дают общий бонус алхимии \*\*[+-]\d+\*\*',
+                  f'её {alchemy["laboratory"]:+d} дают общий бонус алхимии **{alchemy["laboratory_bonus"]:+d}**',
+                  current[1])
+    work = re.sub(r'На обычном рабочем месте \*\*[+-]\d+\*\*',
+                  f'На обычном рабочем месте **{alchemy["ordinary_bonus"]:+d}**', work)
     return dict(campaign='talis', source=str(POINTER.parent / name), created=snapshot['created'],
-                blocks=[*quick_reference(root, sheet, current[1], snapshot, profile),
+                blocks=[*quick_reference(root, sheet, snapshot, profile),
                         block('party', 'После отдыха', current[0]),
-                        block('work', 'Рабочие места и практика', current[1]),
+                        block('work', 'Рабочие места и практика', work),
                         block('forge', 'Кузня Фаэнона', forge),
                         block('materials', 'Кошелёк и материалы', f"Кошелёк — {number(mat['gold'])} зм.\n\n{materials}"),
                         block('bag', 'Сумка Талиса', bag),
