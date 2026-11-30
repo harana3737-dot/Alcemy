@@ -38,7 +38,7 @@ RULES_PAGE = 'Алхимия Талиса — полные правила v0.3.m
 SESSION19_LOG = 'Источники/Сессия 19 — алхимия Талиса.md'
 
 
-def quick_reference(root, sheet, work):
+def quick_reference(root, sheet, work, snapshot):
     alchemy_bonus = int(re.search(r'общий бонус алхимии \*\*\+(\d+)', work)[1])
     inscription_bonus = int(re.search(r'Начертание дома \+(\d+) до качества', sheet)[1])
     scroll = (root / SCROLL_VIEW).read_text()
@@ -53,16 +53,19 @@ def quick_reference(root, sheet, work):
     refining = re.search(r'Переработка в стабильную эссенцию \| (\d+ час); .*?СЛ = (\d+) \+ уровень эссенции', rules)
     dc = int(refining[2]) + 3
     yield block('essence-refining', 'Переработка трофея · фиолетовый узел Чувства III',
-                f'СЛ **{dc}**, {refining[1]}. Проверка Интеллекта с инструментами алхимика. '
+                f'СЛ **{dc}**, {refining[1]}. Общая СЛ = {refining[2]} + уровень эссенции. '
+                f'Для II уровня СЛ {int(refining[2]) + 2}. Проверка Интеллекта с инструментами алхимика. '
                 'Порог на к20 зависит от бонуса этой проверки. '
                 f'[§9.3](<{RULES_PAGE}#93-переработка-и-хранение>).')
 
     for key, name, synonym in [('spider', 'Паук', 'Паучье лазание'),
                                ('kinetic-surge', 'Кинетический рывок', 'Kinetic Jaunt'),
-                               ('watchful-rest', 'Бдительный отдых', 'Watchful Rest')]:
+                               ('watchful-rest', 'Бдительный отдых', 'Watchful Rest'),
+                               ('levitation', 'Левитация', 'Levitate')]:
         card = next(item for item in C if item['name'] == name and item['lvl'] == 2)
         level = card['lvl']
         dc = ELIXIR_DC[level]
+        effect = f"Эффект: {card['eff']} Алхимическая концентрация (§8.9): {card['a89']}. Токсичность: {card['tox']}. "
         yield block(key, f'{name} II',
                     f"Обычная варка освоенного варианта — **СЛ {dc}**, "
                     f"попытка варки неосвоенного варианта — **СЛ {dc + 2}**. "
@@ -72,7 +75,32 @@ def quick_reference(root, sheet, work):
                     f"Натуральные 1 и 20 — [особые исходы](<{RULES_PAGE}#812-успех-на-5-и-натуральная-20-для-эликсиров>). "
                     f"{level} {card['base'][:-2]}ых трав II, 1 эссенция ({card['ess']}), "
                     f"{CARD_TIME[level]}. "
-                    f"[Варка в сессии 19](<{SESSION19_LOG}>).", aliases=(synonym,))
+                    effect + f"[Карточки эликсиров](<Карточки эликсиров.md>).", aliases=(synonym, "первая варка", "концентрация"))
+    # Do not infer mastery of an individual variant from an unlocked formula.
+    known = snapshot['state'].get('knownRecipes')
+    if known is not None:
+        yield block('recipe-knowledge', 'Известные рецепты и исследование лечения и ядов',
+                    'В снимке явно отмечены: ' + (', '.join(known) or 'нет') + '. '
+                    + next((line for line in rules.splitlines()
+                            if line.startswith('- **Порядок открытия (Ж-153')), 
+                           'Порядок открытия сверять с актуальной редакцией §8.4.'),
+                    aliases=('зелье лечения', 'обычный яд', '3.3', '2.2', 'исследовать рецепт'))
+    saves = next(line for line in sheet.splitlines() if line.startswith('- Спасброски:'))
+    scale = section(sheet, '## Серебряная чешуя Аэлитриакса')
+    recharge = next(line for line in scale.splitlines() if line.startswith('Уникальный чудесный предмет'))
+    survival = next(line for line in scale.splitlines() if line.startswith('2. Инстинкт выжившего'))
+    yield block('talis-saves', 'Талис · Спасброски и чешуйка',
+                saves.split(' Навыки')[0] + '\n\n' + recharge + '\n\n' + survival
+                + '\n\nТекущий остаток заряда сверять с последними действиями игрока. '
+                + '[Лист персонажа](<Талис — лист персонажа.md>).',
+                aliases=('спас Тела', 'Телосложение', 'преимущество', 'Инстинкт выжившего'))
+    lines = sheet.splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith('**Ремёсла горна Фаэнона'))
+    end = next(i for i in range(start + 1, len(lines))
+               if lines[i].startswith('Для кузнечного дела соответствующие бонусы'))
+    yield block('jewelry', 'Фаэнон · Ювелирное дело',
+                '\n'.join(lines[start:end]).strip(),
+                aliases=('огранка', 'инкрустация', 'ювелирный стол', 'набор ювелира'))
     log = (root / SESSION19_LOG).read_text()
     grip = next(line for line in log.splitlines() if line.startswith('От лекаря-травника получен пергамент'))
     yield block('clinging-grip', 'Цепкая хватка II', grip)
@@ -92,7 +120,7 @@ def talis(root):
     latest = next(line for line in plan.splitlines() if line.startswith('## '))
     current = section(state,'## Текущее положение').split('\n\n')
     return dict(campaign='talis', source=str(POINTER.parent / name), created=snapshot['created'],
-                blocks=[*quick_reference(root, sheet, current[1]),
+                blocks=[*quick_reference(root, sheet, current[1], snapshot),
                         block('party', 'После отдыха', current[0]),
                         block('work', 'Рабочие места и практика', current[1]),
                         block('forge', 'Кузня Фаэнона', forge),
