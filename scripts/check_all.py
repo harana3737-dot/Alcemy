@@ -89,13 +89,14 @@ def run_parallel(commands, root, env, failures, jobs):
 def changed_files(root):
     """Файлы, изменённые относительно общей ветки (коммиты, рабочая копия, новые). None — неизвестно."""
     files = set()
-    for args in (['diff', '--name-only', BASE+'...HEAD'], ['diff', '--name-only', 'HEAD'],
-                 ['ls-files', '--others', '--exclude-standard']):
+    for args in (['diff', '--no-renames', '--name-only', '-z', BASE+'...HEAD'],
+                 ['diff', '--no-renames', '--name-only', '-z', 'HEAD'],
+                 ['ls-files', '--others', '--exclude-standard', '-z']):
         result = subprocess.run(['git', '-c', 'core.quotepath=off', *args], cwd=root,
                                 capture_output=True, text=True)
         if result.returncode:
             return None
-        files.update(line for line in result.stdout.splitlines() if line)
+        files.update(line for line in result.stdout.split('\0') if line)
     return files
 
 
@@ -366,6 +367,7 @@ def main():
     parser.add_argument('--scope', choices=('crafts','session','text','library','checks','inventory','helper','master','economy','shaerra','full'), help='Явно выбрать затронутую часть проекта')
     parser.add_argument('--files', nargs='*', help='Изменённые файлы; пустой список означает отсутствие изменений')
     parser.add_argument('--plan', action='store_true', help='Вывести JSON плана без запуска проверок и сборки')
+    parser.add_argument('--details', action='store_true', help='Добавить команды и выходы адресного плана')
     parser.add_argument('--build', action='store_true', help='После успешных точечных проверок перенести только объявленные результаты сборки')
     parser.add_argument('--jobs', type=int, default=min(4, os.cpu_count() or 1),
                         help='Сколько браузерных тестов запускать одновременно')
@@ -373,13 +375,20 @@ def main():
     if args.plan:
         files = set(args.files) if args.files is not None else changed_files(ROOT)
         scope = args.scope or (select_scope(files) if args.quick else 'full')
-        builders, checks, browsers, _ = scoped_plan(scope, ROOT, files or ())
-        print(json.dumps(dict(scope=scope,
-                              automatic=scope == 'full' or bool(builders or checks or browsers),
-                              browser=args.browser if scope == 'full' else bool(browsers),
-                              python=scope == 'full' or any(p.endswith('.py') for p in files or ()),
-                              files=sorted(files) if files is not None else None),
-                         ensure_ascii=False))
+        builders, checks, browsers, outputs = scoped_plan(scope, ROOT, files or ())
+        plan = dict(scope=scope, automatic=scope == 'full' or bool(builders or checks or browsers),
+                    browser=args.browser if scope == 'full' else bool(browsers),
+                    python=scope == 'full' or any(p.endswith('.py') for p in files or ()),
+                    files=sorted(files) if files is not None else None)
+        if args.details:
+            if scope == 'full':
+                plan['command'] = ['python3', '-B', 'scripts/check_all.py',
+                                   *(['--slow'] if args.slow else []),
+                                   *(['--browser'] if args.browser else []),
+                                   *(['--sources'] if args.sources else [])]
+            else:
+                plan.update(builders=builders, checks=checks, browsers=browsers, outputs=sorted(outputs))
+        print(json.dumps(plan, ensure_ascii=False))
         return 0
     return check(slow=args.slow, browser=args.browser, sources=args.sources, quick=args.quick, jobs=args.jobs, scope=args.scope, files=args.files, build=args.build)
 
