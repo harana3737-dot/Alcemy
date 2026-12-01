@@ -169,6 +169,25 @@ class CheckAllTests(unittest.TestCase):
                 self.assertIn(('scripts/cards/check_combat_domain.cjs',), checks)
                 self.assertIn('Помощник варки.html', outputs)
 
+    def test_player_book_code_has_local_route(self):
+        for path in ('scripts/player_book.py', 'scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'):
+            with self.subTest(path=path):
+                self.assertEqual(select_scope({path}), 'text')
+                builders, checks, browsers, outputs = scoped_plan('text', Path('.'), {path})
+                self.assertEqual(builders, [('scripts/player_book.py',)])
+                self.assertEqual(checks, [('scripts/player_book.py', '--check')])
+                self.assertEqual(browsers, ['scripts/test_player_book.cjs'])
+                self.assertEqual(outputs, {'Для игрока — книга алхимии.html'})
+
+    def test_player_book_output_checks_freshness_without_browser(self):
+        path = 'Для игрока — книга алхимии.html'
+        self.assertEqual(select_scope({path}), 'text')
+        builders, checks, browsers, outputs = scoped_plan('text', Path('.'), {path})
+        self.assertEqual(builders, [('scripts/player_book.py',)])
+        self.assertEqual(checks, [('scripts/player_book.py', '--check')])
+        self.assertEqual(browsers, [])
+        self.assertEqual(outputs, {path})
+
     def test_text_scope_resolves_relocated_html_output(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -203,6 +203,7 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
 # Источники запасов и ремёсел собираются до зависимых представлений.
 BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'text', 'library',
                      'session', 'shaerra', 'economy', 'master-pack', 'checks')
+BOOK_CODE = {'scripts/player_book.py', 'scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'}
 LATE_BUILDERS = ('scripts/session_kit.py', 'scripts/player_book.py', 'scripts/master_pack.py')
 BUILD_AFTER = {
     'scripts/cards/helper.py': {'scripts/current_inventory.py', 'scripts/cards/craft_embed.py'},
@@ -245,7 +246,7 @@ def select_scope(files):
     from document_paths import html_path
     from player_book import BOOK, DOCUMENTS
     from master_pack import FILES as pack_inputs
-    text_inputs = {'Журнал решений.md', 'Очередь вопросов мастеру.md', BOOK + '.md',
+    text_inputs = {'Журнал решений.md', 'Очередь вопросов мастеру.md', BOOK + '.md', BOOK + '.html',
                    *(doc.filename for doc in DOCUMENTS)}
     for source in paired_html_sources(ROOT, SPECIAL_HTML):
         text_inputs.add(source.relative_to(ROOT).as_posix())
@@ -274,6 +275,8 @@ def select_scope(files):
             areas.add('helper')
         elif name.startswith('Для мастера —') or name in {'Пульт мастера.html', 'Образец — кровь шахтёра.md', 'Образец — кровь шахтёра.html', 'scripts/master_pack.py', 'scripts/test_master_pack.py', 'scripts/cards/master_panel.py', 'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}:
             areas.add('master')
+        elif name in BOOK_CODE:
+            areas.add('text')
         elif name.startswith('scripts/') and name not in {'scripts/README.md'}:
             return 'full'
         elif name in {'Алхимия Талиса — полные правила v0.3.md', 'Алхимия Талиса — правила за столом.md', 'Алхимия Талиса — ядро правил.md'}:
@@ -371,9 +374,13 @@ def single_scope_plan(scope, root, files):
             outputs |= {'questions.csv','STATUS.md'}
     from player_book import BOOK, DOCUMENTS
     book_inputs = {BOOK + '.md', *(doc.filename for doc in DOCUMENTS)}
-    if scope in {'inventory', 'helper', 'economy', 'master'} or book_inputs.intersection(files):
+    book_code_changed = bool(BOOK_CODE.intersection(files))
+    if scope in {'inventory', 'helper', 'economy', 'master'} or book_inputs.intersection(files) or book_code_changed or BOOK + '.html' in files:
         builders.append(('scripts/player_book.py',))
-        outputs.add('Для игрока — книга алхимии.html')
+        checks.append(('scripts/player_book.py', '--check'))
+        outputs.add(BOOK + '.html')
+        if book_code_changed:
+            browsers.append('scripts/test_player_book.cjs')
     from session_kit import SCROLL_VIEW, SESSION19_LOG, outputs as kit_outputs
     needs_talis_kit = (scope in {'session', 'inventory', 'helper'}
                        or scope == 'library' and SESSION19_LOG in files
