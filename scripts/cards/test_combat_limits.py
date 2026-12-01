@@ -5,8 +5,9 @@ import unittest
 
 from party_profile import alchemy_values, combat_limits, load_profile, render_talis_profile
 from rules_data import MB
+from document_paths import TALIS_SHEET
 
-SHEET = (Path(__file__).resolve().parents[2] / 'Талис — лист персонажа.md').read_text()
+SHEET = (Path(__file__).resolve().parents[2] / TALIS_SHEET).read_text()
 PROFILE = load_profile()
 
 

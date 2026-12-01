@@ -72,7 +72,12 @@ ELIXIR_CATALOG = (ALCHEMY_RULES_DIR / 'Карточки эликсиров.md').
 ELIXIR_CATALOG_HTML = (ALCHEMY_RULES_DIR / 'Карточки эликсиров.html').as_posix()
 ELIXIR_REGISTRY = 'Дополнительные материалы/Данные каталога/Реестр эликсиров.csv'
 
+TALIS_SHEET_DIR = Path('Кампании/Талис/Материалы персонажа')
+TALIS_SHEET = (TALIS_SHEET_DIR / 'Талис — лист персонажа.md').as_posix()
+TALIS_SHEET_HTML = (TALIS_SHEET_DIR / 'Талис — лист персонажа.html').as_posix()
+
 MIGRATED_DIRS = {
+    'Талис — лист персонажа': TALIS_SHEET_DIR,
     'Карточки эликсиров': ALCHEMY_RULES_DIR,
     'Алхимия Талиса — правила за столом': ALCHEMY_RULES_DIR,
     'Алхимия Талиса — ядро правил': ALCHEMY_RULES_DIR,

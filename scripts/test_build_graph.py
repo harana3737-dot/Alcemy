@@ -96,9 +96,9 @@ class BuildGraphTests(unittest.TestCase):
         craft = ('scripts/cards/craft_embed.py',)
         rows = describe_graph([inventory, craft, helper], ROOT)
         self.assertEqual(rows[-1]['outputs'], ['Помощник варки.html'])
-        self.assertIn('Талис — лист персонажа.md', rows[-1]['reads'])
+        self.assertIn('Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md', rows[-1]['reads'])
         self.assertEqual(rows[-1]['requires'], [
-            {'command': inventory, 'files': ['Талис — лист персонажа.md'], 'release_order': False},
+            {'command': inventory, 'files': ['Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md'], 'release_order': False},
             {'command': craft, 'files': [], 'release_order': True},
         ])
 

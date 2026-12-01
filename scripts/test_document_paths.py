@@ -16,6 +16,15 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class DocumentPathsTests(unittest.TestCase):
+    def test_talis_sheet_pair_and_legacy_cli(self):
+        from document_paths import TALIS_SHEET, TALIS_SHEET_HTML, registered_html_path
+        source = ROOT / TALIS_SHEET
+        self.assertEqual(source, ROOT / 'Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md')
+        self.assertEqual(markdown_path(ROOT, 'Талис — лист персонажа'), source)
+        self.assertEqual(registered_html_path(ROOT, source), ROOT / TALIS_SHEET_HTML)
+        self.assertTrue(source.is_file())
+        self.assertFalse((ROOT / source.name).exists())
+
     def test_frozen_sources_keep_exact_blobs_without_builders(self):
         from frozen_sources import FROZEN, verify_frozen
         from document_paths import registered_html_path, VORDT_JOURNAL
