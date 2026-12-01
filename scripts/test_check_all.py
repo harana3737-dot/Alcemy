@@ -403,6 +403,13 @@ class CheckAllTests(unittest.TestCase):
             self.assertEqual(outputs, {destination})
         self.assertEqual(select_scope({'scripts/cards/cards_data.py'}), 'full')
 
+    def test_missing_migration_manifest_requires_full_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'AGENTS.md').touch()
+            with patch('check_all.ROOT', root):
+                self.assertEqual(select_scope({'AGENTS.md'}), 'full')
+
     def test_task_migrations_use_the_manifest(self):
         for file in ('Задание Codex — реорганизация и архитектура Alcemy.md',
                      'docs/tasks/Задание Codex — ювелирное дело.md', 'docs/tasks/README.md'):

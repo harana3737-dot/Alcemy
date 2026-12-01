@@ -224,7 +224,15 @@ def select_scope(files):
     from player_book import BOOK, DOCUMENTS
     from master_pack import FILES as pack_inputs
     migration_manifest = 'docs/architecture/path-migrations-applied.json'
-    migrations = json.loads((ROOT / migration_manifest).read_text(encoding='utf-8'))['migrations']
+    manifest_path = ROOT / migration_manifest
+    if not manifest_path.is_file():
+        # A partial tree cannot establish all migration dependencies.
+        # The checked-in manifest is required in a real checkout.
+        if (ROOT / 'AGENTS.md').is_file():
+            return 'full'
+        migrations = []
+    else:
+        migrations = json.loads(manifest_path.read_text(encoding='utf-8'))['migrations']
     migration_paths = {migration_manifest, 'docs/tasks/README.md',
                        *(item[key] for item in migrations for key in ('old', 'new')),
                        *(path for item in migrations for path in item['consumers'])}
