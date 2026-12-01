@@ -2659,7 +2659,8 @@
         "i891-aesthetics",
         "i993-training",
         "r005-engagement",
-        "r050-desires-lab"
+        "r050-desires-lab",
+        "r133-cold"
       ],
       "records": [
         "post-loss-pleasure",
@@ -2775,7 +2776,8 @@
         "r083-memory",
         "r098-fear",
         "r123-battle-frame",
-        "r128-disclosure"
+        "r128-disclosure",
+        "r133-cold"
       ],
       "records": [
         "i61-63-discipline",
@@ -2840,7 +2842,8 @@
         "r020-dragon-dislike",
         "r022-library",
         "r073-herbarium",
-        "r123-battle-frame"
+        "r123-battle-frame",
+        "r133-cold"
       ],
       "records": [
         "body-adaptation",
@@ -2866,7 +2869,8 @@
         "r050-desires-lab",
         "r073-herbarium",
         "r083-memory",
-        "r123-battle-frame"
+        "r123-battle-frame",
+        "r133-cold"
       ],
       "records": [
         "i894-development",
