@@ -2606,7 +2606,8 @@
         "r172-credit-memory-analysis",
         "r154-integrated-soldier-skills",
         "r168-duty-praise",
-        "r184-unrequited-kindness"
+        "r184-unrequited-kindness",
+        "r220-stubbornness-function"
       ],
       "records": [
         "pre-army-usefulness",
@@ -2639,7 +2640,8 @@
         "i891-learning-cost",
         "i996-expert-preference",
         "r005-engagement",
-        "r036-attachment-origin"
+        "r036-attachment-origin",
+        "r220-stubbornness-function"
       ],
       "records": [
         "s5-reading",
@@ -2792,7 +2794,8 @@
         "r145-owl-negotiation",
         "r102-experience-dismissed",
         "r147-soldier-duty",
-        "r162-aelius-comfort"
+        "r162-aelius-comfort",
+        "r220-stubbornness-function"
       ],
       "records": [
         "i61-63-discipline",
@@ -2891,7 +2894,8 @@
         "r083-memory",
         "r123-battle-frame",
         "r133-cold",
-        "r139-spell-awakening"
+        "r139-spell-awakening",
+        "r220-stubbornness-function"
       ],
       "records": [
         "i894-development",
@@ -2983,7 +2987,8 @@
         "r154-integrated-soldier-skills",
         "r162-aelius-comfort",
         "r168-duty-praise",
-        "r190-od3-recollection"
+        "r190-od3-recollection",
+        "r220-stubbornness-function"
       ],
       "records": [
         "i951-experience",
@@ -3017,7 +3022,8 @@
       "correction_ids": [
         "i891-development",
         "i891-expression",
-        "r123-battle-frame"
+        "r123-battle-frame",
+        "r220-stubbornness-function"
       ],
       "records": [
         "i894-development",
