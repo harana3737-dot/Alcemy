@@ -162,6 +162,11 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1',
                    PYTHONPATH=os.pathsep.join((str(copy/'scripts'), str(copy/'scripts/cards'))))
         py = [sys.executable, '-B']
+        try:
+            primary, pairs, final = release_builders(copy, slow=slow)
+        except (OSError, ValueError) as error:
+            print(f'ОШИБКА: граф полного выпуска: {error}', file=sys.stderr)
+            return 1
         test_dirs = sorted({p.parent for p in (copy/'scripts').rglob('test_*.py')})
         for test_dir in test_dirs:
             run(py+['-m', 'unittest', 'discover', '-s', str(test_dir.relative_to(copy)),
@@ -183,7 +188,6 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
             if sources:
                 run(py+['scripts/'+script], copy, env, failures)
             run(py+['scripts/'+script, '--check'], copy, env, failures)
-        primary, pairs, final = release_builders(copy, slow=slow)
         for command in primary:
             run(py+list(command), copy, env, failures)
         if sources:
@@ -435,7 +439,11 @@ def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,
     files = set(files if files is not None else changed_files(root) or ())
     if any(Path(p).is_absolute() or '..' in Path(p).parts for p in files):
         raise ValueError('--files принимает только пути внутри проекта')
-    builders, checks, browsers, outputs = scoped_plan(scope, root, files)
+    try:
+        builders, checks, browsers, outputs = scoped_plan(scope, root, files)
+    except (OSError, ValueError) as error:
+        print(f'ОШИБКА: граф адресной сборки: {error}', file=sys.stderr)
+        return 1
     print(f'Область: {scope}; сборщиков {len(builders)}, проверок {len(checks)}, браузерных сценариев {len(browsers)}', flush=True)
     if not (builders or checks or browsers):
         print('ПРОПУЩЕНО: автоматические проверки не выбраны. Нужна ручная сверка текста; это не успешный прогон.')
@@ -497,7 +505,12 @@ def main():
     if args.plan:
         files = set(args.files) if args.files is not None else changed_files(ROOT)
         scope = args.scope or (select_scope(files) if args.quick else 'full')
-        builders, checks, browsers, outputs = scoped_plan(scope, ROOT, files or ())
+        try:
+            builders, checks, browsers, outputs = scoped_plan(scope, ROOT, files or ())
+            stages = release_builders(ROOT, slow=args.slow) if scope == 'full' and args.details else None
+        except (OSError, ValueError) as error:
+            print(f'ОШИБКА: граф сборки: {error}', file=sys.stderr)
+            return 1
         plan = dict(scope=scope, automatic=scope == 'full' or bool(builders or checks or browsers),
                     node=scope == 'full' or bool(browsers) or any(command[0].endswith('.cjs') for command in builders + checks),
                     browser=args.browser if scope == 'full' else bool(browsers),
@@ -505,7 +518,6 @@ def main():
                     files=sorted(files) if files is not None else None)
         if args.details:
             if scope == 'full':
-                stages = release_builders(ROOT, slow=args.slow)
                 commands = [command for stage in stages for command in stage]
                 plan['builders'] = commands
                 plan['outputs'] = sorted(published_outputs(commands, ROOT))

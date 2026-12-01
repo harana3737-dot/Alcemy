@@ -77,11 +77,32 @@ class CheckAllTests(unittest.TestCase):
             self.assertIn('нет доступа', errors.getvalue())
             self.assertIn('TMPDIR', errors.getvalue())
 
+    @staticmethod
+    def write_test_pointer(root):
+        from current_inventory import POINTER
+        path = root / POINTER
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('{"snapshot":"test.json"}', encoding='utf-8')
+
+    def test_missing_pointer_fails_build_without_subprocess_or_checkout_mutation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'scripts').mkdir()
+            before = snapshot(root)
+            with patch('check_all.run') as run, contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(check(root), 1)
+                self.assertEqual(check(root, scope='helper', files=[]), 1)
+                run.assert_not_called()
+                self.assertIn('граф', errors.getvalue())
+                self.assertIn('current.json', errors.getvalue())
+            self.assertEqual(snapshot(root), before)
+
     def test_build_mutates_only_temporary_copy_and_fails_on_stale_file(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root/'scripts').mkdir()
             (root/'x.md').write_bytes(b'old')
+            self.write_test_pointer(root)
             before = snapshot(root)
             def build(command, copy, env, failures):
                 self.assertNotEqual(copy, root)
@@ -97,6 +118,7 @@ class CheckAllTests(unittest.TestCase):
     def test_sources_keeps_failed_checks_fatal(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);(root/'scripts').mkdir()
+            self.write_test_pointer(root)
             def fail(command, copy, env, failures):
                 failures.append(command)
                 return False
