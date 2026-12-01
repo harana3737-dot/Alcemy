@@ -15,7 +15,8 @@
     "1026–1035: дословные ответы, отдельная сверка и связи с прежними интервью и биографией. Текущая редакция всех 40 ответов и оценок на 0f9e026e. 1036–1095 ожидают авторской сверки.",
     "1036–1045: дословные ответы на исходные вопросы, сверенные с замороженной ревизией. Дополнительные A1036–A1045 не входят в индекс исходного теста. 1046–1095 ожидают авторской сверки.",
     "1046–1055: дословные ответы на сверенные исходные вопросы, оценки и анализ; 1056–1095 ожидают авторской сверки.",
-    "1056–1065: дословные ответы на сверенные исходные вопросы, оценки и анализ; 1066–1095 ожидают авторской сверки."
+    "1056–1065: дословные ответы на сверенные исходные вопросы, оценки и анализ; 1066–1095 ожидают авторской сверки.",
+    "1066–1075: дословные ответы на сверенные исходные вопросы, оценки и анализ; 1076–1095 ожидают авторской сверки."
   ],
   "sources": [
     {
@@ -4360,8 +4361,8 @@
     },
     {
       "path": "docs/character-context/interview-996-1095-author-responses.md",
-      "revision": "36dbf2e0add8ab6ec8c91564ece6a111f35ec0d7",
-      "blob_sha": "7d812cd9691ff211df324b96b48b7b26d07d3c6e",
+      "revision": "dbff67ca2da1fa9fc73c92a8a676a59371109fd6",
+      "blob_sha": "cbf1b36e0ebf970d9c810de7af36d5673d81ddd8",
       "kind": "author_response",
       "blocks": [
         {
@@ -4713,13 +4714,63 @@
           "question": "1065",
           "start_line": 337,
           "end_line": 339
+        },
+        {
+          "question": "1066",
+          "start_line": 353,
+          "end_line": 355
+        },
+        {
+          "question": "1067",
+          "start_line": 357,
+          "end_line": 359
+        },
+        {
+          "question": "1068",
+          "start_line": 361,
+          "end_line": 363
+        },
+        {
+          "question": "1069",
+          "start_line": 365,
+          "end_line": 367
+        },
+        {
+          "question": "1070",
+          "start_line": 369,
+          "end_line": 371
+        },
+        {
+          "question": "1071",
+          "start_line": 373,
+          "end_line": 375
+        },
+        {
+          "question": "1072",
+          "start_line": 377,
+          "end_line": 379
+        },
+        {
+          "question": "1073",
+          "start_line": 381,
+          "end_line": 383
+        },
+        {
+          "question": "1074",
+          "start_line": 385,
+          "end_line": 387
+        },
+        {
+          "question": "1075",
+          "start_line": 389,
+          "end_line": 391
         }
       ]
     },
     {
       "path": "docs/character-context/interview-996-1095-author-review.md",
-      "revision": "36dbf2e0add8ab6ec8c91564ece6a111f35ec0d7",
-      "blob_sha": "bd0a27d65a8a45a2816f6f17d538baf31c2996c4",
+      "revision": "dbff67ca2da1fa9fc73c92a8a676a59371109fd6",
+      "blob_sha": "32b16701c0bebf431e9f5ce1f7b6fc9c90d77103",
       "kind": "author_review",
       "blocks": [
         {
@@ -5141,6 +5192,66 @@
           "start_line": 519,
           "end_line": 523,
           "editorial_label": "hit"
+        },
+        {
+          "question": "1066",
+          "start_line": 541,
+          "end_line": 545,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "1067",
+          "start_line": 547,
+          "end_line": 551,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "1068",
+          "start_line": 553,
+          "end_line": 557,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "1069",
+          "start_line": 559,
+          "end_line": 563,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "1070",
+          "start_line": 565,
+          "end_line": 569,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "1071",
+          "start_line": 571,
+          "end_line": 575,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "1072",
+          "start_line": 577,
+          "end_line": 581,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "1073",
+          "start_line": 583,
+          "end_line": 587,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "1074",
+          "start_line": 589,
+          "end_line": 593,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "1075",
+          "start_line": 595,
+          "end_line": 599,
+          "editorial_label": "miss"
         }
       ]
     }
