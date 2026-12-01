@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reading_guides import add_guide, guide_html
+from document_paths import ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, FULL_RULES_HTML
 from cards_model import (
     PSN_RECIPE,
     card_tags,
@@ -152,17 +153,17 @@ def build_materials(C=None):
 
 def write_materials(data):
     md, cards = data["md"], data["cards"]
-    open(ROOT / "Карточки эликсиров.md", "w", encoding="utf-8").write(add_guide("\n".join(md), "Карточки эликсиров"))
+    open(ROOT / ELIXIR_CATALOG, "w", encoding="utf-8").write(add_guide("\n".join(md), "Карточки эликсиров"))
 
     import csv
-    with open(ROOT / "Дополнительные материалы/Данные каталога/Реестр эликсиров.csv", "w", encoding="utf-8-sig", newline="") as fh:
+    with open(ROOT / ELIXIR_REGISTRY, "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["id", "название", "уровень", "редкость", "класс", "формула", "эссенция", "основа", "травы (число или ценность)",
                     "токсичность", "алхимическая концентрация", "цена, зм", "источник", "статус", "задачи", "карточка"])
         for c in cards:
             w.writerow([c["id"], c["name"], ROM[c["lvl"]], RAR[c["lvl"]], CLS[c["cls"]], c["fam"] or "", c["ess"], c["base"],
                         recipe(c)[0][1], c["tox"], c["a89"], c["price"], c["src_raw"],
-                        status(c) + (" · есть открытый вопрос" if c["open"] else ""), ", ".join(c["tasks"]), f"Карточки эликсиров.md#{c['id']}"])
+                        status(c) + (" · есть открытый вопрос" if c["open"] else ""), ", ".join(c["tasks"]), f"{ELIXIR_CATALOG}#{c['id']}"])
     print(len(cards), "cards")
 
 
@@ -190,8 +191,8 @@ def render_definition_rows(rows):
 def render_html(data):
     C, md, cards, fams = (data[k] for k in ("C", "md", "cards", "fams"))
     import urllib.parse
-    from document_paths import FULL_RULES_HTML
-    RULES = urllib.parse.quote(FULL_RULES_HTML)
+    # Каталог и HTML полной редакции лежат в одной папке.
+    RULES = urllib.parse.quote(Path(FULL_RULES_HTML).name)
     SEC_IDS = set(re.findall(r'id="(s-[^"]+)"', open(ROOT / FULL_RULES_HTML, encoding="utf-8").read()))
 
 
@@ -343,7 +344,7 @@ def main():
     data = build_materials()
     write_materials(data)
     page = render_html(data)
-    (ROOT / 'Карточки эликсиров.html').write_text(page, encoding='utf-8')
+    (ROOT / ELIXIR_CATALOG_HTML).write_text(page, encoding='utf-8')
     print('html ok', len(page))
 
 

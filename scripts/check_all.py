@@ -13,7 +13,7 @@ import sys
 import tempfile
 import threading
 import time
-from document_paths import CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML, paired_html_sources
+from document_paths import ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML, paired_html_sources
 from ci.build_handoff import emit_handoff
 from build_graph import coalesce_builders, describe_graph, order_builders, published_outputs
 
@@ -365,7 +365,7 @@ def select_scope(files):
             return 'full'
         elif name in {FULL_RULES, 'Алхимия Талиса — полные правила v0.3.md', TABLE_RULES, 'Алхимия Талиса — правила за столом.md',
                        CORE_RULES, CORE_RULES_HTML, 'Алхимия Талиса — ядро правил.md', FULL_RULES_HTML, 'Алхимия Талиса — правила v0.3.html',
-                       TABLE_RULES_HTML, 'Алхимия Талиса — правила за столом.html', 'Карточки эликсиров.md',
+                       TABLE_RULES_HTML, 'Алхимия Талиса — правила за столом.html', ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, 'Карточки эликсиров.md',
                        'Карточки эликсиров.html'}:
             # Не заменять специализированные производители обычным HTML-рендером.
             return 'full'

@@ -7,6 +7,7 @@ python3 -B scripts/elixir_catalog_review.py --write
 """
 from pathlib import Path
 from reading_guides import add_guide
+from document_paths import ELIXIR_CATALOG
 import re
 import sys
 
@@ -479,7 +480,7 @@ def main():
         cash=money_range(r['first_attempt_cash_with_new_catalyst'])
         if r['unpriced_essence']:
             cash=f"{r['herb_base']+r['consumed_component']+CAT_PRICE[c['lvl']]+r['reusable_tool']:.2f} + эссенция"
-        cells=[f"{c['lvl']} / [{c['name']}](Карточки эликсиров.md#{r['card']}) / {CLASS_NAMES[c['cls']]}",recipe,
+        cells=[f"{c['lvl']} / [{c['name']}]({ELIXIR_CATALOG}#{r['card']}) / {CLASS_NAMES[c['cls']]}",recipe,
                c['tox']+' / '+conc,cash,f"{p['success']:.1%}; {p['stable_hours']:.2f}",status+' / '+who,note]
         print('| '+' | '.join(str(v).replace('|','/').replace('\n',' ') for v in cells)+' |')
 

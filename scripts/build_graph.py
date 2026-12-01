@@ -23,7 +23,7 @@ def contract(command, root):
     root = Path(root)
     script, *args = command
     sheet = 'Талис — лист персонажа.md'
-    from document_paths import CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML
+    from document_paths import ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML
     table = TABLE_RULES
     rules_html = FULL_RULES_HTML
     if script == 'scripts/master_html.py':
@@ -63,8 +63,7 @@ def contract(command, root):
         return io(outputs=[markdown_path(root, CARD_REGISTRY).relative_to(root).as_posix()])
     if script == 'scripts/cards/gen.py':
         # render_html() проверяет действительные якоря разделов правил.
-        return io([rules_html], ['Карточки эликсиров.md', 'Карточки эликсиров.html',
-                                 'Дополнительные материалы/Данные каталога/Реестр эликсиров.csv'])
+        return io([rules_html], [ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY])
     if script == 'scripts/rules_html.py':
         table_html = TABLE_RULES_HTML
         if args == ['table']:

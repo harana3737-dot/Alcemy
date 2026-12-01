@@ -39,10 +39,10 @@ class MasterPackTests(unittest.TestCase):
                 archive_bytes(root)
 
     def test_links_stay_inside_pack_without_mutating_script_strings(self):
-        original = '<a href="Для игрока — книга алхимии.html">Источник</a><a href="Карточки%20эликсиров.html#e001">Карточка</a><script>const s=\'<a href="private.html">\';</script>'
+        original = '<a href="Для игрока — книга алхимии.html">Источник</a><a href="Правила/Телессия/Алхимия/Карточки%20эликсиров.html#e001">Карточка</a><script>const s=\'<a href="private.html">\';</script>'
         output = portable_html(original, FILES[0])
         self.assertNotIn('href="Для игрока', output)
-        self.assertIn('href="Карточки%20эликсиров.html#e001"', output)
+        self.assertIn('href="Правила/Телессия/Алхимия/Карточки%20эликсиров.html#e001"', output)
         self.assertIn('<script>const s=\'<a href="private.html">\';</script>', output)
 
 

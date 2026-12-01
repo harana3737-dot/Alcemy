@@ -150,6 +150,25 @@ class DocumentPathsTests(unittest.TestCase):
         for path in (TABLE_RULES, TABLE_RULES_HTML):
             self.assertEqual(select_scope({path}), 'full')
 
+    def test_elixir_catalog_special_pair_and_consumers(self):
+        from document_paths import ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, registered_html_path
+        from check_all import SPECIAL_HTML, select_scope
+        from build_graph import contract
+        from master_pack import FILES
+        from player_book import DOCUMENTS
+        source = ROOT / ELIXIR_CATALOG
+        output = ROOT / ELIXIR_CATALOG_HTML
+        self.assertEqual(markdown_path(ROOT, source.name), source)
+        self.assertEqual(registered_html_path(ROOT, source), output)
+        self.assertTrue(source.is_file())
+        self.assertTrue(output.is_file())
+        self.assertNotIn(source, paired_html_sources(ROOT, SPECIAL_HTML))
+        self.assertEqual(next(doc.filename for doc in DOCUMENTS if doc.key == 'cards'), ELIXIR_CATALOG)
+        self.assertIn(ELIXIR_CATALOG_HTML, FILES)
+        self.assertEqual(contract(('scripts/cards/gen.py',), ROOT).outputs, {ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY})
+        for path in (ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY):
+            self.assertEqual(select_scope({path}), 'full')
+
     def test_magic_report_generators_and_book_share_one_path(self):
         from magic_guide import NAME, REPORT
         from player_book import DOCUMENTS
@@ -163,7 +182,7 @@ class DocumentPathsTests(unittest.TestCase):
             self.assertEqual(html_path(ROOT, source), ROOT / EXTRA_DIR / (name + '.html'))
             self.assertTrue(html_path(ROOT, source).exists())
             self.assertFalse(source.with_suffix('.html').exists())
-        for name in ('Карточки эликсиров', 'Для мастера — начни отсюда'):
+        for name in ('Для мастера — начни отсюда',):
             self.assertEqual(html_path(ROOT, ROOT / (name + '.md')), ROOT / (name + '.html'))
         from document_paths import CORE_RULES, CORE_RULES_HTML, registered_html_path
         self.assertEqual(markdown_path(ROOT, 'Алхимия Талиса — ядро правил'), ROOT / CORE_RULES)

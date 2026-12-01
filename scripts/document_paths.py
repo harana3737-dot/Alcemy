@@ -68,7 +68,12 @@ CORE_RULES_HTML = (ALCHEMY_RULES_DIR / 'Алхимия Талиса — ядро
 TABLE_RULES = (ALCHEMY_RULES_DIR / 'Алхимия Талиса — правила за столом.md').as_posix()
 TABLE_RULES_HTML = (ALCHEMY_RULES_DIR / 'Алхимия Талиса — правила за столом.html').as_posix()
 
+ELIXIR_CATALOG = (ALCHEMY_RULES_DIR / 'Карточки эликсиров.md').as_posix()
+ELIXIR_CATALOG_HTML = (ALCHEMY_RULES_DIR / 'Карточки эликсиров.html').as_posix()
+ELIXIR_REGISTRY = 'Дополнительные материалы/Данные каталога/Реестр эликсиров.csv'
+
 MIGRATED_DIRS = {
+    'Карточки эликсиров': ALCHEMY_RULES_DIR,
     'Алхимия Талиса — правила за столом': ALCHEMY_RULES_DIR,
     'Алхимия Талиса — ядро правил': ALCHEMY_RULES_DIR,
     'Алхимия Талиса — полные правила v0.3': ALCHEMY_RULES_DIR,
