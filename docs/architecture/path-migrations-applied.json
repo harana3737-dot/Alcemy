@@ -46,6 +46,16 @@
         "scripts/audit_tools/README.md",
         "docs/development/Для ревьюера — памятка.md"
       ]
+    },
+    {
+      "old": "Реестр расхождений с источниками.md",
+      "new": "docs/development/Реестр расхождений с источниками.md",
+      "source_blob": "9e571acbaff2f2d45384bc7119aba6482f8ebd91",
+      "change": "none",
+      "generator": "scripts/cards/registry.py",
+      "consumers": [
+        "scripts/README.md"
+      ]
     }
   ],
   "compatibility": "Корневые копии не оставлены. Исторические ссылки на фиксированный SHA GitHub остаются прежними. Активные ссылки направлены на новые пути."

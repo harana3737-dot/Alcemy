@@ -8,7 +8,8 @@ import sys
 import tempfile
 import unittest
 
-from document_paths import HISTORY, HISTORY_DIR, EXTRA_DIR, EXTRA_HTML, markdown_path, html_path, paired_html_sources
+from document_paths import (HISTORY, HISTORY_DIR, EXTRA_DIR, EXTRA_HTML, CARD_REGISTRY,
+                            DEVELOPMENT_DIR, markdown_path, html_path, paired_html_sources)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -22,6 +23,14 @@ class DocumentPathsTests(unittest.TestCase):
             self.assertEqual(markdown_path(ROOT, str(HISTORY_DIR / name)), expected)
             self.assertTrue(expected.exists())
             self.assertFalse((ROOT / (name + '.md')).exists())
+
+    def test_generated_registry_has_one_canonical_path(self):
+        expected = ROOT / DEVELOPMENT_DIR / (CARD_REGISTRY + '.md')
+        for name in (CARD_REGISTRY, CARD_REGISTRY + '.md', DEVELOPMENT_DIR / CARD_REGISTRY):
+            self.assertEqual(markdown_path(ROOT, name), expected)
+        self.assertTrue(expected.is_file())
+        self.assertFalse((ROOT / (CARD_REGISTRY + '.md')).exists())
+        self.assertNotIn(expected, paired_html_sources(ROOT))
 
     def test_html_location_keeps_markdown_and_main_materials(self):
         for name in EXTRA_HTML:

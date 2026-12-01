@@ -203,7 +203,7 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
 
 # Источники запасов и ремёсел собираются до зависимых представлений.
 BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'text', 'library',
-                     'session', 'shaerra', 'economy', 'master-pack', 'book', 'checks')
+                     'session', 'shaerra', 'economy', 'master-pack', 'book', 'card-registry', 'checks')
 
 
 def scope_argument(value):
@@ -218,7 +218,9 @@ def select_scope(files):
     if files is None:
         return 'full'
     from campaign_library import INPUTS as library_inputs, PAGE
-    from document_paths import html_path
+    from document_paths import html_path, CARD_REGISTRY, markdown_path
+    registry_inputs = {CARD_REGISTRY + '.md', markdown_path(ROOT, CARD_REGISTRY).relative_to(ROOT).as_posix(),
+                       'scripts/cards/registry.py', 'scripts/cards/test_registry.py'}
     from player_book import BOOK, DOCUMENTS
     from master_pack import FILES as pack_inputs
     text_inputs = {'Журнал решений.md', 'Очередь вопросов мастеру.md', BOOK + '.md', BOOK + '.html',
@@ -256,6 +258,8 @@ def select_scope(files):
                        'docs/development/История проверок — оглавление.md',
                        'docs/architecture/path-migrations-applied.json'}:
             areas.add('checks')
+        elif name in registry_inputs:
+            areas.add('card-registry')
         elif name in {'scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'}:
             areas.add('book')
         elif name.startswith('scripts/') and name not in {'scripts/README.md'}:
@@ -334,6 +338,9 @@ def single_scope_plan(scope, root, files):
     elif scope == 'library':
         builders = [('scripts/campaign_library.py',)]
         checks = [('scripts/campaign_library.py', '--check')]
+    elif scope == 'card-registry':
+        builders = [('scripts/cards/registry.py',)]
+        checks = [('scripts/cards/test_registry.py',), ('scripts/test_migrated_paths.py',)]
     elif scope == 'book':
         builders = [('scripts/player_book.py',)]
         checks = [('scripts/player_book.py', '--check')]

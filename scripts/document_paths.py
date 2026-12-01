@@ -1,14 +1,15 @@
-"""Расположение исторических отчётов и дополнительных HTML.
+"""Расположение исторических отчётов, технических документов и дополнительных HTML.
 
-Имена для CLI остаются прежними; Markdown действующих документов остаётся
-в корне, отдельные HTML идут в дополнительную папку. Источники кампании
-и данные расчётов этим модулем не перемещаются.
+Имена для CLI остаются прежними. Источники кампании и данные расчётов
+этим модулем не перемещаются.
 """
 from pathlib import Path
 import os
 
 HISTORY_DIR = Path('Архив/Проверки')
 EXTRA_DIR = Path('Дополнительные материалы')
+DEVELOPMENT_DIR = Path('docs/development')
+CARD_REGISTRY = 'Реестр расхождений с источниками'
 HISTORY = (
     'Простой — чернила и остаток дня',
     'Сочетания — проверка баланса',
@@ -62,8 +63,11 @@ def markdown_path(root, name):
     name = Path(name)
     relative = name.with_suffix('.md') if name.suffix == '.md' else Path(str(name) + '.md')
     basename = name.name[:-3] if name.name.endswith('.md') else name.name
-    if name.parent == Path('.') and basename in HISTORY:
-        relative = HISTORY_DIR / relative
+    if name.parent == Path('.'):
+        if basename in HISTORY:
+            relative = HISTORY_DIR / relative
+        elif basename == CARD_REGISTRY:
+            relative = DEVELOPMENT_DIR / relative
     return Path(root) / relative
 
 

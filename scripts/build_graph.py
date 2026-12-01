@@ -45,6 +45,9 @@ def contract(command, root):
                    'Образец — кровь шахтёра.md', 'Для мастера — коротко на утверждение.md'],
                   ['Пульт мастера.html', 'Алхимия Талиса — ядро правил.html',
                    'Образец — кровь шахтёра.html'])
+    if script == 'scripts/cards/registry.py':
+        from document_paths import CARD_REGISTRY, markdown_path
+        return io(outputs=[markdown_path(root, CARD_REGISTRY).relative_to(root).as_posix()])
     if script == 'scripts/cards/gen.py':
         # render_html() проверяет действительные якоря разделов правил.
         return io([rules_html], ['Карточки эликсиров.md', 'Карточки эликсиров.html',

@@ -68,17 +68,17 @@ class ReadingGuidesTests(unittest.TestCase):
                 subprocess.run([sys.executable, '-B', '-c', code], cwd=root, check=True, stdout=subprocess.DEVNULL)
             for script, args in COMMANDS:
                 run(script, args, bare=True)
-            before = {name: (root / (name + '.md')).read_text() for name in GENERATED}
+            before = {name: markdown_path(root, name).read_text() for name in GENERATED}
             for script, args in COMMANDS:
                 run(script, args)
-            once = {name: (root / (name + '.md')).read_text() for name in GENERATED}
+            once = {name: markdown_path(root, name).read_text() for name in GENERATED}
             for name in GENERATED:
                 self.assertEqual(strip_guide(once[name]), before[name], name)
                 self.assertEqual(invariants(strip_guide(once[name])), invariants(before[name]), name)
             for script, args in COMMANDS:
                 run(script, args)
             for name in GENERATED:
-                self.assertEqual((root / (name + '.md')).read_text(), once[name], name)
+                self.assertEqual(markdown_path(root, name).read_text(), once[name], name)
 
 
 if __name__ == '__main__':

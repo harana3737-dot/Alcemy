@@ -22,6 +22,7 @@ python3 -B scripts/check_all.py --quick
 | Подтверждённые остатки | `python3 -B scripts/check_all.py --scope inventory --build` |
 | Ремесленные модули союзников | `python3 -B scripts/check_all.py --scope crafts --build` |
 | Интерфейс и код помощника | `python3 -B scripts/check_all.py --scope helper --build` |
+| Реестр расхождений карточек | `python3 -B scripts/check_all.py --scope card-registry --build` |
 | Шаблон и браузерные тесты книги игрока | `python3 -B scripts/check_all.py --scope book --build` |
 | Материалы и пульт мастера | `python3 -B scripts/check_all.py --scope master --build` |
 | Проверки экономики без пересборки | `python3 -B scripts/check_all.py --scope economy --sources` |
@@ -65,7 +66,7 @@ Python-сборщики используют стандартную библио
 | --- | --- | --- |
 | Полные правила v0.3 | `rules_html.py` → `table_rules.py` → `rules_html.py table` | Полный HTML, Markdown и HTML правил за столом |
 | `cards/cards_data.py`, `cards_meta.py`, `rules_data.py`, функции `cards_model.py` | `cards/gen.py`, `cards/quality.py` | Карточки, реестр CSV, бонусы качества |
-| Карточки и снимки `cards/src/` | `cards/registry.py` | Реестр расхождений с источниками |
+| Карточки и снимки `cards/src/` | `cards/registry.py` | [Реестр расхождений с источниками](<../docs/development/Реестр расхождений с источниками.md>) |
 | Правила за столом, лист Талиса, снимок по `current.json`, карточки, `helper_tpl.html`, `table_tools.js`, компоненты `cards/crafts/` | `cards/helper.py` | Помощник варки |
 | `cards/crafts/` (HTML, CSS, JS) и `cards/party_profile.json` | `cards/craft_embed.py` | Автономные шпаргалки; общие компоненты также использует помощник и пульт |
 | Снимок, состояние кампании, карточки, текущие источники ремесла | `session_kit.py` | «На игре» Markdown и JSON |

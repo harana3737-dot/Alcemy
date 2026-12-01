@@ -388,6 +388,20 @@ class CheckAllTests(unittest.TestCase):
             _, checks, _, _ = scoped_plan('checks', Path('.'), {file})
             self.assertIn(('scripts/test_migrated_paths.py',), checks)
 
+    def test_card_registry_has_isolated_rebuild(self):
+        from document_paths import CARD_REGISTRY, markdown_path
+        destination = markdown_path(Path('.'), CARD_REGISTRY).as_posix()
+        for file in ('scripts/cards/registry.py', 'scripts/cards/test_registry.py',
+                     CARD_REGISTRY + '.md', destination):
+            self.assertEqual(select_scope({file}), 'card-registry')
+            builders, checks, browsers, outputs = scoped_plan('card-registry', Path('.'), {file})
+            self.assertEqual(builders, [('scripts/cards/registry.py',)])
+            self.assertIn(('scripts/cards/test_registry.py',), checks)
+            self.assertIn(('scripts/test_migrated_paths.py',), checks)
+            self.assertEqual(browsers, [])
+            self.assertEqual(outputs, {destination})
+        self.assertEqual(select_scope({'scripts/cards/cards_data.py'}), 'full')
+
     def test_book_template_and_browser_test_have_addressed_route(self):
         for file in ('scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'):
             self.assertEqual(select_scope({file}), 'book')
