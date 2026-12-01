@@ -6,9 +6,11 @@ from io import StringIO
 from pathlib import Path
 import re
 
+from document_paths import DECISION_JOURNAL, QUESTION_QUEUE
+
 ROOT=Path(__file__).resolve().parent.parent
-QUEUE='Очередь вопросов мастеру.md'
-JOURNAL='Журнал решений.md'
+QUEUE=QUESTION_QUEUE
+JOURNAL=DECISION_JOURNAL
 LEGACY='Архив/Проверки/сводка_проекта_2026-10-01.md'
 LEGACY_APPENDIX='Архив/Проверки/Вопросы v0.2 — Приложение Б.md'
 LEGACY_SOURCES=((LEGACY_APPENDIX,1,8,'Приложение Б'),(LEGACY,9,39,'раздел 4'))

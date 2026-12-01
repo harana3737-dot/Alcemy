@@ -3832,6 +3832,7 @@ function mishapPicker(el,what){
 }
 
 // Контракт импорта версии 1. Лимиты и допустимые планы передаёт приложение.
+const TALIS_SNAPSHOT_IDENTITY = Object.freeze({campaign:'talis', ruleset:'telessia'});
 function validateSnapshotContract(data, limits, brewingNeeds){
   const fail=()=>{throw Error('Неверный или повреждённый файл сохранения')};
   // Обычное сохранение имеет глубину < 10; запас допускает новые вложенные поля.
@@ -3846,6 +3847,11 @@ function validateSnapshotContract(data, limits, brewingNeeds){
     }
   }
   if(data?.format!=='alcemy-helper'||data.version!==1||data.state?.v!==1||!Array.isArray(data.tracks)||!data.settings)fail();
+  for (const [field, expected] of Object.entries(TALIS_SNAPSHOT_IDENTITY)) {
+    if (Object.hasOwn(data, field) && data[field] !== expected) {
+      throw Error('Сохранение относится к другой кампании или набору правил');
+    }
+  }
   const s=data.state;
   if(data.situation&&(typeof data.situation!=='object'||Object.values(data.situation).some(v=>typeof v!=='boolean')))fail();
   for(const key of ['people','bag','ent','rests','r10','lrs','trig','log'])if(!Array.isArray(s[key]))fail();
@@ -4200,7 +4206,7 @@ try{
   if(saved&&typeof saved==='object')for(const key of Object.keys(legacyBrewingPlan))if(Object.hasOwn(saved,key))legacyBrewingPlan[key]=saved[key];
 }catch(e){}
 function snapshot(){
-  return {crafts:craftSnapshot(),plans:{combo:JSON.parse(JSON.stringify(COMBO)),brewing:{...legacyBrewingPlan}},format:'alcemy-helper',version:1,created:new Date().toISOString(),state:JSON.parse(JSON.stringify(ST)),situation:{...S.t},tracks:JSON.parse(JSON.stringify(TR)),settings:Object.fromEntries(SAVE_SETTINGS.map(k=>[k,ls.get(k)]))};
+  return {crafts:craftSnapshot(),plans:{combo:JSON.parse(JSON.stringify(COMBO)),brewing:{...legacyBrewingPlan}},format:'alcemy-helper',version:1,...TALIS_SNAPSHOT_IDENTITY,created:new Date().toISOString(),state:JSON.parse(JSON.stringify(ST)),situation:{...S.t},tracks:JSON.parse(JSON.stringify(TR)),settings:Object.fromEntries(SAVE_SETTINGS.map(k=>[k,ls.get(k)]))};
 }
 let DL;  // в опубликованном помощнике — capability downloads; вне Claude — обычная ссылка
 async function downloadSnapshot(data,prefix='alcemy-save'){
@@ -4728,6 +4734,6 @@ if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.f
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 2bc35fa42a06</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка a0fcd4116573</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>

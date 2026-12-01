@@ -1,4 +1,5 @@
 // Контракт импорта версии 1. Лимиты и допустимые планы передаёт приложение.
+const TALIS_SNAPSHOT_IDENTITY = Object.freeze({campaign:'talis', ruleset:'telessia'});
 function validateSnapshotContract(data, limits, brewingNeeds){
   const fail=()=>{throw Error('Неверный или повреждённый файл сохранения')};
   // Обычное сохранение имеет глубину < 10; запас допускает новые вложенные поля.
@@ -13,6 +14,11 @@ function validateSnapshotContract(data, limits, brewingNeeds){
     }
   }
   if(data?.format!=='alcemy-helper'||data.version!==1||data.state?.v!==1||!Array.isArray(data.tracks)||!data.settings)fail();
+  for (const [field, expected] of Object.entries(TALIS_SNAPSHOT_IDENTITY)) {
+    if (Object.hasOwn(data, field) && data[field] !== expected) {
+      throw Error('Сохранение относится к другой кампании или набору правил');
+    }
+  }
   const s=data.state;
   if(data.situation&&(typeof data.situation!=='object'||Object.values(data.situation).some(v=>typeof v!=='boolean')))fail();
   for(const key of ['people','bag','ent','rests','r10','lrs','trig','log'])if(!Array.isArray(s[key]))fail();

@@ -2,6 +2,7 @@
 import argparse
 import ast
 from pathlib import Path
+from document_paths import MASTER_SHORT, MASTER_CHANGES
 import re
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'cards'))
@@ -23,8 +24,8 @@ DOCUMENTS = (
     'Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.md',
     'Для игрока — книга алхимии.md',
     'Для мастера — сводка варки.md',
-    'Для мастера — коротко на утверждение.md',
-    'Для мастера — вопросы и изменения.md',
+    MASTER_SHORT,
+    MASTER_CHANGES,
     'Правила/Телессия/Алхимия/Конверсия заклинаний.md',
     'Для игрока — книга экономики.md',
     'scripts/cards/gen.py',
@@ -110,7 +111,7 @@ def check(root=ROOT, cards=None):
             for clause, pattern in STALE:
                 if re.search(pattern, line, re.I):
                     errors.append(f'{filename}:{line_number}: {clause}: устаревшая формулировка')
-    short = Path(root) / 'Для мастера — коротко на утверждение.md'
+    short = Path(root) / MASTER_SHORT
     if short.exists():
         shown = {int(n) for n in re.findall(r'^\| (\d+) \|', short.read_text(), re.M)}
         if shown & {4, 23, 26, 34}:

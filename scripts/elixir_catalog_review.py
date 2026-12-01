@@ -7,7 +7,7 @@ python3 -B scripts/elixir_catalog_review.py --write
 """
 from pathlib import Path
 from reading_guides import add_guide
-from document_paths import ELIXIR_CATALOG
+from document_paths import ELIXIR_CATALOG, PARTY_GUIDE, relative_document_link
 import re
 import sys
 
@@ -435,7 +435,8 @@ def shortlist_table():
     return '\n'.join(lines)
 
 
-def main():
+def main(source=None):
+    catalog = relative_document_link(source, ELIXIR_CATALOG) if source else ELIXIR_CATALOG
     cards=list(C)
     missing={c['name'] for c in cards}-REVIEWS.keys()
     extra=REVIEWS.keys()-{c['name'] for c in cards}
@@ -480,7 +481,7 @@ def main():
         cash=money_range(r['first_attempt_cash_with_new_catalyst'])
         if r['unpriced_essence']:
             cash=f"{r['herb_base']+r['consumed_component']+CAT_PRICE[c['lvl']]+r['reusable_tool']:.2f} + эссенция"
-        cells=[f"{c['lvl']} / [{c['name']}]({ELIXIR_CATALOG}#{r['card']}) / {CLASS_NAMES[c['cls']]}",recipe,
+        cells=[f"{c['lvl']} / [{c['name']}]({catalog}#{r['card']}) / {CLASS_NAMES[c['cls']]}",recipe,
                c['tox']+' / '+conc,cash,f"{p['success']:.1%}; {p['stable_hours']:.2f}",status+' / '+who,note]
         print('| '+' | '.join(str(v).replace('|','/').replace('\n',' ') for v in cells)+' |')
 
@@ -490,7 +491,7 @@ if __name__=='__main__':
     if '--write' in sys.argv:
         import contextlib
         import io
-        report = Path(__file__).resolve().parent.parent / 'Группа — баффы и расходники.md'
+        report = Path(__file__).resolve().parent.parent / PARTY_GUIDE
         start, end = '## Расчёты и полный каталог', '## Воспроизведение'
         source = report.read_text(encoding='utf-8')
         if source.count(start) != 1 or source.count(end) != 1:
@@ -502,7 +503,7 @@ if __name__=='__main__':
                         lambda _: short_start + '\n\n' + shortlist_table() + '\n\n' + short_end, source, flags=re.S)
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            main()
+            main(PARTY_GUIDE)
         head, tail = source.split(start)
         _, footer = tail.split(end)
         report.write_text(add_guide(head + start + '\n\n' + output.getvalue() + '\n' + end + footer, 'Группа — баффы и расходники'), encoding='utf-8')

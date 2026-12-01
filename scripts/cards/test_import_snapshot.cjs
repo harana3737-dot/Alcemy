@@ -9,6 +9,11 @@ const valid={format:'alcemy-helper',version:1,settings:{},tracks:[],state:{v:1,T
  mat:{gold:1,herbs:[],ess:[],cat:[],other:[]}}};
 const validate=data=>{context.data=data;return vm.runInContext('validateSnapshotContract(data, typeof TALIS_LIMITS === "undefined" ? {} : TALIS_LIMITS, typeof LEGACY_BREWING_NEEDS === "undefined" ? [] : LEGACY_BREWING_NEEDS)',context)};
 assert.equal(validate(valid),valid);
+const identified={...valid,campaign:'talis',ruleset:'telessia'};
+assert.equal(validate(identified),identified);
+for (const fields of [{campaign:'shaerra'}, {ruleset:'other'}, {campaign:null}]) {
+ assert.throws(()=>validate({...identified,...fields}),/другой кампании или набору правил/);
+}
 const withLots=ids=>({...valid,state:{...valid.state,bag:ids.map(lot_id=>({n:'Паук',who:'p1',q:1,...(lot_id===undefined?{}:{lot_id})}))}});
 assert.doesNotThrow(()=>validate(withLots([undefined,'lot-v1-a','lot-v1-b'])));
 for(const invalid of [['lot-v1-a','lot-v1-a'],[null],['e037'],['lot-v2-x'],[123]])assert.throws(()=>validate(withLots(invalid)),/Неверный/);

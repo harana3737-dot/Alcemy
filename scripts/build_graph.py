@@ -8,6 +8,12 @@ check_all.py. Проверки свежести и режим восстанов
 from dataclasses import dataclass
 from pathlib import Path
 
+BESTIARY_OUTPUTS = {
+    'scripts/bestiary_report.py': 'scripts/bestiary/results.csv',
+    'scripts/alchemy_bestiary_report.py': 'scripts/alchemy_bestiary/results.csv.gz',
+    'scripts/alchemy_magic_review.py': 'scripts/alchemy_bestiary/magic-results.csv.gz',
+}
+
 
 @dataclass(frozen=True)
 class BuildIO:
@@ -23,6 +29,7 @@ def contract(command, root):
     root = Path(root)
     script, *args = command
     from document_paths import TALIS_SHEET, ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML
+    from document_paths import MASTER_SHORT, PARTY_GUIDE
     sheet = TALIS_SHEET
     table = TABLE_RULES
     rules_html = FULL_RULES_HTML
@@ -47,15 +54,14 @@ def contract(command, root):
     if script == 'scripts/cards/master_panel.py':
         # Ядро и образец панель рендерит сама, а не читает старый HTML.
         return io([sheet, table, CORE_RULES,
-                   'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.md', 'Для мастера — коротко на утверждение.md',
+                   'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.md', MASTER_SHORT,
                    'scripts/cards/master_tpl.html', 'scripts/cards/price_adjustments.json'],
                   ['Пульт мастера.html', CORE_RULES_HTML,
                    'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html'])
     if script == 'scripts/cards/quality.py':
         return io(outputs=['Дополнительные материалы/Бонусы качества по карточкам.md'])
     if script in {'scripts/elixir_catalog_review.py', 'scripts/party_kit_report.py'} and args == ['--write']:
-        group = 'Группа — баффы и расходники.md'
-        return io([group], [group])
+        return io([PARTY_GUIDE], [PARTY_GUIDE])
     if script == 'scripts/report.py' and not args:
         return io(outputs=['Кампании/Талис/Расчёты экономики/Симуляция экономики зелий.md', 'Кампании/Талис/Расчёты экономики/Экономика алхимии — для мастера.md'])
     if script == 'scripts/cards/registry.py':
@@ -97,6 +103,26 @@ def contract(command, root):
                   *snapshot_inputs(root), 'scripts/cards/party_profile.json'] if campaign == 'talis'
                  else [SHAERRA_STATE])
         return io(reads, [path.as_posix() for path in outputs(campaign)])
+    if args == ['--write']:
+        if script == 'scripts/elixir_price_audit.py':
+            from elixir_price_audit import REPORT, ROOT
+            return io(outputs=[REPORT.relative_to(ROOT).as_posix()])
+        if script == 'scripts/economy_book.py':
+            from economy_book import BOOK
+            path = BOOK.name
+            return io([path], [path])
+        if script == 'scripts/economy_conditions.py':
+            from economy_conditions import DATA, OUT
+            return io([table], [DATA, OUT])
+        if script == 'scripts/development_strategy.py':
+            from document_paths import RESEARCH_PLAN, TALIS_PLANS_DIR
+            plans = [RESEARCH_PLAN, *(str(TALIS_PLANS_DIR / (name + '.md'))
+                     for name in ('Талис — стратегия развития алхимии', 'Талис — стратегия развития алхимии — расчёты'))]
+            return io([*plans, FULL_RULES, 'Шпаргалка свитков.html'],
+                      [*plans, 'scripts/development_strategy/results.json'])
+        if script in BESTIARY_OUTPUTS:
+            from magic_guide import REPORT
+            return io([REPORT], [REPORT, BESTIARY_OUTPUTS[script]])
     if script == 'scripts/master_pack.py':
         from master_pack import ARCHIVE, FILES
         return io(FILES, [ARCHIVE])
@@ -116,6 +142,8 @@ RELEASE_AFTER = {
     'scripts/player_book.py': {'scripts/question_registry.py'},
     # Две отдельные секции одного документа: сохранить порядок полного выпуска.
     'scripts/party_kit_report.py': {'scripts/elixir_catalog_review.py'},
+    'scripts/alchemy_bestiary_report.py': {'scripts/bestiary_report.py'},
+    'scripts/alchemy_magic_review.py': {'scripts/bestiary_report.py', 'scripts/alchemy_bestiary_report.py'},
 }
 
 

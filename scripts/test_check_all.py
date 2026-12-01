@@ -1,5 +1,6 @@
 """Проверка новых, удалённых и изменённых артефактов без побочных записей."""
 from pathlib import Path
+from document_paths import DECISION_JOURNAL, MASTER_SHORT
 import contextlib
 import io
 import json
@@ -127,7 +128,7 @@ class CheckAllTests(unittest.TestCase):
                 self.assertEqual(check(root,sources=True),1)
 
     def test_scope_selects_related_checks_and_falls_back_for_shared_code(self):
-        for files, expected in (({'Журнал решений.md'}, 'text'),
+        for files, expected in (({DECISION_JOURNAL}, 'text+checks'),
                                 ({'Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md'}, 'inventory+checks'),
                                 ({'scripts/cards/helper.py'}, 'helper'),
                                 ({'scripts/cards/test_save_reliability.cjs'}, 'helper+crafts'),
@@ -301,9 +302,9 @@ class CheckAllTests(unittest.TestCase):
         self.assertEqual(select_scope({document}), 'text+checks')
 
     def test_combined_plan_deduplicates_and_orders_builders(self):
-        files = {'Источники/Сохранения/current.json', 'Шаэрра/README.md', 'Журнал решений.md'}
+        files = {'Источники/Сохранения/current.json', 'Шаэрра/README.md', DECISION_JOURNAL}
         scope = select_scope(files)
-        self.assertEqual(scope, 'inventory+text+shaerra')
+        self.assertEqual(scope, 'inventory+text+shaerra+checks')
         builders, checks, browsers, outputs = scoped_plan(scope, Path('.'), files)
         self.assertEqual(builders.count(('scripts/player_book.py',)), 1)
         self.assertLess(builders.index(('scripts/current_inventory.py', '--write')),
@@ -430,12 +431,13 @@ class CheckAllTests(unittest.TestCase):
                     builders, checks, browsers, outputs = scoped_plan(scope, Path('.'), {filename})
                     command = ('scripts/master_html.py', name)
                     package = ('scripts/master_pack.py',)
-                    if filename == 'Для мастера — коротко на утверждение.md':
-                        self.assertEqual(scope, 'master-text+master-panel')
+                    if filename == MASTER_SHORT:
+                        self.assertEqual(scope, 'master-text+master-panel+checks')
                         self.assertIn(('scripts/cards/master_panel.py',), builders)
                         self.assertIn('scripts/test_master_panel.cjs', browsers)
                     else:
-                        expected = 'master-text+checks' if filename == 'Для мастера — начни отсюда.md' else 'master-text'
+                        expected = ('master-text+checks' if filename == 'Для мастера — начни отсюда.md'
+                                    or Path(filename).parent != Path('.') else 'master-text')
                         self.assertEqual(scope, expected)
                         if expected.endswith('+checks'):
                             self.assertIn(('scripts/test_migrated_paths.py',), checks)
@@ -573,7 +575,7 @@ class CheckAllTests(unittest.TestCase):
 
     def test_scope_accepts_iterables_of_paths(self):
         from question_registry import OUTPUTS
-        for paths in (['Журнал решений.md'], list(OUTPUTS), ['scripts/session_kit.py']):
+        for paths in ([DECISION_JOURNAL], list(OUTPUTS), ['scripts/session_kit.py']):
             expected = select_scope(set(paths))
             self.assertEqual(select_scope(paths), expected)
             self.assertEqual(select_scope(tuple(paths)), expected)

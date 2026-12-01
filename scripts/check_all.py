@@ -13,7 +13,7 @@ import sys
 import tempfile
 import threading
 import time
-from document_paths import TALIS_SHEET, TALIS_SHEET_HTML, ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML, paired_html_sources
+from document_paths import DECISION_JOURNAL, MASTER_CHANGES, MASTER_SHORT, QUESTION_QUEUE, TALIS_SHEET, TALIS_SHEET_HTML, ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML, paired_html_sources
 from ci.build_handoff import emit_handoff
 from build_graph import coalesce_builders, describe_graph, order_builders, published_outputs
 
@@ -235,8 +235,8 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
 
 
 # Источники запасов и ремёсел собираются до зависимых представлений.
-MASTER_TEXT = ('Для мастера — начни отсюда', 'Для мастера — коротко на утверждение',
-               'Для мастера — сводка варки', 'Для мастера — вопросы и изменения')
+MASTER_TEXT = ('Для мастера — начни отсюда', str(Path(MASTER_SHORT).with_suffix('')),
+               'Для мастера — сводка варки', str(Path(MASTER_CHANGES).with_suffix('')))
 MASTER_TEXT_PATHS = {name + suffix for name in MASTER_TEXT for suffix in ('.md', '.html')}
 MASTER_PANEL_PATHS = {'Пульт мастера.html', 'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.md',
                       'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html', 'scripts/cards/master_panel.py',
@@ -278,7 +278,7 @@ def select_scope(files):
     migration_paths = {migration_manifest, 'docs/tasks/README.md',
                        *(item[key] for item in migrations for key in ('old', 'new')),
                        *(path for item in migrations for path in item['consumers'])}
-    text_inputs = {'Журнал решений.md', 'Очередь вопросов мастеру.md', BOOK + '.md', BOOK + '.html',
+    text_inputs = {DECISION_JOURNAL, QUESTION_QUEUE, BOOK + '.md', BOOK + '.html',
                    *(doc.filename for doc in DOCUMENTS)}
     paired_inputs = set()
     for source in paired_html_sources(ROOT, SPECIAL_HTML):
@@ -341,7 +341,7 @@ def select_scope(files):
             areas.add('helper')
         elif name in MASTER_TEXT_PATHS:
             areas.add('master-text')
-            if name == 'Для мастера — коротко на утверждение.md':
+            if name == MASTER_SHORT:
                 areas.add('master-panel')
         elif name in MASTER_PANEL_PATHS:
             areas.add('master-panel')

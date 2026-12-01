@@ -78,7 +78,7 @@ const assert=require('node:assert/strict');
  await card.locator('select[aria-label="Исход подхода"]').selectOption('un');
  await card.getByRole('button',{name:'Добавить',exact:true}).click();
  await page.waitForFunction(()=>TR.find(t=>t.id==='test-root').current===5.5);
- const download=page.waitForEvent('download');await page.locator('#backupExport').click();const file=await download;const exported=JSON.parse(require('node:fs').readFileSync(await file.path(),'utf8'));assert.equal(exported.format,'alcemy-helper');assert.equal(exported.tracks.find(t=>t.id==='test-root').current,5.5);
+ const download=page.waitForEvent('download');await page.locator('#backupExport').click();const file=await download;const exported=JSON.parse(require('node:fs').readFileSync(await file.path(),'utf8'));assert.equal(exported.format,'alcemy-helper');assert.equal(exported.campaign,'talis');assert.equal(exported.ruleset,'telessia');assert.equal(exported.tracks.find(t=>t.id==='test-root').current,5.5);
  save.state.mat.gold=77.25;save.settings.m='2';save.settings.b=null;
  await page.locator('#backupFile').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
  await page.locator('#restoreApply').click();await page.waitForFunction(()=>ST.mat.gold===77.25&&TR.find(t=>t.id==='test-root').current===0);

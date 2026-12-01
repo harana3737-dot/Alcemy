@@ -11,18 +11,19 @@ import posixpath
 import re
 import zipfile
 
+from document_paths import MASTER_CHANGES, MASTER_SHORT
 from cards.html_payload import embedded_texts
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = 'Материалы мастера — актуальный комплект.zip'
 FILES = (
     'Для мастера — начни отсюда.html',
-    'Для мастера — коротко на утверждение.html',
+    str(PurePosixPath(MASTER_SHORT).with_suffix('.html')),
     'Для мастера — сводка варки.html',
     'Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.html',
     'Правила/Телессия/Алхимия/Алхимия Талиса — правила за столом.html',
     'Правила/Телессия/Алхимия/Карточки эликсиров.html',
-    'Для мастера — вопросы и изменения.html',
+    str(PurePosixPath(MASTER_CHANGES).with_suffix('.html')),
     'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html',
     'Кампании/Талис/Расчёты экономики/Экономика алхимии — для мастера.html',
     'Кампании/Талис/Расчёты экономики/Цены эликсиров — проверка прибыли.html',

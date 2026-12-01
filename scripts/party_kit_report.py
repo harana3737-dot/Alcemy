@@ -12,6 +12,7 @@ from functools import lru_cache
 import argparse
 from alchemy_guidance import chances
 from pathlib import Path
+from document_paths import PARTY_GUIDE
 import random
 import re
 import sys
@@ -238,7 +239,7 @@ def write_sources():
     import io
     from contextlib import redirect_stdout
     root=Path(__file__).resolve().parent.parent
-    path=root/'Группа — баффы и расходники.md'
+    path=root/PARTY_GUIDE
     text=path.read_text(encoding='utf-8')
     stream=io.StringIO()
     with redirect_stdout(stream): main()

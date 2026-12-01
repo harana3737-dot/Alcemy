@@ -11,11 +11,16 @@ MASTER_PATTERNS = ('Для мастера — *', 'Правила/Телесси
 
 class MasterSecretsTests(unittest.TestCase):
     def test_master_files_have_no_player_only_names(self):
-        files = sorted({p for pattern in MASTER_PATTERNS for p in ROOT.glob(pattern)
-                        if p.suffix in ('.md', '.html')})
-        self.assertTrue(files)
-        from document_paths import ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, CORE_RULES, CORE_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML
-        self.assertTrue({ROOT / ELIXIR_CATALOG, ROOT / ELIXIR_CATALOG_HTML, ROOT / CORE_RULES, ROOT / CORE_RULES_HTML, ROOT / TABLE_RULES, ROOT / TABLE_RULES_HTML} <= set(files))
+        from document_paths import ELIXIR_CATALOG, CORE_RULES, TABLE_RULES, MASTER_SHORT, MASTER_CHANGES
+        from master_pack import FILES
+        packed = {ROOT / filename for filename in FILES}
+        expected_sources = {ROOT / path for path in
+                            (ELIXIR_CATALOG, CORE_RULES, TABLE_RULES, MASTER_SHORT, MASTER_CHANGES)}
+        self.assertTrue({path.with_suffix('.html') for path in expected_sources} <= packed)
+        files = packed | {path.with_suffix('.md') for path in packed if path.with_suffix('.md').is_file()}
+        files.update(path for pattern in MASTER_PATTERNS for path in ROOT.glob(pattern)
+                     if path.suffix in {'.md', '.html'})
+        self.assertTrue(expected_sources <= files)
         for path in files:
             text = path.read_text(encoding='utf-8')
             for word in PLAYER_ONLY:
