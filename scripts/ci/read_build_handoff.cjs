@@ -23,7 +23,7 @@ function parseBuildHandoff(log, expectedSha) {
       !Number.isSafeInteger(bytes)||bytes<0||!Number.isSafeInteger(chunks)||
       chunks!==Math.ceil(Math.ceil(bytes/3)*4/3000))fail();
     paths.add(path);total+=bytes;
-    if(total>2000000)fail();
+    if(total>4000000)fail();
     let base64='';
     for(let part=0;part<chunks;part++){
       const row=tail[cursor++];

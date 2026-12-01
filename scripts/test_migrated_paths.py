@@ -53,7 +53,7 @@ class MigratedPathsTests(unittest.TestCase):
         resolved = {p.resolve().relative_to(ROOT).as_posix() for p in local if p is not None}
         expected = {
             'Кампании/Талис/Планы/Талис — план исследований.md',
-            'Недельная варка — расчётные сценарии.md',
+            'Для игрока — книга экономики.md',
             'Потенциальные предложения мастеру.md',
             'Талис — лист персонажа.md',
             'Карточки эликсиров.md',

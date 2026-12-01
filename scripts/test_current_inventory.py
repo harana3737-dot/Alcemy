@@ -61,6 +61,15 @@ class CurrentInventoryTests(unittest.TestCase):
         current = current.split('<!-- current-materials:end -->', 1)[0]
         self.assertEqual('Искра заблудшей души' in current, has_spark)
 
+    def test_sheet_preserves_relocated_battle_reference(self):
+        from document_paths import VORDT_JOURNAL
+        from test_migrated_paths import markdown_targets, local_target
+        source = ROOT / SHEET
+        rendered = render_sheet(source.read_text())
+        targets = [local_target(source, target) for target in markdown_targets(rendered)]
+        self.assertIn(ROOT / VORDT_JOURNAL, targets)
+        self.assertTrue((ROOT / VORDT_JOURNAL).is_file())
+
     def test_render_replaces_only_current_quantities(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

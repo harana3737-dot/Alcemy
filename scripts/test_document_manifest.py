@@ -79,6 +79,38 @@ class DocumentManifestTests(unittest.TestCase):
             self.assertFalse(any(name in str(source) for source, _ in html_pairs(ROOT)))
             self.assertFalse(any(name in doc.filename for doc in DOCUMENTS))
 
+    def test_retired_weekly_report_does_not_return_to_release(self):
+        from player_book import DOCUMENTS
+        from check_all import release_builders
+        from test_migrated_paths import markdown_targets, local_target
+        from urllib.parse import unquote, urlsplit
+        import re
+        stem = 'Недельная варка — расчётные сценарии'
+        for name in (stem + '.md', str(EXTRA_DIR / (stem + '.html')),
+                     'scripts/weekly_economy_report.py', 'scripts/test_weekly_named_stock.py'):
+            self.assertFalse((ROOT / name).exists(), name)
+        self.assertFalse(any(stem in str(source) for source, _ in html_pairs(ROOT)))
+        self.assertFalse(any(stem in doc.filename for doc in DOCUMENTS))
+        for stage in release_builders(ROOT, slow=True):
+            self.assertFalse(any('weekly_economy_report.py' in cmd[0] for cmd in stage))
+        self.assertTrue((ROOT / 'scripts/sim_plan.py').is_file())
+        broken = []
+        for source in ROOT.rglob('*.md'):
+            if '.git' in source.parts:
+                continue
+            for target in markdown_targets(source.read_text(encoding='utf-8')):
+                if stem not in unquote(target):
+                    continue
+                local = local_target(source, target)
+                if local is not None:
+                    broken.append(f'{source.relative_to(ROOT)}: {target}')
+                else:
+                    url = urlsplit(target.strip().strip('<>'))
+                    if (url.netloc == 'github.com' and '/harana3737-dot/Alcemy/blob/' in url.path
+                            and not re.search(r'/blob/[0-9a-f]{40}/', url.path)):
+                        broken.append(f'{source.relative_to(ROOT)}: {target}')
+        self.assertEqual(broken, [], '\n'.join(broken))
+
     def test_existing_legacy_pairs_are_registered(self):
         # Только контроль полноты старых зон; не алгоритм выбора сборки.
         registered = set(html_pairs(ROOT))

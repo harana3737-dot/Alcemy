@@ -46,7 +46,7 @@ def build():
         path='scripts/'+module
         models.append(dict(model=title,source=path,sha256=hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),conditions=conditions))
     sources=['scripts/elixir_price_audit.py','scripts/cards/price_adjustments.json','scripts/rules.json','scripts/alchemy_guidance.py','scripts/cards/cards_data.py',
-             'scripts/report.py','scripts/weekly_economy_report.py','Алхимия Талиса — правила за столом.md',SAVE]
+             'scripts/report.py','Алхимия Талиса — правила за столом.md',SAVE]
     ink=sales(5,12,40.5,120*.85,0,unstable_fraction(.85),2,item_kind='ink',level=2)
     x=sales(16,P_SL[10],10*HERB[10],3435*.85,CAT_PRICE[10],unstable_fraction(.85),2,item_kind='potion',level=10,class_level=20)
     data=dict(verified=DATE,snapshot=SAVE,current=dict(level=5,mastery=2,bonus=b,workplace=1,root_bonus=7,
@@ -76,7 +76,7 @@ def build():
       '\nОсечки с неустановленными последствиями, ремонт, аренда, дополнительные реагенты и холодная магия этапа II метки, покупка оборудования и ожидание продавца не оценены числом. Нельзя объявлять их нулевой фактической тратой. Повышения за силу эффекта сохранены; отменена только надбавка за концентрацию (§41).',
       '\n## Контрольные числа',
       f'\nЧернила II: {ink["per_hour"]:.2f} зм/ч при +5 и продаже по 85%; они почти не изменились: даже старый классовый запас покрывал все проверки короткого рабочего дня. Кошелёк снимка — {money:.2f} зм; прибыль не начислена.',
-      '\nРеестр исходников и контрольные суммы — `scripts/economy_audit/current_conditions.json`. Полный пересчёт: report.py, weekly_economy_report.py --write, party_kit_report.py --write, economy_book.py --write; проверки — check_all.py --slow --browser.']
+      '\nРеестр исходников и контрольные суммы — `scripts/economy_audit/current_conditions.json`. Полный пересчёт: report.py, party_kit_report.py --write, economy_book.py --write; проверки — check_all.py --slow --browser.']
     return json.dumps(data,ensure_ascii=False,indent=2)+'\n','\n'.join(lines)+'\n'
 
 

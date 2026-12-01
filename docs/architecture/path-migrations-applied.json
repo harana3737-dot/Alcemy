@@ -120,7 +120,6 @@
         "Для игрока — книга экономики.md",
         "Талис — стратегия развития алхимии.md",
         "Талис — стратегия развития алхимии — расчёты.md",
-        "Недельная варка — расчётные сценарии.md",
         "Группа — баффы и расходники.md",
         "Источники/Талис — сверка добычи и запасов 22.11.2026.md",
         "docs/development/Для ревьюера — памятка.md"
@@ -178,6 +177,35 @@
       "code_consumers": [
         "scripts/question_registry.py",
         "scripts/build_graph.py"
+      ]
+    },
+    {
+      "old": "Бой с Вордтом — журнал.md",
+      "new": "Кампании/Талис/Боевые журналы/Бой с Вордтом — журнал.md",
+      "source_blob": "731447e3bd357fc2811bd4400a4011daf7dd631a",
+      "destination_blob": "1da62e7874e47c2aa1e59ad9dab3bd3623228a39",
+      "change": "relative_link_targets_only",
+      "original_ref": "8642490e0922c58af4f86d7e57eafd0b8ea28e98",
+      "consumers": [
+        "Кампании/Талис/Боевые журналы/README.md",
+        "scripts/vordt/README.md",
+        "Талис — лист персонажа.md"
+      ],
+      "code_consumers": [
+        "scripts/frozen_sources.py",
+        "scripts/document_paths.py",
+        "scripts/campaign_library.py"
+      ]
+    },
+    {
+      "old": "Бой с Вордтом — журнал.html",
+      "new": "Кампании/Талис/Боевые журналы/Бой с Вордтом — журнал.html",
+      "source_blob": "9a8d22ab5b4bcfa1ef69eb015127654b279118b5",
+      "destination_blob": "8d2483830b68c524b6bb519a58ad337ee26da75b",
+      "change": "relative_link_targets_only",
+      "original_ref": "8642490e0922c58af4f86d7e57eafd0b8ea28e98",
+      "consumers": [
+        "Кампании/Талис/Боевые журналы/README.md"
       ]
     }
   ],

@@ -8,7 +8,7 @@ import re
 import subprocess
 
 PREFIX = 'ALCEMY_BUILD_HANDOFF_V1 '
-MAX_BYTES = 2_000_000
+MAX_BYTES = 4_000_000  # Книга игрока >2 МБ, плюс связанные HTML.
 CHUNK = 3000
 
 

@@ -22,7 +22,7 @@ CHECKS = ('cards/craft_embed.py', 'session_kit.py', 'development_strategy.py', '
 BUILDERS = (
     ('rules_html.py',), ('cards/gen.py',),
     ('cards/quality.py',), ('cards/registry.py',), ('cards/helper.py',),
-    ('cards/master_panel.py',), ('weekly_economy_report.py', '--write'),
+    ('cards/master_panel.py',),
     ('elixir_catalog_review.py', '--write'), ('party_kit_report.py', '--write'),
 )
 BASE = 'origin/claude/alchemy-talis-crash-test-6g8sk7'

@@ -75,7 +75,7 @@ Python-сборщики используют стандартную библио
 | `cards/crafts/` (HTML, CSS, JS) и `cards/party_profile.json` | `cards/craft_embed.py` | Автономные шпаргалки; общие компоненты также использует помощник и пульт |
 | Снимок, состояние кампании, карточки, текущие источники ремесла | `session_kit.py` | «На игре» Markdown и JSON |
 | Вопросы мастеру, ядро, карточки, разрешённая часть листа, образец, `master_tpl.html` | `cards/master_panel.py` | Пульт мастера |
-| `rules_data.py`, `sim*.py` | `report.py`, `weekly_economy_report.py --write` | Экономика, симуляция, таблицы недельного бюджета |
+| `rules_data.py`, `sim*.py` | `report.py`, `economy_book.py --write` | Экономика, симуляция, таблицы книги экономики |
 | `bestiary/srd2014-monsters.json`, модели боя | `bestiary_report.py --write`, `alchemy_bestiary_report.py --write` | Две области общего разбора «Талис — алхимия, заклинания и метамагия» и прежние CSV |
 | Модели боя, карточки, `alchemy_bestiary/web-review/` | `alchemy_magic_review.py --write` | Область метамагии в общем разборе и CSV; границы областей задаёт `magic_guide.py` |
 | Карточки и модели снабжения | `party_kit_report.py --write`, `elixir_catalog_review.py --write` | Модель снабжения и `party-growth` — первый скрипт; `party-shortlist` из карточек и полный каталог — второй. Остальной текст справки пишется вручную |

@@ -4,10 +4,13 @@ import html
 import json
 from pathlib import Path
 import re
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlsplit
+import posixpath
 from player_book import Renderer
 from generated_files import generated_html
 from frozen_sources import material_id
+from document_paths import VORDT_JOURNAL
+from markdown_links import replace_links, rebase_links
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = 'Для игрока — логи, записки и предыстория.html'
@@ -27,7 +30,7 @@ SESSIONS = [('Источники/Сессия 14 — Вордт, баррика�
                             ('Источники/Сессия 19 — Два дня простоя.md', 'Сессия 19')]
 REPORTS = [('Источники/Сессия 9 — бой с гоблинами и червём.md', 'Сессия 9 — подробный бой'),
                             ('Источники/Разбор сессий 11–12 с мастером.md', 'Разбор сессий 11–12 с мастером'),
-                            ('Бой с Вордтом — журнал.md', 'Сессия 14 — подробный бой с Вордтом и расходы'),
+                            (VORDT_JOURNAL, 'Сессия 14 — подробный бой с Вордтом и расходы'),
                             ('Источники/Сессия 1 — бой с бандитами.md', 'Сессия 1 — подробный бой с бандитами'),
                             ('Источники/Сессия 3 — бой с бандитами.md', 'Сессия 3 — подробный бой с бандитами'),
                             ('Источники/Сессия 5 — бой в голубятне.md', 'Сессия 5 — подробный бой в голубятне'),
@@ -174,6 +177,20 @@ def render(items, root=ROOT):
                 filename = Path(linked['source']).name
                 for target in (quote(filename), f'<{filename}>'):
                     text = text.replace(f']({target})', f'](#{linked["label"]})')
+        if item['source'] == VORDT_JOURNAL:
+            # Исходник хранит адрес относительно архива, HTML библиотеки — в корне.
+            # Если целевой материал уже встроен, переход остаётся автономным.
+            labels = {linked['source']: linked['label'] for linked in items}
+            text = rebase_links(text, Path(item['source']).parent)
+
+            def internal_link(match):
+                target = urlsplit(match[2].strip('<>'))
+                if target.scheme or target.netloc or not target.path or target.fragment or target.query:
+                    return match[0]
+                label = labels.get(posixpath.normpath(unquote(target.path)))
+                return f'[{match[1]}](#{label})' if label else match[0]
+
+            text = replace_links(text, internal_link)
         body = Renderer('material-'+item['id']).render(text.splitlines())
         meta = [item['category'], Path(item['source']).name] + ([item['day']] if item.get('day') else [])
         extra = ''.join(f'<p class="{name}">{escape(item[name])}</p>' for name in ('summary', 'note') if item.get(name))
