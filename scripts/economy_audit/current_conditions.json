@@ -79,11 +79,11 @@
   "source_hashes": {
     "scripts/elixir_price_audit.py": "1f554f81579e99576fa80d9bfa05c3d8ae91b755664cac224fd560d9aa18540c",
     "scripts/cards/price_adjustments.json": "5549ef7e42c29d99193ceda6cb94c3604e8158868943b15761b2a54921ee478d",
-    "scripts/rules.json": "96256ce2d582632a3cb3040e30fbd0b1b2f1f92967c0b759bcc150cb9ffa1032",
+    "scripts/rules.json": "be6a3dd1f45df8297d482a625a4e4b00ecdd19d5a115212931c811e5a563500e",
     "scripts/alchemy_guidance.py": "085cba4d81e286de8fe8ee0b8c08593e8650f80c982dc928262a8413703520e3",
     "scripts/cards/cards_data.py": "5da3374571f84cb6ba9ebf201aeacf1eeca9d9a73f691f422209c05a0f309f88",
     "scripts/report.py": "bb40994082234ccac0608c5d19fdfeaa5989ff9bd94c89730b4d9a87ac7849df",
-    "Алхимия Талиса — правила за столом.md": "a703709d40a7dc8d27fbde36199938809dc46c0dae2fc9d65f353fdff403e140",
+    "Алхимия Талиса — правила за столом.md": "3a4785e8279f9d922680e8fe67dce412fbfcd949f4b5b886e6e93871969f4ad6",
     "Источники/Сохранения/alcemy-save-2026-11-09-session17-essences.json": "70acd65d4ace87b5acc9a8fa8ecd1cb56b937623245cae910d8fccc9df2ce873"
   }
 }
