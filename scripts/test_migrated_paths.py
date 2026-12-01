@@ -1,14 +1,17 @@
-"""Проверка первого переноса документации на полном дереве, без зависимости от Git."""
+"""Проверка перенесённых документов по фактическому manifest в полном дереве."""
 from pathlib import Path
+import json
 import re
 import unittest
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from markdown_links import replace_links
 
 ROOT = Path(__file__).resolve().parent.parent
-NAMES = {'WRITING.md', 'WRITING_QUICK.md'}
+MIGRATIONS = json.loads((ROOT / 'docs/architecture/path-migrations-applied.json').read_text(encoding='utf-8'))['migrations']
+NAMES = {Path(item['old']).name for item in MIGRATIONS}
 DEST = ROOT / 'docs/writing'
+NEEDLES = {form for name in NAMES for form in (name, quote(name), name.replace(' ', '%20'))}
 
 
 def local_target(source, target):
@@ -30,7 +33,7 @@ def markdown_targets(text):
     return targets
 
 
-class WritingPathsTests(unittest.TestCase):
+class MigratedPathsTests(unittest.TestCase):
     def test_reference_links_and_encoded_relative_paths(self):
         text = '[кратко](<../writing/WRITING_QUICK.md#смысл>)\n[полное]: ../writing/WRITING.md\n'
         targets = markdown_targets(text)
@@ -42,9 +45,10 @@ class WritingPathsTests(unittest.TestCase):
         self.assertIsNone(local_target(source, '#anchor'))
 
     def test_only_new_paths_exist(self):
-        for name in NAMES:
-            self.assertTrue((DEST / name).is_file(), name)
-            self.assertFalse((ROOT / name).exists(), name)
+        self.assertEqual(len(MIGRATIONS), len(NAMES))
+        for item in MIGRATIONS:
+            self.assertTrue((ROOT / item['new']).is_file(), item['new'])
+            self.assertFalse((ROOT / item['old']).exists(), item['old'])
 
     def test_active_entrypoints_reference_new_paths(self):
         expected = {
@@ -58,6 +62,14 @@ class WritingPathsTests(unittest.TestCase):
             for target in targets:
                 self.assertIn(target, links, path)
                 self.assertTrue(local_target(source, target).is_file(), path)
+        for item in MIGRATIONS:
+            destination = ROOT / item['new']
+            for path in item['consumers']:
+                source = ROOT / path
+                links = markdown_targets(source.read_text(encoding='utf-8'))
+                resolved = [local_target(source, target) for target in links
+                            if Path(unquote(urlsplit(target.strip().strip('<>')).path)).name == destination.name]
+                self.assertIn(destination, [target.resolve() for target in resolved if target is not None], path)
 
     def test_no_broken_links_to_migrated_guides(self):
         broken = []
@@ -65,7 +77,7 @@ class WritingPathsTests(unittest.TestCase):
             if not source.is_file() or '.git' in source.parts or source.suffix.lower() not in {'.md', '.html'}:
                 continue
             text = source.read_text(encoding='utf-8')
-            if not any(name in text for name in NAMES):
+            if not any(needle in text for needle in NEEDLES):
                 continue
             targets = markdown_targets(text) if source.suffix == '.md' else []
             targets.extend(re.findall(r'\bhref=["\']([^"\']+)["\']', text))
@@ -83,14 +95,17 @@ class WritingPathsTests(unittest.TestCase):
                     decoded = unquote(url.path)
                     if url.netloc == 'github.com' and decoded.startswith(prefix):
                         ref_path = decoded[len(prefix):]
-                        if (Path(ref_path).name in NAMES and '/docs/writing/' not in ref_path
+                        live_paths = [item['new'] for item in MIGRATIONS]
+                        if (Path(ref_path).name in NAMES
+                                and not any(ref_path.endswith('/' + new) for new in live_paths)
                                 and not re.match(r'[0-9a-f]{40}/', ref_path)):
                             broken.append(f'{source.relative_to(ROOT)}: {target}')
         self.assertEqual(broken, [], '\n'.join(broken))
 
     def test_local_links_in_moved_guides(self):
-        for name in NAMES:
-            source = DEST / name
+        for item in MIGRATIONS:
+            source = ROOT / item['new']
+            name = item['new']
             for target in markdown_targets(source.read_text(encoding='utf-8')):
                 path = local_target(source, target)
                 if path is not None and '…' not in target:

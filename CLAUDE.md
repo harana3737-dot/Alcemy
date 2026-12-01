@@ -43,7 +43,7 @@
 | Экономика | `scripts/report.py`, `economy_book.py`, `alchemy_guidance.py`. Для модели снабжения группы — `party_kit_report.py`, `elixir_catalog_review.py`. Не выдавать сценарий за актуальный расход. |
 | Алхимия, магия и тактика | `scripts/bestiary_report.py`, `alchemy_bestiary_report.py`, `alchemy_magic_review.py`; исходники в `scripts/bestiary/`, `scripts/alchemy_bestiary/`. Завершённые сценарии (Вордт, волна) — архив, не обновлять задним числом. |
 
-Конкретные команды, выбор области и ограничения сборки — `scripts/README.md`, AGENTS.md, `scripts/check_all.py --quick --plan --files "путь"`. История проверок — «История проверок — оглавление.md». Внешнему ревьюеру — «Для ревьюера — памятка.md». Публикация и браузерный JSON не обновляются от коммита.
+Конкретные команды, выбор области и ограничения сборки — `scripts/README.md`, AGENTS.md, `scripts/check_all.py --quick --plan --files "путь"`. [История проверок](<docs/development/История проверок — оглавление.md>). Внешнему ревьюеру — [памятка](<docs/development/Для ревьюера — памятка.md>). Публикация и браузерный JSON не обновляются от коммита.
 
 ## Исторические сведения
 

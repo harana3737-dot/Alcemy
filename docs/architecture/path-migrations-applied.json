@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "description": "Фактически перемещённые документы. Исходные blob SHA относятся к моменту переноса, не запрещают последующие правки. Исторический path-migration-manifest.json остаётся предложением.",
+  "migrations": [
+    {
+      "old": "WRITING.md",
+      "new": "docs/writing/WRITING.md",
+      "source_blob": "054a3592ce63b8e02a6eff0e79738a30089ae64d",
+      "change": "none",
+      "consumers": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "docs/writing/WRITING_QUICK.md"
+      ]
+    },
+    {
+      "old": "WRITING_QUICK.md",
+      "new": "docs/writing/WRITING_QUICK.md",
+      "source_blob": "27d9fff504258a4a393d0bdba89a1ebd15163a18",
+      "change": "none",
+      "consumers": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "docs/architecture/context-budget.md",
+        "docs/writing/WRITING.md"
+      ]
+    },
+    {
+      "old": "Для ревьюера — памятка.md",
+      "new": "docs/development/Для ревьюера — памятка.md",
+      "source_blob": "7cdc4ee2f9c2c59340e09f202bfa3c4268feeee0",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "CLAUDE.md"
+      ]
+    },
+    {
+      "old": "История проверок — оглавление.md",
+      "new": "docs/development/История проверок — оглавление.md",
+      "source_blob": "88d80522275bd4f978b8ab67197f78cacf115f3e",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "CLAUDE.md",
+        "Для игрока — начни отсюда.md",
+        "Архив/Проверки/README.md",
+        "scripts/audit_tools/README.md",
+        "docs/development/Для ревьюера — памятка.md"
+      ]
+    }
+  ],
+  "compatibility": "Корневые копии не оставлены. Исторические ссылки на фиксированный SHA GitHub остаются прежними. Активные ссылки направлены на новые пути."
+}
