@@ -127,26 +127,48 @@ def coalesce_builders(commands, root):
                     and contract(command, root).outputs <= outputs)]
 
 
-def file_edges(consumer, producer):
-    # Два обновителя разных разделов читают и пишут тот же документ.
-    # Их взаимный порядок задаёт RELEASE_AFTER, а другие потребители
-    # (HTML и книга) по-прежнему ждут обоих.
-    shared_patches = consumer.reads & consumer.outputs & producer.reads & producer.outputs
-    return (consumer.reads & producer.outputs) - shared_patches
+def dependency_edges(commands, root):
+    """Рёбра с объяснением: читаемый результат либо порядок совместного выпуска."""
+    commands = list(dict.fromkeys(commands))
+    contracts = {command: contract(command, root) for command in commands}
+    edges = {command: {} for command in commands}
+    for consumer in commands:
+        target = contracts[consumer]
+        for producer in commands:
+            if producer == consumer:
+                continue
+            source = contracts[producer]
+            after = producer[0] in RELEASE_AFTER.get(consumer[0], ())
+            before = consumer[0] in RELEASE_AFTER.get(producer[0], ())
+            shared = target.outputs & source.outputs
+            if shared:
+                # Только явно упорядоченные обновители разных секций могут
+                # совместно писать файл. Не скрывать новые конфликты писателей.
+                if not (shared <= (target.reads & source.reads) and after != before):
+                    raise ValueError(f'Конфликт выходов сборщиков: {consumer} / {producer}: {sorted(shared)}')
+            files = sorted((target.reads & source.outputs) - shared)
+            if files or after:
+                edges[consumer][producer] = {'files': files, 'release_order': after}
+    return edges
 
 
 def dependencies(commands, root):
     """Рёбра между конкретными командами; отсутствующие команды не добавляем."""
+    return {command: set(edges) for command, edges in dependency_edges(commands, root).items()}
+
+
+def describe_graph(commands, root):
+    """JSON-совместимый срез графа, включая причины рёбер и прямые входы."""
     commands = list(dict.fromkeys(commands))
-    contracts = {command: contract(command, root) for command in commands}
-    return {
-        command: {
-            producer for producer in commands if producer != command and (
-                file_edges(contracts[command], contracts[producer])
-                or producer[0] in RELEASE_AFTER.get(command[0], ()))
-        }
-        for command in commands
-    }
+    edges = dependency_edges(commands, root)
+    result = []
+    for command in commands:
+        info = contract(command, root)
+        result.append({'command': command, 'reads': sorted(info.reads),
+                       'outputs': sorted(info.outputs),
+                       'requires': [{'command': producer, **edges[command][producer]}
+                                    for producer in commands if producer in edges[command]]})
+    return result
 
 
 def order_builders(commands, root):

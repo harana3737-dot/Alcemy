@@ -434,6 +434,22 @@ class CheckAllTests(unittest.TestCase):
                                                                browser=browser, python=python,
                                                                node=browser or scope == 'checks', files=files))
 
+    def test_detailed_plan_exposes_same_graph_as_selected_commands(self):
+        output = io.StringIO()
+        files = ['scripts/cards/table_storage.js', 'Источники/Сохранения/current.json']
+        with patch('sys.argv', ['check_all', '--quick', '--plan', '--details', '--files', *files]), \
+                patch('check_all.check') as run, contextlib.redirect_stdout(output):
+            self.assertEqual(main(), 0)
+            run.assert_not_called()
+        plan = json.loads(output.getvalue())
+        self.assertEqual(plan['scope'], 'inventory+helper')
+        self.assertEqual([row['command'] for row in plan['graph']], plan['builders'])
+        self.assertEqual(set(plan['outputs']), {path for row in plan['graph'] for path in row['outputs']})
+        helper = next(row for row in plan['graph'] if row['command'] == ['scripts/cards/helper.py'])
+        self.assertIn({'command': ['scripts/current_inventory.py', '--write'],
+                       'files': ['Талис — лист персонажа.md'], 'release_order': False},
+                      helper['requires'])
+
     def test_document_migration_and_edits_run_link_regressions(self):
         for file in ('WRITING.md', 'WRITING_QUICK.md', 'docs/writing/WRITING.md',
                      'docs/writing/WRITING_QUICK.md', 'scripts/test_migrated_paths.py',

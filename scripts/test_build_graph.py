@@ -1,8 +1,9 @@
 """Адресный граф: один контракт выходов, конкретные команды и порядок."""
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
-from build_graph import coalesce_builders, contract, dependencies, order_builders, published_outputs
+from build_graph import coalesce_builders, contract, dependencies, describe_graph, io, order_builders, published_outputs
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -77,6 +78,25 @@ class BuildGraphTests(unittest.TestCase):
         from campaign_library import INPUTS
         library = contract(('scripts/campaign_library.py',), ROOT)
         self.assertEqual(library.reads, set(INPUTS))
+
+    def test_graph_explains_file_dependencies_and_release_order(self):
+        inventory = ('scripts/current_inventory.py', '--write')
+        helper = ('scripts/cards/helper.py',)
+        craft = ('scripts/cards/craft_embed.py',)
+        rows = describe_graph([inventory, craft, helper], ROOT)
+        self.assertEqual(rows[-1]['outputs'], ['Помощник варки.html'])
+        self.assertIn('Талис — лист персонажа.md', rows[-1]['reads'])
+        self.assertEqual(rows[-1]['requires'], [
+            {'command': inventory, 'files': ['Талис — лист персонажа.md'], 'release_order': False},
+            {'command': craft, 'files': [], 'release_order': True},
+        ])
+
+    def test_unordered_partial_writers_and_duplicate_full_writers_are_errors(self):
+        first, second = ('scripts/first.py',), ('scripts/second.py',)
+        for reads in (['shared.md'], []):
+            with self.subTest(reads=reads), patch('build_graph.contract', return_value=io(reads, ['shared.md'])):
+                with self.assertRaisesRegex(ValueError, 'Конфликт выходов'):
+                    order_builders([first, second], ROOT)
 
     def test_one_allowlist_from_commands(self):
         commands = [('scripts/cards/craft_embed.py',), ('scripts/cards/helper.py',),

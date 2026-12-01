@@ -14,7 +14,7 @@ import tempfile
 import threading
 import time
 from document_paths import paired_html_sources
-from build_graph import coalesce_builders, order_builders, published_outputs
+from build_graph import coalesce_builders, describe_graph, order_builders, published_outputs
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECKS = ('cards/craft_embed.py', 'session_kit.py', 'development_strategy.py', 'current_inventory.py', 'elixir_price_audit.py', 'campaign_library.py', 'bestiary_report.py', 'alchemy_bestiary_report.py', 'alchemy_magic_review.py', 'downtime_day.py')
@@ -140,9 +140,13 @@ def release_builders(root, *, slow=False):
     # Проверка паспорта моделей остаётся между обновлением Markdown и HTML.
     # Книга замыкает выпуск, после проверки комплекта мастера.
     primary_set = set(primary)
-    return ([cmd for cmd in ordered if cmd in primary_set],
-            [cmd for cmd in ordered if cmd[0] == 'scripts/master_html.py'],
-            [cmd for cmd in ordered if cmd[0] == 'scripts/player_book.py'])
+    stages = ([cmd for cmd in ordered if cmd in primary_set],
+              [cmd for cmd in ordered if cmd[0] == 'scripts/master_html.py'],
+              [cmd for cmd in ordered if cmd[0] == 'scripts/player_book.py'])
+    staged = [cmd for stage in stages for cmd in stage]
+    if order_builders(staged, root) != staged:
+        raise ValueError('Граф полного выпуска противоречит границам этапов проверки')
+    return stages
 
 
 def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
@@ -470,7 +474,7 @@ def main():
     parser.add_argument('--scope', type=scope_argument, help='Явно выбрать область или несколько областей через + (например library+shaerra)')
     parser.add_argument('--files', nargs='*', help='Изменённые файлы; пустой список означает отсутствие изменений')
     parser.add_argument('--plan', action='store_true', help='Вывести JSON плана без запуска проверок и сборки')
-    parser.add_argument('--details', action='store_true', help='Добавить команды и выходы адресного плана')
+    parser.add_argument('--details', action='store_true', help='Добавить команды, выходы и известные рёбра графа')
     parser.add_argument('--build', action='store_true', help='После успешных точечных проверок перенести только объявленные результаты сборки')
     parser.add_argument('--jobs', type=int, default=min(4, os.cpu_count() or 1),
                         help='Сколько браузерных тестов запускать одновременно')
@@ -490,12 +494,14 @@ def main():
                 commands = [command for stage in stages for command in stage]
                 plan['builders'] = commands
                 plan['outputs'] = sorted(published_outputs(commands, ROOT))
+                plan['graph'] = describe_graph(commands, ROOT)
                 plan['command'] = ['python3', '-B', 'scripts/check_all.py',
                                    *(['--slow'] if args.slow else []),
                                    *(['--browser'] if args.browser else []),
                                    *(['--sources'] if args.sources else [])]
             else:
-                plan.update(builders=builders, checks=checks, browsers=browsers, outputs=sorted(outputs))
+                plan.update(builders=builders, checks=checks, browsers=browsers, outputs=sorted(outputs),
+                            graph=describe_graph(builders, ROOT))
         print(json.dumps(plan, ensure_ascii=False))
         return 0
     return check(slow=args.slow, browser=args.browser, sources=args.sources, quick=args.quick, jobs=args.jobs, scope=args.scope, files=args.files, build=args.build)
