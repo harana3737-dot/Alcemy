@@ -18,3 +18,11 @@
 - [scripts/wave/vordt-baseline.json](https://github.com/harana3737-dot/Alcemy/blob/9bf5577a8cb68467a465848acfa4bcf62749eab4/scripts/wave/vordt-baseline.json), blob `617df217558f4d0472e34fe68e51b6d7da9ad61c`.
 
 Фактические боевые журналы и общий движок Вордта с его регрессиями сохранены.
+
+## Снятый расчёт простоя 01.11.2026
+
+По согласованию с игроком план «чернила, затем 2.2 или метка» выведен из рабочего выпуска: чернила освоены, исходный снимок не актуален. Фактические записи сессии и сохранения не затронуты. Воспроизведение — в отдельном checkout [6fe2138](https://github.com/harana3737-dot/Alcemy/tree/6fe2138a6f23fd5938b5fa6ee7a8f13c9a85a58c).
+
+- [scripts/downtime_day.py](https://github.com/harana3737-dot/Alcemy/blob/6fe2138a6f23fd5938b5fa6ee7a8f13c9a85a58c/scripts/downtime_day.py), blob `5697eeddb55f54356106168a09c86c5a3a375836`.
+- [Архив/Проверки/Простой — чернила и остаток дня.html](https://github.com/harana3737-dot/Alcemy/blob/6fe2138a6f23fd5938b5fa6ee7a8f13c9a85a58c/%D0%90%D1%80%D1%85%D0%B8%D0%B2/%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B8/%D0%9F%D1%80%D0%BE%D1%81%D1%82%D0%BE%D0%B9%20%E2%80%94%20%D1%87%D0%B5%D1%80%D0%BD%D0%B8%D0%BB%D0%B0%20%D0%B8%20%D0%BE%D1%81%D1%82%D0%B0%D1%82%D0%BE%D0%BA%20%D0%B4%D0%BD%D1%8F.html), blob `22a4774a4a43114c4b537c50d002b6fd6fdaae5a`.
+- [Архив/Проверки/Простой — чернила и остаток дня.md](https://github.com/harana3737-dot/Alcemy/blob/6fe2138a6f23fd5938b5fa6ee7a8f13c9a85a58c/%D0%90%D1%80%D1%85%D0%B8%D0%B2/%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B8/%D0%9F%D1%80%D0%BE%D1%81%D1%82%D0%BE%D0%B9%20%E2%80%94%20%D1%87%D0%B5%D1%80%D0%BD%D0%B8%D0%BB%D0%B0%20%D0%B8%20%D0%BE%D1%81%D1%82%D0%B0%D1%82%D0%BE%D0%BA%20%D0%B4%D0%BD%D1%8F.md), blob `4bf297da80d2a8be0e7ed15a88bf5425abd265b5`.

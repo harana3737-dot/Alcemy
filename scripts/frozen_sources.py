@@ -1,4 +1,4 @@
-"""Завершённые боевые протоколы: постоянные адреса и контроль целостности.
+"""Неизменяемые первоисточники: постоянные адреса и контроль целостности.
 
 Ключ — текущий путь. identity сохраняется при переносе. Изменение исторических
 байтов требует отдельной подтверждённой ревизии, а не обычной пересборки.
@@ -35,11 +35,31 @@ FROZEN = {
         'html_blob': '04987fb00d94e82772ac49ff19e15c47a1c20546',
     },
 }
+# Отдельная категория: интервью часто читаются при анализе персонажа,
+# но новые ответы добавляются в отдельный журнал, не в исходные серии.
+FROZEN_INTERVIEWS = {
+    'Источники/Талис — интервью 1–348 (исходник).md': {
+        'identity': 'Источники/Талис — интервью 1–348 (исходник).md',
+        'blob': 'b16394d979f4f68c7d1a07e4abd58c8ef5f9b3a6',
+    },
+    'Источники/Талис — интервью 349–649 (исходник).md': {
+        'identity': 'Источники/Талис — интервью 349–649 (исходник).md',
+        'blob': 'b7552729c2cd70d6d28490c6cb160dbc3f36930e',
+    },
+    'Источники/Талис — интервью 650–740 (исходник).md': {
+        'identity': 'Источники/Талис — интервью 650–740 (исходник).md',
+        'blob': '531dc55e92ebbc8aa0ff4510a492c1fde4c33a40',
+    },
+    'Источники/Талис — интервью 741–790 (исходник).md': {
+        'identity': 'Источники/Талис — интервью 741–790 (исходник).md',
+        'blob': '8ab5421aae9677615e74b2cc1f2feb1962b4976f',
+    },
+}
 FROZEN_HTML = {record['html'] for record in FROZEN.values() if 'html' in record}
 
 
 def source_identity(filename):
-    return FROZEN.get(filename, {}).get('identity', filename)
+    return (FROZEN.get(filename) or FROZEN_INTERVIEWS.get(filename) or {}).get('identity', filename)
 
 
 def material_id(filename, context, title):
@@ -54,7 +74,7 @@ def git_blob_id(path):
 
 def verify_frozen(root):
     errors = []
-    for path, record in FROZEN.items():
+    for path, record in {**FROZEN, **FROZEN_INTERVIEWS}.items():
         targets = [(path, record['blob'])]
         if 'html' in record:
             targets.append((record['html'], record['html_blob']))

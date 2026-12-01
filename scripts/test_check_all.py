@@ -660,8 +660,8 @@ class CheckAllTests(unittest.TestCase):
         self.assertEqual(select_scope({'scripts/markdown_links.py'}), 'full')
 
     def test_frozen_battle_reports_only_require_integrity_checks(self):
-        from frozen_sources import FROZEN, FROZEN_HTML
-        for file in {*FROZEN, *FROZEN_HTML}:
+        from frozen_sources import FROZEN, FROZEN_HTML, FROZEN_INTERVIEWS
+        for file in {*FROZEN, *FROZEN_HTML, *FROZEN_INTERVIEWS}:
             with self.subTest(file=file):
                 scope = select_scope({file})
                 self.assertEqual(scope, 'checks')

@@ -63,6 +63,14 @@ class DocumentManifestTests(unittest.TestCase):
         self.assertFalse(any('Волна после Вордта' in str(source)
                              for source, _ in html_pairs(ROOT)))
 
+    def test_retired_downtime_plan_is_not_part_of_working_release(self):
+        for name in ('Архив/Проверки/Простой — чернила и остаток дня.md',
+                     'Архив/Проверки/Простой — чернила и остаток дня.html',
+                     'scripts/downtime_day.py'):
+            self.assertFalse((ROOT / name).exists(), name)
+        self.assertFalse(any('Простой — чернила' in str(source)
+                             for source, _ in html_pairs(ROOT)))
+
     def test_existing_legacy_pairs_are_registered(self):
         # Только контроль полноты старых зон; не алгоритм выбора сборки.
         registered = set(html_pairs(ROOT))

@@ -32,6 +32,14 @@ class DocumentPathsTests(unittest.TestCase):
             self.assertTrue(any('blob изменён' in error for error in verify_frozen(root)))
             self.assertTrue(any('отсутствует' in error for error in verify_frozen(root)))
 
+    def test_interview_originals_have_fixed_provenance(self):
+        from frozen_sources import FROZEN_INTERVIEWS, git_blob_id, source_identity
+        self.assertEqual(len(FROZEN_INTERVIEWS), 4)
+        for path, record in FROZEN_INTERVIEWS.items():
+            self.assertEqual(git_blob_id(ROOT / path), record['blob'])
+            self.assertEqual(source_identity(path), record['identity'])
+            self.assertNotIn(ROOT / path, paired_html_sources(ROOT))
+
     def test_old_cli_names_and_explicit_paths_resolve_to_same_source(self):
         for name in HISTORY:
             expected = ROOT / HISTORY_DIR / (name + '.md')
