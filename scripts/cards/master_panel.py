@@ -36,7 +36,8 @@ def build():
 
     # Справка: ядро правил из готового html (без оглавления)
     subprocess.run([sys.executable, str(ROOT / "scripts/master_html.py"), "Алхимия Талиса — ядро правил"], check=True, capture_output=True)
-    core = (ROOT / "Алхимия Талиса — ядро правил.html").read_text(encoding="utf-8")
+    from document_paths import CORE_RULES_HTML
+    core = (ROOT / CORE_RULES_HTML).read_text(encoding="utf-8")
     core = core.split("<main>", 1)[1].split("</main>", 1)[0]
     core = re.sub(r"<nav>.*?</nav>", "", core, flags=re.S)
     core = re.sub(r"<h1[^>]*>.*?</h1>", "", core, count=1, flags=re.S)

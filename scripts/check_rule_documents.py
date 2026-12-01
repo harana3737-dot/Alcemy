@@ -7,7 +7,7 @@ import re
 from rules_data import load_rules, numeric_keys
 
 ROOT = Path(__file__).resolve().parent.parent
-CORE = 'Алхимия Талиса — ядро правил.md'
+CORE = 'Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.md'
 CHEAT = 'Шпаргалка варки.html'
 ECONOMY = 'Кампании/Талис/Расчёты экономики/Экономика алхимии — для мастера.md'
 

@@ -24,7 +24,7 @@ def contract(command, root):
     script, *args = command
     sheet = 'Талис — лист персонажа.md'
     table = 'Алхимия Талиса — правила за столом.md'
-    from document_paths import FULL_RULES, FULL_RULES_HTML
+    from document_paths import CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML
     rules_html = FULL_RULES_HTML
     if script == 'scripts/master_html.py':
         from document_paths import html_path, markdown_path
@@ -46,10 +46,10 @@ def contract(command, root):
         return io(outputs=CRAFTS)
     if script == 'scripts/cards/master_panel.py':
         # Ядро и образец панель рендерит сама, а не читает старый HTML.
-        return io([sheet, table, 'Алхимия Талиса — ядро правил.md',
+        return io([sheet, table, CORE_RULES,
                    'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.md', 'Для мастера — коротко на утверждение.md',
                    'scripts/cards/master_tpl.html', 'scripts/cards/price_adjustments.json'],
-                  ['Пульт мастера.html', 'Алхимия Талиса — ядро правил.html',
+                  ['Пульт мастера.html', CORE_RULES_HTML,
                    'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html'])
     if script == 'scripts/cards/quality.py':
         return io(outputs=['Дополнительные материалы/Бонусы качества по карточкам.md'])
@@ -81,7 +81,7 @@ def contract(command, root):
         from question_registry import OUTPUTS, QUEUE, JOURNAL, LEGACY, LEGACY_APPENDIX
         return io([QUEUE, JOURNAL, LEGACY, LEGACY_APPENDIX,
                    FULL_RULES,
-                   'Алхимия Талиса — ядро правил.md'], OUTPUTS)
+                   CORE_RULES], OUTPUTS)
     if script == 'scripts/player_book.py':
         from player_book import BOOK, DOCUMENTS
         return io([BOOK + '.md', 'Для игрока — начни отсюда.md', 'scripts/player_book_tpl.html',

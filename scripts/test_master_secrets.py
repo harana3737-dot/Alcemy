@@ -5,7 +5,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 PLAYER_ONLY = ('Аэлиус', 'Аэлитриакс')
 MASTER_PATTERNS = ('Для мастера — *', 'Карточки эликсиров.*', 'Кампании/Талис/Материалы кампании/Образец — *', 'Пульт мастера.html',
-                   'Алхимия Талиса — ядро правил.*', 'Алхимия Талиса — правила за столом.*',
+                   'Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.*', 'Алхимия Талиса — правила за столом.*',
                    'Кампании/Талис/Расчёты экономики/Экономика алхимии — для мастера.*', 'Дополнительные материалы/Бонусы качества по карточкам.*')
 
 
@@ -14,6 +14,8 @@ class MasterSecretsTests(unittest.TestCase):
         files = sorted({p for pattern in MASTER_PATTERNS for p in ROOT.glob(pattern)
                         if p.suffix in ('.md', '.html')})
         self.assertTrue(files)
+        from document_paths import CORE_RULES, CORE_RULES_HTML
+        self.assertTrue({ROOT / CORE_RULES, ROOT / CORE_RULES_HTML} <= set(files))
         for path in files:
             text = path.read_text(encoding='utf-8')
             for word in PLAYER_ONLY:

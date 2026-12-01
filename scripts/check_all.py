@@ -13,7 +13,7 @@ import sys
 import tempfile
 import threading
 import time
-from document_paths import FULL_RULES, FULL_RULES_HTML, paired_html_sources
+from document_paths import CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, paired_html_sources
 from ci.build_handoff import emit_handoff
 from build_graph import coalesce_builders, describe_graph, order_builders, published_outputs
 
@@ -364,7 +364,7 @@ def select_scope(files):
         elif name.startswith('scripts/') and name not in {'scripts/README.md'}:
             return 'full'
         elif name in {FULL_RULES, 'Алхимия Талиса — полные правила v0.3.md', 'Алхимия Талиса — правила за столом.md',
-                       'Алхимия Талиса — ядро правил.md', FULL_RULES_HTML, 'Алхимия Талиса — правила v0.3.html',
+                       CORE_RULES, CORE_RULES_HTML, 'Алхимия Талиса — ядро правил.md', FULL_RULES_HTML, 'Алхимия Талиса — правила v0.3.html',
                        'Алхимия Талиса — правила за столом.html', 'Карточки эликсиров.md',
                        'Карточки эликсиров.html'}:
             # Не заменять специализированные производители обычным HTML-рендером.

@@ -144,8 +144,13 @@ class DocumentPathsTests(unittest.TestCase):
             self.assertEqual(html_path(ROOT, source), ROOT / EXTRA_DIR / (name + '.html'))
             self.assertTrue(html_path(ROOT, source).exists())
             self.assertFalse(source.with_suffix('.html').exists())
-        for name in ('Карточки эликсиров', 'Для мастера — начни отсюда', 'Алхимия Талиса — ядро правил'):
+        for name in ('Карточки эликсиров', 'Для мастера — начни отсюда'):
             self.assertEqual(html_path(ROOT, ROOT / (name + '.md')), ROOT / (name + '.html'))
+        from document_paths import CORE_RULES, CORE_RULES_HTML, registered_html_path
+        self.assertEqual(markdown_path(ROOT, 'Алхимия Талиса — ядро правил'), ROOT / CORE_RULES)
+        self.assertEqual(registered_html_path(ROOT, ROOT / CORE_RULES), ROOT / CORE_RULES_HTML)
+        self.assertTrue((ROOT / CORE_RULES).is_file())
+        self.assertTrue((ROOT / CORE_RULES_HTML).is_file())
 
     def test_pairing_finds_extra_and_archive_but_excludes_originals(self):
         sources = set(paired_html_sources(ROOT))
