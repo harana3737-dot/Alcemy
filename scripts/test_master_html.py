@@ -55,8 +55,9 @@ class DocumentLinkTests(unittest.TestCase):
             (root / 'scripts').mkdir()
             for name in ('master_html.py', 'document_paths.py', 'generated_files.py', 'markdown_links.py'):
                 shutil.copy(Path(__file__).parent / name, root / 'scripts' / name)
-            source = root / 'Талис — тактическая памятка.md'
-            source.write_text('# Пример\n\n[группа](<Группа — баффы и расходники.md>)\n')
+            source = root / 'Кампании/Талис/Аналитика/Талис — тактическая памятка.md'
+            source.parent.mkdir(parents=True)
+            source.write_text('# Пример\n\n[группа](<../../../Группа — баффы и расходники.md>)\n')
             command = [sys.executable, '-B', str(root / 'scripts/master_html.py'), source.stem]
             subprocess.run(command, cwd=root, check=True, capture_output=True)
             result = source.with_suffix('.html')

@@ -98,6 +98,28 @@ class DocumentPathsTests(unittest.TestCase):
         self.assertEqual(next(doc.filename for doc in DOCUMENTS if doc.key == 'plan'), RESEARCH_PLAN)
         self.assertEqual(next(doc.filename for doc in DOCUMENTS if doc.key == 'future'), FUTURE_NOTES)
 
+    def test_new_rules_and_tactical_aliases(self):
+        for directory, names in (
+            ('Правила/Телессия/Алхимия', ('Глоссарий', 'Конверсия заклинаний', 'Первая варка — по шагам')),
+            ('Кампании/Талис/Аналитика', ('Талис — тактическая памятка', 'Талис — алхимия, заклинания и метамагия')),
+        ):
+            for name in names:
+                expected = ROOT / directory / (name + '.md')
+                self.assertTrue(expected.is_file())
+                self.assertFalse((ROOT / (name + '.md')).exists())
+                for alias in (name, name + '.md', directory + '/' + name):
+                    self.assertEqual(markdown_path(ROOT, alias), expected)
+                if name in ('Конверсия заклинаний', 'Талис — тактическая памятка',
+                            'Талис — алхимия, заклинания и метамагия'):
+                    self.assertEqual(html_path(ROOT, expected), expected.with_suffix('.html'))
+                    self.assertTrue(expected.with_suffix('.html').is_file())
+
+    def test_magic_report_generators_and_book_share_one_path(self):
+        from magic_guide import NAME, REPORT
+        from player_book import DOCUMENTS
+        self.assertEqual(ROOT / REPORT, markdown_path(ROOT, NAME))
+        self.assertEqual(next(doc.filename for doc in DOCUMENTS if doc.key == 'bestiary'), REPORT)
+
     def test_html_location_keeps_markdown_and_main_materials(self):
         for name in EXTRA_HTML:
             source = ROOT / (name + '.md')

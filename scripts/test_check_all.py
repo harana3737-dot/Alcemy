@@ -292,12 +292,12 @@ class CheckAllTests(unittest.TestCase):
 
     def test_mixed_log_and_document_keep_both_addressed_routes(self):
         from campaign_library import LOGS
-        document = 'Талис — тактическая памятка.md'
+        document = 'Кампании/Талис/Аналитика/Талис — тактическая памятка.md'
         for changed in (document, document.replace('.md', '.html')):
             with self.subTest(changed=changed):
-                self.assertEqual(select_scope({LOGS, changed}), 'text+library')
+                self.assertEqual(select_scope({LOGS, changed}), 'text+library+checks')
         self.assertEqual(select_scope({LOGS, 'README.md'}), 'library')
-        self.assertEqual(select_scope({document}), 'text')
+        self.assertEqual(select_scope({document}), 'text+checks')
 
     def test_combined_plan_deduplicates_and_orders_builders(self):
         files = {'Источники/Сохранения/current.json', 'Шаэрра/README.md', 'Журнал решений.md'}
@@ -538,7 +538,7 @@ class CheckAllTests(unittest.TestCase):
     def test_plan_cli_does_not_run_checks_or_request_browser_for_log(self):
         from campaign_library import LOGS
         for files, scope, automatic, browser, python in (([LOGS], 'library', True, False, False),
-                                                        ([LOGS, 'Талис — тактическая памятка.md'], 'text+library', True, False, False),
+                                                        ([LOGS, 'Кампании/Талис/Аналитика/Талис — тактическая памятка.md'], 'text+library+checks', True, False, False),
                                                         ([], 'text', False, False, False),
                                                         (['scripts/check_all.py'], 'checks', True, False, True),
                                                         (['scripts/report.py'], 'full', True, True, True)):
@@ -549,7 +549,7 @@ class CheckAllTests(unittest.TestCase):
                 run.assert_not_called()
             self.assertEqual(json.loads(output.getvalue()), dict(scope=scope, automatic=automatic,
                                                                browser=browser, python=python,
-                                                               node=browser or scope == 'checks', files=files))
+                                                               node=browser or 'checks' in scope.split('+'), files=files))
 
     def test_detailed_plan_exposes_same_graph_as_selected_commands(self):
         output = io.StringIO()
