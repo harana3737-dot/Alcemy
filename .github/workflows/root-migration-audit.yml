@@ -1,0 +1,51 @@
+name: Аудит потребителей переноса корня
+on:
+  push:
+    branches:
+      - codex/chatgpt-plan-paths
+    paths:
+      - .github/workflows/root-migration-audit.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Найти потребителей по всему Git-дереву
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, subprocess, urllib.parse
+          names = [
+              'Бонусы за 5+ и 20 — что выгоднее брать',
+              'Бонусы качества по карточкам',
+              'Симуляция экономики зелий',
+              'Цены эликсиров — проверка прибыли',
+              'Экономика алхимии — для мастера',
+              'Талис — аудит алхимических формул',
+              'Талис — пробелы в алхимических формулах',
+              'Талис — стратегия развития алхимии',
+              'Талис — карта листа LSS',
+              'Образец — кровь шахтёра',
+              'Реестр эликсиров.csv',
+              'Потенциальные предложения мастеру',
+              'Талис — анализ персонажа',
+          ]
+          for file in subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0'):
+              if not file or file.endswith(('.html','.pdf','.jpg','.docx','.gz')) or file == '.github/workflows/root-migration-audit.yml':
+                  continue
+              p = pathlib.Path(file)
+              try:
+                  content = p.read_text(encoding='utf-8')
+              except (OSError, UnicodeError):
+                  continue
+              found = {}
+              for n, line in enumerate(content.splitlines(),1):
+                  decoded = urllib.parse.unquote(line)
+                  for i, name in enumerate(names):
+                      if name in decoded:
+                          found.setdefault(i,[]).append(n)
+              if found:
+                  print('ROOT_AUDIT '+json.dumps({'path':file,'matches':found},ensure_ascii=False,separators=(',',':')))
+          print('ROOT_AUDIT_END')
+          PY
