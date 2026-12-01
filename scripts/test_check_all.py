@@ -206,10 +206,11 @@ class CheckAllTests(unittest.TestCase):
             manifest = root / 'docs/architecture/path-migrations-applied.json'
             manifest.parent.mkdir(parents=True)
             manifest.write_text('{"migrations": []}', encoding='utf-8')
-            source = 'Бонусы качества по карточкам.md'
+            source = 'Дополнительные материалы/Бонусы качества по карточкам.md'
             output = 'Дополнительные материалы/Бонусы качества по карточкам.html'
+            (root / source).parent.mkdir(parents=True, exist_ok=True)
             (root / source).write_text('Источник')
-            (root / output).parent.mkdir()
+            (root / output).parent.mkdir(parents=True, exist_ok=True)
             (root / output).write_text('HTML')
             for present in (True, False):
                 if not present:
@@ -219,7 +220,7 @@ class CheckAllTests(unittest.TestCase):
                         with patch('check_all.ROOT', root):
                             self.assertEqual(select_scope({changed}), 'text')
                         builders, _, _, outputs = scoped_plan('text', root, {changed})
-                        self.assertIn(('scripts/master_html.py', 'Бонусы качества по карточкам'), builders)
+                        self.assertIn(('scripts/master_html.py', 'Дополнительные материалы/Бонусы качества по карточкам'), builders)
                         self.assertIn(output, outputs)
 
     def test_specialized_generated_outputs_have_nonempty_routes(self):
@@ -313,7 +314,7 @@ class CheckAllTests(unittest.TestCase):
         self.assertIn('Шаэрра/На игре.json', outputs)
 
     def test_master_package_runs_after_rendering_inputs(self):
-        document = 'Экономика алхимии — для мастера'
+        document = 'Кампании/Талис/Расчёты экономики/Экономика алхимии — для мастера'
         builders, _, _, _ = scoped_plan('master+text', Path('.'), {document + '.md'})
         self.assertLess(builders.index(('scripts/master_html.py', document)),
                         builders.index(('scripts/master_pack.py',)))
@@ -344,7 +345,7 @@ class CheckAllTests(unittest.TestCase):
             for consumer, producers in dependencies(commands, root).items():
                 for producer in producers:
                     self.assertLess(commands.index(producer), commands.index(consumer))
-            for output in ('Алхимия Талиса — ядро правил.html', 'Образец — кровь шахтёра.html'):
+            for output in ('Алхимия Талиса — ядро правил.html', 'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html'):
                 self.assertEqual([cmd for cmd in commands if output in contract(cmd, root).outputs],
                                  [('scripts/cards/master_panel.py',)])
 
@@ -446,7 +447,7 @@ class CheckAllTests(unittest.TestCase):
     def test_panel_template_only_builds_panel_and_package(self):
         from check_all import MASTER_PANEL_PATHS
         from master_pack import ARCHIVE
-        for filename in MASTER_PANEL_PATHS - {'Образец — кровь шахтёра.md'}:
+        for filename in MASTER_PANEL_PATHS - {'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.md'}:
             with self.subTest(filename=filename):
                 self.assertEqual(select_scope({filename}), 'master-panel')
                 builders, checks, browsers, outputs = scoped_plan('master-panel', Path('.'), {filename})
@@ -454,9 +455,9 @@ class CheckAllTests(unittest.TestCase):
                 self.assertEqual(browsers, ['scripts/test_master_panel.cjs'])
                 self.assertIn(('scripts/master_pack.py', '--check'), checks)
                 self.assertEqual(outputs, {'Пульт мастера.html', 'Алхимия Талиса — ядро правил.html',
-                                           'Образец — кровь шахтёра.html', ARCHIVE})
+                                           'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html', ARCHIVE})
         # Образец входит в книгу игрока; исходный Markdown — не только вход пульта.
-        sample = 'Образец — кровь шахтёра.md'
+        sample = 'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.md'
         builders, _, _, outputs = scoped_plan(select_scope({sample}), Path('.'), {sample})
         self.assertIn(('scripts/player_book.py',), builders)
         self.assertIn('Для игрока — книга алхимии.html', outputs)
@@ -475,7 +476,7 @@ class CheckAllTests(unittest.TestCase):
         self.assertEqual(select_scope({document}), 'master-pack')
         self.assertEqual(scoped_plan('master-pack', Path('.'), {document}),
                          ([('scripts/master_pack.py',)], [('scripts/master_pack.py', '--check')], [], {ARCHIVE}))
-        text = 'Экономика алхимии — для мастера'
+        text = 'Кампании/Талис/Расчёты экономики/Экономика алхимии — для мастера'
         builders, _, _, outputs = scoped_plan(select_scope({text + '.md'}), Path('.'), {text + '.md'})
         self.assertLess(builders.index(('scripts/master_html.py', text)),
                         builders.index(('scripts/master_pack.py',)))

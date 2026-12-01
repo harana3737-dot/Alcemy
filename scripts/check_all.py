@@ -237,8 +237,8 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
 MASTER_TEXT = ('Для мастера — начни отсюда', 'Для мастера — коротко на утверждение',
                'Для мастера — сводка варки', 'Для мастера — вопросы и изменения')
 MASTER_TEXT_PATHS = {name + suffix for name in MASTER_TEXT for suffix in ('.md', '.html')}
-MASTER_PANEL_PATHS = {'Пульт мастера.html', 'Образец — кровь шахтёра.md',
-                      'Образец — кровь шахтёра.html', 'scripts/cards/master_panel.py',
+MASTER_PANEL_PATHS = {'Пульт мастера.html', 'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.md',
+                      'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html', 'scripts/cards/master_panel.py',
                       'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}
 MASTER_PACK_CODE = {'scripts/master_pack.py', 'scripts/test_master_pack.py'}
 

@@ -46,17 +46,17 @@ def contract(command, root):
     if script == 'scripts/cards/master_panel.py':
         # Ядро и образец панель рендерит сама, а не читает старый HTML.
         return io([sheet, table, 'Алхимия Талиса — ядро правил.md',
-                   'Образец — кровь шахтёра.md', 'Для мастера — коротко на утверждение.md',
+                   'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.md', 'Для мастера — коротко на утверждение.md',
                    'scripts/cards/master_tpl.html', 'scripts/cards/price_adjustments.json'],
                   ['Пульт мастера.html', 'Алхимия Талиса — ядро правил.html',
-                   'Образец — кровь шахтёра.html'])
+                   'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html'])
     if script == 'scripts/cards/quality.py':
-        return io(outputs=['Бонусы качества по карточкам.md'])
+        return io(outputs=['Дополнительные материалы/Бонусы качества по карточкам.md'])
     if script in {'scripts/elixir_catalog_review.py', 'scripts/party_kit_report.py'} and args == ['--write']:
         group = 'Группа — баффы и расходники.md'
         return io([group], [group])
     if script == 'scripts/report.py' and not args:
-        return io(outputs=['Симуляция экономики зелий.md', 'Экономика алхимии — для мастера.md'])
+        return io(outputs=['Кампании/Талис/Расчёты экономики/Симуляция экономики зелий.md', 'Кампании/Талис/Расчёты экономики/Экономика алхимии — для мастера.md'])
     if script == 'scripts/cards/registry.py':
         from document_paths import CARD_REGISTRY, markdown_path
         return io(outputs=[markdown_path(root, CARD_REGISTRY).relative_to(root).as_posix()])

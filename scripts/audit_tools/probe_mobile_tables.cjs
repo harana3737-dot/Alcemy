@@ -15,7 +15,7 @@ const {chromium} = require('playwright');
     for (const width of [328, 360, 520, 1280]) {
       const page = await browser.newPage({viewport: {width, height: 900}});
       await page.route('http**/*', route => route.abort());
-      await page.setContent(fs.readFileSync(path.join(root, 'Экономика алхимии — для мастера.html'), 'utf8'));
+      await page.setContent(fs.readFileSync(path.join(root, 'Кампании/Талис/Расчёты экономики/Экономика алхимии — для мастера.html'), 'utf8'));
       const measured = await page.evaluate(() => ({
         width: innerWidth, page_width: document.documentElement.scrollWidth,
         tables: [...document.querySelectorAll('table')].filter(t => t.rows[0].cells.length >= 9).map(t => {

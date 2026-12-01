@@ -24,7 +24,7 @@ from sim import probs, p_bonus
 
 LIMIT = 1.20
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / 'Цены эликсиров — проверка прибыли.md'
+REPORT = ROOT / 'Кампании/Талис/Расчёты экономики/Цены эликсиров — проверка прибыли.md'
 HISTORY = ROOT / 'scripts/cards/price_adjustments.json'
 VALUE_BASE = {'chg', 'rea', 'fl', 'oils', 'psn'}
 BATCHED = {'eff', 'oilw', 'salve'}

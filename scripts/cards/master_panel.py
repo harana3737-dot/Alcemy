@@ -152,7 +152,7 @@ def build():
     root = root_struct(root) or root
     # Полная карточка образца с заголовками и таблицами, без личного листа.
     subprocess.run([sys.executable, str(ROOT / 'scripts/master_html.py'), 'Образец — кровь шахтёра'], check=True, capture_output=True)
-    sample = (ROOT / 'Образец — кровь шахтёра.html').read_text().split('<main>', 1)[1].split('</main>', 1)[0]
+    sample = (ROOT / 'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html').read_text().split('<main>', 1)[1].split('</main>', 1)[0]
     sample = re.sub(r'<nav>.*?</nav>', '', sample, flags=re.S)
     sample = re.sub(r'<h1[^>]*>.*?</h1>', '', sample, count=1, flags=re.S)
     sample = re.sub(r'(id|href)="(#?)(h\d+)"', lambda m: f'{m.group(1)}="{m.group(2)}sample-{m.group(3)}"', sample)

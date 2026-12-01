@@ -72,7 +72,7 @@ async function assertPageFits(page, phase) {
     assert.equal(await page.locator('#library-extra').evaluate(el => el.open), false);
     assert.equal(await page.locator('#doc-economy').count(), 0, 'Техническая симуляция не встраивается целиком');
     const reportLinks = await page.locator('#doc-economy-book a[href^="https://github.com/"]').evaluateAll(nodes => nodes.map(a => decodeURIComponent(a.href)));
-    for (const report of ['Симуляция экономики зелий.md', 'Цены эликсиров — проверка прибыли.md']) {
+    for (const report of ['Кампании/Талис/Расчёты экономики/Симуляция экономики зелий.md', 'Кампании/Талис/Расчёты экономики/Цены эликсиров — проверка прибыли.md']) {
       assert.ok(reportLinks.some(href => href.endsWith('/' + report)), 'Технический отчёт доступен по ссылке: ' + report);
     }
     const links = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].every(a => document.getElementById(a.getAttribute('href').slice(1))));

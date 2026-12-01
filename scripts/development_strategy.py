@@ -790,8 +790,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write',action='store_true');parser.add_argument('--check',action='store_true')
     args=parser.parse_args();content=build();path=OUTPUT/'results.json'
-    report=ROOT/'Талис — стратегия развития алхимии — расчёты.md'
-    strategy=ROOT/'Талис — стратегия развития алхимии.md'
+    report=ROOT/'Кампании/Талис/Планы/Талис — стратегия развития алхимии — расчёты.md'
+    strategy=ROOT/'Кампании/Талис/Планы/Талис — стратегия развития алхимии.md'
     source=report.read_text()
     strategy_source=strategy.read_text()
     data=json.loads(content)
