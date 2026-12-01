@@ -57,12 +57,22 @@ PAIRED_ROOT = (
 PAIRED_HISTORY = ()
 
 
+MIGRATED_DIRS = {
+    'Талис — аудит алхимических формул': Path('Кампании/Талис/Аналитика'),
+    'Талис — пробелы в алхимических формулах': Path('Кампании/Талис/Аналитика'),
+    'Талис — карта листа LSS': Path('Кампании/Талис/Материалы персонажа'),
+    'Потенциальные предложения мастеру': Path('Кампании/Талис/Решения и вопросы мастеру'),
+}
+
+
 def markdown_path(root, name):
     name = Path(name)
     relative = name.with_suffix('.md') if name.suffix == '.md' else Path(str(name) + '.md')
     basename = name.name[:-3] if name.name.endswith('.md') else name.name
     if name.parent == Path('.'):
-        if basename in HISTORY:
+        if basename in MIGRATED_DIRS:
+            relative = MIGRATED_DIRS[basename] / relative
+        elif basename in HISTORY:
             relative = HISTORY_DIR / relative
         elif basename in GUIDANCE:
             relative = GUIDANCE_DIR / relative

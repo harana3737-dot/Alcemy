@@ -155,7 +155,7 @@ def write_materials(data):
     open(ROOT / "Карточки эликсиров.md", "w", encoding="utf-8").write(add_guide("\n".join(md), "Карточки эликсиров"))
 
     import csv
-    with open(ROOT / "Реестр эликсиров.csv", "w", encoding="utf-8-sig", newline="") as fh:
+    with open(ROOT / "Дополнительные материалы/Данные каталога/Реестр эликсиров.csv", "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["id", "название", "уровень", "редкость", "класс", "формула", "эссенция", "основа", "травы (число или ценность)",
                     "токсичность", "алхимическая концентрация", "цена, зм", "источник", "статус", "задачи", "карточка"])

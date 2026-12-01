@@ -63,7 +63,7 @@ def contract(command, root):
     if script == 'scripts/cards/gen.py':
         # render_html() проверяет действительные якоря разделов правил.
         return io([rules_html], ['Карточки эликсиров.md', 'Карточки эликсиров.html',
-                                 'Реестр эликсиров.csv'])
+                                 'Дополнительные материалы/Данные каталога/Реестр эликсиров.csv'])
     if script == 'scripts/rules_html.py':
         table_html = 'Алхимия Талиса — правила за столом.html'
         if args == ['table']:
