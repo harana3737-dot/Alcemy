@@ -82,6 +82,16 @@
         "docs/tasks/Задание Codex — реорганизация и архитектура Alcemy.md",
         "История состояния Талиса — 29.11.2026.md"
       ]
+    },
+    {
+      "old": "Ремёсла союзников — спорные места.md",
+      "new": "docs/development/Ремёсла союзников — спорные места.md",
+      "source_blob": "255183ec8107ef8a1e641a5ea831c019c6d40c5d",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "docs/tasks/Задание Codex — ювелирное дело.md",
+        "docs/architecture/chatgpt-handoff.md"
+      ]
     }
   ],
   "compatibility": "Корневые копии не оставлены. Исторические ссылки на фиксированный SHA GitHub остаются прежними. Активные ссылки направлены на новые пути."

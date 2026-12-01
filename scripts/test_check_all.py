@@ -589,7 +589,9 @@ class CheckAllTests(unittest.TestCase):
         for file in ('Задание Codex — реорганизация и архитектура Alcemy.md',
                      'docs/tasks/Задание Codex — ювелирное дело.md', 'docs/tasks/README.md',
                      'scripts/audit_tools/README.md', 'scripts/optimization_audit/README.md',
-                     'docs/architecture/path-migrations-applied.json'):
+                     'docs/architecture/path-migrations-applied.json',
+                     'Ремёсла союзников — спорные места.md',
+                     'docs/development/Ремёсла союзников — спорные места.md'):
             self.assertEqual(select_scope({file}), 'checks')
         self.assertIn('checks', select_scope({'Для игрока — книга экономики.md'}).split('+'))
         self.assertIn('text', select_scope({'Для игрока — книга экономики.md'}).split('+'))
