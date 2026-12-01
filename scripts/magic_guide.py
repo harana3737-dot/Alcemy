@@ -4,7 +4,7 @@ from pathlib import Path
 from reading_guides import add_guide, strip_guide
 
 NAME = 'Талис — алхимия, заклинания и метамагия'
-REPORT = NAME + '.md'
+REPORT = 'Кампании/Талис/Аналитика/' + NAME + '.md'
 TITLES = {
     'spells': 'Заклинания против бестиария',
     'alchemy': 'Алхимия и сочетания с магией',
