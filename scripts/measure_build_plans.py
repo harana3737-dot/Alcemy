@@ -43,7 +43,23 @@ def extract_revision(revision, root):
         stream.extractall(root, filter='data')
 
 
+def resolve_case_path(root, filename):
+    """Use the real path in each revision, not a retired alias after migration."""
+    manifest = root / 'docs/architecture/path-migrations-applied.json'
+    current = filename
+    if not (root / current).is_file() and manifest.is_file():
+        moves = {item['old']: item['new'] for item in json.loads(manifest.read_text(encoding='utf-8'))['migrations']}
+        visited = set()
+        while current in moves and current not in visited:
+            visited.add(current)
+            current = moves[current]
+    if not (root / current).is_file():
+        raise ValueError(f'Нет фактического входа сценария: {filename} → {current}')
+    return current
+
+
 def measure(root, file, repeats):
+    file = resolve_case_path(root, file)
     times = []
     plan = None
     for _ in range(repeats):
@@ -57,7 +73,7 @@ def measure(root, file, repeats):
         if plan is not None and current != plan:
             raise ValueError(f'Нестабильный план: {file}')
         plan = current
-    return {'scope': plan['scope'], 'automatic': plan['automatic'],
+    return {'file': file, 'scope': plan['scope'], 'automatic': plan['automatic'],
             **{key: len(plan[key]) if key in plan else None
                for key in ('builders', 'checks', 'browsers', 'outputs')},
             'median_plan_ms': round(statistics.median(times), 1)}
