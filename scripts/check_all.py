@@ -251,6 +251,7 @@ def select_scope(files):
     """Небольшая явная карта областей; неизвестный общий код проверяется полностью."""
     if files is None:
         return 'full'
+    files = set(files)
     from campaign_library import INPUTS as library_inputs, PAGE
     from document_paths import html_path, CARD_REGISTRY, markdown_path
     registry_inputs = {CARD_REGISTRY + '.md', markdown_path(ROOT, CARD_REGISTRY).relative_to(ROOT).as_posix(),

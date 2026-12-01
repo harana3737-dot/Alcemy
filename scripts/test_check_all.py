@@ -555,6 +555,14 @@ class CheckAllTests(unittest.TestCase):
                        'files': ['Талис — лист персонажа.md'], 'release_order': False},
                       helper['requires'])
 
+    def test_scope_accepts_iterables_of_paths(self):
+        from question_registry import OUTPUTS
+        for paths in (['Журнал решений.md'], list(OUTPUTS), ['scripts/session_kit.py']):
+            expected = select_scope(set(paths))
+            self.assertEqual(select_scope(paths), expected)
+            self.assertEqual(select_scope(tuple(paths)), expected)
+            self.assertEqual(select_scope(iter(paths)), expected)
+
     def test_actual_path_move_requires_full_release(self):
         migrations = json.loads((Path(__file__).resolve().parent.parent / 'docs/architecture/path-migrations-applied.json').read_text(encoding='utf-8'))['migrations']
         for item in migrations:
