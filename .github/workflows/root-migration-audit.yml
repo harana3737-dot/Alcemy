@@ -35,7 +35,7 @@ jobs:
           echo "NODE_PATH=$browser_env/node_modules" >> "$GITHUB_ENV"
           browser_path=$(NODE_PATH="$browser_env/node_modules" node -e "process.stdout.write(require('playwright').chromium.executablePath())")
           echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$browser_path" >> "$GITHUB_ENV"
-      - name: Пересобрать правила, оперативный комплект и проверить полный выпуск
+      - name: Пересобрать правила и проверить маршруты ссылок и комплект мастера
         run: |
           python3 -B - <<'PY'
           import os, shutil, subprocess, sys, tempfile

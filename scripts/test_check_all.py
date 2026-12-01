@@ -137,7 +137,7 @@ class CheckAllTests(unittest.TestCase):
                                 ({'scripts/cards/test_import_snapshot.cjs'}, 'helper'),
                                 ({'scripts/cards/test_cloud_brewing.cjs'}, 'helper'),
                                 ({'scripts/audit_tools/mobile_probe.js'}, 'helper'),
-                                ({'Для мастера — начни отсюда.md'}, 'master-text'),
+                                ({'Для мастера — начни отсюда.md'}, 'master-text+checks'),
                                 ({'Шаэрра/README.md'}, 'shaerra'),
                                 (None, 'full'), ({'x.json'}, 'full'),
                                 ({'scripts/report.py'}, 'full'),
@@ -435,7 +435,10 @@ class CheckAllTests(unittest.TestCase):
                         self.assertIn(('scripts/cards/master_panel.py',), builders)
                         self.assertIn('scripts/test_master_panel.cjs', browsers)
                     else:
-                        self.assertEqual(scope, 'master-text')
+                        expected = 'master-text+checks' if filename == 'Для мастера — начни отсюда.md' else 'master-text'
+                        self.assertEqual(scope, expected)
+                        if expected.endswith('+checks'):
+                            self.assertIn(('scripts/test_migrated_paths.py',), checks)
                         self.assertEqual(builders, [command, package])
                         self.assertEqual(browsers, [])
                         self.assertEqual(outputs, {name + '.html', ARCHIVE})
