@@ -224,7 +224,8 @@ class CheckAllTests(unittest.TestCase):
                         self.assertIn(output, outputs)
 
     def test_specialized_generated_outputs_have_nonempty_routes(self):
-        for name in ('Алхимия Талиса — правила v0.3.html',
+        for name in ('Алхимия Талиса — правила v0.3.html', 'Правила/Телессия/Алхимия/Алхимия Талиса — правила v0.3.html',
+                     'Правила/Телессия/Алхимия/Алхимия Талиса — полные правила v0.3.md',
                      'Алхимия Талиса — правила за столом.html',
                      'Карточки эликсиров.md', 'Карточки эликсиров.html'):
             with self.subTest(name=name):

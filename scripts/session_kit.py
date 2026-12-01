@@ -34,7 +34,7 @@ def block(key, title, body, *, aliases=()):
 
 
 SCROLL_VIEW = Path('scripts/cards/crafts/scroll.html')
-RULES_PAGE = 'Алхимия Талиса — полные правила v0.3.md'
+RULES_PAGE = 'Правила/Телессия/Алхимия/Алхимия Талиса — полные правила v0.3.md'
 SESSION19_LOG = 'Источники/Сессия 19 — алхимия Талиса.md'
 
 

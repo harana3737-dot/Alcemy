@@ -29,6 +29,7 @@ EXTRA_HTML = (
 # Явный реестр существовавших пар. HISTORY содержит также документы без HTML.
 # Специализированные пары исключаются вызывающим сборщиком через special.
 PAIRED_ROOT = (
+    'Алхимия Талиса — полные правила v0.3',
     'Бонусы за 5+ и 20 — что выгоднее брать',
     'Бонусы качества по карточкам',
     'Симуляция экономики зелий',
@@ -57,7 +58,12 @@ PAIRED_ROOT = (
 PAIRED_HISTORY = ()
 
 
+ALCHEMY_RULES_DIR = Path('Правила/Телессия/Алхимия')
+FULL_RULES = (ALCHEMY_RULES_DIR / 'Алхимия Талиса — полные правила v0.3.md').as_posix()
+FULL_RULES_HTML = (ALCHEMY_RULES_DIR / 'Алхимия Талиса — правила v0.3.html').as_posix()
+
 MIGRATED_DIRS = {
+    'Алхимия Талиса — полные правила v0.3': ALCHEMY_RULES_DIR,
     'Талис — алхимия, заклинания и метамагия': Path('Кампании/Талис/Аналитика'),
     'Талис — тактическая памятка': Path('Кампании/Талис/Аналитика'),
     'Глоссарий': Path('Правила/Телессия/Алхимия'),
@@ -100,6 +106,8 @@ def markdown_path(root, name):
 
 def html_path(root, source):
     root, source = Path(root), Path(source)
+    if source == root / FULL_RULES:
+        return root / FULL_RULES_HTML
     if source.parent == root and source.stem in EXTRA_HTML:
         return root / EXTRA_DIR / (source.stem + '.html')
     return source.with_suffix('.html')

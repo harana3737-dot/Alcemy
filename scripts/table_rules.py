@@ -8,7 +8,8 @@ def build():
     import re, pathlib, sys
 
     ROOT = pathlib.Path(__file__).resolve().parent.parent
-    SRC = ROOT / "Алхимия Талиса — полные правила v0.3.md"
+    from document_paths import FULL_RULES
+    SRC = ROOT / FULL_RULES
     OUT = ROOT / "Алхимия Талиса — правила за столом.md"
     CUT = []
 

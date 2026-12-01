@@ -86,7 +86,7 @@ BUILD_SOURCES = {
     'Карточки эликсиров': ('scripts/cards/gen.py', 'scripts/cards/cards_data.py; scripts/cards/cards_meta.py; scripts/rules_data.py'),
     'Бонусы качества по карточкам': ('scripts/cards/quality.py', 'scripts/cards/cards_data.py; scripts/cards/upcast.py'),
     'Реестр расхождений с источниками': ('scripts/cards/registry.py', 'scripts/cards/cards_data.py; scripts/cards/src/'),
-    'Алхимия Талиса — правила за столом': ('scripts/table_rules.py', 'Алхимия Талиса — полные правила v0.3.md'),
+    'Алхимия Талиса — правила за столом': ('scripts/table_rules.py', 'Правила/Телессия/Алхимия/Алхимия Талиса — полные правила v0.3.md'),
     'Экономика алхимии — для мастера': ('scripts/report.py', 'scripts/rules_data.py; scripts/sim*.py'),
     'Симуляция экономики зелий': ('scripts/report.py', 'scripts/rules_data.py; scripts/sim*.py'),
     'Группа — баффы и расходники': ('scripts/party_kit_report.py; scripts/elixir_catalog_review.py', 'scripts/party_kit_report.py; scripts/elixir_catalog_review.py; scripts/cards/cards_data.py'),

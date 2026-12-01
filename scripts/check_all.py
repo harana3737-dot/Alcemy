@@ -13,7 +13,7 @@ import sys
 import tempfile
 import threading
 import time
-from document_paths import paired_html_sources
+from document_paths import FULL_RULES, FULL_RULES_HTML, paired_html_sources
 from ci.build_handoff import emit_handoff
 from build_graph import coalesce_builders, describe_graph, order_builders, published_outputs
 
@@ -27,6 +27,7 @@ BUILDERS = (
 )
 BASE = 'origin/claude/alchemy-talis-crash-test-6g8sk7'
 SPECIAL_HTML = {'Для игрока — книга алхимии', 'Карточки эликсиров',
+                Path(FULL_RULES).stem,
                 'Алхимия Талиса — правила за столом'}
 
 
@@ -362,8 +363,8 @@ def select_scope(files):
             pass
         elif name.startswith('scripts/') and name not in {'scripts/README.md'}:
             return 'full'
-        elif name in {'Алхимия Талиса — полные правила v0.3.md', 'Алхимия Талиса — правила за столом.md',
-                       'Алхимия Талиса — ядро правил.md', 'Алхимия Талиса — правила v0.3.html',
+        elif name in {FULL_RULES, 'Алхимия Талиса — полные правила v0.3.md', 'Алхимия Талиса — правила за столом.md',
+                       'Алхимия Талиса — ядро правил.md', FULL_RULES_HTML, 'Алхимия Талиса — правила v0.3.html',
                        'Алхимия Талиса — правила за столом.html', 'Карточки эликсиров.md',
                        'Карточки эликсиров.html'}:
             # Не заменять специализированные производители обычным HTML-рендером.

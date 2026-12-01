@@ -190,8 +190,9 @@ def render_definition_rows(rows):
 def render_html(data):
     C, md, cards, fams = (data[k] for k in ("C", "md", "cards", "fams"))
     import urllib.parse
-    RULES = urllib.parse.quote("Алхимия Талиса — правила v0.3.html")
-    SEC_IDS = set(re.findall(r'id="(s-[^"]+)"', open(ROOT / "Алхимия Талиса — правила v0.3.html", encoding="utf-8").read()))
+    from document_paths import FULL_RULES_HTML
+    RULES = urllib.parse.quote(FULL_RULES_HTML)
+    SEC_IDS = set(re.findall(r'id="(s-[^"]+)"', open(ROOT / FULL_RULES_HTML, encoding="utf-8").read()))
 
 
     def rules_links(t):

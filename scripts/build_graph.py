@@ -24,7 +24,8 @@ def contract(command, root):
     script, *args = command
     sheet = 'Талис — лист персонажа.md'
     table = 'Алхимия Талиса — правила за столом.md'
-    rules_html = 'Алхимия Талиса — правила v0.3.html'
+    from document_paths import FULL_RULES, FULL_RULES_HTML
+    rules_html = FULL_RULES_HTML
     if script == 'scripts/master_html.py':
         from document_paths import html_path, markdown_path
         source = markdown_path(root, args[0])
@@ -69,7 +70,7 @@ def contract(command, root):
         if args == ['table']:
             return io([table], [table_html])
         if not args:
-            return io(outputs=[rules_html, table, table_html])
+            return io([FULL_RULES], [rules_html, table, table_html])
         raise ValueError(f'Неизвестный режим сборки: {command}')
     if script == 'scripts/campaign_library.py':
         from campaign_library import INPUTS, PAGE
@@ -79,7 +80,7 @@ def contract(command, root):
             raise ValueError(f'Неизвестный режим сборки: {command}')
         from question_registry import OUTPUTS, QUEUE, JOURNAL, LEGACY, LEGACY_APPENDIX
         return io([QUEUE, JOURNAL, LEGACY, LEGACY_APPENDIX,
-                   'Алхимия Талиса — полные правила v0.3.md',
+                   FULL_RULES,
                    'Алхимия Талиса — ядро правил.md'], OUTPUTS)
     if script == 'scripts/player_book.py':
         from player_book import BOOK, DOCUMENTS
