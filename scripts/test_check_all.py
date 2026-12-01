@@ -201,6 +201,16 @@ class CheckAllTests(unittest.TestCase):
         self.assertEqual(builders, [('scripts/player_book.py',)])
         self.assertEqual(outputs, {file})
 
+    def test_document_regressions_run_in_checks_scope(self):
+        for file in ('scripts/test_document_manifest.py', 'scripts/test_document_paths.py',
+                     'scripts/test_master_html.py'):
+            self.assertEqual(select_scope({file}), 'checks')
+            _, checks, _, _ = scoped_plan('checks', Path('.'), {file})
+            self.assertIn((file,), checks)
+        # Production changes still require the complete regression.
+        for file in ('scripts/document_paths.py', 'scripts/master_html.py'):
+            self.assertEqual(select_scope({file}), 'full')
+
     def test_checks_plan_requires_node_without_browser(self):
         output = io.StringIO()
         with patch('sys.argv', ['check_all', '--quick', '--browser', '--plan',

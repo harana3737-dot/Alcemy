@@ -5,6 +5,7 @@
 и данные расчётов этим модулем не перемещаются.
 """
 from pathlib import Path
+import os
 
 HISTORY_DIR = Path('Архив/Проверки')
 EXTRA_DIR = Path('Дополнительные материалы')
@@ -80,6 +81,13 @@ def html_pairs(root):
         for name in sorted(names):
             source = markdown_path(root, name)
             yield source, html_path(root, source)
+
+
+def registered_html_path(root, source):
+    """Путь объявленного результата, даже если его ещё нет на диске."""
+    root = Path(os.path.abspath(root))
+    source = Path(os.path.abspath(source))
+    return dict(html_pairs(root)).get(source)
 
 
 def paired_html_sources(root, special=()):

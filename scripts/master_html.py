@@ -10,17 +10,20 @@ from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 
 def document_link(target, root, source):
-    """Prefer an existing HTML companion; keep external links and fragments."""
+    """Prefer a declared or existing HTML companion; keep external links and fragments."""
     parts = urlsplit(target)
     if parts.scheme or parts.netloc or not parts.path:
         return target
     linked = source.parent / unquote(parts.path)
     if linked.suffix != '.md':
         return target
-    from document_paths import html_path
-    companion = html_path(root, linked)
-    if not companion.is_file():
-        return target
+    from document_paths import html_path, registered_html_path
+    companion = registered_html_path(root, linked)
+    if companion is None:
+        # Preserve links to existing, non-generated HTML originals as before.
+        companion = html_path(root, linked)
+        if not companion.is_file():
+            return target
     # The page-level rebase below moves all links from SRC.parent to OUT.parent.
     relative = Path(os.path.relpath(companion, source.parent)).as_posix()
     return urlunsplit(('', '', quote(relative, safe='/'), parts.query, parts.fragment))

@@ -30,6 +30,43 @@ class DocumentLinkTests(unittest.TestCase):
             self.assertEqual(document_link('missing.md', root, source), 'missing.md')
             self.assertEqual(document_link('#h2', root, source), '#h2')
 
+    def test_registered_link_is_independent_of_build_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / 'Архив' / 'Проверки'
+            archive.mkdir(parents=True)
+            source = archive / 'Волна после Вордта — расчёт.md'
+            target = '../../Группа — баффы и расходники.md?mode=1#h2'
+            expected = '../../Дополнительные материалы/Группа — баффы и расходники.html'
+            from urllib.parse import unquote
+            before = document_link(target, root, source)
+            self.assertEqual(unquote(before), expected + '?mode=1#h2')
+            output = root / 'Дополнительные материалы' / 'Группа — баффы и расходники.html'
+            output.parent.mkdir()
+            output.touch()
+            self.assertEqual(document_link(target, root, source), before)
+            # No registered companion: keep a Markdown link until a real HTML exists.
+            self.assertEqual(document_link('../../неизвестный.md', root, source),
+                             '../../неизвестный.md')
+
+    def test_real_builder_is_reproducible_without_companion_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'scripts').mkdir()
+            for name in ('master_html.py', 'document_paths.py', 'generated_files.py', 'markdown_links.py'):
+                shutil.copy(Path(__file__).parent / name, root / 'scripts' / name)
+            source = root / 'Талис — тактическая памятка.md'
+            source.write_text('# Пример\n\n[группа](<Группа — баффы и расходники.md>)\n')
+            command = [sys.executable, '-B', str(root / 'scripts/master_html.py'), source.stem]
+            subprocess.run(command, cwd=root, check=True, capture_output=True)
+            result = source.with_suffix('.html')
+            before = result.read_bytes()
+            companion = root / 'Дополнительные материалы' / 'Группа — баффы и расходники.html'
+            companion.parent.mkdir()
+            companion.touch()
+            subprocess.run(command, cwd=root, check=True, capture_output=True)
+            self.assertEqual(result.read_bytes(), before)
+
     def test_markup_is_escaped(self):
         self.assertEqual(render_inline('<script>'), '&lt;script&gt;')
         self.assertIn('href="a&quot;b.md"', render_inline('[текст](a"b.md)'))
