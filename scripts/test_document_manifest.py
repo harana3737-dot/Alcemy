@@ -13,7 +13,7 @@ class DocumentManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             pairs = dict(html_pairs(root))
-            names = ('Талис — тактическая памятка', 'Волна после Вордта — расчёт',
+            names = ('Талис — тактическая памятка', 'Сочетания — проверка баланса',
                      'Бонусы качества по карточкам')
             for name in names:
                 source = markdown_path(root, name)
@@ -50,6 +50,18 @@ class DocumentManifestTests(unittest.TestCase):
                 self.assertEqual(source.suffix, '.md')
                 self.assertEqual(output.suffix, '.html')
                 self.assertTrue(output.is_relative_to(ROOT))
+
+    def test_retired_wave_is_not_part_of_working_release(self):
+        names = (
+            'Архив/Проверки/Волна после Вордта — расчёт.md',
+            'Архив/Проверки/Волна после Вордта — расчёт.html',
+            'scripts/wave_engine.py', 'scripts/wave_review.py',
+            'scripts/test_wave.py', 'scripts/wave',
+        )
+        for name in names:
+            self.assertFalse((ROOT / name).exists(), name)
+        self.assertFalse(any('Волна после Вордта' in str(source)
+                             for source, _ in html_pairs(ROOT)))
 
     def test_existing_legacy_pairs_are_registered(self):
         # Только контроль полноты старых зон; не алгоритм выбора сборки.
