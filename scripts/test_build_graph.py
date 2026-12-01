@@ -1,0 +1,67 @@
+"""Адресный граф: один контракт выходов, конкретные команды и порядок."""
+from pathlib import Path
+import unittest
+
+from build_graph import contract, dependencies, order_builders, published_outputs
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class BuildGraphTests(unittest.TestCase):
+    def test_real_file_edges_are_independent_of_command_order(self):
+        inventory = ('scripts/current_inventory.py', '--write')
+        sheet = ('scripts/master_html.py', 'Талис — лист персонажа')
+        helper = ('scripts/cards/helper.py',)
+        talis = ('scripts/session_kit.py', '--campaign', 'talis')
+        shaerra = ('scripts/session_kit.py', '--campaign', 'shaerra')
+        book = ('scripts/player_book.py',)
+        commands = [book, sheet, helper, talis, shaerra, inventory]
+        edges = dependencies(commands, ROOT)
+        for consumer in (sheet, helper, talis, book):
+            self.assertIn(inventory, edges[consumer])
+        self.assertNotIn(inventory, edges[shaerra])
+        ordered = order_builders(commands, ROOT)
+        for consumer in (sheet, helper, talis, book):
+            self.assertLess(ordered.index(inventory), ordered.index(consumer))
+        self.assertEqual(contract(shaerra, ROOT).outputs,
+                         {'Шаэрра/На игре.md', 'Шаэрра/На игре.json'})
+
+    def test_rules_and_cards_and_master_pack(self):
+        rules = ('scripts/rules_html.py',)
+        cards = ('scripts/cards/gen.py',)
+        master = ('scripts/cards/master_panel.py',)
+        book = ('scripts/player_book.py',)
+        package = ('scripts/master_pack.py',)
+        economy = ('scripts/master_html.py', 'Экономика алхимии — для мастера')
+        commands = [package, book, master, cards, economy, rules]
+        edges = dependencies(commands, ROOT)
+        self.assertIn(rules, edges[cards])
+        self.assertIn(cards, edges[book])
+        self.assertIn(rules, edges[master])
+        self.assertTrue({master, economy, cards, rules} <= edges[package])
+        self.assertNotIn(book, edges[package])
+        ordered = order_builders(commands, ROOT)
+        for consumer, producers in edges.items():
+            for producer in producers:
+                self.assertLess(ordered.index(producer), ordered.index(consumer))
+
+    def test_one_allowlist_from_commands(self):
+        commands = [('scripts/cards/craft_embed.py',), ('scripts/cards/helper.py',),
+                    ('scripts/cards/master_panel.py',), ('scripts/player_book.py',)]
+        self.assertEqual(published_outputs(commands, ROOT),
+                         {'Шпаргалка кузнеца.html', 'Шпаргалка свитков.html',
+                          'Помощник варки.html', 'Пульт мастера.html',
+                          'Алхимия Талиса — ядро правил.html', 'Образец — кровь шахтёра.html',
+                          'Для игрока — книга алхимии.html'})
+        self.assertEqual(published_outputs([], ROOT), set())
+        with self.assertRaisesRegex(ValueError, 'Нет контракта'):
+            published_outputs([('scripts/unknown.py',)], ROOT)
+
+    def test_relocated_html_output_uses_document_manifest(self):
+        command = ('scripts/master_html.py', 'Группа — баффы и расходники')
+        self.assertEqual(contract(command, ROOT).outputs,
+                         {'Дополнительные материалы/Группа — баффы и расходники.html'})
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 from document_paths import paired_html_sources
+from build_graph import order_builders, published_outputs
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECKS = ('cards/craft_embed.py', 'session_kit.py', 'development_strategy.py', 'current_inventory.py', 'elixir_price_audit.py', 'campaign_library.py', 'bestiary_report.py', 'alchemy_bestiary_report.py', 'alchemy_magic_review.py', 'downtime_day.py')
@@ -203,31 +204,6 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
 # Источники запасов и ремёсел собираются до зависимых представлений.
 BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'text', 'library',
                      'session', 'shaerra', 'economy', 'master-pack', 'checks')
-LATE_BUILDERS = ('scripts/session_kit.py', 'scripts/player_book.py', 'scripts/master_pack.py')
-BUILD_AFTER = {
-    'scripts/cards/helper.py': {'scripts/current_inventory.py', 'scripts/cards/craft_embed.py'},
-    'scripts/cards/master_panel.py': {'scripts/current_inventory.py', 'scripts/cards/craft_embed.py',
-                                     'scripts/cards/gen.py', 'scripts/rules_html.py'},
-}
-
-
-def order_builders(commands):
-    """Порядок производителей до потребителей среди выбранных команд."""
-    pending = list(dict.fromkeys(commands))
-    ordered = []
-    while pending:
-        remaining = {command[0] for command in pending}
-        for index, command in enumerate(pending):
-            script = command[0]
-            after = (remaining.difference(LATE_BUILDERS) if script in LATE_BUILDERS else
-                     remaining.intersection(BUILD_AFTER.get(script, ())))
-            if not after:
-                ordered.append(pending.pop(index))
-                break
-        else:
-            raise ValueError('Цикл зависимостей сборщиков: '+', '.join(sorted(remaining)))
-    return ordered
-
 
 
 def scope_argument(value):
@@ -262,7 +238,7 @@ def select_scope(files):
             areas.add('crafts')
         elif name.startswith('Шаэрра/') or name == 'scripts/test_shaerra.cjs':
             areas.add('shaerra')
-        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_document_manifest.py', 'scripts/test_document_paths.py', 'scripts/test_master_html.py', 'scripts/test_campaign_library.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
+        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_document_manifest.py', 'scripts/test_document_paths.py', 'scripts/test_master_html.py', 'scripts/test_build_graph.py', 'scripts/test_campaign_library.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
             areas.add('checks')
         elif name in pack_inputs and name.endswith('.md'):
             areas.add('master-pack')
@@ -307,24 +283,20 @@ def scoped_plan(scope, root, files=()):
         list(dict.fromkeys(command for plan in plans for command in plan[index]))
         for index in range(3))
     outputs = set().union(*(plan[3] for plan in plans))
-    from master_pack import ARCHIVE, FILES
+    from master_pack import FILES
     if outputs.intersection(FILES) or set(files).intersection(FILES) or 'master-pack' in scopes:
         builders.append(('scripts/master_pack.py',))
         checks.append(('scripts/master_pack.py', '--check'))
-        outputs.add(ARCHIVE)
-    return order_builders(builders), list(dict.fromkeys(checks)), browsers, outputs
+    return order_builders(builders, root), list(dict.fromkeys(checks)), browsers, published_outputs(builders, root)
 
 
 def single_scope_plan(scope, root, files):
     """Сборщики, проверки, браузерные сценарии и разрешённые результаты области."""
-    builders, checks, browsers, outputs = [], [], [], set()
+    builders, checks, browsers = [], [], []
     def html(name):
-        from document_paths import markdown_path, html_path
         builders.append(('scripts/master_html.py', name))
-        outputs.add(html_path(root, markdown_path(root, name)).relative_to(root).as_posix())
     if scope in {'inventory', 'helper'}:
         builders += [('scripts/current_inventory.py', '--write'), ('scripts/cards/helper.py',)]
-        outputs |= {'Талис — лист персонажа.md', 'Помощник варки.html'}
         html('Талис — лист персонажа')
         checks += [('scripts/current_inventory.py', '--check'), ('scripts/test_current_inventory.py',),
                    ('scripts/cards/test_seed_inventory.py',), ('scripts/cards/test_combat_limits.py',), ('scripts/cards/test_catalog_identity.py',),
@@ -335,21 +307,15 @@ def single_scope_plan(scope, root, files):
         if 'Талис — лист персонажа.md' in files:
             # Пульт читает раздел «Алхимия» листа, вне генерируемых блоков запасов.
             builders.append(('scripts/cards/master_panel.py',))
-            outputs.update(('Пульт мастера.html', 'Алхимия Талиса — ядро правил.html',
-                            'Образец — кровь шахтёра.html'))
             browsers.append('scripts/test_master_panel.cjs')
     elif scope == 'crafts':
-        from cards.craft_embed import CRAFTS
         builders = [('scripts/cards/craft_embed.py',), ('scripts/cards/helper.py',), ('scripts/cards/master_panel.py',)]
         checks = [('scripts/cards/craft_embed.py','--check'), ('scripts/cards/test_import_snapshot.cjs',)]
-        outputs.update([*CRAFTS, 'Помощник варки.html', 'Пульт мастера.html',
-                        'Алхимия Талиса — ядро правил.html', 'Образец — кровь шахтёра.html'])
         browsers = ['scripts/cards/test_claude_review.cjs','scripts/cards/test_save_reliability.cjs','scripts/test_master_panel.cjs']
     elif scope == 'master':
         for name in ('Для мастера — начни отсюда','Для мастера — коротко на утверждение','Для мастера — сводка варки','Для мастера — вопросы и изменения','Образец — кровь шахтёра'):
             html(name)
         builders += [('scripts/cards/gen.py',), ('scripts/cards/master_panel.py',)]
-        outputs |= {'Пульт мастера.html','Алхимия Талиса — ядро правил.html','Карточки эликсиров.html','Образец — кровь шахтёра.html','Карточки эликсиров.md','Реестр эликсиров.csv'}
         checks += [('scripts/check_master_rulings.py',), ('scripts/test_master_pack.py',)]
         browsers = ['scripts/test_master_panel.cjs']
     elif scope == 'economy':
@@ -358,13 +324,12 @@ def single_scope_plan(scope, root, files):
     elif scope == 'shaerra':
         browsers = ['scripts/test_shaerra.cjs']
     elif scope == 'library':
-        from campaign_library import PAGE
         builders = [('scripts/campaign_library.py',)]
         checks = [('scripts/campaign_library.py', '--check')]
-        outputs.add(PAGE)
     elif scope == 'checks':
         checks = [('scripts/test_check_all.py',), ('scripts/test_document_manifest.py',),
                   ('scripts/test_document_paths.py',), ('scripts/test_master_html.py',),
+                  ('scripts/test_build_graph.py',),
                   ('scripts/test_campaign_library.py',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/test_catalog_identity.py',)]
     elif scope == 'text':
         from document_paths import html_path, paired_html_sources
@@ -374,13 +339,11 @@ def single_scope_plan(scope, root, files):
         if any(n in files for n in ('Журнал решений.md','Очередь вопросов мастеру.md')):
             builders.append(('scripts/question_registry.py','--write'))
             checks.append(('scripts/question_registry.py',))
-            outputs |= {'questions.csv','STATUS.md'}
     from player_book import BOOK, DOCUMENTS
     book_inputs = {BOOK + '.md', BOOK + '.html', *(doc.filename for doc in DOCUMENTS)}
     if scope in {'inventory', 'helper', 'economy', 'master'} or book_inputs.intersection(files):
         builders.append(('scripts/player_book.py',))
-        outputs.add('Для игрока — книга алхимии.html')
-    from session_kit import SCROLL_VIEW, SESSION19_LOG, outputs as kit_outputs
+    from session_kit import SCROLL_VIEW, SESSION19_LOG
     needs_talis_kit = (scope in {'session', 'inventory', 'helper'}
                        or scope == 'library' and SESSION19_LOG in files
                        or scope == 'crafts' and (not files or str(SCROLL_VIEW) in files))
@@ -389,10 +352,9 @@ def single_scope_plan(scope, root, files):
         command = ('scripts/session_kit.py', '--campaign', campaign)
         builders.append(command)
         checks.append((*command, '--check'))
-        outputs.update(str(path) for path in kit_outputs(campaign))
         if campaign == 'talis':
             checks.append(('scripts/test_session_kit.py',))
-    return builders, checks, browsers, outputs
+    return builders, checks, browsers, published_outputs(builders, root)
 
 
 def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,

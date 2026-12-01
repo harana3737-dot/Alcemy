@@ -203,7 +203,7 @@ class CheckAllTests(unittest.TestCase):
 
     def test_document_regressions_run_in_checks_scope(self):
         for file in ('scripts/test_document_manifest.py', 'scripts/test_document_paths.py',
-                     'scripts/test_master_html.py'):
+                     'scripts/test_master_html.py', 'scripts/test_build_graph.py'):
             self.assertEqual(select_scope({file}), 'checks')
             _, checks, _, _ = scoped_plan('checks', Path('.'), {file})
             self.assertIn((file,), checks)
