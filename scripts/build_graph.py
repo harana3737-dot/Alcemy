@@ -33,11 +33,12 @@ def contract(command, root):
     if script == 'scripts/current_inventory.py':
         if args != ['--write']:
             raise ValueError(f'Неизвестный режим сборки: {command}')
-        return io([sheet], [sheet])
+        from current_inventory import snapshot_inputs
+        return io([sheet, *snapshot_inputs(root), 'scripts/cards/party_profile.json'], [sheet])
     if script == 'scripts/cards/helper.py':
-        from current_inventory import POINTER
-        return io([sheet, POINTER.as_posix(), 'scripts/cards/helper_tpl.html',
-                   'scripts/cards/party_profile.json', 'scripts/cards/talis_resources.json'],
+        from current_inventory import snapshot_inputs
+        return io([sheet, *snapshot_inputs(root), 'scripts/cards/helper_tpl.html',
+                   'scripts/cards/party_profile.json'],
                   ['Помощник варки.html'])
     if script == 'scripts/cards/craft_embed.py':
         from cards.craft_embed import CRAFTS
@@ -84,13 +85,14 @@ def contract(command, root):
         return io([BOOK + '.md', 'Для игрока — начни отсюда.md', 'scripts/player_book_tpl.html',
                    *(doc.filename for doc in DOCUMENTS)], [BOOK + '.html'])
     if script == 'scripts/session_kit.py':
-        from session_kit import (PLAN, POINTER, RULES_PAGE, SCROLL_VIEW, SESSION19_LOG,
+        from current_inventory import snapshot_inputs
+        from session_kit import (PLAN, RULES_PAGE, SCROLL_VIEW, SESSION19_LOG,
                                  SHAERRA_STATE, TALIS_STATE, outputs)
         if len(args) != 2 or args[0] != '--campaign':
             raise ValueError(f'Неизвестный режим сборки: {command}')
         campaign = args[1]
         reads = ([sheet, TALIS_STATE, PLAN, RULES_PAGE, SESSION19_LOG, SCROLL_VIEW.as_posix(),
-                  POINTER.as_posix(), 'scripts/cards/party_profile.json'] if campaign == 'talis'
+                  *snapshot_inputs(root), 'scripts/cards/party_profile.json'] if campaign == 'talis'
                  else [SHAERRA_STATE])
         return io(reads, [path.as_posix() for path in outputs(campaign)])
     if script == 'scripts/master_pack.py':

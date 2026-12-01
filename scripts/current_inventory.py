@@ -14,12 +14,30 @@ POINTER = Path('Источники/Сохранения/current.json')
 SHEET = Path('Талис — лист персонажа.md')
 
 
-def load(root=ROOT, *, snapshot=None):
-    folder = root / POINTER.parent
-    name = snapshot if snapshot is not None else json.loads((root / POINTER).read_text())['snapshot']
-    if Path(name).name != name or not name.endswith('.json'):
+def snapshot_path(root=ROOT, *, snapshot=None):
+    """Относительный путь подтверждённого снимка; не читать сам снимок."""
+    if snapshot is None:
+        pointer = json.loads((root / POINTER).read_text(encoding='utf-8'))
+        if not isinstance(pointer, dict) or 'snapshot' not in pointer:
+            raise ValueError('В указателе отсутствует имя снимка')
+        name = pointer['snapshot']
+    else:
+        name = snapshot
+    if (not isinstance(name, str) or Path(name).name != name or '\\' in name
+            or ':' in name or any(ord(char) < 32 for char in name)
+            or not name.endswith('.json') or name == POINTER.name):
         raise ValueError('Указатель должен содержать имя JSON в папке сохранений')
-    data = json.loads((folder / name).read_text())
+    return POINTER.parent / name
+
+
+def snapshot_inputs(root=ROOT):
+    """Два входа текущего состояния, в том числе при удалённом файле снимка."""
+    return {POINTER.as_posix(), snapshot_path(root).as_posix()}
+
+
+def load(root=ROOT, *, snapshot=None):
+    path = snapshot_path(root, snapshot=snapshot)
+    data = json.loads((root / path).read_text(encoding='utf-8'))
     if data.get('format') != 'alcemy-helper' or data.get('version') != 1:
         raise ValueError('Неизвестный формат подтверждённого снимка')
     if not isinstance(data['state'].get('bag'), list):

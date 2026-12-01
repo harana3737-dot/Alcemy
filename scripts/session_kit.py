@@ -6,7 +6,7 @@ from pathlib import Path
 
 from session_search import block_references, matching_blocks
 
-from current_inventory import POINTER, ROOT, SHEET, load, number, render_sheet
+from current_inventory import ROOT, SHEET, load, number, render_sheet, snapshot_path
 
 TALIS_STATE = 'Состояние проекта.md'
 SHAERRA_STATE = 'Шаэрра/Состояние кампании.md'
@@ -128,8 +128,8 @@ def talis(root):
     from rules_data import MB
 
     profile = load_profile(root)
-    name = json.loads((root / POINTER).read_text())['snapshot']
-    snapshot = load(root, snapshot=name)
+    path = snapshot_path(root)
+    snapshot = load(root, snapshot=path.name)
     state = (root / TALIS_STATE).read_text()
     sheet = render_sheet((root / SHEET).read_text(), root, data=snapshot)
     mat = snapshot['state']['mat']
@@ -153,7 +153,7 @@ def talis(root):
                   current[1])
     work = re.sub(r'На обычном рабочем месте \*\*[+-]\d+\*\*',
                   f'На обычном рабочем месте **{alchemy["ordinary_bonus"]:+d}**', work)
-    return dict(campaign='talis', source=str(POINTER.parent / name), created=snapshot['created'],
+    return dict(campaign='talis', source=path.as_posix(), created=snapshot['created'],
                 blocks=[*quick_reference(root, sheet, snapshot, profile),
                         block('party', 'После отдыха', current[0]),
                         block('work', 'Рабочие места и практика', work),

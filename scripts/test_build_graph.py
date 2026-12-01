@@ -79,6 +79,17 @@ class BuildGraphTests(unittest.TestCase):
         library = contract(('scripts/campaign_library.py',), ROOT)
         self.assertEqual(library.reads, set(INPUTS))
 
+    def test_active_snapshot_is_a_direct_dependency_of_three_builders(self):
+        from current_inventory import POINTER, snapshot_inputs
+        inputs = snapshot_inputs(ROOT)
+        self.assertIn(POINTER.as_posix(), inputs)
+        self.assertEqual(len(inputs), 2)
+        for command in (('scripts/current_inventory.py', '--write'),
+                        ('scripts/cards/helper.py',),
+                        ('scripts/session_kit.py', '--campaign', 'talis')):
+            self.assertTrue(inputs <= contract(command, ROOT).reads)
+        self.assertFalse(inputs & contract(('scripts/session_kit.py', '--campaign', 'shaerra'), ROOT).reads)
+
     def test_graph_explains_file_dependencies_and_release_order(self):
         inventory = ('scripts/current_inventory.py', '--write')
         helper = ('scripts/cards/helper.py',)

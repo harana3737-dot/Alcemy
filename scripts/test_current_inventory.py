@@ -5,11 +5,34 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from current_inventory import ROOT, POINTER, SHEET, load, render_sheet, seed
+from current_inventory import ROOT, POINTER, SHEET, load, render_sheet, seed, snapshot_inputs, snapshot_path
 from cards.helper import bag_discrepancies
 
 
 class CurrentInventoryTests(unittest.TestCase):
+    def test_pointer_resolves_without_reading_snapshot_and_validates_names(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / POINTER.parent).mkdir(parents=True)
+            pointer = root / POINTER
+            pointer.write_text(json.dumps({'snapshot': 'next.json'}), encoding='utf-8')
+            expected = POINTER.parent / 'next.json'
+            self.assertEqual(snapshot_path(root), expected)
+            self.assertEqual(snapshot_inputs(root), {POINTER.as_posix(), expected.as_posix()})
+            # A missing snapshot must remain visible as a dependency.
+            self.assertFalse((root / expected).exists())
+            with self.assertRaises(FileNotFoundError):
+                load(root)
+            for name in ('../old.json', 'folder/old.json', r'folder\old.json',
+                         'C:old.json', 'current.json', 'old.txt', None, 42, [], 'bad\x00.json'):
+                with self.subTest(name=name):
+                    pointer.write_text(json.dumps({'snapshot': name}), encoding='utf-8')
+                    with self.assertRaises(ValueError):
+                        snapshot_path(root)
+            pointer.write_text('{}', encoding='utf-8')
+            with self.assertRaises(ValueError):
+                snapshot_path(root)
+
     def test_seed_preserves_every_resource_and_does_not_mutate_snapshot(self):
         original = load()
         bag, mat = seed()

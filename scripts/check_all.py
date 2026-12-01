@@ -258,6 +258,16 @@ def select_scope(files):
         text_inputs.add(source.relative_to(ROOT).as_posix())
         text_inputs.add(html_path(ROOT, source).relative_to(ROOT).as_posix())
     from session_kit import PAGES, PLAN, TALIS_STATE
+    from current_inventory import POINTER, snapshot_inputs
+    save_prefix = POINTER.parent.as_posix() + '/'
+    save_changes = {name for name in files if name.startswith(save_prefix)}
+    active_save_inputs = set()
+    if save_changes:
+        try:
+            active_save_inputs = snapshot_inputs(ROOT)
+        except (OSError, ValueError):
+            # Не удаётся определить актуальный снимок — не сужать проверки.
+            return 'full'
     areas = set()
     for name in files:
         # Incoming links can also be inputs of a build; do not shadow its route.
@@ -278,8 +288,13 @@ def select_scope(files):
             areas.add('master-pack')
         elif name in library_inputs or name == PAGE:
             areas.add('library')
-        elif name in {'scripts/current_inventory.py', 'scripts/test_current_inventory.py', 'scripts/cards/test_session19_brewing.cjs', 'Талис — лист персонажа.md', 'Талис — лист персонажа.html'} or name.startswith('Источники/Сохранения/'):
+        elif name in {'scripts/current_inventory.py', 'scripts/test_current_inventory.py', 'scripts/cards/test_session19_brewing.cjs', 'Талис — лист персонажа.md', 'Талис — лист персонажа.html'} or name in active_save_inputs:
             areas.add('inventory')
+        elif name.startswith(save_prefix):
+            # Архивные снимки — исторические фикстуры восстановления и экономики.
+            # Без полной карты их потребителей не ограничивать проверку запасами.
+            if name.endswith('.json'):
+                return 'full'
         elif name in {'scripts/cards/helper.py', 'Помощник варки.html', 'scripts/cards/helper_tpl.html', 'scripts/cards/brew_domain.js', 'scripts/cards/check_brew_domain.cjs', 'scripts/cards/recipe_domain.js', 'scripts/cards/material_domain.js', 'scripts/cards/check_material_domain.cjs', 'scripts/cards/effect_domain.js', 'scripts/cards/check_effect_domain.cjs', 'scripts/cards/combat_domain.js', 'scripts/cards/check_combat_domain.cjs', 'scripts/cards/table_tools.js', 'scripts/cards/table_storage.js', 'scripts/cards/table_combat.js', 'scripts/cards/table_materials.js', 'scripts/cards/table_combinations.js', 'scripts/cards/snapshot_contract.js', 'scripts/cards/check_basic_recipe_progression.cjs', 'docs/architecture/basic-recipe-progression-tests.json'}:
             areas.add('helper')
         elif name.startswith('Для мастера —') or name in {'Пульт мастера.html', 'Образец — кровь шахтёра.md', 'Образец — кровь шахтёра.html', 'scripts/master_pack.py', 'scripts/test_master_pack.py', 'scripts/cards/master_panel.py', 'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}:

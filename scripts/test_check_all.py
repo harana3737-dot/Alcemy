@@ -319,6 +319,33 @@ class CheckAllTests(unittest.TestCase):
                 self.assertEqual([cmd for cmd in commands if output in contract(cmd, root).outputs],
                                  [('scripts/cards/master_panel.py',)])
 
+    def test_snapshot_routes_follow_pointer_not_historical_filename(self):
+        from current_inventory import POINTER
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / 'docs/architecture/path-migrations-applied.json'
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text('{"migrations": []}', encoding='utf-8')
+            (root / POINTER.parent).mkdir(parents=True)
+            pointer = root / POINTER
+            old = (POINTER.parent / 'old.json').as_posix()
+            new = (POINTER.parent / 'new.json').as_posix()
+            # Routing only needs the pointer; no data or catalog is read.
+            with patch('check_all.ROOT', root):
+                pointer.write_text('{"snapshot":"old.json"}', encoding='utf-8')
+                self.assertEqual(select_scope({old}), 'inventory')
+                self.assertEqual(select_scope({new}), 'full')
+                pointer.write_text('{"snapshot":"new.json"}', encoding='utf-8')
+                self.assertEqual(select_scope({old}), 'full')
+                self.assertEqual(select_scope({new}), 'inventory')
+                self.assertEqual(select_scope({POINTER.as_posix(), new}), 'inventory')
+                self.assertEqual(select_scope({old, new}), 'full')
+                self.assertEqual(select_scope({(POINTER.parent / 'README.md').as_posix()}), 'text')
+                pointer.write_text('{"snapshot":"../outside.json"}', encoding='utf-8')
+                self.assertEqual(select_scope({new}), 'full')
+                pointer.unlink()
+                self.assertEqual(select_scope({new}), 'full')
+
     def test_helper_and_inventory_changes_preserve_both_routes(self):
         files = {'scripts/cards/table_storage.js', 'Источники/Сохранения/current.json'}
         scope = select_scope(files)
