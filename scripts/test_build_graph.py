@@ -115,7 +115,7 @@ class BuildGraphTests(unittest.TestCase):
         self.assertEqual(published_outputs(commands, ROOT),
                          {'Шпаргалка кузнеца.html', 'Шпаргалка свитков.html',
                           'Помощник варки.html', 'Пульт мастера.html',
-                          'Алхимия Талиса — ядро правил.html', 'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html',
+                          'Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.html', 'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html',
                           'Для игрока — книга алхимии.html'})
         self.assertEqual(published_outputs([], ROOT), set())
         with self.assertRaisesRegex(ValueError, 'Нет контракта'):

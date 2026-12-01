@@ -5,8 +5,8 @@ from player_book import Renderer, inline
 
 class PlayerBookLinkTests(unittest.TestCase):
     def test_relative_reference_maps_to_same_embedded_document(self):
-        before = '[Правила](Алхимия Талиса — ядро правил.md)'
-        after = '[Правила](<../../../Алхимия%20Талиса%20—%20ядро%20правил.md>)'
+        before = '[Правила](Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.md)'
+        after = '[Правила](<../../../Правила/Телессия/Алхимия/Алхимия%20Талиса%20—%20ядро%20правил.md>)'
         self.assertEqual(inline(before), inline(after, source_dir='Кампании/Талис/Планы'))
         self.assertIn('href="#doc-core"', inline(after, source_dir='Кампании/Талис/Планы'))
 
@@ -32,8 +32,8 @@ class PlayerBookLinkTests(unittest.TestCase):
                          inline('[Карточка](../../../Карточки%20эликсиров.md#e055)', source_dir='Кампании/Талис/Планы'))
 
     def test_nested_renderer_uses_context_in_all_blocks(self):
-        before = '[Правила](Алхимия Талиса — ядро правил.md)'
-        after = '[Правила](<../../../Алхимия Талиса — ядро правил.md>)'
+        before = '[Правила](Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.md)'
+        after = '[Правила](<../../../Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.md>)'
         lines = ['## {}', '', '| {} |', '| --- |', '| {} |', '', '> {}', '', '- {}', '', '{}']
         def render(target, source_dir=None):
             return Renderer('doc-test', source_dir=source_dir).render(

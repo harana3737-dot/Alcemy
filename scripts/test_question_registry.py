@@ -55,8 +55,9 @@ class RegistryTests(unittest.TestCase):
     def test_unknown_and_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
-            (root/'Алхимия Талиса — ядро правил.md').write_text('')
-            p=root/'Алхимия Талиса — полные правила v0.3.md'
+            p=root/'Правила/Телессия/Алхимия/Алхимия Талиса — полные правила v0.3.md'
+            p.parent.mkdir(parents=True)
+            (root/'Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.md').write_text('')
             p.write_text('В-999\nВ-19 ждёт мастера\nВ-19 решено, Ж-78\nЖ-999')
             errors=check_references(root,rows())
             self.assertEqual(len(errors),3)

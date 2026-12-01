@@ -8,8 +8,9 @@ def build():
 
     ROOT = pathlib.Path(__file__).resolve().parent.parent
     TABLE = "table" in sys.argv[1:]
-    SRC = ROOT / ("Алхимия Талиса — правила за столом.md" if TABLE else "Алхимия Талиса — полные правила v0.3.md")
-    OUT = ROOT / ("Алхимия Талиса — правила за столом.html" if TABLE else "Алхимия Талиса — правила v0.3.html")
+    from document_paths import FULL_RULES, FULL_RULES_HTML
+    SRC = ROOT / ("Алхимия Талиса — правила за столом.md" if TABLE else FULL_RULES)
+    OUT = ROOT / ("Алхимия Талиса — правила за столом.html" if TABLE else FULL_RULES_HTML)
 
     lines = [line for line in SRC.read_text(encoding="utf-8").splitlines()
              if not line.lstrip().startswith("<!--")]
@@ -287,7 +288,7 @@ function filter(){{const q=$('#q').value.trim().toLowerCase();let n=0;
 $('#q').addEventListener('input',filter);
 </script></body></html>"""
     from generated_files import generated_html
-    page = generated_html(page, "scripts/rules_html.py", SRC.name)
+    page = generated_html(page, "scripts/rules_html.py", SRC.relative_to(ROOT).as_posix())
     OUT.write_text(page, encoding="utf-8")
     print("ok", len(page), "заголовков", len(heads))
     if not TABLE:   # «правила за столом» собираются из полной редакции при каждой сборке

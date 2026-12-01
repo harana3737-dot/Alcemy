@@ -114,6 +114,23 @@ class DocumentPathsTests(unittest.TestCase):
                     self.assertEqual(html_path(ROOT, expected), expected.with_suffix('.html'))
                     self.assertTrue(expected.with_suffix('.html').is_file())
 
+    def test_full_rules_special_pair_and_consumers(self):
+        from document_paths import FULL_RULES, FULL_RULES_HTML, registered_html_path
+        from check_all import SPECIAL_HTML, select_scope
+        from session_kit import RULES_PAGE
+        from player_book import DOCUMENTS
+        source = ROOT / FULL_RULES
+        output = ROOT / FULL_RULES_HTML
+        self.assertEqual(source, markdown_path(ROOT, source.name))
+        self.assertEqual(registered_html_path(ROOT, source), output)
+        self.assertTrue(source.is_file())
+        self.assertTrue(output.is_file())
+        self.assertNotIn(source, paired_html_sources(ROOT, SPECIAL_HTML))
+        self.assertEqual(RULES_PAGE, FULL_RULES)
+        self.assertEqual(next(doc.filename for doc in DOCUMENTS if doc.key == 'full'), FULL_RULES)
+        for path in (FULL_RULES, FULL_RULES_HTML):
+            self.assertEqual(select_scope({path}), 'full')
+
     def test_magic_report_generators_and_book_share_one_path(self):
         from magic_guide import NAME, REPORT
         from player_book import DOCUMENTS
@@ -127,8 +144,13 @@ class DocumentPathsTests(unittest.TestCase):
             self.assertEqual(html_path(ROOT, source), ROOT / EXTRA_DIR / (name + '.html'))
             self.assertTrue(html_path(ROOT, source).exists())
             self.assertFalse(source.with_suffix('.html').exists())
-        for name in ('Карточки эликсиров', 'Для мастера — начни отсюда', 'Алхимия Талиса — ядро правил'):
+        for name in ('Карточки эликсиров', 'Для мастера — начни отсюда'):
             self.assertEqual(html_path(ROOT, ROOT / (name + '.md')), ROOT / (name + '.html'))
+        from document_paths import CORE_RULES, CORE_RULES_HTML, registered_html_path
+        self.assertEqual(markdown_path(ROOT, 'Алхимия Талиса — ядро правил'), ROOT / CORE_RULES)
+        self.assertEqual(registered_html_path(ROOT, ROOT / CORE_RULES), ROOT / CORE_RULES_HTML)
+        self.assertTrue((ROOT / CORE_RULES).is_file())
+        self.assertTrue((ROOT / CORE_RULES_HTML).is_file())
 
     def test_pairing_finds_extra_and_archive_but_excludes_originals(self):
         sources = set(paired_html_sources(ROOT))

@@ -137,7 +137,7 @@ class CheckAllTests(unittest.TestCase):
                                 ({'scripts/cards/test_import_snapshot.cjs'}, 'helper'),
                                 ({'scripts/cards/test_cloud_brewing.cjs'}, 'helper'),
                                 ({'scripts/audit_tools/mobile_probe.js'}, 'helper'),
-                                ({'Для мастера — начни отсюда.md'}, 'master-text'),
+                                ({'Для мастера — начни отсюда.md'}, 'master-text+checks'),
                                 ({'Шаэрра/README.md'}, 'shaerra'),
                                 (None, 'full'), ({'x.json'}, 'full'),
                                 ({'scripts/report.py'}, 'full'),
@@ -224,7 +224,8 @@ class CheckAllTests(unittest.TestCase):
                         self.assertIn(output, outputs)
 
     def test_specialized_generated_outputs_have_nonempty_routes(self):
-        for name in ('Алхимия Талиса — правила v0.3.html',
+        for name in ('Алхимия Талиса — правила v0.3.html', 'Правила/Телессия/Алхимия/Алхимия Талиса — правила v0.3.html',
+                     'Правила/Телессия/Алхимия/Алхимия Талиса — полные правила v0.3.md',
                      'Алхимия Талиса — правила за столом.html',
                      'Карточки эликсиров.md', 'Карточки эликсиров.html'):
             with self.subTest(name=name):
@@ -345,7 +346,7 @@ class CheckAllTests(unittest.TestCase):
             for consumer, producers in dependencies(commands, root).items():
                 for producer in producers:
                     self.assertLess(commands.index(producer), commands.index(consumer))
-            for output in ('Алхимия Талиса — ядро правил.html', 'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html'):
+            for output in ('Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.html', 'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html'):
                 self.assertEqual([cmd for cmd in commands if output in contract(cmd, root).outputs],
                                  [('scripts/cards/master_panel.py',)])
 
@@ -434,7 +435,10 @@ class CheckAllTests(unittest.TestCase):
                         self.assertIn(('scripts/cards/master_panel.py',), builders)
                         self.assertIn('scripts/test_master_panel.cjs', browsers)
                     else:
-                        self.assertEqual(scope, 'master-text')
+                        expected = 'master-text+checks' if filename == 'Для мастера — начни отсюда.md' else 'master-text'
+                        self.assertEqual(scope, expected)
+                        if expected.endswith('+checks'):
+                            self.assertIn(('scripts/test_migrated_paths.py',), checks)
                         self.assertEqual(builders, [command, package])
                         self.assertEqual(browsers, [])
                         self.assertEqual(outputs, {name + '.html', ARCHIVE})
@@ -456,7 +460,7 @@ class CheckAllTests(unittest.TestCase):
                 self.assertEqual(builders, [('scripts/cards/master_panel.py',), ('scripts/master_pack.py',)])
                 self.assertEqual(browsers, ['scripts/test_master_panel.cjs'])
                 self.assertIn(('scripts/master_pack.py', '--check'), checks)
-                self.assertEqual(outputs, {'Пульт мастера.html', 'Алхимия Талиса — ядро правил.html',
+                self.assertEqual(outputs, {'Пульт мастера.html', 'Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.html',
                                            'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html', ARCHIVE})
         # Образец входит в книгу игрока; исходный Markdown — не только вход пульта.
         sample = 'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.md'
