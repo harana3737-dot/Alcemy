@@ -1,0 +1,64 @@
+name: Аудит потребителей следующей миграции корня
+on:
+  push:
+    branches:
+      - codex/chatgpt-plan-paths
+    paths:
+      - .github/workflows/root-migration-audit.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Найти потребителей по всему Git-дереву
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, subprocess, urllib.parse
+          names = [
+              'Алхимия Талиса — полные правила v0.3',
+              'Алхимия Талиса — правила v0.3',
+              'Алхимия Талиса — правила за столом',
+              'Алхимия Талиса — ядро правил',
+              'Карточки эликсиров',
+              'Конверсия заклинаний',
+              'Глоссарий',
+              'Первая варка — по шагам',
+              'Талис — лист персонажа',
+              'Талис — алхимия, заклинания и метамагия',
+              'Талис — тактическая памятка',
+              'Группа — баффы и расходники',
+              'Журнал решений',
+              'Очередь вопросов мастеру',
+              'Для мастера — вопросы и изменения',
+              'Для мастера — коротко на утверждение',
+              'Для мастера — сводка варки',
+          ]
+          revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          print('ROOT_AUDIT_META '+json.dumps({'sha':revision,'names':names},ensure_ascii=False))
+          scanned = 0
+          skipped = []
+          for file in subprocess.check_output(['git','ls-files','-z']).decode().split('\0'):
+              if not file or file == '.github/workflows/root-migration-audit.yml':
+                  continue
+              p = pathlib.Path(file)
+              try:
+                  content = p.read_text(encoding='utf-8')
+              except (OSError, UnicodeError):
+                  skipped.append(file)
+                  continue
+              scanned += 1
+              found = {}
+              for n, line in enumerate(content.splitlines(),1):
+                  decoded = urllib.parse.unquote(line)
+                  for i, name in enumerate(names):
+                      if name in decoded:
+                          match = found.setdefault(i, {'count':0,'lines':[]})
+                          match['count'] += 1
+                          if len(match['lines']) < 20:
+                              match['lines'].append(n)
+              if found:
+                  print('ROOT_AUDIT '+json.dumps({'path':file,'matches':found},ensure_ascii=False,separators=(',',':')))
+          print('ROOT_AUDIT_END '+json.dumps({'sha':revision,'scanned':scanned,'skipped':skipped},ensure_ascii=False))
+          PY
