@@ -172,6 +172,9 @@ class CheckAllTests(unittest.TestCase):
     def test_text_scope_resolves_relocated_html_output(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+            manifest = root / 'docs/architecture/path-migrations-applied.json'
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text('{"migrations": []}', encoding='utf-8')
             source = 'Бонусы качества по карточкам.md'
             output = 'Дополнительные материалы/Бонусы качества по карточкам.html'
             (root / source).write_text('Источник')
@@ -412,7 +415,9 @@ class CheckAllTests(unittest.TestCase):
 
     def test_task_migrations_use_the_manifest(self):
         for file in ('Задание Codex — реорганизация и архитектура Alcemy.md',
-                     'docs/tasks/Задание Codex — ювелирное дело.md', 'docs/tasks/README.md'):
+                     'docs/tasks/Задание Codex — ювелирное дело.md', 'docs/tasks/README.md',
+                     'scripts/audit_tools/README.md', 'scripts/optimization_audit/README.md',
+                     'docs/architecture/path-migrations-applied.json'):
             self.assertEqual(select_scope({file}), 'checks')
         self.assertIn('checks', select_scope({'Для игрока — книга экономики.md'}).split('+'))
         self.assertIn('text', select_scope({'Для игрока — книга экономики.md'}).split('+'))

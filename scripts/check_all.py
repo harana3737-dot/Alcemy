@@ -226,13 +226,8 @@ def select_scope(files):
     migration_manifest = 'docs/architecture/path-migrations-applied.json'
     manifest_path = ROOT / migration_manifest
     if not manifest_path.is_file():
-        # A partial tree cannot establish all migration dependencies.
-        # The checked-in manifest is required in a real checkout.
-        if (ROOT / 'AGENTS.md').is_file():
-            return 'full'
-        migrations = []
-    else:
-        migrations = json.loads(manifest_path.read_text(encoding='utf-8'))['migrations']
+        return 'full'
+    migrations = json.loads(manifest_path.read_text(encoding='utf-8'))['migrations']
     migration_paths = {migration_manifest, 'docs/tasks/README.md',
                        *(item[key] for item in migrations for key in ('old', 'new')),
                        *(path for item in migrations for path in item['consumers'])}
@@ -272,6 +267,11 @@ def select_scope(files):
             areas.add('card-registry')
         elif name in {'scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'}:
             areas.add('book')
+        elif name == migration_manifest or (name in migration_paths and name.startswith('scripts/')
+                                           and name.endswith('.md')):
+            # The migration checks were already selected above. These paths are
+            # documentation, not unknown shared Python/JS code.
+            pass
         elif name.startswith('scripts/') and name not in {'scripts/README.md'}:
             return 'full'
         elif name in {'Алхимия Талиса — полные правила v0.3.md', 'Алхимия Талиса — правила за столом.md',
