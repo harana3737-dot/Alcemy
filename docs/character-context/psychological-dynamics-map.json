@@ -2714,7 +2714,9 @@
         "r128-disclosure",
         "r162-aelius-comfort",
         "r184-unrequited-kindness",
-        "r190-od3-recollection"
+        "r190-od3-recollection",
+        "r216-aelius-invariant",
+        "r228-nightmares"
       ],
       "records": [
         "army-aelius",
@@ -2795,7 +2797,10 @@
         "r102-experience-dismissed",
         "r147-soldier-duty",
         "r162-aelius-comfort",
-        "r220-stubbornness-function"
+        "r220-stubbornness-function",
+        "r216-aelius-invariant",
+        "r228-nightmares",
+        "r236-apology-errors"
       ],
       "records": [
         "i61-63-discipline",
@@ -2866,7 +2871,8 @@
         "r073-herbarium",
         "r123-battle-frame",
         "r133-cold",
-        "r139-spell-awakening"
+        "r139-spell-awakening",
+        "r228-nightmares"
       ],
       "records": [
         "body-adaptation",
@@ -2934,7 +2940,8 @@
         "r145-owl-negotiation",
         "r172-credit-memory-analysis",
         "r154-integrated-soldier-skills",
-        "r184-unrequited-kindness"
+        "r184-unrequited-kindness",
+        "r236-apology-errors"
       ],
       "records": [
         "i911-organization",
@@ -2954,7 +2961,9 @@
         "r098-fear",
         "r147-soldier-duty",
         "r168-duty-praise",
-        "r184-unrequited-kindness"
+        "r184-unrequited-kindness",
+        "r216-aelius-invariant",
+        "r236-apology-errors"
       ],
       "records": [
         "i921-criteria",
@@ -2988,7 +2997,10 @@
         "r162-aelius-comfort",
         "r168-duty-praise",
         "r190-od3-recollection",
-        "r220-stubbornness-function"
+        "r220-stubbornness-function",
+        "r216-aelius-invariant",
+        "r228-nightmares",
+        "r236-apology-errors"
       ],
       "records": [
         "i951-experience",
@@ -3049,7 +3061,8 @@
       "correction_ids": [
         "r083-memory",
         "r172-credit-memory-analysis",
-        "r190-od3-recollection"
+        "r190-od3-recollection",
+        "r228-nightmares"
       ],
       "records": [],
       "boundary": "Точность конкретной сцены и плохая память о бессмысленном периоде утраты не противоречат друг другу."
