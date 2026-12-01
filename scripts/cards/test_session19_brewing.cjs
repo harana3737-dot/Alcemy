@@ -379,6 +379,7 @@ async function main() {
       return {state,cardId:card.id,effect};
     });
     await page.locator('#backupFile').setInputFiles({name:'legacy-refs.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy.state))});
+    await page.locator('#restoreDialog').waitFor({state:'visible'});
     assert.match(await page.locator('#restoreSummary').innerText(),/Требуют сверки ссылки на карточки: 1/);
     const beforeRestore=page.waitForEvent('download');
     await page.locator('#restoreApply').click();
@@ -425,6 +426,7 @@ async function main() {
       data.settings.tab='brew';return data;
     });
     await page.locator('#backupFile').setInputFiles({name:'recipe-conflict.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(conflict))});
+    await page.locator('#restoreDialog').waitFor({state:'visible'});
     assert.match(await page.locator('#restoreSummary').innerText(),/Требуют сверки ссылки на рецепты: 4/);
     const copy=page.waitForEvent('download');await page.locator('#restoreApply').click();await copy;
     await page.locator('#restoreDialog').waitFor({state:'hidden'});
