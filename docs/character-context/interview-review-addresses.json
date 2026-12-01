@@ -9,7 +9,8 @@
     "991–995: текущий реестр, закреплённый срез; 991–992 отложены без ответа, 993–995 содержат дословные ответы и отдельные выводы. Следующий номер 996. При добавлении вопросов обновлять адреса, сохраняя прежний источник.",
     "996–1095: самостоятельный вопросник и замороженная реконструкция; авторских ответов пока нет, не включать в карты свидетельств.",
     "996–1005: получены дословные ответы автора и отдельная редакторская сверка. Пять дефектов вопросника не оцениваются; замороженные ответы сохранены. 1006–1095 ожидают ответов.",
-    "1006–1015: дословные ответы и отдельная сверка блока II; 1006 и 1011 не оцениваются. 1016–1095 ожидают авторской сверки."
+    "1006–1015: дословные ответы и отдельная сверка блока II; 1006 и 1011 не оцениваются. 1016–1095 ожидают авторской сверки.",
+    "После авторского уточнения о нелюбви к абстракциям семь прежних not_assessed переклассифицированы как miss по реакции. Текущие адреса I–II на 55934dd6; прежние редакции доступны в Git. Поздние авторские ремарки и дополнительный анализ 1009/1011 в конце тех же файлов."
   ],
   "sources": [
     {
@@ -4354,8 +4355,8 @@
     },
     {
       "path": "docs/character-context/interview-996-1095-author-responses.md",
-      "revision": "1dae8cb4021d801bcb50caab4426769cac7838d0",
-      "blob_sha": "2e43626e2ce5085c42f0389126a73c5627da9948",
+      "revision": "55934dd6fcf4217ce0e7f4f9fda7fff98404f2e0",
+      "blob_sha": "ff5be9bec09911a1b8e6c747fe0b79d22ae5050e",
       "kind": "author_response",
       "blocks": [
         {
@@ -4407,83 +4408,7 @@
           "question": "1005",
           "start_line": 43,
           "end_line": 45
-        }
-      ]
-    },
-    {
-      "path": "docs/character-context/interview-996-1095-author-review.md",
-      "revision": "1dae8cb4021d801bcb50caab4426769cac7838d0",
-      "blob_sha": "8ac6412c3a695ff0c1710e37fa2349a5a81d5a92",
-      "kind": "author_review",
-      "blocks": [
-        {
-          "question": "996",
-          "start_line": 9,
-          "end_line": 13,
-          "editorial_label": "partial"
         },
-        {
-          "question": "997",
-          "start_line": 15,
-          "end_line": 19,
-          "editorial_label": "not_assessed"
-        },
-        {
-          "question": "998",
-          "start_line": 21,
-          "end_line": 25,
-          "editorial_label": "hit"
-        },
-        {
-          "question": "999",
-          "start_line": 27,
-          "end_line": 31,
-          "editorial_label": "miss"
-        },
-        {
-          "question": "1000",
-          "start_line": 33,
-          "end_line": 37,
-          "editorial_label": "not_assessed"
-        },
-        {
-          "question": "1001",
-          "start_line": 39,
-          "end_line": 43,
-          "editorial_label": "miss"
-        },
-        {
-          "question": "1002",
-          "start_line": 45,
-          "end_line": 49,
-          "editorial_label": "not_assessed"
-        },
-        {
-          "question": "1003",
-          "start_line": 51,
-          "end_line": 55,
-          "editorial_label": "not_assessed"
-        },
-        {
-          "question": "1004",
-          "start_line": 57,
-          "end_line": 61,
-          "editorial_label": "miss"
-        },
-        {
-          "question": "1005",
-          "start_line": 63,
-          "end_line": 67,
-          "editorial_label": "not_assessed"
-        }
-      ]
-    },
-    {
-      "path": "docs/character-context/interview-996-1095-author-responses.md",
-      "revision": "f845c8ebc4e9ff4826697f07cc2b204131d2453a",
-      "blob_sha": "6ec05372222382bd53d262b786e5e2e2682f2075",
-      "kind": "author_response",
-      "blocks": [
         {
           "question": "1006",
           "start_line": 49,
@@ -4538,15 +4463,75 @@
     },
     {
       "path": "docs/character-context/interview-996-1095-author-review.md",
-      "revision": "f845c8ebc4e9ff4826697f07cc2b204131d2453a",
-      "blob_sha": "db096184a4117ef49af81bb08c74e435a85008e6",
+      "revision": "55934dd6fcf4217ce0e7f4f9fda7fff98404f2e0",
+      "blob_sha": "efd6220dfeaa849a1214a03677dff20b5a0f39a4",
       "kind": "author_review",
       "blocks": [
+        {
+          "question": "996",
+          "start_line": 9,
+          "end_line": 13,
+          "editorial_label": "partial"
+        },
+        {
+          "question": "997",
+          "start_line": 15,
+          "end_line": 19,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "998",
+          "start_line": 21,
+          "end_line": 25,
+          "editorial_label": "hit"
+        },
+        {
+          "question": "999",
+          "start_line": 27,
+          "end_line": 31,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "1000",
+          "start_line": 33,
+          "end_line": 37,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "1001",
+          "start_line": 39,
+          "end_line": 43,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "1002",
+          "start_line": 45,
+          "end_line": 49,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "1003",
+          "start_line": 51,
+          "end_line": 55,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "1004",
+          "start_line": 57,
+          "end_line": 61,
+          "editorial_label": "miss"
+        },
+        {
+          "question": "1005",
+          "start_line": 63,
+          "end_line": 67,
+          "editorial_label": "miss"
+        },
         {
           "question": "1006",
           "start_line": 77,
           "end_line": 81,
-          "editorial_label": "not_assessed"
+          "editorial_label": "miss"
         },
         {
           "question": "1007",
@@ -4576,7 +4561,7 @@
           "question": "1011",
           "start_line": 107,
           "end_line": 111,
-          "editorial_label": "not_assessed"
+          "editorial_label": "miss"
         },
         {
           "question": "1012",
