@@ -55,8 +55,10 @@ jobs:
               commands = primary + pairs + final
               for command in commands:
                   subprocess.run([sys.executable, '-B', *command], cwd=copy, env=env, check=True)
+              subprocess.run([sys.executable, '-B', 'scripts/economy_conditions.py', '--write'], cwd=copy, env=env, check=True)
               stale = outdated(before, snapshot(copy))
-              outputs = published_outputs(commands, copy)
+              from economy_conditions import DATA, OUT
+              outputs = published_outputs(commands, copy) | {DATA, OUT}
               if set(stale) - outputs:
                   raise RuntimeError(f'Необъявленные изменения: {set(stale) - outputs}')
               subprocess.run([sys.executable, '-B', 'scripts/check_all.py', '--slow', '--browser'], cwd=copy, env=env, check=True)
