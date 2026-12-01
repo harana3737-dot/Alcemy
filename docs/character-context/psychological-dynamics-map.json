@@ -2600,7 +2600,9 @@
         "r020-dragon-dislike",
         "r036-intellect",
         "r050-desires-lab",
-        "r053-conversation"
+        "r053-conversation",
+        "r102-experience-dismissed",
+        "r147-soldier-duty"
       ],
       "records": [
         "pre-army-usefulness",
@@ -2779,7 +2781,10 @@
         "r123-battle-frame",
         "r128-disclosure",
         "r133-cold",
-        "r139-spell-awakening"
+        "r139-spell-awakening",
+        "r145-owl-negotiation",
+        "r102-experience-dismissed",
+        "r147-soldier-duty"
       ],
       "records": [
         "i61-63-discipline",
@@ -2909,7 +2914,8 @@
         "r008-chest",
         "r073-herbarium",
         "r103-rengamar",
-        "r128-disclosure"
+        "r128-disclosure",
+        "r145-owl-negotiation"
       ],
       "records": [
         "i911-organization",
@@ -2926,7 +2932,8 @@
         "i891-criteria",
         "r008-chest",
         "r029-responsibility",
-        "r098-fear"
+        "r098-fear",
+        "r147-soldier-duty"
       ],
       "records": [
         "i921-criteria",
@@ -2951,7 +2958,10 @@
         "r083-memory",
         "r098-fear",
         "r103-rengamar",
-        "r123-battle-frame"
+        "r123-battle-frame",
+        "r145-owl-negotiation",
+        "r102-experience-dismissed",
+        "r147-soldier-duty"
       ],
       "records": [
         "i951-experience",
