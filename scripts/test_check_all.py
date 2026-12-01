@@ -489,18 +489,20 @@ class CheckAllTests(unittest.TestCase):
 
     def test_scope_selection_does_not_read_campaign_texts(self):
         from campaign_library import INPUTS
+        from frozen_sources import FROZEN
         with patch('campaign_library.records', side_effect=AssertionError('не читать логи')):
             for name in INPUTS:
-                expected = 'text+library' if name == 'Бой с Вордтом — журнал.md' else 'library'
+                expected = 'checks' if name in FROZEN else 'library'
                 self.assertEqual(select_scope({name}), expected)
             self.assertEqual(select_scope({'scripts/check_all.py'}), 'checks')
 
     def test_library_inputs_select_only_build_and_freshness_check(self):
         from campaign_library import records, NOTES, PAGE
+        from frozen_sources import FROZEN
         inputs = {item['source'] for item in records()} | {NOTES}
         for name in inputs | {PAGE}:
             with self.subTest(name=name):
-                expected = 'text+library' if name == 'Бой с Вордтом — журнал.md' else 'library'
+                expected = 'checks' if name in FROZEN else 'library'
                 self.assertEqual(select_scope({name}), expected)
         builders, checks, browsers, outputs = scoped_plan('library', Path('.'))
         self.assertEqual(builders, [('scripts/campaign_library.py',)])
@@ -657,16 +659,18 @@ class CheckAllTests(unittest.TestCase):
         self.assertEqual(outputs, {PAGE, 'Для игрока — книга алхимии.html'})
         self.assertEqual(select_scope({'scripts/markdown_links.py'}), 'full')
 
-    def test_paired_library_source_builds_both_outputs(self):
-        from campaign_library import PAGE
-        file = 'Бой с Вордтом — журнал.md'
-        scope = select_scope({file})
-        self.assertEqual(scope, 'text+library')
-        builders, _, browsers, outputs = scoped_plan(scope, Path('.'), {file})
-        self.assertEqual(set(builders), {('scripts/campaign_library.py',),
-                                        ('scripts/master_html.py', 'Бой с Вордтом — журнал')})
-        self.assertEqual(outputs, {PAGE, 'Бой с Вордтом — журнал.html'})
-        self.assertEqual(browsers, [])
+    def test_frozen_battle_reports_only_require_integrity_checks(self):
+        from frozen_sources import FROZEN, FROZEN_HTML
+        for file in {*FROZEN, *FROZEN_HTML}:
+            with self.subTest(file=file):
+                scope = select_scope({file})
+                self.assertEqual(scope, 'checks')
+                builders, checks, browsers, outputs = scoped_plan(scope, Path('.'), {file})
+                self.assertEqual(builders, [])
+                self.assertEqual(outputs, set())
+                self.assertIn(('scripts/test_document_paths.py',), checks)
+                self.assertEqual(browsers, [])
+
 
     def test_inventory_plan_excludes_unrelated_campaign_and_master(self):
         builders, checks, browsers, outputs = scoped_plan('inventory', Path('.'))

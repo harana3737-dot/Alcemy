@@ -1,0 +1,67 @@
+"""Завершённые боевые протоколы: постоянные адреса и контроль целостности.
+
+Ключ — текущий путь. identity сохраняется при переносе. Изменение исторических
+байтов требует отдельной подтверждённой ревизии, а не обычной пересборки.
+"""
+import hashlib
+
+FROZEN = {
+    'Бой с Вордтом — журнал.md': {
+        'identity': 'Бой с Вордтом — журнал.md',
+        'blob': '731447e3bd357fc2811bd4400a4011daf7dd631a',
+        'html': 'Бой с Вордтом — журнал.html',
+        'html_blob': '9a8d22ab5b4bcfa1ef69eb015127654b279118b5',
+    },
+    'Источники/Сессия 1 — бой с бандитами.md': {
+        'identity': 'Источники/Сессия 1 — бой с бандитами.md',
+        'blob': '2972381c8e3a48ad51937b7b28615bca0cab54e8',
+        'html': 'Источники/Сессия 1 — бой с бандитами.html',
+        'html_blob': '3cd15ebdcb35022f1692adecbc70f0932056d332',
+    },
+    'Источники/Сессия 3 — бой с бандитами.md': {
+        'identity': 'Источники/Сессия 3 — бой с бандитами.md',
+        'blob': 'e67ad8e3eb1f8256c500d167d721e3a703119322',
+        'html': 'Источники/Сессия 3 — бой с бандитами.html',
+        'html_blob': 'd9c8140bc7dbafa7faa4df3e94e577dc6b771a71',
+    },
+    'Источники/Сессия 5 — бой в голубятне.md': {
+        'identity': 'Источники/Сессия 5 — бой в голубятне.md',
+        'blob': '07281bab7cfee06def3ab3bc98da56150f132bd6',
+    },
+    'Источники/Сессия 9 — бой с гоблинами и червём.md': {
+        'identity': 'Источники/Сессия 9 — бой с гоблинами и червём.md',
+        'blob': 'a40a6e354e6ea70e46b1f4841052811b4d5ed3a6',
+        'html': 'Источники/Сессия 9 — бой с гоблинами и червём.html',
+        'html_blob': '04987fb00d94e82772ac49ff19e15c47a1c20546',
+    },
+}
+FROZEN_HTML = {record['html'] for record in FROZEN.values() if 'html' in record}
+
+
+def source_identity(filename):
+    return FROZEN.get(filename, {}).get('identity', filename)
+
+
+def material_id(filename, context, title):
+    key = f'{source_identity(filename)}:{context}:{title}'
+    return hashlib.sha256(key.encode('utf-8')).hexdigest()[:12]
+
+
+def git_blob_id(path):
+    body = path.read_bytes()
+    return hashlib.sha1(f'blob {len(body)}\0'.encode('ascii') + body).hexdigest()
+
+
+def verify_frozen(root):
+    errors = []
+    for path, record in FROZEN.items():
+        targets = [(path, record['blob'])]
+        if 'html' in record:
+            targets.append((record['html'], record['html_blob']))
+        for name, expected in targets:
+            file = root / name
+            if not file.is_file():
+                errors.append(f'{name}: отсутствует')
+            elif git_blob_id(file) != expected:
+                errors.append(f'{name}: архивный blob изменён')
+    return errors

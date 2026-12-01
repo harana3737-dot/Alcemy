@@ -16,6 +16,22 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class DocumentPathsTests(unittest.TestCase):
+    def test_frozen_sources_keep_exact_blobs_without_builders(self):
+        from frozen_sources import FROZEN, verify_frozen
+        from document_paths import registered_html_path
+        self.assertEqual(verify_frozen(ROOT), [])
+        for path, entry in FROZEN.items():
+            source = ROOT / path
+            self.assertNotIn(source, paired_html_sources(ROOT))
+            if path == 'Бой с Вордтом — журнал.md':
+                self.assertEqual(registered_html_path(ROOT, source), ROOT / entry['html'])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = next(iter(FROZEN))
+            (root / path).write_text('изменённый архив', encoding='utf-8')
+            self.assertTrue(any('blob изменён' in error for error in verify_frozen(root)))
+            self.assertTrue(any('отсутствует' in error for error in verify_frozen(root)))
+
     def test_old_cli_names_and_explicit_paths_resolve_to_same_source(self):
         for name in HISTORY:
             expected = ROOT / HISTORY_DIR / (name + '.md')

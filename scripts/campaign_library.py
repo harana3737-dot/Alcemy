@@ -1,6 +1,5 @@
 """Собрать библиотеку кампании с отдельным копированием исходных текстов."""
 import argparse
-import hashlib
 import html
 import json
 from pathlib import Path
@@ -8,6 +7,7 @@ import re
 from urllib.parse import quote
 from player_book import Renderer
 from generated_files import generated_html
+from frozen_sources import material_id
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = 'Для игрока — логи, записки и предыстория.html'
@@ -74,7 +74,7 @@ def records(root=ROOT):
         if not text.strip():
             return
         # Адрес карточки не зависит от номеров строк: правка текста выше его не меняет.
-        key = hashlib.sha256(f'{filename}:{context}:{title}'.encode()).hexdigest()[:12]
+        key = material_id(filename, context, title)
         result.append(dict(id=key, category=category, title=title, context=context,
                            source=filename, line=start+1, text=text))
 

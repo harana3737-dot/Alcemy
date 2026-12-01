@@ -256,6 +256,7 @@ def select_scope(files):
     from document_paths import html_path, CARD_REGISTRY, markdown_path
     registry_inputs = {CARD_REGISTRY + '.md', markdown_path(ROOT, CARD_REGISTRY).relative_to(ROOT).as_posix(),
                        'scripts/cards/registry.py', 'scripts/cards/test_registry.py'}
+    from frozen_sources import FROZEN, FROZEN_HTML
     from player_book import BOOK, DOCUMENTS
     from master_pack import FILES as pack_inputs
     migration_manifest = 'docs/architecture/path-migrations-applied.json'
@@ -307,6 +308,8 @@ def select_scope(files):
             areas.add('checks')
         elif name in pack_inputs and name.endswith('.md'):
             areas.add('master-pack')
+        elif name in FROZEN or name in FROZEN_HTML:
+            areas.add('checks')
         elif name in library_inputs or name == PAGE:
             areas.add('library')
             if name in paired_inputs:

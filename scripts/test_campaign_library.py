@@ -1,8 +1,22 @@
 import unittest
+from pathlib import Path
 from campaign_library import ROOT, LOGS, STORY, INPUTS, NOTES, records, sections, render
 
 
 class CampaignLibraryTest(unittest.TestCase):
+    def test_frozen_material_identity_survives_relocation(self):
+        import hashlib
+        from unittest.mock import patch
+        from frozen_sources import FROZEN, material_id
+        for path, entry in FROZEN.items():
+            item = next(item for item in records() if item['source'] == path)
+            title, context = item['title'], item['context']
+            expected = hashlib.sha256(f'{entry["identity"]}:{context}:{title}'.encode()).hexdigest()[:12]
+            self.assertEqual(item['id'], expected)
+            moved = 'Кампании/Талис/Сессии/' + Path(path).name
+            with patch.dict(FROZEN, {moved: entry}):
+                self.assertEqual(material_id(moved, context, title), expected)
+
     def test_original_text_and_boundaries(self):
         items = records()
         self.assertEqual({item['source'] for item in items} | {NOTES}, INPUTS)

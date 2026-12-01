@@ -107,6 +107,9 @@ def paired_html_sources(root, special=()):
     test_document_manifest.py. Если остался только HTML, сборщик должен
     сообщить об отсутствии источника, а не молча пропустить его.
     """
+    from frozen_sources import FROZEN
     for source, output in html_pairs(root):
+        if source.relative_to(root).as_posix() in FROZEN:
+            continue  # Пара доступна для ссылок, но больше не генерируется.
         if source.stem not in special and (source.is_file() or output.is_file()):
             yield source
