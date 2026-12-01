@@ -2700,7 +2700,8 @@
         "r053-conversation",
         "r054-aelius-character",
         "r098-fear",
-        "r103-rengamar"
+        "r103-rengamar",
+        "r128-disclosure"
       ],
       "records": [
         "army-aelius",
@@ -2772,7 +2773,9 @@
         "r054-aelius-character",
         "r081-assertion",
         "r083-memory",
-        "r098-fear"
+        "r098-fear",
+        "r123-battle-frame",
+        "r128-disclosure"
       ],
       "records": [
         "i61-63-discipline",
@@ -2836,7 +2839,8 @@
         "r018-magic-gift",
         "r020-dragon-dislike",
         "r022-library",
-        "r073-herbarium"
+        "r073-herbarium",
+        "r123-battle-frame"
       ],
       "records": [
         "body-adaptation",
@@ -2861,7 +2865,8 @@
         "r045-mutual-attachment",
         "r050-desires-lab",
         "r073-herbarium",
-        "r083-memory"
+        "r083-memory",
+        "r123-battle-frame"
       ],
       "records": [
         "i894-development",
@@ -2895,7 +2900,8 @@
         "i996-expert-preference",
         "r008-chest",
         "r073-herbarium",
-        "r103-rengamar"
+        "r103-rengamar",
+        "r128-disclosure"
       ],
       "records": [
         "i911-organization",
@@ -2936,7 +2942,8 @@
         "r081-assertion",
         "r083-memory",
         "r098-fear",
-        "r103-rengamar"
+        "r103-rengamar",
+        "r123-battle-frame"
       ],
       "records": [
         "i951-experience",
@@ -2969,7 +2976,8 @@
       "topic": "temperament",
       "correction_ids": [
         "i891-development",
-        "i891-expression"
+        "i891-expression",
+        "r123-battle-frame"
       ],
       "records": [
         "i894-development",
@@ -3004,6 +3012,28 @@
       ],
       "records": [],
       "boundary": "Позднее авторское уточнение важнее старой ремарки об инициативе; риск ради денег без оценки обстановки."
+    },
+    {
+      "topic": "pact-interpretation",
+      "correction_ids": [
+        "pact",
+        "r020-dragon-dislike",
+        "r022-library",
+        "r123-battle-frame",
+        "r050-desires-lab"
+      ],
+      "records": [],
+      "boundary": "Различать условия, намерение автора игры и эмоционально обусловленную трактовку Талиса на данном этапе."
+    },
+    {
+      "topic": "disclosure",
+      "correction_ids": [
+        "r128-disclosure",
+        "r053-conversation",
+        "i891-close"
+      ],
+      "records": [],
+      "boundary": "Знание не равно готовности сообщить его живому незнакомому собеседнику."
     }
   ],
   "audit": {
