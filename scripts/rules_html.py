@@ -8,9 +8,9 @@ def build():
 
     ROOT = pathlib.Path(__file__).resolve().parent.parent
     TABLE = "table" in sys.argv[1:]
-    from document_paths import FULL_RULES, FULL_RULES_HTML
-    SRC = ROOT / ("Алхимия Талиса — правила за столом.md" if TABLE else FULL_RULES)
-    OUT = ROOT / ("Алхимия Талиса — правила за столом.html" if TABLE else FULL_RULES_HTML)
+    from document_paths import FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML
+    SRC = ROOT / (TABLE_RULES if TABLE else FULL_RULES)
+    OUT = ROOT / (TABLE_RULES_HTML if TABLE else FULL_RULES_HTML)
 
     lines = [line for line in SRC.read_text(encoding="utf-8").splitlines()
              if not line.lstrip().startswith("<!--")]

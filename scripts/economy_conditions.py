@@ -46,7 +46,7 @@ def build():
         path='scripts/'+module
         models.append(dict(model=title,source=path,sha256=hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),conditions=conditions))
     sources=['scripts/elixir_price_audit.py','scripts/cards/price_adjustments.json','scripts/rules.json','scripts/alchemy_guidance.py','scripts/cards/cards_data.py',
-             'scripts/report.py','Алхимия Талиса — правила за столом.md',SAVE]
+             'scripts/report.py','Правила/Телессия/Алхимия/Алхимия Талиса — правила за столом.md',SAVE]
     ink=sales(5,12,40.5,120*.85,0,unstable_fraction(.85),2,item_kind='ink',level=2)
     x=sales(16,P_SL[10],10*HERB[10],3435*.85,CAT_PRICE[10],unstable_fraction(.85),2,item_kind='potion',level=10,class_level=20)
     data=dict(verified=DATE,snapshot=SAVE,current=dict(level=5,mastery=2,bonus=b,workplace=1,root_bonus=7,

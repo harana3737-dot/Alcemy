@@ -8,9 +8,9 @@ def build():
     import re, pathlib, sys
 
     ROOT = pathlib.Path(__file__).resolve().parent.parent
-    from document_paths import FULL_RULES
+    from document_paths import FULL_RULES, TABLE_RULES
     SRC = ROOT / FULL_RULES
-    OUT = ROOT / "Алхимия Талиса — правила за столом.md"
+    OUT = ROOT / TABLE_RULES
     CUT = []
 
     # скобки-пометки: статус, номер решения или вопроса, «со слов игрока» и т. п.
