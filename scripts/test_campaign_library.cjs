@@ -17,7 +17,7 @@ await storyCard.getByRole('link',{name:'Технический журнал се
 await sessionPage.locator(`[data-id="${journal.id}"].target .text`).waitFor();
 assert.equal(decodeURIComponent(new URL(sessionPage.url()).hash),'#'+journal.label);
 await sessionPage.close();
-const vordt=items.find(item=>item.source.endsWith('/Бой с Вордтом — журнал.md'));
+const vordt=items.find(item=>item.source==='Кампании/Талис/Боевые журналы/Бой с Вордтом — журнал.md');
 assert.ok(vordt,'Журнал находится в архиве');
 const vordtPage=await context.newPage();
 await vordtPage.goto(page.url()+'#'+encodeURIComponent(vordt.label));

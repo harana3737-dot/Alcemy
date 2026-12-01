@@ -188,7 +188,8 @@
       "original_ref": "8642490e0922c58af4f86d7e57eafd0b8ea28e98",
       "consumers": [
         "Кампании/Талис/Боевые журналы/README.md",
-        "scripts/vordt/README.md"
+        "scripts/vordt/README.md",
+        "Талис — лист персонажа.md"
       ],
       "code_consumers": [
         "scripts/frozen_sources.py",
