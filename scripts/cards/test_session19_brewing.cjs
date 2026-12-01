@@ -233,7 +233,7 @@ async function main() {
       const explicitEmpty={knownRecipes:[],recipeReferences:{version:1,ids:['basic:heal:1']}};
       recipeReferences.stamp(explicitEmpty);
       return {saved:ST.recipeReferences,legacy:ST.knownRecipes,older,
-        empty:recipeReferences.read(explicitEmpty),
+        empty:recipeReferences.read(explicitEmpty),emptyRef:explicitEmpty.recipeReferences,
         idsOnly:recipeReferences.read({recipeReferences:{version:1,ids:['basic:heal:3']}})};
     });
     assert.deepEqual(recipeLinks.saved,{version:1,ids:['basic:heal:1','formula:elixir:mind:2','formula:elixir:motion:2']});
@@ -241,6 +241,7 @@ async function main() {
     assert.deepEqual(recipeLinks.older,{knownRecipes:['Зелье лечения 3.3','Рецепт из старой записи'],
       recipeReferences:{version:1,ids:['basic:heal:3']}});
     assert.deepEqual(recipeLinks.empty,[]);
+    assert.deepEqual(recipeLinks.emptyRef,{version:1,ids:['basic:heal:1']});
     assert.deepEqual(recipeLinks.idsOnly,['Зелье лечения 3.3']);
     await page.locator('[data-tab="jour"]').click();
 
@@ -322,10 +323,15 @@ async function main() {
         putBagLot({n:'Паук',who:'p1',q:1,note:'Передача',variant:'один'});
         putBagLot({n:'Паук',who:'pF',q:1,note:'Передача',variant:'два'});
       });
+      const source=ST.bag.find(b=>b.who==='p1'&&b.note==='Передача');
+      const sourceId=source.lot_id;
       const row=[...$('bag').querySelectorAll('.bagi')].find(x=>x.textContent.includes('Передача'));
+      if(row.dataset.lotId!==sourceId)throw Error('ID строки не связан с формой');
       const owner=row.querySelector('.give');
       owner.value='pF';owner.onchange();
       const rows=ST.bag.filter(b=>b.who==='pF'&&b.note==='Передача');
+      if(rows.find(b=>b.variant==='один').lot_id!==sourceId)throw Error('Перенос всей строки изменил ID');
+      if(new Set(rows.map(b=>b.lot_id)).size!==2)throw Error('ID двух строк совпали');
       return rows.map(b=>({id:b.card_id,variant:b.variant,q:b.q}));
     });
     assert.deepEqual(transfer,[{id:'e037',variant:'два',q:1},{id:'e037',variant:'один',q:1}]);
@@ -339,8 +345,31 @@ async function main() {
     });
     assert.match(consumed.selected,/один/);
     assert.deepEqual(consumed.remaining,['два']);
+    // Разделение при назначении дефекта, объединение одинаковых свойств,
+    // сохранение ID при перезагрузке и точная отмена.
+    const lots=await page.evaluate(()=>{
+      BAGWHO='p1';
+      mutate(()=>putBagLot({n:'Паук (нестабильное)',card:'Паук',who:'p1',q:3,note:'дефект: ещё не назначен',variant:'lot-test'}));
+      const source=ST.bag.find(b=>b.variant==='lot-test'),id=source.lot_id;
+      const pick=()=>[...$('bag').querySelectorAll('.bagi')].find(x=>x.dataset.lotId===id).querySelector('[aria-label="Назначить дефект"]');
+      const apply=()=>{const sel=pick();sel.selectedIndex=1;sel.onchange()};
+      const before=JSON.stringify(ST.bag);
+      apply();const afterFirst=ST.bag.filter(b=>b.variant==='lot-test').map(b=>({id:b.lot_id,q:b.q,note:b.note}));
+      apply();const afterSecond=ST.bag.filter(b=>b.variant==='lot-test').map(b=>({id:b.lot_id,q:b.q,note:b.note}));
+      return {id,before,afterFirst,afterSecond};
+    });
+    assert.equal(lots.afterFirst.length,2);assert.equal(lots.afterFirst.find(b=>b.id===lots.id).q,2);
+    const split=lots.afterFirst.find(b=>b.id!==lots.id);assert.equal(split.q,1);
+    assert.equal(lots.afterSecond.find(b=>b.id===split.id).q,2);
+    assert.equal(lots.afterSecond.find(b=>b.id===lots.id).q,1);
+    await page.evaluate(()=>$('undo').onclick());
+    assert.deepEqual(await page.evaluate(()=>ST.bag.filter(b=>b.variant==='lot-test').map(b=>({id:b.lot_id,q:b.q,note:b.note}))),lots.afterFirst);
+    await page.reload();await page.waitForFunction(()=>JDB&&ST.mat);
+    assert.deepEqual(await page.evaluate(()=>ST.bag.filter(b=>b.variant==='lot-test').map(b=>({id:b.lot_id,q:b.q,note:b.note}))),lots.afterFirst);
     const legacy = await page.evaluate(() => {
       const state=snapshot(),effect=state.state.ent.find(e=>e.n==='Паук');
+      state.state.bag.push({n:'Легаси-партия',who:'p1',q:2,note:'неизвестное происхождение'});
+      state.state.bag.push({n:'Паук',who:'p1',q:1,note:'конфликт ссылки',card_id:'e039',card_ref_version:1});
       delete effect.card_id;delete effect.card_ref_version;
       state.state.plan={title:'',expect:'',items:[{id:'plan-ref',n:'Паук',who:'p1',q:1,price:17,hours:3}]};
       const card=D.find(c=>c.k==='eff'&&c.l===6);
@@ -350,20 +379,74 @@ async function main() {
       return {state,cardId:card.id,effect};
     });
     await page.locator('#backupFile').setInputFiles({name:'legacy-refs.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy.state))});
+    await page.locator('#restoreDialog').waitFor({state:'visible'});
+    assert.match(await page.locator('#restoreSummary').innerText(),/Требуют сверки ссылки на карточки: 1/);
     const beforeRestore=page.waitForEvent('download');
     await page.locator('#restoreApply').click();
     await beforeRestore;
     await page.locator('#restoreDialog').waitFor({state:'hidden'});
     const links=await page.evaluate(()=>({
       effect:ST.ent.find(e=>e.n==='Паук'),plan:ST.plan.items[0],project:ST.vol[0],ink:ST.vol[1],
-      combo:COMBO.items[0],
+      combo:COMBO.items[0],bag:ST.bag,
     }));
     assert.deepEqual(links.effect,{...legacy.effect,card_id:'e037',card_ref_version:1});
     assert.deepEqual(links.plan,{...legacy.state.state.plan.items[0],card_id:'e037',card_ref_version:1});
     assert.deepEqual(links.project,{...legacy.state.state.vol[0],card_id:legacy.cardId,card_ref_version:1});
     assert.deepEqual(links.ink,legacy.state.state.vol[1]);
     assert.deepEqual(links.combo,{...legacy.state.plans.combo.items[0],card_id:'e037',card_ref_version:1});
+    assert.equal(new Set(links.bag.map(b=>b.lot_id)).size,links.bag.length);
+    for(const old of legacy.state.state.bag.filter(b=>b.lot_id))assert.ok(links.bag.some(b=>b.lot_id===old.lot_id));
+    const migrated=links.bag.find(b=>b.n==='Легаси-партия');
+    assert.match(migrated.lot_id,/^lot-v1-/);assert.equal(migrated.q,2);assert.equal(migrated.note,'неизвестное происхождение');
+    const conflicts=await page.evaluate(()=>{
+      const a=ST.bag.find(b=>b.note==='конфликт ссылки'),before=JSON.stringify(ST);
+      const oldName={n:'Старое название',card_id:'e037',card_ref_version:1};
+      const unknown={n:'Паук',card_id:'e013',card_ref_version:1};
+      const ambiguous={n:'Паук',card:'Кинетический рывок'};
+      const unstamped=stampCardReference({...ambiguous});
+      BAGWHO='p1';renderBag();
+      const row=$('bag').querySelector('[data-lot-id="'+a.lot_id+'"]'),btn=row.querySelectorAll('button')[2];
+      btn.onclick(); // Проверяем также прямой вызов, а не только disabled.
+      const combo=checkCombo([{...a,q:1}],{tox:0,limit:8});
+      return {blocked:btn.disabled,unchanged:JSON.stringify(ST)===before,warning:row.textContent,
+        preserved:a.card_id,renamed:cardForRecord(oldName)?.id,unknown:!!cardForRecord(unknown),
+        ambiguous:!!cardForRecord(ambiguous),stamped:!!unstamped.card_id,combo:combo.warnings,added:combo.added};
+    });
+    assert.equal(conflicts.blocked,true);assert.equal(conflicts.unchanged,true);assert.match(conflicts.warning,/Нужна сверка/);
+    assert.equal(conflicts.preserved,'e039');assert.equal(conflicts.renamed,'e037');assert.equal(conflicts.unknown,false);
+    assert.equal(conflicts.ambiguous,false);assert.equal(conflicts.stamped,false);assert.equal(conflicts.added,0);
+    assert.ok(conflicts.combo.some(w=>w.includes('противоречит')));
+    console.log('PASS card reference conflict: original fields, no automatic fallback, blocked consumption and calculation');
+    console.log('PASS lot identities: transfer, split, merge, undo, reload, legacy import');
     await checkInkSettlement(page);
+    // Импорт конфликтных знаний не присваивает ни одного спорного рецепта.
+    const conflict=await page.evaluate(()=>{
+      const data=snapshot();data.state.knownRecipes=['Зелье лечения 1.1','Зелье лечения 2.2','старый ключ'];
+      data.state.recipeReferences={version:1,ids:['basic:heal:1','basic:heal:3','unknown:id']};
+      data.settings.tab='brew';return data;
+    });
+    await page.locator('#backupFile').setInputFiles({name:'recipe-conflict.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(conflict))});
+    await page.locator('#restoreDialog').waitFor({state:'visible'});
+    assert.match(await page.locator('#restoreSummary').innerText(),/Требуют сверки ссылки на рецепты: 4/);
+    const copy=page.waitForEvent('download');await page.locator('#restoreApply').click();await copy;
+    await page.locator('#restoreDialog').waitFor({state:'hidden'});
+    const imported=await page.evaluate(()=>({names:ST.knownRecipes,refs:ST.recipeReferences,known:knownRecipes()}));
+    assert.deepEqual(imported.names,conflict.state.knownRecipes);
+    assert.deepEqual(imported.refs,conflict.state.recipeReferences);
+    assert.deepEqual(imported.known,['Зелье лечения 1.1','старый ключ']);
+    await page.locator('[data-tab="brew"]').click();
+    await page.locator('#avMode').selectOption('all');
+    await page.locator('#avRecipe').selectOption('Зелье лечения 2.2');
+    assert.match(await page.locator('#recipeReview').innerText(),/Зелье лечения 2.2/);
+    await page.locator('#avKnown').check();
+    const resolved=await page.evaluate(()=>({refs:ST.recipeReferences,info:recipeReferences.inspect(ST)}));
+    assert.ok(resolved.refs.ids.includes('basic:heal:2'));
+    assert.ok(resolved.refs.ids.includes('basic:heal:3'));
+    assert.ok(resolved.refs.ids.includes('unknown:id'));
+    assert.deepEqual(resolved.info.conflicts,['Зелье лечения 3.3']);
+    await page.reload();await page.waitForFunction(()=>JDB&&ST.mat);
+    assert.deepEqual(await page.evaluate(()=>recipeReferences.inspect(ST).conflicts),['Зелье лечения 3.3']);
+    console.log('PASS recipe conflict import: original fields, no automatic learning, targeted confirmation, reload');
     assert.deepEqual(errors, []);
     console.log('PASS: session 19 brewing results, resource use, mastery and undo');
   } finally {

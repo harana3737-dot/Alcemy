@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 from document_paths import paired_html_sources
+from ci.build_handoff import emit_handoff
 from build_graph import coalesce_builders, describe_graph, order_builders, published_outputs
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -182,6 +183,8 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
         run(['node', 'scripts/cards/check_combat_domain.cjs'], copy, env, failures)
         run(['node', 'scripts/cards/check_architecture_fixtures.cjs'], copy, env, failures)
         run(['node', 'scripts/cards/check_identity_audit.cjs'], copy, env, failures)
+        run(['node', 'scripts/cards/check_transaction_baseline.cjs'], copy, env, failures)
+        run(['node', 'scripts/ci/check_build_handoff.cjs'], copy, env, failures)
         run(py+['scripts/cards/check.py'], copy, env, failures)
         run(py+['scripts/economy_book.py', '--check'], copy, env, failures)
         for script in CHECKS:
@@ -212,6 +215,10 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
                           if p.name != 'test_import_snapshot.cjs'],
                          copy, env, failures, jobs)
         stale = outdated(before, snapshot(copy))
+        # Полный граф теперь объявляет результаты; передача остаётся read-only
+        # и разрешена только при всех успешных тестах и неизменном checkout.
+        if stale and not failures and not sources and snapshot(root) == before:
+            emit_handoff(copy, root, stale, published_outputs(primary + pairs + final, copy), 'full')
     if stale:
         print('Устаревшие файлы:')
         print('\n'.join('  '+p for p in stale))
@@ -304,7 +311,7 @@ def select_scope(files):
             areas.add('crafts')
         elif name.startswith('Шаэрра/') or name == 'scripts/test_shaerra.cjs':
             areas.add('shaerra')
-        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_document_manifest.py', 'scripts/test_document_paths.py', 'scripts/battle_archive.py', 'scripts/test_battle_archive.py', 'Кампании/Талис/Боевые журналы/index.json', 'scripts/test_master_html.py', 'scripts/test_build_graph.py', 'scripts/test_migrated_paths.py', 'scripts/test_campaign_library.py', 'scripts/test_player_book_links.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
+        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_build_handoff.py', 'scripts/ci/build_handoff.py', 'scripts/ci/read_build_handoff.cjs', 'scripts/ci/check_build_handoff.cjs', 'scripts/cards/check_transaction_baseline.cjs', 'scripts/test_document_manifest.py', 'scripts/test_document_paths.py', 'scripts/battle_archive.py', 'scripts/test_battle_archive.py', 'Кампании/Талис/Боевые журналы/index.json', 'scripts/test_master_html.py', 'scripts/test_build_graph.py', 'scripts/test_migrated_paths.py', 'scripts/test_campaign_library.py', 'scripts/test_player_book_links.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
             areas.add('checks')
         elif name in pack_inputs and name.endswith('.md'):
             areas.add('master-pack')
@@ -327,7 +334,9 @@ def select_scope(files):
             # Без полной карты их потребителей не ограничивать проверку запасами.
             if name.endswith('.json'):
                 return 'full'
-        elif name in {'scripts/cards/helper.py', 'Помощник варки.html', 'scripts/cards/helper_tpl.html', 'scripts/cards/brew_domain.js', 'scripts/cards/check_brew_domain.cjs', 'scripts/cards/recipe_domain.js', 'scripts/cards/material_domain.js', 'scripts/cards/check_material_domain.cjs', 'scripts/cards/effect_domain.js', 'scripts/cards/check_effect_domain.cjs', 'scripts/cards/combat_domain.js', 'scripts/cards/check_combat_domain.cjs', 'scripts/cards/table_tools.js', 'scripts/cards/table_storage.js', 'scripts/cards/table_combat.js', 'scripts/cards/table_materials.js', 'scripts/cards/table_combinations.js', 'scripts/cards/snapshot_contract.js', 'scripts/cards/check_basic_recipe_progression.cjs', 'docs/architecture/basic-recipe-progression-tests.json'}:
+        elif name == 'scripts/cards/test_save_reliability.cjs':
+            areas.update(('helper', 'crafts'))
+        elif name in {'scripts/cards/helper.py', 'scripts/cards/test_table_tools.cjs', 'scripts/cards/test_table_combinations.cjs', 'scripts/cards/test_table_planning.cjs', 'scripts/cards/test_import_snapshot.cjs', 'scripts/cards/test_cloud_brewing.cjs', 'scripts/audit_tools/mobile_probe.js', 'Помощник варки.html', 'scripts/cards/helper_tpl.html', 'scripts/cards/brew_domain.js', 'scripts/cards/check_brew_domain.cjs', 'scripts/cards/recipe_domain.js', 'scripts/cards/material_domain.js', 'scripts/cards/check_material_domain.cjs', 'scripts/cards/effect_domain.js', 'scripts/cards/check_effect_domain.cjs', 'scripts/cards/combat_domain.js', 'scripts/cards/check_combat_domain.cjs', 'scripts/cards/table_tools.js', 'scripts/cards/table_storage.js', 'scripts/cards/table_combat.js', 'scripts/cards/table_materials.js', 'scripts/cards/table_combinations.js', 'scripts/cards/snapshot_contract.js', 'scripts/cards/check_basic_recipe_progression.cjs', 'docs/architecture/basic-recipe-progression-tests.json'}:
             areas.add('helper')
         elif name in MASTER_TEXT_PATHS:
             areas.add('master-text')
@@ -404,7 +413,7 @@ def single_scope_plan(scope, root, files):
             checks += [('scripts/current_inventory.py', '--check'), ('scripts/test_current_inventory.py',)]
         builders.append(('scripts/cards/helper.py',))
         checks += [('scripts/cards/test_seed_inventory.py',), ('scripts/cards/test_combat_limits.py',), ('scripts/cards/test_catalog_identity.py',),
-                   ('scripts/cards/test_import_snapshot.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/check_brew_domain.cjs',), ('scripts/cards/check_material_domain.cjs',), ('scripts/cards/check_effect_domain.cjs',), ('scripts/cards/check_combat_domain.cjs',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',)]
+                   ('scripts/cards/test_import_snapshot.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/check_brew_domain.cjs',), ('scripts/cards/check_material_domain.cjs',), ('scripts/cards/check_effect_domain.cjs',), ('scripts/cards/check_combat_domain.cjs',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',), ('scripts/cards/check_transaction_baseline.cjs',)]
         browsers = ['scripts/cards/'+n for n in ('test_held_shadow.cjs','test_save_reliability.cjs','test_session17_snapshot.cjs','test_session19_brewing.cjs','test_table_tools.cjs')]
         if scope == 'helper':
             browsers = sorted(p.relative_to(root).as_posix() for p in (root/'scripts/cards').glob('test_*.cjs') if p.name != 'test_import_snapshot.cjs')
@@ -450,7 +459,7 @@ def single_scope_plan(scope, root, files):
         checks = [('scripts/player_book.py', '--check')]
         browsers = ['scripts/test_player_book.cjs']
     elif scope == 'checks':
-        checks = [('scripts/test_check_all.py',), ('scripts/test_document_manifest.py',),
+        checks = [('scripts/test_check_all.py',), ('scripts/test_build_handoff.py',), ('scripts/ci/check_build_handoff.cjs',), ('scripts/cards/check_transaction_baseline.cjs',), ('scripts/test_document_manifest.py',),
                   ('scripts/test_document_paths.py',), ('scripts/test_battle_archive.py',), ('scripts/test_master_html.py',),
                   ('scripts/test_build_graph.py',), ('scripts/test_migrated_paths.py',),
                   ('scripts/test_campaign_library.py',), ('scripts/test_player_book_links.py',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/test_catalog_identity.py',)]
@@ -549,6 +558,8 @@ def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,
             print('Перенесены только результаты выбранной области.')
         elif stale:
             print('Устаревшие файлы:\n'+'\n'.join('  '+p for p in stale))
+            if not failures and not sources:
+                emit_handoff(copy, root, stale, outputs, scope)
         print(f'Время: {time.monotonic()-started:.1f} с')
         return int(bool(failures or stale and not (sources or build)))
 

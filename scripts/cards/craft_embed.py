@@ -37,13 +37,15 @@ def components(root, filename):
 
 
 def embed_craft(root, fname, host):
+    # Встроенная форма не пишет во время восстановления; автономная форма
+    # использует собственный адаптер и не зависит от функций помощника.
     css, body, code = components(root, fname)
     doc = compressed_text('<style>'+css+HOST_STYLE+'</style>'+body)
     code = code.replace('</','<\\/')
     return (f"(()=>{{const h=document.getElementById('{host}');if(!h||!h.attachShadow)return;const r=h.attachShadow({{mode:'open'}});r.innerHTML=unpackHtmlPayload({doc});"
             "const th=()=>{const t=document.documentElement.getAttribute('data-theme');t?h.setAttribute('data-theme',t):h.removeAttribute('data-theme')};th();"
             "new MutationObserver(th).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});"
-            f"try{{{code}\ninitCraft(r);}}catch(e){{console.error(e)}}}})();")
+            f"try{{{code}\ninitCraft(r,()=>!(typeof restoreRaw==='function'&&restoreRaw())&&!(typeof cloudResearchUnfinished==='function'&&cloudResearchUnfinished()));}}catch(e){{console.error(e)}}}})();")
 
 
 def standalone(root, filename):

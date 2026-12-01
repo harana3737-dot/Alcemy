@@ -49,6 +49,15 @@ class DocumentPathsTests(unittest.TestCase):
             self.assertTrue(expected.exists())
             self.assertFalse((ROOT / (name + '.md')).exists())
 
+    def test_writing_cli_aliases_resolve_canonical_paths(self):
+        from document_paths import GUIDANCE, GUIDANCE_DIR
+        for name in GUIDANCE:
+            expected = ROOT / GUIDANCE_DIR / (name + '.md')
+            self.assertTrue(expected.is_file())
+            self.assertFalse((ROOT / (name + '.md')).exists())
+            for alias in (name, name + '.md', str(GUIDANCE_DIR / name)):
+                self.assertEqual(markdown_path(ROOT, alias), expected)
+
     def test_generated_registry_has_one_canonical_path(self):
         expected = ROOT / DEVELOPMENT_DIR / (CARD_REGISTRY + '.md')
         for name in (CARD_REGISTRY, CARD_REGISTRY + '.md', DEVELOPMENT_DIR / CARD_REGISTRY):

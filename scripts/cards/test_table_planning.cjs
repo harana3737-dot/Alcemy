@@ -48,7 +48,7 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
     await page.locator('#comboFilter').selectOption('soft');assert.equal(await page.evaluate(()=>byName($('comboItems').querySelector('select').options[1]?.value)?.t.startsWith('0')),true);
     await page.locator('#comboClear').click();
     await page.evaluate(()=>{ST.bag.push({n:'Доспехи мага',who:'p1',q:1,note:'Долгое действие'},{n:'Доспехи мага',who:'p1',q:4,note:''});COMBO.items=[{n:'Доспехи мага',q:2}];COMBO.filter='';saveCombo()});
-    await page.locator('.combo-bottle').selectOption('Долгое действие');
+    await page.locator('.combo-bottle').selectOption('note:Долгое действие');
     assert.match(await page.locator('#comboResult').innerText(),/не хватает 1 доз с этой пометкой/);
     assert.equal(await page.locator('[data-mod="long"]').isChecked(),true);
     const duration=await page.evaluate(()=>checkCombo(COMBO.items,{tox:0,limit:7}).rows[0].profile.duration);assert.equal(duration,540);

@@ -64,6 +64,34 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
     assert.equal(await page.locator('#tab-combo').isVisible(),true);assert.equal(await page.locator('.combo-name').count(),2);
     assert.equal(await page.locator('.combo-name').first().inputValue(),'Щит веры');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    // Два одинаковых названия/пометки, но разные партии; план не расходует.
+    const lotIds=await page.evaluate(()=>{
+      let a,b;mutate(()=>{
+        a=putBagLot({n:'Паук',who:'p1',q:1,note:'Долгое действие',variant:'A'});
+        b=putBagLot({n:'Паук',who:'p1',q:4,note:'Долгое действие',variant:'B'});
+      });
+      COMBO.items=[stampCardReference({n:'Паук',q:1}),stampCardReference({n:'Паук',q:1})];saveCombo();
+      return [a.lot_id,b.lot_id];
+    });
+    const beforeLots=await page.evaluate(()=>JSON.stringify(ST));
+    await page.locator('.combo-bottle').nth(0).selectOption('lot:'+lotIds[0]);
+    await page.locator('.combo-bottle').nth(1).selectOption('lot:'+lotIds[0]);
+    assert.match(await page.locator('#comboResult').innerText(),/в выбранной партии не хватает 1 доз/);
+    await page.locator('.combo-bottle').nth(1).selectOption('lot:'+lotIds[1]);
+    assert.doesNotMatch(await page.locator('#comboResult').innerText(),/в выбранной партии не хватает/);
+    assert.equal(await page.evaluate(()=>JSON.stringify(ST)),beforeLots);
+    await page.reload();await page.waitForFunction(()=>JDB&&ST.mat);
+    assert.equal(await page.locator('.combo-bottle').nth(0).inputValue(),'lot:'+lotIds[0]);
+    assert.equal(await page.locator('.combo-bottle').nth(1).inputValue(),'lot:'+lotIds[1]);
+    // Тот же ID, но свойства изменены; не подменять соседней партией.
+    await page.evaluate(id=>mutate(()=>{ST.bag.find(b=>b.lot_id===id).variant='C'}),lotIds[0]);
+    assert.match(await page.locator('#comboResult').innerText(),/выбранная партия недоступна или её свойства изменились/);
+    assert.equal(await page.locator('.combo-bottle').nth(0).inputValue(),'__stale__');
+    assert.equal(await page.evaluate(()=>COMBO.items[0].lot_id),lotIds[0]);
+    await page.locator('.combo-bottle').nth(0).selectOption('');
+    assert.equal(await page.evaluate(()=>Object.hasOwn(COMBO.items[0],'lot_id')),false);
+    assert.equal(await page.evaluate(()=>Object.hasOwn(COMBO.items[0],'lot_key')),false);
+    console.log('PASS combo lot reference: distinct rows, shortage, reload, stale properties, explicit scenario');
     // Активная варка видна из рецептов, готовая тоже остаётся до завершения.
     await page.evaluate(()=>{ST.vol=[{id:'test-volume',kind:'elixir',n:'Тестовая варка',l:6,dc:19,volume:30,prog:30,marks:0,hitch:0,def:0,t0:ST.T,last:ST.T,log:[]}];tab('brew')});
     assert.match(await page.locator('#activeBrews').innerText(),/готова к завершающей проверке/);

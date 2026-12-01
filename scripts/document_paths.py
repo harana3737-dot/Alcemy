@@ -9,6 +9,8 @@ import os
 HISTORY_DIR = Path('Архив/Проверки')
 EXTRA_DIR = Path('Дополнительные материалы')
 DEVELOPMENT_DIR = Path('docs/development')
+GUIDANCE_DIR = Path('docs/writing')
+GUIDANCE = ('WRITING', 'WRITING_QUICK')
 CARD_REGISTRY = 'Реестр расхождений с источниками'
 TALIS_PLANS_DIR = Path('Кампании/Талис/Планы')
 RESEARCH_PLAN = (TALIS_PLANS_DIR / 'Талис — план исследований.md').as_posix()
@@ -61,6 +63,8 @@ def markdown_path(root, name):
     if name.parent == Path('.'):
         if basename in HISTORY:
             relative = HISTORY_DIR / relative
+        elif basename in GUIDANCE:
+            relative = GUIDANCE_DIR / relative
         elif basename == CARD_REGISTRY:
             relative = DEVELOPMENT_DIR / relative
         elif basename in TALIS_PLANS:

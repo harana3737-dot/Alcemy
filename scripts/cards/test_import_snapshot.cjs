@@ -9,6 +9,14 @@ const valid={format:'alcemy-helper',version:1,settings:{},tracks:[],state:{v:1,T
  mat:{gold:1,herbs:[],ess:[],cat:[],other:[]}}};
 const validate=data=>{context.data=data;return vm.runInContext('validateSnapshotContract(data, typeof TALIS_LIMITS === "undefined" ? {} : TALIS_LIMITS, typeof LEGACY_BREWING_NEEDS === "undefined" ? [] : LEGACY_BREWING_NEEDS)',context)};
 assert.equal(validate(valid),valid);
+const withLots=ids=>({...valid,state:{...valid.state,bag:ids.map(lot_id=>({n:'Паук',who:'p1',q:1,...(lot_id===undefined?{}:{lot_id})}))}});
+assert.doesNotThrow(()=>validate(withLots([undefined,'lot-v1-a','lot-v1-b'])));
+for(const invalid of [['lot-v1-a','lot-v1-a'],[null],['e037'],['lot-v2-x'],[123]])assert.throws(()=>validate(withLots(invalid)),/Неверный/);
+const withPlan=item=>({...valid,plans:{combo:{who:'p1',catalog:true,items:[{n:'Паук',q:1,...item}]},brewing:{search:'',stockOnly:false,need:''}}});
+context.LEGACY_BREWING_NEEDS=[''];
+assert.doesNotThrow(()=>validate(withPlan({lot_id:'lot-v1-a',lot_key:'[]'})));
+for(const invalid of [{lot_id:'lot-v1-a'},{lot_key:'[]'},{lot_id:'e037',lot_key:'[]'}])assert.throws(()=>validate(withPlan(invalid)),/Неверный/);
+delete context.LEGACY_BREWING_NEEDS;
 const crafts={...valid,crafts:{version:1,smith:{rolls:[{d:10,b:7,dc:14}],mods:{str:4},sample:false},scroll:{lvl:'1',when:'rush','c-more':true}}};
 assert.equal(validate(crafts),crafts);
 assert.doesNotThrow(()=>validate({...valid,crafts:{version:1,smith:null,scroll:null}}));
