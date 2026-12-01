@@ -44,6 +44,29 @@ class MigratedPathsTests(unittest.TestCase):
         self.assertIsNone(local_target(source, 'https://example.org/WRITING.md'))
         self.assertIsNone(local_target(source, '#anchor'))
 
+    def test_future_notes_links_match_original_targets(self):
+        # Compare actual destinations, not merely whether a target happens to exist.
+        from document_paths import FUTURE_NOTES
+        source = ROOT / FUTURE_NOTES
+        targets = markdown_targets(source.read_text(encoding='utf-8'))
+        local = [local_target(source, target) for target in targets]
+        resolved = {p.resolve().relative_to(ROOT).as_posix() for p in local if p is not None}
+        expected = {
+            'Кампании/Талис/Планы/Талис — план исследований.md',
+            'Недельная варка — расчётные сценарии.md',
+            'Потенциальные предложения мастеру.md',
+            'Талис — лист персонажа.md',
+            'Карточки эликсиров.md',
+            'Источники/Наработки сцен Талиса/Сцена Талис объясняет тело.md',
+            'Источники/Наработки сцен Талиса/Сцена Талис объясняет тело Ренгамару.md',
+            'Источники/Наработки сцен Талиса/Сцена бой с верзилой.md',
+            'Источники/Сессия 16 — отчёт Гильдии, алхимия и призраки Собора.md',
+        }
+        self.assertEqual(resolved, expected)
+        fragments = {urlsplit(target).fragment for target in targets
+                     if 'Карточки' in unquote(target)}
+        self.assertEqual(fragments, {'e055', 'e050', 'e036'})
+
     def test_only_new_paths_exist(self):
         self.assertEqual(len(MIGRATIONS), len(NAMES))
         for item in MIGRATIONS:
