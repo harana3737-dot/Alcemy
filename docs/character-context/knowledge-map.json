@@ -74,6 +74,12 @@
       "revision": "f971149c69dd5ed9f928a8e87372c7d0b60ff581",
       "path": "Источники/Талис — предыстория.md",
       "blob_sha": "82ffd672fc61a98983d914ed7ccff368c695b4aa"
+    },
+    "i996_author_v": {
+      "revision": "d7b7df356df08a1458c8c93fa87a29b34728b855",
+      "path": "docs/character-context/interview-996-1095-author-responses.md",
+      "blob_sha": "2fb26a0eed8065945e75d3f03bbaaee5b917b214",
+      "kind": "editorial_record_of_direct_user_correction"
     }
   },
   "statuses": {
@@ -1211,6 +1217,38 @@
           "end_line": 31
         }
       ]
+    },
+    {
+      "id": "stefan-name-s19",
+      "topic": "Имя Стефана",
+      "as_of": "конец с19; авторское уточнение к 1040",
+      "talis_status": "confirmed_unknown",
+      "talis_view": "Талис имени Стефана не спрашивал и не знает.",
+      "other_status": "Имя Стефана известно читателю лога с19.",
+      "limit": "Не подменять отсутствие получения сведений забывчивостью; не переносить имя из лога в речь и знания Талиса.",
+      "evidence": [
+        {
+          "source": "i996_author_v",
+          "start_line": 251,
+          "end_line": 251
+        }
+      ]
+    },
+    {
+      "id": "lab-territory-s19",
+      "topic": "Границы договорённости о руинах и лаборатории",
+      "as_of": "конец с19; авторский ответ 1040",
+      "talis_status": "observed_and_agreed",
+      "talis_view": "Всё, что касается лаборатории, — их территория по договорённости; остальная часть руин им особо не нужна.",
+      "other_status": "Дословное уточнение Талиса в интервью.",
+      "limit": "Не расширять коллективную договорённость до личной собственности Талиса или права на все руины.",
+      "evidence": [
+        {
+          "source": "i996_author_v",
+          "start_line": 225,
+          "end_line": 227
+        }
+      ]
     }
   ],
   "topic_routes": {
@@ -1278,14 +1316,16 @@
       "alchemy-formulas19",
       "anariel-results",
       "lab-ownership",
-      "lab-access-s18"
+      "lab-access-s18",
+      "lab-territory-s19"
     ],
     "party": [
       "guard-contact",
       "memories",
       "city-garden",
       "city-bath",
-      "city-attack"
+      "city-attack",
+      "stefan-name-s19"
     ]
   },
   "audit_previous": {
