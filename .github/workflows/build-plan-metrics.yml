@@ -1,0 +1,28 @@
+name: Метрики планов сборки
+
+on:
+  push:
+    paths:
+      - scripts/measure_build_plans.py
+      - .github/workflows/build-plan-metrics.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Сравнить планы двух ревизий
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -B scripts/measure_build_plans.py | tee "$GITHUB_STEP_SUMMARY"
