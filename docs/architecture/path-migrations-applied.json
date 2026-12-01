@@ -158,7 +158,9 @@
       "source_blob": "e073d34527448587e086ef3afb298abc21090cd7",
       "change": "none",
       "generator": "scripts/question_registry.py",
-      "consumers": [],
+      "consumers": [
+        "scripts/audit_tools/README.md"
+      ],
       "code_consumers": [
         "scripts/question_registry.py",
         "scripts/build_graph.py"
@@ -170,7 +172,9 @@
       "source_blob": "9f32764b0af3671eb7fe96eb466c0809ef0959df",
       "change": "none",
       "generator": "scripts/question_registry.py",
-      "consumers": [],
+      "consumers": [
+        "scripts/audit_tools/README.md"
+      ],
       "code_consumers": [
         "scripts/question_registry.py",
         "scripts/build_graph.py"

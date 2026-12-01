@@ -67,6 +67,15 @@ class MigratedPathsTests(unittest.TestCase):
                      if 'Карточки' in unquote(target)}
         self.assertEqual(fragments, {'e055', 'e050', 'e036'})
 
+    def test_registry_csv_sources_are_repository_relative(self):
+        import csv
+        from question_registry import QUESTIONS_CSV
+        with (ROOT / QUESTIONS_CSV).open(encoding='utf-8', newline='') as stream:
+            records = list(csv.DictReader(stream))
+        self.assertTrue(records)
+        for record in records:
+            self.assertTrue((ROOT / record['source']).is_file(), record['id'])
+
     def test_only_new_paths_exist(self):
         self.assertEqual(len(MIGRATIONS), len(NAMES))
         for item in MIGRATIONS:
@@ -129,6 +138,8 @@ class MigratedPathsTests(unittest.TestCase):
         for item in MIGRATIONS:
             source = ROOT / item['new']
             name = item['new']
+            if source.suffix.lower() != '.md':
+                continue  # CSV fields preserve source-relative text and root-relative provenance.
             for target in markdown_targets(source.read_text(encoding='utf-8')):
                 path = local_target(source, target)
                 if path is not None and '…' not in target:

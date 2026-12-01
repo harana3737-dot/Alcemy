@@ -122,8 +122,10 @@ class BuildGraphTests(unittest.TestCase):
             published_outputs([('scripts/unknown.py',)], ROOT)
 
     def test_question_registry_contract_uses_canonical_outputs(self):
-        from question_registry import OUTPUTS
-        self.assertEqual(contract(('scripts/question_registry.py', '--write'), ROOT).outputs, set(OUTPUTS))
+        from question_registry import OUTPUTS, QUEUE, JOURNAL, LEGACY, LEGACY_APPENDIX
+        info = contract(('scripts/question_registry.py', '--write'), ROOT)
+        self.assertEqual(info.outputs, set(OUTPUTS))
+        self.assertTrue({QUEUE, JOURNAL, LEGACY, LEGACY_APPENDIX} <= info.reads)
         self.assertEqual(set(OUTPUTS), {'docs/development/questions.csv', 'docs/development/STATUS.md'})
 
     def test_relocated_html_output_uses_document_manifest(self):

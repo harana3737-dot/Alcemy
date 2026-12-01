@@ -82,7 +82,7 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium python3 -B scripts/check_a
 
 ## Использовать полный пакет сопровождения
 
-- [`../../STATUS.md`](../../STATUS.md) и `questions.csv` — проверяемая проекция вопросов и решений, включая отметку утерянных старых вопросов. Сверка: `python3 -B scripts/question_registry.py`.
+- [`STATUS.md`](../../docs/development/STATUS.md) и [`questions.csv`](../../docs/development/questions.csv) — проверяемая проекция вопросов и решений, включая восстановленные исторические вопросы. Сверка: `python3 -B scripts/question_registry.py`.
 - `cards_data.py` хранит булевы `soft`, `stacks_8_9` (подпадает под ограничение одного эффекта), `concentration` и исключения вариантов `soft_variants`. Текстовые `a89`/`conc` сохраняют совместимость. Списки 8.7/8.9 проверяет `card_rule_lists.py`; обновление `--write` выполнять в проверочной копии и переносить только полученные блоки.
 - [`../ci/README.md`](../ci/README.md) — режим CI для исходников и строгая проверка готового комплекта.
 - [`phone_check.md`](phone_check.md) — локальная проверка своего сохранения на телефоне; [`market_guidance.md`](market_guidance.md) — сценарии спроса и выбора перебросов.

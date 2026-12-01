@@ -80,8 +80,10 @@ def contract(command, root):
     if script == 'scripts/question_registry.py':
         if args != ['--write']:
             raise ValueError(f'Неизвестный режим сборки: {command}')
-        from question_registry import OUTPUTS
-        return io(outputs=OUTPUTS)
+        from question_registry import OUTPUTS, QUEUE, JOURNAL, LEGACY, LEGACY_APPENDIX
+        return io([QUEUE, JOURNAL, LEGACY, LEGACY_APPENDIX,
+                   'Алхимия Талиса — полные правила v0.3.md',
+                   'Алхимия Талиса — ядро правил.md'], OUTPUTS)
     if script == 'scripts/player_book.py':
         from player_book import BOOK, DOCUMENTS
         return io([BOOK + '.md', 'Для игрока — начни отсюда.md', 'scripts/player_book_tpl.html',
