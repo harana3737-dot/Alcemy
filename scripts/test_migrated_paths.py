@@ -69,7 +69,7 @@ class MigratedPathsTests(unittest.TestCase):
 
     def test_catalog_registry_and_party_links_preserve_card_ids(self):
         import csv
-        from document_paths import ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY
+        from document_paths import ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, PARTY_GUIDE
         catalog = ROOT / ELIXIR_CATALOG
         page = ROOT / ELIXIR_CATALOG_HTML
         with (ROOT / ELIXIR_REGISTRY).open(encoding='utf-8-sig', newline='') as stream:
@@ -82,7 +82,7 @@ class MigratedPathsTests(unittest.TestCase):
         for document in (catalog, page):
             anchors = set(re.findall(r'id="(e\d+)"', document.read_text(encoding='utf-8')))
             self.assertEqual(anchors, ids)
-        party = ROOT / 'Группа — баффы и расходники.md'
+        party = ROOT / PARTY_GUIDE
         targets = [target for target in markdown_targets(party.read_text(encoding='utf-8'))
                    if Path(unquote(urlsplit(target.strip('<>')).path)).name == catalog.name]
         self.assertEqual(len(targets), len(ids))

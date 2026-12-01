@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from document_paths import (HISTORY, HISTORY_DIR, EXTRA_DIR, EXTRA_HTML, CARD_REGISTRY,
+from document_paths import (HISTORY, HISTORY_DIR, PARTY_GUIDE, CARD_REGISTRY,
                             DEVELOPMENT_DIR, TALIS_PLANS_DIR, TALIS_PLANS, RESEARCH_PLAN, FUTURE_NOTES,
                             markdown_path, html_path, paired_html_sources)
 
@@ -185,12 +185,16 @@ class DocumentPathsTests(unittest.TestCase):
         self.assertEqual(next(doc.filename for doc in DOCUMENTS if doc.key == 'bestiary'), REPORT)
 
     def test_html_location_keeps_markdown_and_main_materials(self):
-        for name in EXTRA_HTML:
-            source = ROOT / (name + '.md')
+        from document_paths import DECISION_JOURNAL, MASTER_CHANGES, MASTER_SHORT, QUESTION_QUEUE, registered_html_path
+        for path in (PARTY_GUIDE, MASTER_CHANGES, MASTER_SHORT, QUESTION_QUEUE, DECISION_JOURNAL):
+            source = ROOT / path
             self.assertTrue(source.exists())
-            self.assertEqual(html_path(ROOT, source), ROOT / EXTRA_DIR / (name + '.html'))
-            self.assertTrue(html_path(ROOT, source).exists())
-            self.assertFalse(source.with_suffix('.html').exists())
+            self.assertEqual(markdown_path(ROOT, source.stem), source)
+            self.assertFalse((ROOT / source.name).exists())
+            if path != DECISION_JOURNAL:
+                self.assertEqual(registered_html_path(ROOT, source), source.with_suffix('.html'))
+                self.assertTrue(source.with_suffix('.html').exists())
+                self.assertFalse((ROOT / source.with_suffix('.html').name).exists())
         for name in ('Для мастера — начни отсюда',):
             self.assertEqual(html_path(ROOT, ROOT / (name + '.md')), ROOT / (name + '.html'))
         from document_paths import CORE_RULES, CORE_RULES_HTML, registered_html_path
@@ -201,8 +205,7 @@ class DocumentPathsTests(unittest.TestCase):
 
     def test_pairing_finds_extra_and_archive_but_excludes_originals(self):
         sources = set(paired_html_sources(ROOT))
-        for name in EXTRA_HTML:
-            self.assertIn(ROOT / (name + '.md'), sources)
+        self.assertIn(ROOT / PARTY_GUIDE, sources)
         for name in HISTORY:
             source = ROOT / HISTORY_DIR / (name + '.md')
             if source.with_suffix('.html').exists():
@@ -211,7 +214,7 @@ class DocumentPathsTests(unittest.TestCase):
 
     def test_links_to_moved_documents_are_relative_to_their_document(self):
         moved = {name + suffix for name in HISTORY for suffix in ('.md', '.html')}
-        moved |= {name + '.html' for name in EXTRA_HTML}
+        moved.add(Path(PARTY_GUIDE).with_suffix('.html').name)
         for path in ROOT.rglob('*.md'):
             if '.git' in path.parts:
                 continue
@@ -228,13 +231,14 @@ class DocumentPathsTests(unittest.TestCase):
             (root / 'scripts').mkdir()
             for name in ('master_html.py', 'document_paths.py', 'generated_files.py', 'markdown_links.py'):
                 shutil.copyfile(ROOT / 'scripts' / name, root / 'scripts' / name)
-            source = root / (EXTRA_HTML[0] + '.md')
-            source.write_text('# Пример\n\n![Карта](Источники/Карта.png)\n')
+            source = root / PARTY_GUIDE
+            source.parent.mkdir()
+            source.write_text('# Пример\n\n![Карта](../Источники/Карта.png)\n')
             (root / 'Источники').mkdir(); (root / 'Источники/Карта.png').write_bytes(b'fixture')
-            subprocess.run([sys.executable, '-B', 'scripts/master_html.py', EXTRA_HTML[0]], cwd=root, check=True, capture_output=True)
+            subprocess.run([sys.executable, '-B', 'scripts/master_html.py', source.stem], cwd=root, check=True, capture_output=True)
             output = html_path(root, source)
             self.assertTrue(output.exists())
-            self.assertFalse(source.with_suffix('.html').exists())
+            self.assertFalse((root / source.with_suffix('.html').name).exists())
             image = unquote(re.search(r'<img src="([^"]+)"', output.read_text())[1])
             self.assertEqual((output.parent / image).resolve(), root / 'Источники/Карта.png')
             # Исторический документ со знаком точки в имени тоже поддерживает старую CLI.

@@ -12,9 +12,11 @@ def build():
     HERE = pathlib.Path(__file__).resolve().parent
     ROOT = HERE.parent.parent
 
+    from document_paths import MASTER_SHORT
+
     # Вопросы: разделы «## …» и строки таблиц «| № | Вопрос | Играем | Иначе |»
     groups, cur, extra = [], None, []
-    src = (ROOT / "Для мастера — коротко на утверждение.md").read_text(encoding="utf-8").splitlines()
+    src = (ROOT / MASTER_SHORT).read_text(encoding="utf-8").splitlines()
     sec = None
     for ln in src:
         if ln.startswith("## "):

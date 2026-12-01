@@ -61,6 +61,7 @@ async function checkInkSettlement(page) {
   await page.locator('#restoreDialog').waitFor({state:'hidden'});
   await page.locator('[data-tab="belt"]').click();
 
+  const settlementStarted = performance.now();
   const wallet = () => page.evaluate(() => Math.round(ST.mat.gold * 100));
   const recordMoney = async id => {
     const entry = replay.settlement.money.find(item => item.id === id);
@@ -201,6 +202,11 @@ async function checkInkSettlement(page) {
   assert.deepEqual(await movement(),firstMove);
 
   console.log('PASS: session 19 ink purchases, three sets, transfer, payment and duplicate-payment undo');
+  if (process.env.ALCEMY_MEASURE_SESSION19 === '1') {
+    console.log(JSON.stringify({ink_refinement_purchase_transfer_research_ms: Math.round(performance.now() - settlementStarted),
+      ink_confirmations: outcomes.length, transfers: outcomes.length, research_confirmations: 2,
+      research_failed_write: 1, undos: 2}));
+  }
 }
 
 async function main() {
@@ -266,6 +272,7 @@ async function main() {
       }), {name, type});
     }
 
+    const brewingStarted = performance.now();
     for (const scenario of scenarios) {
       const before = await resources(scenario);
       await form.locator('.rn').fill(scenario.name);
@@ -306,6 +313,13 @@ async function main() {
         before.practice);
       assert.deepEqual(await resources(scenario), before, 'Отмена возвращает запасы, дозы, время и практику');
       await page.locator('[data-tab="jour"]').click();
+    }
+
+    if (process.env.ALCEMY_MEASURE_SESSION19 === '1') {
+      console.log(JSON.stringify({brew_three_variants_with_undo_ms: Math.round(performance.now() - brewingStarted),
+        confirmations: scenarios.length, undos: scenarios.length, failed_write: 1,
+        clicks: scenarios.length * 4 + 1, fills: scenarios.length * 2,
+        selects: scenarios.filter(scenario => scenario.bonus).length}));
     }
 
     // Первая варка записывает новый трек и практику вместе с дозой.

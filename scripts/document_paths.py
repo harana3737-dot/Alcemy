@@ -5,6 +5,7 @@
 """
 from pathlib import Path
 import os
+import posixpath
 
 HISTORY_DIR = Path('Архив/Проверки')
 EXTRA_DIR = Path('Дополнительные материалы')
@@ -22,13 +23,11 @@ HISTORY = (
     'Вопросы v0.2 — Приложение Б',
     'сводка_проекта_2026-10-01',
 )
-EXTRA_HTML = (
-    'Группа — баффы и расходники',
-)
 
 # Явный реестр существовавших пар. HISTORY содержит также документы без HTML.
 # Специализированные пары исключаются вызывающим сборщиком через special.
-PAIRED_ROOT = (
+PAIRED_DOCUMENTS = (
+    'Группа — баффы и расходники',
     'Алхимия Талиса — полные правила v0.3',
     'Бонусы за 5+ и 20 — что выгоднее брать',
     'Бонусы качества по карточкам',
@@ -76,7 +75,17 @@ TALIS_SHEET_DIR = Path('Кампании/Талис/Материалы перс�
 TALIS_SHEET = (TALIS_SHEET_DIR / 'Талис — лист персонажа.md').as_posix()
 TALIS_SHEET_HTML = (TALIS_SHEET_DIR / 'Талис — лист персонажа.html').as_posix()
 
+MASTER_DECISIONS_DIR = Path('Кампании/Талис/Решения и вопросы мастеру')
+PARTY_GUIDE = (EXTRA_DIR / 'Группа — баффы и расходники.md').as_posix()
+DECISION_JOURNAL = (MASTER_DECISIONS_DIR / 'Журнал решений.md').as_posix()
+QUESTION_QUEUE = (MASTER_DECISIONS_DIR / 'Очередь вопросов мастеру.md').as_posix()
+MASTER_SHORT = (MASTER_DECISIONS_DIR / 'Для мастера — коротко на утверждение.md').as_posix()
+MASTER_CHANGES = (MASTER_DECISIONS_DIR / 'Для мастера — вопросы и изменения.md').as_posix()
+
 MIGRATED_DIRS = {
+    Path(PARTY_GUIDE).stem: EXTRA_DIR,
+    **{Path(path).stem: MASTER_DECISIONS_DIR
+       for path in (DECISION_JOURNAL, QUESTION_QUEUE, MASTER_SHORT, MASTER_CHANGES)},
     'Талис — лист персонажа': TALIS_SHEET_DIR,
     'Карточки эликсиров': ALCHEMY_RULES_DIR,
     'Алхимия Талиса — правила за столом': ALCHEMY_RULES_DIR,
@@ -98,8 +107,12 @@ MIGRATED_DIRS = {
     'Талис — аудит алхимических формул': Path('Кампании/Талис/Аналитика'),
     'Талис — пробелы в алхимических формулах': Path('Кампании/Талис/Аналитика'),
     'Талис — карта листа LSS': Path('Кампании/Талис/Материалы персонажа'),
-    'Потенциальные предложения мастеру': Path('Кампании/Талис/Решения и вопросы мастеру'),
+    'Потенциальные предложения мастеру': MASTER_DECISIONS_DIR,
 }
+
+
+def relative_document_link(source, target):
+    return posixpath.relpath(target, posixpath.dirname(source) or '.')
 
 
 def markdown_path(root, name):
@@ -126,15 +139,13 @@ def html_path(root, source):
     root, source = Path(root), Path(source)
     if source == root / FULL_RULES:
         return root / FULL_RULES_HTML
-    if source.parent == root and source.stem in EXTRA_HTML:
-        return root / EXTRA_DIR / (source.stem + '.html')
     return source.with_suffix('.html')
 
 
 def html_pairs(root):
     """Явные пары независимо от существования исходника или результата."""
     root = Path(root)
-    for names in (PAIRED_ROOT, PAIRED_HISTORY, EXTRA_HTML):
+    for names in (PAIRED_DOCUMENTS, PAIRED_HISTORY):
         for name in sorted(names):
             source = markdown_path(root, name)
             yield source, html_path(root, source)

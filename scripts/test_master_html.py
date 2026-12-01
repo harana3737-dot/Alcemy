@@ -22,7 +22,7 @@ class DocumentLinkTests(unittest.TestCase):
             root = Path(directory);source = root / 'начало.md'
             extra = root / 'Дополнительные материалы';extra.mkdir()
             (extra / 'Группа — баффы и расходники.html').write_text('page')
-            target = 'Группа%20—%20баффы%20и%20расходники.md#h2'
+            target = 'Дополнительные%20материалы/Группа%20—%20баффы%20и%20расходники.md#h2'
             out = document_link(target, root, source)
             self.assertTrue(out.startswith('%D0%94'))
             self.assertTrue(out.endswith('.html#h2'))
@@ -36,7 +36,7 @@ class DocumentLinkTests(unittest.TestCase):
             archive = root / 'Архив' / 'Проверки'
             archive.mkdir(parents=True)
             source = archive / 'Вопросы v0.2 — Приложение Б.md'
-            target = '../../Группа — баффы и расходники.md?mode=1#h2'
+            target = '../../Дополнительные материалы/Группа — баффы и расходники.md?mode=1#h2'
             expected = '../../Дополнительные материалы/Группа — баффы и расходники.html'
             from urllib.parse import unquote
             before = document_link(target, root, source)
@@ -57,7 +57,7 @@ class DocumentLinkTests(unittest.TestCase):
                 shutil.copy(Path(__file__).parent / name, root / 'scripts' / name)
             source = root / 'Кампании/Талис/Аналитика/Талис — тактическая памятка.md'
             source.parent.mkdir(parents=True)
-            source.write_text('# Пример\n\n[группа](<../../../Группа — баффы и расходники.md>)\n')
+            source.write_text('# Пример\n\n[группа](<../../../Дополнительные материалы/Группа — баффы и расходники.md>)\n')
             command = [sys.executable, '-B', str(root / 'scripts/master_html.py'), source.stem]
             subprocess.run(command, cwd=root, check=True, capture_output=True)
             result = source.with_suffix('.html')
@@ -88,8 +88,9 @@ class DocumentLinkTests(unittest.TestCase):
             root = Path(directory);(root / 'scripts').mkdir()
             for name in ('master_html.py', 'document_paths.py', 'generated_files.py', 'markdown_links.py'):
                 shutil.copy(Path(__file__).parent / name, root / 'scripts' / name)
-            source = root / 'Группа — баффы и расходники.md'
-            source.write_text('# Пример\n\n[ядро](ядро.md)\n\n| Число | Эффект |\n| --- | --- |\n| 1 | помощь |\n')
+            source = root / 'Дополнительные материалы/Группа — баффы и расходники.md'
+            source.parent.mkdir()
+            source.write_text('# Пример\n\n[ядро](../ядро.md)\n\n| Число | Эффект |\n| --- | --- |\n| 1 | помощь |\n')
             (root / 'ядро.html').write_text('page')
             subprocess.run([sys.executable, '-B', str(root / 'scripts/master_html.py'), source.stem],
                            check=True, capture_output=True)
