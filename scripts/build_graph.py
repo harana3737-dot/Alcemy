@@ -1,9 +1,9 @@
-"""Контракт адресных сборок: публикуемые выходы и читаемые производные.
+"""Контракты сборщиков: публикуемые выходы, производные входы и порядок.
 
-Это граф выбранных команд, не полный граф всех Python/JS-импортов.
-Входы здесь — файлы, которые может создать другой сборщик. Сырые
-источники и зависимости выбора области пока определяет check_all.py.
-Архивы книги игрока остаются по запросу и не переносятся при --build.
+Граф основных генераторов адресного и строгого полного выпуска, не полный
+граф всех Python/JS-импортов. Сырые источники и выбор области пока в
+check_all.py. Проверки свежести и режим восстановления --sources имеют
+собственные этапы. Архивы книги игрока не переносятся при --build.
 """
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,6 +45,16 @@ def contract(command, root):
                    'Образец — кровь шахтёра.md', 'Для мастера — коротко на утверждение.md'],
                   ['Пульт мастера.html', 'Алхимия Талиса — ядро правил.html',
                    'Образец — кровь шахтёра.html'])
+    if script == 'scripts/cards/quality.py':
+        return io(outputs=['Бонусы качества по карточкам.md'])
+    if script == 'scripts/weekly_economy_report.py' and args == ['--write']:
+        weekly = 'Недельная варка — расчётные сценарии.md'
+        return io([weekly], [weekly])
+    if script in {'scripts/elixir_catalog_review.py', 'scripts/party_kit_report.py'} and args == ['--write']:
+        group = 'Группа — баффы и расходники.md'
+        return io([group], [group])
+    if script == 'scripts/report.py' and not args:
+        return io(outputs=['Симуляция экономики зелий.md', 'Экономика алхимии — для мастера.md'])
     if script == 'scripts/cards/registry.py':
         from document_paths import CARD_REGISTRY, markdown_path
         return io(outputs=[markdown_path(root, CARD_REGISTRY).relative_to(root).as_posix()])
@@ -94,7 +104,29 @@ RELEASE_AFTER = {
     'scripts/cards/helper.py': {'scripts/cards/craft_embed.py'},
     'scripts/cards/master_panel.py': {'scripts/cards/craft_embed.py', 'scripts/cards/gen.py'},
     'scripts/player_book.py': {'scripts/question_registry.py'},
+    # Две отдельные секции одного документа: сохранить порядок полного выпуска.
+    'scripts/party_kit_report.py': {'scripts/elixir_catalog_review.py'},
 }
+
+
+def coalesce_builders(commands, root):
+    """Пульт сам собирает ядро и образец; не запускать их повторно."""
+    commands = list(dict.fromkeys(commands))
+    panel = ('scripts/cards/master_panel.py',)
+    if panel not in commands:
+        return commands
+    outputs = contract(panel, root).outputs
+    return [command for command in commands
+            if not (command[0] == 'scripts/master_html.py'
+                    and contract(command, root).outputs <= outputs)]
+
+
+def file_edges(consumer, producer):
+    # Два обновителя разных разделов читают и пишут тот же документ.
+    # Их взаимный порядок задаёт RELEASE_AFTER, а другие потребители
+    # (HTML и книга) по-прежнему ждут обоих.
+    shared_patches = consumer.reads & consumer.outputs & producer.reads & producer.outputs
+    return (consumer.reads & producer.outputs) - shared_patches
 
 
 def dependencies(commands, root):
@@ -104,7 +136,7 @@ def dependencies(commands, root):
     return {
         command: {
             producer for producer in commands if producer != command and (
-                contracts[command].reads & contracts[producer].outputs
+                file_edges(contracts[command], contracts[producer])
                 or producer[0] in RELEASE_AFTER.get(command[0], ()))
         }
         for command in commands

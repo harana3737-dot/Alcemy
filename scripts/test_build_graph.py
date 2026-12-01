@@ -2,7 +2,7 @@
 from pathlib import Path
 import unittest
 
-from build_graph import contract, dependencies, order_builders, published_outputs
+from build_graph import coalesce_builders, contract, dependencies, order_builders, published_outputs
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -44,6 +44,28 @@ class BuildGraphTests(unittest.TestCase):
         for consumer, producers in edges.items():
             for producer in producers:
                 self.assertLess(ordered.index(producer), ordered.index(consumer))
+
+    def test_partial_writers_wait_in_declared_order_and_readers_wait_for_both(self):
+        catalog = ('scripts/elixir_catalog_review.py', '--write')
+        party = ('scripts/party_kit_report.py', '--write')
+        html = ('scripts/master_html.py', 'Группа — баффы и расходники')
+        commands = [html, party, catalog]
+        edges = dependencies(commands, ROOT)
+        self.assertEqual(edges[party], {catalog})
+        self.assertEqual(edges[catalog], set())
+        self.assertEqual(edges[html], {catalog, party})
+        self.assertEqual(order_builders(commands, ROOT), [catalog, party, html])
+
+    def test_panel_coalesces_only_its_two_html_outputs(self):
+        panel = ('scripts/cards/master_panel.py',)
+        core = ('scripts/master_html.py', 'Алхимия Талиса — ядро правил')
+        sample = ('scripts/master_html.py', 'Образец — кровь шахтёра')
+        other = ('scripts/master_html.py', 'Для мастера — начни отсюда')
+        commands = [core, other, sample, panel, other]
+        self.assertEqual(coalesce_builders(commands, ROOT), [other, panel])
+        self.assertEqual(coalesce_builders([core, sample], ROOT), [core, sample])
+        self.assertEqual(published_outputs(commands, ROOT),
+                         published_outputs(coalesce_builders(commands, ROOT), ROOT))
 
     def test_one_allowlist_from_commands(self):
         commands = [('scripts/cards/craft_embed.py',), ('scripts/cards/helper.py',),

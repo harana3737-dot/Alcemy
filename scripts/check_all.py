@@ -14,7 +14,7 @@ import tempfile
 import threading
 import time
 from document_paths import paired_html_sources
-from build_graph import order_builders, published_outputs
+from build_graph import coalesce_builders, order_builders, published_outputs
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECKS = ('cards/craft_embed.py', 'session_kit.py', 'development_strategy.py', 'current_inventory.py', 'elixir_price_audit.py', 'campaign_library.py', 'bestiary_report.py', 'alchemy_bestiary_report.py', 'alchemy_magic_review.py', 'downtime_day.py')
@@ -128,6 +128,23 @@ def run_browsers(scripts, root, env, failures, jobs):
         thread.join()
 
 
+def release_builders(root, *, slow=False):
+    """Основные генераторы полного выпуска; проверки свежести идут отдельно."""
+    primary = [('scripts/' + name, *args) for name, *args in BUILDERS]
+    if slow:
+        primary.append(('scripts/report.py',))
+    pairs = [('scripts/master_html.py', source.relative_to(root).with_suffix('').as_posix())
+             for source in paired_html_sources(root, SPECIAL_HTML)]
+    commands = coalesce_builders(primary + pairs + [('scripts/player_book.py',)], root)
+    ordered = order_builders(commands, root)
+    # Проверка паспорта моделей остаётся между обновлением Markdown и HTML.
+    # Книга замыкает выпуск, после проверки комплекта мастера.
+    primary_set = set(primary)
+    return ([cmd for cmd in ordered if cmd in primary_set],
+            [cmd for cmd in ordered if cmd[0] == 'scripts/master_html.py'],
+            [cmd for cmd in ordered if cmd[0] == 'scripts/player_book.py'])
+
+
 def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
     started = time.monotonic()
     failures = []
@@ -162,19 +179,19 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
             if sources:
                 run(py+['scripts/'+script], copy, env, failures)
             run(py+['scripts/'+script, '--check'], copy, env, failures)
-        for command in BUILDERS:
-            run(py+['scripts/'+command[0], *command[1:]], copy, env, failures)
-        if slow:
-            run(py+['scripts/report.py'], copy, env, failures)
+        primary, pairs, final = release_builders(copy, slow=slow)
+        for command in primary:
+            run(py+list(command), copy, env, failures)
         if sources:
             run(py+['scripts/economy_conditions.py', '--write'], copy, env, failures)
         run(py+['scripts/economy_conditions.py', '--check'], copy, env, failures)
         # HTML с парным Markdown, кроме специализированных сборщиков.
-        for source in paired_html_sources(copy, SPECIAL_HTML):
-            run(py+['scripts/master_html.py', source.relative_to(copy).with_suffix('').as_posix()], copy, env, failures)
+        for command in pairs:
+            run(py+list(command), copy, env, failures)
         run(['node', 'scripts/cards/test_import_snapshot.cjs'], copy, env, failures)
         run(py+['scripts/master_pack.py', '--check'], copy, env, failures)
-        run(py+['scripts/player_book.py'], copy, env, failures)
+        for command in final:
+            run(py+list(command), copy, env, failures)
         run(py+['scripts/player_book.py', '--check'], copy, env, failures)
         run(py+['scripts/check_html_budget.py'], copy, env, failures)
         lint = subprocess.run(['node', '-e', "require.resolve('eslint'); require.resolve('globals')"],
@@ -309,6 +326,7 @@ def scoped_plan(scope, root, files=()):
     if outputs.intersection(FILES) or set(files).intersection(FILES) or 'master-pack' in scopes:
         builders.append(('scripts/master_pack.py',))
         checks.append(('scripts/master_pack.py', '--check'))
+    builders = coalesce_builders(builders, root)
     return order_builders(builders, root), list(dict.fromkeys(checks)), browsers, published_outputs(builders, root)
 
 
@@ -468,6 +486,10 @@ def main():
                     files=sorted(files) if files is not None else None)
         if args.details:
             if scope == 'full':
+                stages = release_builders(ROOT, slow=args.slow)
+                commands = [command for stage in stages for command in stage]
+                plan['builders'] = commands
+                plan['outputs'] = sorted(published_outputs(commands, ROOT))
                 plan['command'] = ['python3', '-B', 'scripts/check_all.py',
                                    *(['--slow'] if args.slow else []),
                                    *(['--browser'] if args.browser else []),

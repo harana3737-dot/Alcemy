@@ -10,7 +10,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from check_all import changed_files, check, main, select_scope, scoped_plan, outdated, snapshot
+from check_all import changed_files, check, main, release_builders, select_scope, scoped_plan, outdated, snapshot
 
 
 class CheckAllTests(unittest.TestCase):
@@ -295,6 +295,25 @@ class CheckAllTests(unittest.TestCase):
         self.assertIn(('scripts/cards/helper.py',), builders)
         self.assertIn(('scripts/cards/craft_embed.py',), builders)
         self.assertIn(('scripts/session_kit.py', '--campaign', 'talis'), builders)
+
+    def test_full_release_has_contracts_and_no_duplicate_html_writes(self):
+        from build_graph import dependencies, contract
+        from check_all import SPECIAL_HTML
+        from document_paths import paired_html_sources
+        root = Path(__file__).resolve().parents[1]
+        for slow in (False, True):
+            primary, pairs, final = release_builders(root, slow=slow)
+            commands = primary + pairs + final
+            self.assertEqual(len(commands), len(set(commands)))
+            self.assertEqual(final, [('scripts/player_book.py',)])
+            self.assertEqual(('scripts/report.py',) in primary, slow)
+            self.assertEqual(len(pairs), len(list(paired_html_sources(root, SPECIAL_HTML))) - 2)
+            for consumer, producers in dependencies(commands, root).items():
+                for producer in producers:
+                    self.assertLess(commands.index(producer), commands.index(consumer))
+            for output in ('Алхимия Талиса — ядро правил.html', 'Образец — кровь шахтёра.html'):
+                self.assertEqual([cmd for cmd in commands if output in contract(cmd, root).outputs],
+                                 [('scripts/cards/master_panel.py',)])
 
     def test_combined_crafts_build_before_helper_and_master_panel(self):
         builders, _, _, outputs = scoped_plan(
