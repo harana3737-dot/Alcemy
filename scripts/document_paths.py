@@ -13,6 +13,8 @@ GUIDANCE_DIR = Path('docs/writing')
 GUIDANCE = ('WRITING', 'WRITING_QUICK')
 CARD_REGISTRY = 'Реестр расхождений с источниками'
 TALIS_PLANS_DIR = Path('Кампании/Талис/Планы')
+BATTLE_JOURNALS_DIR = Path('Кампании/Талис/Боевые журналы')
+VORDT_JOURNAL = (BATTLE_JOURNALS_DIR / 'Бой с Вордтом — журнал.md').as_posix()
 RESEARCH_PLAN = (TALIS_PLANS_DIR / 'Талис — план исследований.md').as_posix()
 FUTURE_NOTES = (TALIS_PLANS_DIR / 'Заметки на будущее.md').as_posix()
 TALIS_PLANS = ('Талис — план исследований', 'Талис — карточки оснащения лаборатории', 'Заметки на будущее')
@@ -68,6 +70,8 @@ def markdown_path(root, name):
             relative = DEVELOPMENT_DIR / relative
         elif basename in TALIS_PLANS:
             relative = TALIS_PLANS_DIR / relative
+        elif basename == Path(VORDT_JOURNAL).stem:
+            relative = BATTLE_JOURNALS_DIR / relative
     return Path(root) / relative
 
 

@@ -18,19 +18,38 @@ ROOT = Path(__file__).resolve().parent.parent
 class DocumentPathsTests(unittest.TestCase):
     def test_frozen_sources_keep_exact_blobs_without_builders(self):
         from frozen_sources import FROZEN, verify_frozen
-        from document_paths import registered_html_path
+        from document_paths import registered_html_path, VORDT_JOURNAL
         self.assertEqual(verify_frozen(ROOT), [])
         for path, entry in FROZEN.items():
             source = ROOT / path
             self.assertNotIn(source, paired_html_sources(ROOT))
-            if path == 'Бой с Вордтом — журнал.md':
+            if path == VORDT_JOURNAL:
                 self.assertEqual(registered_html_path(ROOT, source), ROOT / entry['html'])
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             path = next(iter(FROZEN))
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
             (root / path).write_text('изменённый архив', encoding='utf-8')
             self.assertTrue(any('blob изменён' in error for error in verify_frozen(root)))
             self.assertTrue(any('отсутствует' in error for error in verify_frozen(root)))
+
+    def test_vordt_relocated_links_and_identity(self):
+        from document_paths import VORDT_JOURNAL, registered_html_path
+        from frozen_sources import FROZEN, source_identity
+        source = ROOT / VORDT_JOURNAL
+        self.assertEqual(source_identity(VORDT_JOURNAL), 'Бой с Вордтом — журнал.md')
+        self.assertEqual(markdown_path(ROOT, source.name), source)
+        self.assertEqual(markdown_path(ROOT, source.stem), source)
+        self.assertFalse((ROOT / source.name).exists())
+        output = registered_html_path(ROOT, source)
+        self.assertEqual(output, ROOT / FROZEN[VORDT_JOURNAL]['html'])
+        self.assertFalse((ROOT / output.name).exists())
+        md = re.search(r'\]\((\.\./[^)]+)\)', source.read_text(encoding='utf-8'))[1]
+        html = re.search(r'href="(\.\./[^"]+)"', output.read_text(encoding='utf-8'))[1]
+        for path, target in ((source, md), (output, html)):
+            expected = ROOT / 'Источники' / ('Сессия 14 — Вордт, баррикады и Ренгамар' + path.suffix)
+            self.assertEqual((path.parent / unquote(target)).resolve(), expected)
+            self.assertTrue(expected.is_file())
 
     def test_interview_originals_have_fixed_provenance(self):
         from frozen_sources import FROZEN_INTERVIEWS, git_blob_id, source_identity

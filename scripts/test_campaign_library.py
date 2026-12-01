@@ -17,6 +17,14 @@ class CampaignLibraryTest(unittest.TestCase):
             with patch.dict(FROZEN, {moved: entry}):
                 self.assertEqual(material_id(moved, context, title), expected)
 
+    def test_vordt_links_to_embedded_session(self):
+        from document_paths import VORDT_JOURNAL
+        items = records()
+        journal = next(item for item in items if item['source'] == VORDT_JOURNAL)
+        page = render(items)
+        self.assertIn('href="#S14"', page.split(f'id="material-{journal["id"]}"', 1)[1].split('</article>', 1)[0])
+        self.assertIn('../../../Источники/Сессия%2014', journal['text'])
+
     def test_original_text_and_boundaries(self):
         items = records()
         self.assertEqual({item['source'] for item in items} | {NOTES}, INPUTS)
