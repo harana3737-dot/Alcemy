@@ -238,7 +238,7 @@ def select_scope(files):
             areas.add('crafts')
         elif name.startswith('Шаэрра/') or name == 'scripts/test_shaerra.cjs':
             areas.add('shaerra')
-        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_document_manifest.py', 'scripts/test_document_paths.py', 'scripts/test_master_html.py', 'scripts/test_build_graph.py', 'scripts/test_campaign_library.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
+        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_document_manifest.py', 'scripts/test_document_paths.py', 'scripts/test_master_html.py', 'scripts/test_build_graph.py', 'scripts/test_writing_paths.py', 'scripts/test_campaign_library.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
             areas.add('checks')
         elif name in pack_inputs and name.endswith('.md'):
             areas.add('master-pack')
@@ -250,6 +250,9 @@ def select_scope(files):
             areas.add('helper')
         elif name.startswith('Для мастера —') or name in {'Пульт мастера.html', 'Образец — кровь шахтёра.md', 'Образец — кровь шахтёра.html', 'scripts/master_pack.py', 'scripts/test_master_pack.py', 'scripts/cards/master_panel.py', 'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}:
             areas.add('master')
+        elif name in {'docs/writing/WRITING.md', 'docs/writing/WRITING_QUICK.md',
+                       'WRITING.md', 'WRITING_QUICK.md'}:
+            areas.add('checks')
         elif name in {'scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'}:
             areas.add('book')
         elif name.startswith('scripts/') and name not in {'scripts/README.md'}:
@@ -335,7 +338,7 @@ def single_scope_plan(scope, root, files):
     elif scope == 'checks':
         checks = [('scripts/test_check_all.py',), ('scripts/test_document_manifest.py',),
                   ('scripts/test_document_paths.py',), ('scripts/test_master_html.py',),
-                  ('scripts/test_build_graph.py',),
+                  ('scripts/test_build_graph.py',), ('scripts/test_writing_paths.py',),
                   ('scripts/test_campaign_library.py',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/test_catalog_identity.py',)]
     elif scope == 'text':
         from document_paths import html_path, paired_html_sources

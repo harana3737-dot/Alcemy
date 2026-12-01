@@ -378,6 +378,13 @@ class CheckAllTests(unittest.TestCase):
                                                                browser=browser, python=python,
                                                                node=browser or scope == 'checks', files=files))
 
+    def test_writing_migration_and_edits_run_link_regressions(self):
+        for file in ('WRITING.md', 'WRITING_QUICK.md', 'docs/writing/WRITING.md',
+                     'docs/writing/WRITING_QUICK.md', 'scripts/test_writing_paths.py'):
+            self.assertEqual(select_scope({file}), 'checks')
+            _, checks, _, _ = scoped_plan('checks', Path('.'), {file})
+            self.assertIn(('scripts/test_writing_paths.py',), checks)
+
     def test_book_template_and_browser_test_have_addressed_route(self):
         for file in ('scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'):
             self.assertEqual(select_scope({file}), 'book')
