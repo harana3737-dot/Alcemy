@@ -227,8 +227,17 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
 
 
 # Источники запасов и ремёсел собираются до зависимых представлений.
-BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'text', 'library',
-                     'session', 'shaerra', 'economy', 'master-pack', 'book', 'card-registry', 'checks')
+MASTER_TEXT = ('Для мастера — начни отсюда', 'Для мастера — коротко на утверждение',
+               'Для мастера — сводка варки', 'Для мастера — вопросы и изменения')
+MASTER_TEXT_PATHS = {name + suffix for name in MASTER_TEXT for suffix in ('.md', '.html')}
+MASTER_PANEL_PATHS = {'Пульт мастера.html', 'Образец — кровь шахтёра.md',
+                      'Образец — кровь шахтёра.html', 'scripts/cards/master_panel.py',
+                      'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}
+MASTER_PACK_CODE = {'scripts/master_pack.py', 'scripts/test_master_pack.py'}
+
+BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'master-text', 'master-panel',
+                     'text', 'library', 'session', 'shaerra', 'economy', 'master-pack',
+                     'book', 'card-registry', 'checks')
 
 
 def scope_argument(value):
@@ -301,7 +310,16 @@ def select_scope(files):
                 return 'full'
         elif name in {'scripts/cards/helper.py', 'Помощник варки.html', 'scripts/cards/helper_tpl.html', 'scripts/cards/brew_domain.js', 'scripts/cards/check_brew_domain.cjs', 'scripts/cards/recipe_domain.js', 'scripts/cards/material_domain.js', 'scripts/cards/check_material_domain.cjs', 'scripts/cards/effect_domain.js', 'scripts/cards/check_effect_domain.cjs', 'scripts/cards/combat_domain.js', 'scripts/cards/check_combat_domain.cjs', 'scripts/cards/table_tools.js', 'scripts/cards/table_storage.js', 'scripts/cards/table_combat.js', 'scripts/cards/table_materials.js', 'scripts/cards/table_combinations.js', 'scripts/cards/snapshot_contract.js', 'scripts/cards/check_basic_recipe_progression.cjs', 'docs/architecture/basic-recipe-progression-tests.json'}:
             areas.add('helper')
-        elif name.startswith('Для мастера —') or name in {'Пульт мастера.html', 'Образец — кровь шахтёра.md', 'Образец — кровь шахтёра.html', 'scripts/master_pack.py', 'scripts/test_master_pack.py', 'scripts/cards/master_panel.py', 'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}:
+        elif name in MASTER_TEXT_PATHS:
+            areas.add('master-text')
+            if name == 'Для мастера — коротко на утверждение.md':
+                areas.add('master-panel')
+        elif name in MASTER_PANEL_PATHS:
+            areas.add('master-panel')
+        elif name in MASTER_PACK_CODE:
+            areas.add('master-pack')
+        elif name.startswith('Для мастера —'):
+            # Неизвестный материал мастера — сохранить прежний широкий маршрут.
             areas.add('master')
         elif name in registry_inputs:
             areas.add('card-registry')
@@ -336,6 +354,8 @@ def select_scope(files):
 def scoped_plan(scope, root, files=()):
     """Объединить адресные маршруты, сохраняя порядок и исключая дубли."""
     scopes = set(scope.split('+'))
+    if 'master' in scopes:
+        scopes.difference_update({'master-text', 'master-panel'})
     plans = [single_scope_plan(area, root, files) for area in BUILD_SCOPE_ORDER if area in scopes]
     builders, checks, browsers = (
         list(dict.fromkeys(command for plan in plans for command in plan[index]))
@@ -373,12 +393,21 @@ def single_scope_plan(scope, root, files):
         builders = [('scripts/cards/craft_embed.py',), ('scripts/cards/helper.py',), ('scripts/cards/master_panel.py',)]
         checks = [('scripts/cards/craft_embed.py','--check'), ('scripts/cards/test_import_snapshot.cjs',)]
         browsers = ['scripts/cards/test_claude_review.cjs','scripts/cards/test_save_reliability.cjs','scripts/test_master_panel.cjs']
-    elif scope == 'master':
-        for name in ('Для мастера — начни отсюда','Для мастера — коротко на утверждение','Для мастера — сводка варки','Для мастера — вопросы и изменения','Образец — кровь шахтёра'):
-            html(name)
-        builders += [('scripts/cards/gen.py',), ('scripts/cards/master_panel.py',)]
+    elif scope in {'master', 'master-text', 'master-panel'}:
+        if scope in {'master', 'master-text'}:
+            selected = [name for name in MASTER_TEXT
+                        if name + '.md' in files or name + '.html' in files]
+            for name in (MASTER_TEXT if scope == 'master' or not selected else selected):
+                html(name)
+        if scope == 'master':
+            builders.append(('scripts/cards/gen.py',))
+        if scope in {'master', 'master-panel'}:
+            builders.append(('scripts/cards/master_panel.py',))
+            browsers = ['scripts/test_master_panel.cjs']
         checks += [('scripts/check_master_rulings.py',), ('scripts/test_master_pack.py',)]
-        browsers = ['scripts/test_master_panel.cjs']
+    elif scope == 'master-pack':
+        if MASTER_PACK_CODE.intersection(files):
+            checks.append(('scripts/test_master_pack.py',))
     elif scope == 'economy':
         checks += [('-m','unittest','discover','-s','scripts','-p','test_economy*.py'),
                    ('scripts/test_alchemy_guidance.py',), ('scripts/elixir_price_audit.py','--check'), ('scripts/economy_book.py','--check')]

@@ -46,7 +46,8 @@ def contract(command, root):
     if script == 'scripts/cards/master_panel.py':
         # Ядро и образец панель рендерит сама, а не читает старый HTML.
         return io([sheet, table, 'Алхимия Талиса — ядро правил.md',
-                   'Образец — кровь шахтёра.md', 'Для мастера — коротко на утверждение.md'],
+                   'Образец — кровь шахтёра.md', 'Для мастера — коротко на утверждение.md',
+                   'scripts/cards/master_tpl.html', 'scripts/cards/price_adjustments.json'],
                   ['Пульт мастера.html', 'Алхимия Талиса — ядро правил.html',
                    'Образец — кровь шахтёра.html'])
     if script == 'scripts/cards/quality.py':

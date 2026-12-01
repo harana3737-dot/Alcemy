@@ -130,7 +130,7 @@ class CheckAllTests(unittest.TestCase):
         for files, expected in (({'Журнал решений.md'}, 'text'),
                                 ({'Талис — лист персонажа.md'}, 'inventory'),
                                 ({'scripts/cards/helper.py'}, 'helper'),
-                                ({'Для мастера — начни отсюда.md'}, 'master'),
+                                ({'Для мастера — начни отсюда.md'}, 'master-text'),
                                 ({'Шаэрра/README.md'}, 'shaerra'),
                                 (None, 'full'), ({'x.json'}, 'full'),
                                 ({'scripts/report.py'}, 'full'),
@@ -407,6 +407,58 @@ class CheckAllTests(unittest.TestCase):
         self.assertLess(names.index('scripts/cards/craft_embed.py'), names.index('scripts/cards/master_panel.py'))
         self.assertLess(names.index('scripts/cards/master_panel.py'), names.index('scripts/master_pack.py'))
         self.assertIn('Материалы мастера — актуальный комплект.zip', outputs)
+
+    def test_static_master_pages_only_rebuild_changed_page_and_package(self):
+        from check_all import MASTER_TEXT
+        from master_pack import ARCHIVE
+        for name in MASTER_TEXT:
+            for suffix in ('.md', '.html'):
+                filename = name + suffix
+                with self.subTest(filename=filename):
+                    scope = select_scope({filename})
+                    builders, checks, browsers, outputs = scoped_plan(scope, Path('.'), {filename})
+                    command = ('scripts/master_html.py', name)
+                    package = ('scripts/master_pack.py',)
+                    if filename == 'Для мастера — коротко на утверждение.md':
+                        self.assertEqual(scope, 'master-text+master-panel')
+                        self.assertIn(('scripts/cards/master_panel.py',), builders)
+                        self.assertIn('scripts/test_master_panel.cjs', browsers)
+                    else:
+                        self.assertEqual(scope, 'master-text')
+                        self.assertEqual(builders, [command, package])
+                        self.assertEqual(browsers, [])
+                        self.assertEqual(outputs, {name + '.html', ARCHIVE})
+                    self.assertLess(builders.index(command), builders.index(package))
+                    self.assertIn(('scripts/check_master_rulings.py',), checks)
+                    self.assertIn(('scripts/master_pack.py', '--check'), checks)
+                    self.assertNotIn(('scripts/cards/gen.py',), builders)
+                    self.assertNotIn(('scripts/player_book.py',), builders)
+
+    def test_panel_template_only_builds_panel_and_package(self):
+        from check_all import MASTER_PANEL_PATHS
+        from master_pack import ARCHIVE
+        for filename in MASTER_PANEL_PATHS - {'Образец — кровь шахтёра.md'}:
+            with self.subTest(filename=filename):
+                self.assertEqual(select_scope({filename}), 'master-panel')
+                builders, checks, browsers, outputs = scoped_plan('master-panel', Path('.'), {filename})
+                self.assertEqual(builders, [('scripts/cards/master_panel.py',), ('scripts/master_pack.py',)])
+                self.assertEqual(browsers, ['scripts/test_master_panel.cjs'])
+                self.assertIn(('scripts/master_pack.py', '--check'), checks)
+                self.assertEqual(outputs, {'Пульт мастера.html', 'Алхимия Талиса — ядро правил.html',
+                                           'Образец — кровь шахтёра.html', ARCHIVE})
+        # Образец входит в книгу игрока; исходный Markdown — не только вход пульта.
+        sample = 'Образец — кровь шахтёра.md'
+        builders, _, _, outputs = scoped_plan(select_scope({sample}), Path('.'), {sample})
+        self.assertIn(('scripts/player_book.py',), builders)
+        self.assertIn('Для игрока — книга алхимии.html', outputs)
+
+    def test_package_code_does_not_regenerate_pages(self):
+        for filename in ('scripts/master_pack.py', 'scripts/test_master_pack.py'):
+            self.assertEqual(select_scope({filename}), 'master-pack')
+            builders, checks, browsers, _ = scoped_plan('master-pack', Path('.'), {filename})
+            self.assertEqual(builders, [('scripts/master_pack.py',)])
+            self.assertIn(('scripts/test_master_pack.py',), checks)
+            self.assertEqual(browsers, [])
 
     def test_master_package_uses_its_allowlisted_inputs(self):
         from master_pack import ARCHIVE, FILES
