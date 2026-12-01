@@ -71,7 +71,7 @@ def handoff_records(copy, root, stale, outputs, sha, scope):
 
 
 def emit_handoff(copy, root, stale, outputs, scope):
-    if not enabled(os.environ):
+    if not enabled(os.environ) or not (root / '.git').exists():
         return
     try:
         records = handoff_records(copy, root, stale, outputs, os.environ['GITHUB_SHA'], scope)
