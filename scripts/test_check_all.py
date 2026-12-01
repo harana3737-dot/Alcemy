@@ -128,7 +128,7 @@ class CheckAllTests(unittest.TestCase):
 
     def test_scope_selects_related_checks_and_falls_back_for_shared_code(self):
         for files, expected in (({'Журнал решений.md'}, 'text'),
-                                ({'Талис — лист персонажа.md'}, 'inventory'),
+                                ({'Талис — лист персонажа.md'}, 'inventory+checks'),
                                 ({'scripts/cards/helper.py'}, 'helper'),
                                 ({'scripts/cards/test_save_reliability.cjs'}, 'helper+crafts'),
                                 ({'scripts/cards/test_table_tools.cjs'}, 'helper'),
@@ -145,7 +145,7 @@ class CheckAllTests(unittest.TestCase):
                                 ({'.github/workflows/check.yml'}, 'checks'),
                                 ({'scripts/campaign_library.py'}, 'library-ui'),
                                 ({'scripts/campaign_library_tpl.html'}, 'library-ui'),
-                                ({'Шаэрра/README.md', 'Талис — лист персонажа.md'}, 'inventory+shaerra')):
+                                ({'Шаэрра/README.md', 'Талис — лист персонажа.md'}, 'inventory+shaerra+checks')):
             with self.subTest(files=files):
                 self.assertEqual(select_scope(files), expected)
 
@@ -516,7 +516,7 @@ class CheckAllTests(unittest.TestCase):
         self.assertEqual(checks, [('scripts/campaign_library.py', '--check')])
         self.assertEqual(browsers, [])
         self.assertEqual(outputs, {PAGE})
-        self.assertEqual(select_scope({NOTES, 'Талис — лист персонажа.md'}), 'inventory+library')
+        self.assertEqual(select_scope({NOTES, 'Талис — лист персонажа.md'}), 'inventory+library+checks')
 
     def test_empty_plan_is_a_skip_even_with_build_or_sources(self):
         with tempfile.TemporaryDirectory() as directory:

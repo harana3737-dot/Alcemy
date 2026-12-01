@@ -19,6 +19,8 @@ assert.equal(decodeURIComponent(new URL(sessionPage.url()).hash),'#'+journal.lab
 await sessionPage.close();
 const vordt=items.find(item=>item.source==='Кампании/Талис/Боевые журналы/Бой с Вордтом — журнал.md');
 assert.ok(vordt,'Журнал находится в архиве');
+const oldVordtId=require('node:crypto').createHash('sha256').update(`Бой с Вордтом — журнал.md:${vordt.context}:${vordt.title}`).digest('hex').slice(0,12);
+assert.equal(vordt.id,oldVordtId,'Перенос сохраняет адрес материала');
 const vordtPage=await context.newPage();
 await vordtPage.goto(page.url()+'#'+encodeURIComponent(vordt.label));
 await vordtPage.locator(`[data-id="${vordt.id}"]`).getByRole('link',{name:'Сессия 14 — Вордт, баррикады и Ренгамар'}).click();
