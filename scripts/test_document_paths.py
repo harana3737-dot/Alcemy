@@ -131,6 +131,25 @@ class DocumentPathsTests(unittest.TestCase):
         for path in (FULL_RULES, FULL_RULES_HTML):
             self.assertEqual(select_scope({path}), 'full')
 
+    def test_table_rules_special_pair_and_consumers(self):
+        from document_paths import TABLE_RULES, TABLE_RULES_HTML, registered_html_path
+        from check_all import SPECIAL_HTML, select_scope
+        from build_graph import contract
+        from master_pack import FILES
+        from player_book import DOCUMENTS
+        source = ROOT / TABLE_RULES
+        output = ROOT / TABLE_RULES_HTML
+        self.assertEqual(markdown_path(ROOT, source.name), source)
+        self.assertEqual(registered_html_path(ROOT, source), output)
+        self.assertTrue(source.is_file())
+        self.assertTrue(output.is_file())
+        self.assertNotIn(source, paired_html_sources(ROOT, SPECIAL_HTML))
+        self.assertEqual(next(doc.filename for doc in DOCUMENTS if doc.key == 'rules'), TABLE_RULES)
+        self.assertIn(TABLE_RULES_HTML, FILES)
+        self.assertTrue({TABLE_RULES, TABLE_RULES_HTML} <= contract(('scripts/rules_html.py',), ROOT).outputs)
+        for path in (TABLE_RULES, TABLE_RULES_HTML):
+            self.assertEqual(select_scope({path}), 'full')
+
     def test_magic_report_generators_and_book_share_one_path(self):
         from magic_guide import NAME, REPORT
         from player_book import DOCUMENTS

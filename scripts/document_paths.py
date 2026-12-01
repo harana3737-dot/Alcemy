@@ -65,7 +65,11 @@ FULL_RULES_HTML = (ALCHEMY_RULES_DIR / 'Алхимия Талиса — прав
 CORE_RULES = (ALCHEMY_RULES_DIR / 'Алхимия Талиса — ядро правил.md').as_posix()
 CORE_RULES_HTML = (ALCHEMY_RULES_DIR / 'Алхимия Талиса — ядро правил.html').as_posix()
 
+TABLE_RULES = (ALCHEMY_RULES_DIR / 'Алхимия Талиса — правила за столом.md').as_posix()
+TABLE_RULES_HTML = (ALCHEMY_RULES_DIR / 'Алхимия Талиса — правила за столом.html').as_posix()
+
 MIGRATED_DIRS = {
+    'Алхимия Талиса — правила за столом': ALCHEMY_RULES_DIR,
     'Алхимия Талиса — ядро правил': ALCHEMY_RULES_DIR,
     'Алхимия Талиса — полные правила v0.3': ALCHEMY_RULES_DIR,
     'Талис — алхимия, заклинания и метамагия': Path('Кампании/Талис/Аналитика'),

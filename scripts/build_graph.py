@@ -23,8 +23,8 @@ def contract(command, root):
     root = Path(root)
     script, *args = command
     sheet = 'Талис — лист персонажа.md'
-    table = 'Алхимия Талиса — правила за столом.md'
-    from document_paths import CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML
+    from document_paths import CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML
+    table = TABLE_RULES
     rules_html = FULL_RULES_HTML
     if script == 'scripts/master_html.py':
         from document_paths import html_path, markdown_path
@@ -66,7 +66,7 @@ def contract(command, root):
         return io([rules_html], ['Карточки эликсиров.md', 'Карточки эликсиров.html',
                                  'Дополнительные материалы/Данные каталога/Реестр эликсиров.csv'])
     if script == 'scripts/rules_html.py':
-        table_html = 'Алхимия Талиса — правила за столом.html'
+        table_html = TABLE_RULES_HTML
         if args == ['table']:
             return io([table], [table_html])
         if not args:

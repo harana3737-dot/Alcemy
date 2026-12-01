@@ -36,7 +36,7 @@ def build():
 
     # Справка: ядро правил из готового html (без оглавления)
     subprocess.run([sys.executable, str(ROOT / "scripts/master_html.py"), "Алхимия Талиса — ядро правил"], check=True, capture_output=True)
-    from document_paths import CORE_RULES_HTML
+    from document_paths import CORE_RULES_HTML, TABLE_RULES
     core = (ROOT / CORE_RULES_HTML).read_text(encoding="utf-8")
     core = core.split("<main>", 1)[1].split("</main>", 1)[0]
     core = re.sub(r"<nav>.*?</nav>", "", core, flags=re.S)
@@ -104,7 +104,7 @@ def build():
                       ("7.5 Яды: урон и спасбросок", "### 7.5"), ("7.7 Бонусы зелий и ядов (5+ и 20)", "### 7.7"), ("7.8 Дефекты зелий и ядов", "### 7.8"),
                       ("8.7 Интоксикация", "### 8.7"), ("8.9 Алхимическая концентрация", "### 8.9"), ("8.12 Бонусы эликсиров (5+ и 20)", "### 8.12"),
                       ("8.13 Дефекты эликсиров", "### 8.13"), ("8.14 Взаимодействие с магией", "### 8.14")]
-    table_lines = (ROOT / "Алхимия Талиса — правила за столом.md").read_text(encoding="utf-8").splitlines()
+    table_lines = (ROOT / TABLE_RULES).read_text(encoding="utf-8").splitlines()
     def section(prefix):
         i = next(k for k, l in enumerate(table_lines) if l.startswith(prefix))
         lvl = len(prefix.split(" ")[0])
