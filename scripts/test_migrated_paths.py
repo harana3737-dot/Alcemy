@@ -146,5 +146,22 @@ class MigratedPathsTests(unittest.TestCase):
                     self.assertTrue(path.exists(), f'{name}: {target}')
 
 
+    def test_moved_character_analysis_directory(self):
+        manifest = json.loads((ROOT / 'docs/architecture/path-migrations-applied.json').read_text(encoding='utf-8'))
+        for migration in manifest.get('directory_migrations', []):
+            self.assertFalse((ROOT / migration['old']).exists(), migration['old'])
+            destination = ROOT / migration['new']
+            self.assertTrue(destination.is_dir(), migration['new'])
+            self.assertTrue((destination / 'README.md').is_file(), migration['new'])
+            for item in migration['relative_links']:
+                source = ROOT / item['source']
+                target = ROOT / item['target']
+                self.assertTrue(target.exists(), item['target'])
+                links = [local_target(source, value) for value in
+                         markdown_targets(source.read_text(encoding='utf-8'))]
+                self.assertIn(target.resolve(), [value.resolve() for value in links if value is not None],
+                              f"{item['source']}: {item['target']}")
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -363,5 +363,105 @@
       "consumers": []
     }
   ],
-  "compatibility": "Корневые копии не оставлены. Исторические ссылки на фиксированный SHA GitHub остаются прежними. Активные ссылки направлены на новые пути."
+  "compatibility": "Корневые копии не оставлены. Исторические ссылки на фиксированный SHA GitHub остаются прежними. Активные ссылки направлены на новые пути.",
+  "directory_migrations": [
+    {
+      "old": "Талис — анализ персонажа",
+      "new": "Кампании/Талис/Талис — анализ персонажа",
+      "source_tree": "2649c441d0d75d0703878f6a05527b1f8a07316a",
+      "original_ref": "c263b271913a964d65bbeffbc0957ba8ddf8cc01",
+      "files_at_migration": 112,
+      "change": "relative_link_targets_only",
+      "rebased_files": [
+        "01 — Предыстория/01 — Предыстория и сеттинг.md",
+        "03 — Анализ интервью/README.md",
+        "12 — Актуальная модель Талиса.md",
+        "13 — Переход в новый чат.md",
+        "README.md",
+        "Авторские уточнения.md"
+      ],
+      "consumers": [
+        "docs/character-context/README.md",
+        "docs/character-context/current-character-context.md"
+      ],
+      "relative_links": [
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/01 — Предыстория/01 — Предыстория и сеттинг.md",
+          "target": "Источники/Талис — предыстория.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/01 — Предыстория/01 — Предыстория и сеттинг.md",
+          "target": "Источники/Мир и сеттинг — от мастера.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/03 — Анализ интервью/README.md",
+          "target": "docs/character-context/interview-891-990-comparison.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/12 — Актуальная модель Талиса.md",
+          "target": "docs/character-context/README.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/12 — Актуальная модель Талиса.md",
+          "target": "docs/character-context/current-character-context.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
+          "target": "docs/character-context/README.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
+          "target": "docs/architecture/chatgpt-work.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
+          "target": "docs/character-context/interview-891-990-comparison.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
+          "target": "docs/character-context/README.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
+          "target": "docs/character-context/README.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
+          "target": "docs/character-context/current-character-context.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/README.md",
+          "target": "docs/character-context/README.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/README.md",
+          "target": "docs/character-context/current-character-context.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/README.md",
+          "target": "docs/character-context/interview-891-990-comparison.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/README.md",
+          "target": "docs/character-context/README.md"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/Авторские уточнения.md",
+          "target": "docs/character-context/author-correction-map.json"
+        },
+        {
+          "source": "Кампании/Талис/Талис — анализ персонажа/Авторские уточнения.md",
+          "target": "docs/character-context/current-character-context.md"
+        },
+        {
+          "source": "docs/character-context/README.md",
+          "target": "Кампании/Талис/Талис — анализ персонажа/03 — Анализ интервью/18 — Вопросы с 991.md"
+        },
+        {
+          "source": "docs/character-context/current-character-context.md",
+          "target": "Кампании/Талис/Талис — анализ персонажа/03 — Анализ интервью/18 — Вопросы с 991.md"
+        }
+      ]
+    }
+  ]
 }
