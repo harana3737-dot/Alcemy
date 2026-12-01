@@ -12,7 +12,8 @@ DEVELOPMENT_DIR = Path('docs/development')
 CARD_REGISTRY = 'Реестр расхождений с источниками'
 TALIS_PLANS_DIR = Path('Кампании/Талис/Планы')
 RESEARCH_PLAN = (TALIS_PLANS_DIR / 'Талис — план исследований.md').as_posix()
-TALIS_PLANS = ('Талис — план исследований', 'Талис — карточки оснащения лаборатории')
+FUTURE_NOTES = (TALIS_PLANS_DIR / 'Заметки на будущее.md').as_posix()
+TALIS_PLANS = ('Талис — план исследований', 'Талис — карточки оснащения лаборатории', 'Заметки на будущее')
 HISTORY = (
     'Простой — чернила и остаток дня',
     'Сочетания — проверка баланса',

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 from document_paths import (HISTORY, HISTORY_DIR, EXTRA_DIR, EXTRA_HTML, CARD_REGISTRY,
-                            DEVELOPMENT_DIR, TALIS_PLANS_DIR, TALIS_PLANS, RESEARCH_PLAN,
+                            DEVELOPMENT_DIR, TALIS_PLANS_DIR, TALIS_PLANS, RESEARCH_PLAN, FUTURE_NOTES,
                             markdown_path, html_path, paired_html_sources)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,6 +44,7 @@ class DocumentPathsTests(unittest.TestCase):
         from player_book import DOCUMENTS
         self.assertEqual(PLAN, RESEARCH_PLAN)
         self.assertEqual(next(doc.filename for doc in DOCUMENTS if doc.key == 'plan'), RESEARCH_PLAN)
+        self.assertEqual(next(doc.filename for doc in DOCUMENTS if doc.key == 'future'), FUTURE_NOTES)
 
     def test_html_location_keeps_markdown_and_main_materials(self):
         for name in EXTRA_HTML:

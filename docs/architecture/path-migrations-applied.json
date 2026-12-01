@@ -113,7 +113,7 @@
         "AGENTS.md",
         "CLAUDE.md",
         "Состояние проекта.md",
-        "Заметки на будущее.md",
+        "Кампании/Талис/Планы/Заметки на будущее.md",
         "Для игрока — книга алхимии.md",
         "Для игрока — начни отсюда.md",
         "История состояния Талиса — 29.11.2026.md"
@@ -123,6 +123,17 @@
         "scripts/player_book.py",
         "scripts/session_kit.py",
         "scripts/development_strategy.py"
+      ]
+    },
+    {
+      "old": "Заметки на будущее.md",
+      "new": "Кампании/Талис/Планы/Заметки на будущее.md",
+      "source_blob": "a0e0a27e5b20a1f28f5d019b9a4649c82f3a87d9",
+      "change": "relative_link_targets_only",
+      "consumers": [],
+      "code_consumers": [
+        "scripts/document_paths.py",
+        "scripts/player_book.py"
       ]
     }
   ],
