@@ -361,6 +361,13 @@
       "source_blob": "df763d3abb90daae4656b94058b598c442a0816a",
       "change": "regenerate",
       "consumers": []
+    },
+    {
+      "old": "Первая варка — по шагам.md",
+      "new": "Правила/Телессия/Алхимия/Первая варка — по шагам.md",
+      "source_blob": "64aabbcb554470543a3820171b85a64d7b601a91",
+      "change": "relative_link_targets_only",
+      "consumers": []
     }
   ],
   "compatibility": "Корневые копии не оставлены. Исторические ссылки на фиксированный SHA GitHub остаются прежними. Активные ссылки направлены на новые пути.",
