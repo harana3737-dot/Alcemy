@@ -36,7 +36,7 @@ def build():
 
     # Справка: ядро правил из готового html (без оглавления)
     subprocess.run([sys.executable, str(ROOT / "scripts/master_html.py"), "Алхимия Талиса — ядро правил"], check=True, capture_output=True)
-    from document_paths import CORE_RULES_HTML, TABLE_RULES
+    from document_paths import CORE_RULES_HTML, TABLE_RULES, TALIS_SHEET
     core = (ROOT / CORE_RULES_HTML).read_text(encoding="utf-8")
     core = core.split("<main>", 1)[1].split("</main>", 1)[0]
     core = re.sub(r"<nav>.*?</nav>", "", core, flags=re.S)
@@ -129,7 +129,7 @@ def build():
         tmp.with_suffix(ext).unlink(missing_ok=True)
 
     # Талис: только строки алхимии, которые можно мастеру
-    sheet = (ROOT / "Талис — лист персонажа.md").read_text(encoding="utf-8")
+    sheet = (ROOT / TALIS_SHEET).read_text(encoding="utf-8")
     alch = sheet.split("## Алхимия", 1)[1].split("\n## ", 1)[0]
     keep = ("Мастерство", "Рост", "Открытый рецепт", "Исследование")
     talis = [re.sub(r"\*\*", "", l[2:]).strip() for l in alch.splitlines() if l.startswith("- ") and l[2:].startswith(keep)]

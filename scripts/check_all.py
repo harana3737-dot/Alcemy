@@ -13,7 +13,7 @@ import sys
 import tempfile
 import threading
 import time
-from document_paths import ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML, paired_html_sources
+from document_paths import TALIS_SHEET, TALIS_SHEET_HTML, ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML, paired_html_sources
 from ci.build_handoff import emit_handoff
 from build_graph import coalesce_builders, describe_graph, order_builders, published_outputs
 
@@ -328,7 +328,7 @@ def select_scope(files):
         elif name == 'scripts/player_book.py':
             # Renderer is imported by campaign_library.py.
             areas.update(('book', 'library-ui', 'checks'))
-        elif name in {'scripts/current_inventory.py', 'scripts/test_current_inventory.py', 'scripts/cards/test_session19_brewing.cjs', 'Талис — лист персонажа.md', 'Талис — лист персонажа.html'} or name in active_save_inputs:
+        elif name in {'scripts/current_inventory.py', 'scripts/test_current_inventory.py', 'scripts/cards/test_session19_brewing.cjs', TALIS_SHEET, TALIS_SHEET_HTML, 'Талис — лист персонажа.md', 'Талис — лист персонажа.html'} or name in active_save_inputs:
             areas.add('inventory')
         elif name.startswith(save_prefix):
             # Архивные снимки — исторические фикстуры восстановления и экономики.
@@ -418,7 +418,7 @@ def single_scope_plan(scope, root, files):
         browsers = ['scripts/cards/'+n for n in ('test_held_shadow.cjs','test_save_reliability.cjs','test_session17_snapshot.cjs','test_session19_brewing.cjs','test_table_tools.cjs')]
         if scope == 'helper':
             browsers = sorted(p.relative_to(root).as_posix() for p in (root/'scripts/cards').glob('test_*.cjs') if p.name != 'test_import_snapshot.cjs')
-        if scope == 'inventory' and 'Талис — лист персонажа.md' in files:
+        if scope == 'inventory' and {TALIS_SHEET, 'Талис — лист персонажа.md'}.intersection(files):
             # Пульт читает раздел «Алхимия» листа, вне генерируемых блоков запасов.
             builders.append(('scripts/cards/master_panel.py',))
             browsers.append('scripts/test_master_panel.cjs')

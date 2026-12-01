@@ -77,8 +77,8 @@ def build():
 
     # Начальные сумки и материалы — из одного подтверждённого снимка.
     # Работающая сумка браузера по нему автоматически не сбрасывается.
-    from current_inventory import seed as inventory_seed
-    sheet = (pathlib.Path(ROOT) / 'Талис — лист персонажа.md').read_text(encoding='utf-8')
+    from current_inventory import SHEET, seed as inventory_seed
+    sheet = (pathlib.Path(ROOT) / SHEET).read_text(encoding='utf-8')
     from party_profile import alchemy_values, combat_limits, load_profile
     from rules_data import MB
     profile = load_profile(ROOT)

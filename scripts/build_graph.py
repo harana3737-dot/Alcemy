@@ -22,8 +22,8 @@ def io(reads=(), outputs=()):
 def contract(command, root):
     root = Path(root)
     script, *args = command
-    sheet = 'Талис — лист персонажа.md'
-    from document_paths import ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML
+    from document_paths import TALIS_SHEET, ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY, CORE_RULES, CORE_RULES_HTML, FULL_RULES, FULL_RULES_HTML, TABLE_RULES, TABLE_RULES_HTML
+    sheet = TALIS_SHEET
     table = TABLE_RULES
     rules_html = FULL_RULES_HTML
     if script == 'scripts/master_html.py':

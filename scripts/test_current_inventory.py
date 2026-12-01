@@ -67,7 +67,7 @@ class CurrentInventoryTests(unittest.TestCase):
         source = ROOT / SHEET
         rendered = render_sheet(source.read_text())
         targets = [local_target(source, target) for target in markdown_targets(rendered)]
-        self.assertIn(ROOT / VORDT_JOURNAL, targets)
+        self.assertIn(ROOT / VORDT_JOURNAL, [target.resolve() for target in targets if target is not None])
         self.assertTrue((ROOT / VORDT_JOURNAL).is_file())
 
     def test_render_replaces_only_current_quantities(self):

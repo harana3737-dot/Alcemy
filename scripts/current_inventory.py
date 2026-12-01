@@ -9,9 +9,11 @@ import argparse
 import json
 import re
 
+from document_paths import TALIS_SHEET
+
 ROOT = Path(__file__).resolve().parents[1]
 POINTER = Path('Источники/Сохранения/current.json')
-SHEET = Path('Талис — лист персонажа.md')
+SHEET = Path(TALIS_SHEET)
 
 
 def snapshot_path(root=ROOT, *, snapshot=None):

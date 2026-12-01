@@ -111,7 +111,7 @@ def quick_reference(root, sheet, snapshot, profile):
     yield block('talis-saves', 'Талис · Спасброски и чешуйка',
                 saves.split(' Навыки')[0] + '\n\n' + recharge + '\n\n' + survival
                 + '\n\nТекущий остаток заряда сверять с последними действиями игрока. '
-                + '[Лист персонажа](<Талис — лист персонажа.md>).',
+                + f'[Лист персонажа](<{SHEET.as_posix()}>).',
                 aliases=('спас Тела', 'Телосложение', 'преимущество', 'Инстинкт выжившего'))
     lines = sheet.splitlines()
     start = next(i for i, line in enumerate(lines) if line.startswith('**Ремёсла горна Фаэнона'))
@@ -135,6 +135,7 @@ def talis(root):
     state = (root / TALIS_STATE).read_text()
     sheet = render_faenon_craft_reference(
         render_sheet((root / SHEET).read_text(), root, data=snapshot), profile, MB)
+    sheet = rebase_links(sheet, SHEET.parent)
     mat = snapshot['state']['mat']
     materials = sheet.split('<!-- current-materials:start -->')[1].split('<!-- current-materials:end -->')[0].strip()
     bag = sheet.split('<!-- current-bag:start -->')[1].split('<!-- current-bag:end -->')[0].strip()

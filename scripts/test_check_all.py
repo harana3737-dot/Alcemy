@@ -128,7 +128,7 @@ class CheckAllTests(unittest.TestCase):
 
     def test_scope_selects_related_checks_and_falls_back_for_shared_code(self):
         for files, expected in (({'Журнал решений.md'}, 'text'),
-                                ({'Талис — лист персонажа.md'}, 'inventory+checks'),
+                                ({'Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md'}, 'inventory+checks'),
                                 ({'scripts/cards/helper.py'}, 'helper'),
                                 ({'scripts/cards/test_save_reliability.cjs'}, 'helper+crafts'),
                                 ({'scripts/cards/test_table_tools.cjs'}, 'helper'),
@@ -145,7 +145,7 @@ class CheckAllTests(unittest.TestCase):
                                 ({'.github/workflows/check.yml'}, 'checks'),
                                 ({'scripts/campaign_library.py'}, 'library-ui'),
                                 ({'scripts/campaign_library_tpl.html'}, 'library-ui'),
-                                ({'Шаэрра/README.md', 'Талис — лист персонажа.md'}, 'inventory+shaerra+checks')):
+                                ({'Шаэрра/README.md', 'Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md'}, 'inventory+shaerra+checks')):
             with self.subTest(files=files):
                 self.assertEqual(select_scope(files), expected)
 
@@ -490,7 +490,7 @@ class CheckAllTests(unittest.TestCase):
 
     def test_sheet_changes_rebuild_master_panel(self):
         builders, _, browsers, outputs = scoped_plan(
-            'inventory', Path('.'), {'Талис — лист персонажа.md'})
+            'inventory', Path('.'), {'Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md'})
         self.assertIn(('scripts/cards/master_panel.py',), builders)
         self.assertIn('Пульт мастера.html', outputs)
         self.assertIn('scripts/test_master_panel.cjs', browsers)
@@ -523,7 +523,7 @@ class CheckAllTests(unittest.TestCase):
         self.assertEqual(checks, [('scripts/campaign_library.py', '--check')])
         self.assertEqual(browsers, [])
         self.assertEqual(outputs, {PAGE})
-        self.assertEqual(select_scope({NOTES, 'Талис — лист персонажа.md'}), 'inventory+library+checks')
+        self.assertEqual(select_scope({NOTES, 'Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md'}), 'inventory+library+checks')
 
     def test_empty_plan_is_a_skip_even_with_build_or_sources(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -568,7 +568,7 @@ class CheckAllTests(unittest.TestCase):
         self.assertEqual(set(plan['outputs']), {path for row in plan['graph'] for path in row['outputs']})
         helper = next(row for row in plan['graph'] if row['command'] == ['scripts/cards/helper.py'])
         self.assertIn({'command': ['scripts/current_inventory.py', '--write'],
-                       'files': ['Талис — лист персонажа.md'], 'release_order': False},
+                       'files': ['Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md'], 'release_order': False},
                       helper['requires'])
 
     def test_scope_accepts_iterables_of_paths(self):
