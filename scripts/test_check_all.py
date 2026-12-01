@@ -635,6 +635,45 @@ class CheckAllTests(unittest.TestCase):
                 self.assertEqual(check(root, scope='text', files=[], build=True), 1)
             self.assertEqual((root/'x.html').read_bytes(), b'old')
 
+    def test_missing_declared_output_is_fatal_even_in_sources_mode(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'scripts').mkdir()
+            (root / 'a.html').write_bytes(b'old')
+            # Archives are omitted from snapshot(); a missing archive must
+            # still prevent copying even the successfully built page.
+            plan = ([('builder.py',)], [], [], {'a.html', 'package.zip'})
+            def incomplete(command, copy, env, failures):
+                (copy / 'a.html').write_bytes(b'new')
+                return True
+            for options in ({}, {'sources': True}, {'build': True}):
+                with self.subTest(options=options), patch('check_all.scoped_plan', return_value=plan), \
+                        patch('check_all.run', side_effect=incomplete), contextlib.redirect_stderr(io.StringIO()) as errors:
+                    self.assertEqual(check(root, scope='text', files=[], **options), 1)
+                    self.assertIn('package.zip', errors.getvalue())
+                    self.assertEqual((root / 'a.html').read_bytes(), b'old')
+                    self.assertFalse((root / 'package.zip').exists())
+
+    def test_output_removed_by_browser_cannot_be_published(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'scripts').mkdir()
+            (root / 'a.html').write_bytes(b'old')
+            plan = ([('builder.py',)], [], ['browser.cjs'], {'a.html', 'package.zip'})
+            def complete(command, copy, env, failures):
+                (copy / 'a.html').write_bytes(b'new')
+                (copy / 'package.zip').write_bytes(b'archive')
+                return True
+            def browser(scripts, copy, env, failures, jobs):
+                (copy / 'package.zip').unlink()
+            with patch('check_all.scoped_plan', return_value=plan), \
+                    patch('check_all.run', side_effect=complete), \
+                    patch('check_all.run_browsers', side_effect=browser), contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(check(root, scope='text', files=[], build=True), 1)
+                self.assertIn('package.zip', errors.getvalue())
+            self.assertEqual((root / 'a.html').read_bytes(), b'old')
+            self.assertFalse((root / 'package.zip').exists())
+
     def test_scoped_build_rejects_paths_outside_project(self):
         with self.assertRaises(ValueError):
             check(scope='text', files=['../outside.md'], build=True)

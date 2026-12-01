@@ -493,6 +493,11 @@ def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,
                 break
         if slow and not failures:
             run(py+['scripts/report.py'], copy, env, failures)
+        if not failures:
+            missing = sorted(name for name in outputs if not (copy / name).is_file())
+            if missing:
+                print('ОШИБКА: объявленные результаты не созданы: ' + ', '.join(missing), file=sys.stderr)
+                return 1
         if browsers and not failures:
             run_browsers(browsers, copy, env, failures, jobs)
         stale = outdated(before, snapshot(copy))
@@ -504,11 +509,14 @@ def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,
             if unexpected:
                 print('Сборка затронула необъявленные файлы:', ', '.join(sorted(unexpected)))
                 return 1
-            for name in outputs:
-                source = copy/name
-                if source.exists():
-                    (root/name).parent.mkdir(parents=True,exist_ok=True)
-                    shutil.copy2(source,root/name)
+            # Проверять весь набор до первой записи, в том числе после браузеров.
+            missing = sorted(name for name in outputs if not (copy / name).is_file())
+            if missing:
+                print('ОШИБКА: объявленные результаты исчезли: ' + ', '.join(missing), file=sys.stderr)
+                return 1
+            for name in sorted(outputs):
+                (root/name).parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(copy/name,root/name)
             print('Перенесены только результаты выбранной области.')
         elif stale:
             print('Устаревшие файлы:\n'+'\n'.join('  '+p for p in stale))
