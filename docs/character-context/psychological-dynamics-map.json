@@ -2602,7 +2602,8 @@
         "r050-desires-lab",
         "r053-conversation",
         "r102-experience-dismissed",
-        "r147-soldier-duty"
+        "r147-soldier-duty",
+        "r172-credit-memory-analysis"
       ],
       "records": [
         "pre-army-usefulness",
@@ -2819,7 +2820,8 @@
         "asymmetry",
         "forgiveness",
         "i891-affect",
-        "r008-feelings-value"
+        "r008-feelings-value",
+        "r172-credit-memory-analysis"
       ],
       "records": [
         "i9-symmetric-error",
@@ -2915,7 +2917,8 @@
         "r073-herbarium",
         "r103-rengamar",
         "r128-disclosure",
-        "r145-owl-negotiation"
+        "r145-owl-negotiation",
+        "r172-credit-memory-analysis"
       ],
       "records": [
         "i911-organization",
@@ -2961,7 +2964,8 @@
         "r123-battle-frame",
         "r145-owl-negotiation",
         "r102-experience-dismissed",
-        "r147-soldier-duty"
+        "r147-soldier-duty",
+        "r172-credit-memory-analysis"
       ],
       "records": [
         "i951-experience",
@@ -3018,7 +3022,8 @@
     {
       "topic": "memory",
       "correction_ids": [
-        "r083-memory"
+        "r083-memory",
+        "r172-credit-memory-analysis"
       ],
       "records": [],
       "boundary": "Точность конкретной сцены и плохая память о бессмысленном периоде утраты не противоречат друг другу."
