@@ -378,6 +378,16 @@ class CheckAllTests(unittest.TestCase):
                                                                browser=browser, python=python,
                                                                node=browser or scope == 'checks', files=files))
 
+    def test_book_template_and_browser_test_have_addressed_route(self):
+        for file in ('scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'):
+            self.assertEqual(select_scope({file}), 'book')
+            builders, checks, browsers, outputs = scoped_plan('book', Path('.'), {file})
+            self.assertEqual(builders, [('scripts/player_book.py',)])
+            self.assertEqual(checks, [('scripts/player_book.py', '--check')])
+            self.assertEqual(browsers, ['scripts/test_player_book.cjs'])
+            self.assertEqual(outputs, {'Для игрока — книга алхимии.html'})
+        self.assertEqual(select_scope({'scripts/player_book.py'}), 'full')
+
     def test_inventory_plan_excludes_unrelated_campaign_and_master(self):
         builders, checks, browsers, outputs = scoped_plan('inventory', Path('.'))
         self.assertIn(('scripts/current_inventory.py', '--write'), builders)

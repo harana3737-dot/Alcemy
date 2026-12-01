@@ -203,7 +203,7 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
 
 # Источники запасов и ремёсел собираются до зависимых представлений.
 BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'text', 'library',
-                     'session', 'shaerra', 'economy', 'master-pack', 'checks')
+                     'session', 'shaerra', 'economy', 'master-pack', 'book', 'checks')
 
 
 def scope_argument(value):
@@ -250,6 +250,8 @@ def select_scope(files):
             areas.add('helper')
         elif name.startswith('Для мастера —') or name in {'Пульт мастера.html', 'Образец — кровь шахтёра.md', 'Образец — кровь шахтёра.html', 'scripts/master_pack.py', 'scripts/test_master_pack.py', 'scripts/cards/master_panel.py', 'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}:
             areas.add('master')
+        elif name in {'scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'}:
+            areas.add('book')
         elif name.startswith('scripts/') and name not in {'scripts/README.md'}:
             return 'full'
         elif name in {'Алхимия Талиса — полные правила v0.3.md', 'Алхимия Талиса — правила за столом.md',
@@ -326,6 +328,10 @@ def single_scope_plan(scope, root, files):
     elif scope == 'library':
         builders = [('scripts/campaign_library.py',)]
         checks = [('scripts/campaign_library.py', '--check')]
+    elif scope == 'book':
+        builders = [('scripts/player_book.py',)]
+        checks = [('scripts/player_book.py', '--check')]
+        browsers = ['scripts/test_player_book.cjs']
     elif scope == 'checks':
         checks = [('scripts/test_check_all.py',), ('scripts/test_document_manifest.py',),
                   ('scripts/test_document_paths.py',), ('scripts/test_master_html.py',),
