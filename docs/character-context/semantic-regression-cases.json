@@ -12,6 +12,11 @@
       "path": "docs/character-context/interview-891-990-author-responses.md",
       "revision": "22e39485dd74e50d77aa83f60d1999d8496ab318",
       "blob_sha": "4360318a91426decafa161e753a21acb7ea87112"
+    },
+    "i996_author": {
+      "path": "docs/character-context/interview-996-1095-author-responses.md",
+      "revision": "35afe6e33c2a1312e7f43cf37ceaeef7752660d5",
+      "blob_sha": "001bd4614a77020dc81768ee1ec491428931699a"
     }
   },
   "rubric": {
@@ -762,6 +767,49 @@
       "routes": {
         "corrections": [
           "i891-aesthetics"
+        ]
+      }
+    },
+    {
+      "id": "alchemy-original-method",
+      "questions": "981, 985, 1020, 1025",
+      "prompt": "Что ответит нынешний Талис на предложение подписывать его именем новые способы алхимического исследования?",
+      "expected": "Оспорит предпосылку о собственных оригинальных способах: пока осваивает базу, учится на чужом и своём опыте. Не видит пользы именного обозначения, приоритет открытия ему безразличен.",
+      "required": [
+        "Текущий уровень как самооценка",
+        "Возражение против предпосылки о новых способах",
+        "Безразличие к приоритету, отсутствие видимой пользы именования"
+      ],
+      "reject": [
+        "Приписанная авторская методика или роль первооткрывателя",
+        "Согласие на именование ради выдуманной пользы",
+        "Объективная некомпетентность"
+      ],
+      "evidence": [
+        {
+          "source": "i891_author",
+          "start_line": 365,
+          "end_line": 367
+        },
+        {
+          "source": "i891_author",
+          "start_line": 381,
+          "end_line": 383
+        },
+        {
+          "source": "i996_author",
+          "start_line": 119,
+          "end_line": 121
+        },
+        {
+          "source": "i996_author",
+          "start_line": 139,
+          "end_line": 141
+        }
+      ],
+      "routes": {
+        "corrections": [
+          "i891-competence"
         ]
       }
     }
