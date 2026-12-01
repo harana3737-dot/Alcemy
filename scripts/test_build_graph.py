@@ -67,6 +67,17 @@ class BuildGraphTests(unittest.TestCase):
         self.assertEqual(published_outputs(commands, ROOT),
                          published_outputs(coalesce_builders(commands, ROOT), ROOT))
 
+    def test_declared_session_inputs_are_campaign_specific(self):
+        from session_kit import PLAN, SESSION19_LOG, SHAERRA_STATE
+        talis = contract(('scripts/session_kit.py', '--campaign', 'talis'), ROOT)
+        shaerra = contract(('scripts/session_kit.py', '--campaign', 'shaerra'), ROOT)
+        self.assertTrue({PLAN, SESSION19_LOG} <= talis.reads)
+        self.assertEqual(shaerra.reads, {SHAERRA_STATE})
+        self.assertFalse(talis.reads & shaerra.reads)
+        from campaign_library import INPUTS
+        library = contract(('scripts/campaign_library.py',), ROOT)
+        self.assertEqual(library.reads, set(INPUTS))
+
     def test_one_allowlist_from_commands(self):
         commands = [('scripts/cards/craft_embed.py',), ('scripts/cards/helper.py',),
                     ('scripts/cards/master_panel.py',), ('scripts/player_book.py',)]

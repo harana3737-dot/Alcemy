@@ -263,7 +263,7 @@ def select_scope(files):
             areas.add('session')
         elif name in {'scripts/cards/party_profile.json', 'scripts/cards/party_profile.py',
                        'scripts/cards/talis_resources.json'}:
-            areas.update(('helper', 'crafts', 'session'))
+            areas.update(('inventory', 'helper', 'crafts', 'session'))
         elif name.startswith('scripts/cards/crafts/') or name in {'scripts/cards/craft_embed.py','Шпаргалка кузнеца.html','Шпаргалка свитков.html'}:
             areas.add('crafts')
         elif name.startswith('Шаэрра/') or name == 'scripts/test_shaerra.cjs':
@@ -307,16 +307,12 @@ def select_scope(files):
                 return 'full'
         elif name in text_inputs:
             areas.add('text')
-    if 'helper' in areas:
-        areas.discard('inventory')
     return '+'.join(area for area in BUILD_SCOPE_ORDER if area in areas) or 'text'
 
 
 def scoped_plan(scope, root, files=()):
     """Объединить адресные маршруты, сохраняя порядок и исключая дубли."""
     scopes = set(scope.split('+'))
-    if 'helper' in scopes:
-        scopes.discard('inventory')
     plans = [single_scope_plan(area, root, files) for area in BUILD_SCOPE_ORDER if area in scopes]
     builders, checks, browsers = (
         list(dict.fromkeys(command for plan in plans for command in plan[index]))
@@ -336,15 +332,17 @@ def single_scope_plan(scope, root, files):
     def html(name):
         builders.append(('scripts/master_html.py', name))
     if scope in {'inventory', 'helper'}:
-        builders += [('scripts/current_inventory.py', '--write'), ('scripts/cards/helper.py',)]
-        html('Талис — лист персонажа')
-        checks += [('scripts/current_inventory.py', '--check'), ('scripts/test_current_inventory.py',),
-                   ('scripts/cards/test_seed_inventory.py',), ('scripts/cards/test_combat_limits.py',), ('scripts/cards/test_catalog_identity.py',),
+        if scope == 'inventory':
+            builders.append(('scripts/current_inventory.py', '--write'))
+            html('Талис — лист персонажа')
+            checks += [('scripts/current_inventory.py', '--check'), ('scripts/test_current_inventory.py',)]
+        builders.append(('scripts/cards/helper.py',))
+        checks += [('scripts/cards/test_seed_inventory.py',), ('scripts/cards/test_combat_limits.py',), ('scripts/cards/test_catalog_identity.py',),
                    ('scripts/cards/test_import_snapshot.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/check_brew_domain.cjs',), ('scripts/cards/check_material_domain.cjs',), ('scripts/cards/check_effect_domain.cjs',), ('scripts/cards/check_combat_domain.cjs',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',)]
         browsers = ['scripts/cards/'+n for n in ('test_held_shadow.cjs','test_save_reliability.cjs','test_session17_snapshot.cjs','test_session19_brewing.cjs','test_table_tools.cjs')]
         if scope == 'helper':
             browsers = sorted(p.relative_to(root).as_posix() for p in (root/'scripts/cards').glob('test_*.cjs') if p.name != 'test_import_snapshot.cjs')
-        if 'Талис — лист персонажа.md' in files:
+        if scope == 'inventory' and 'Талис — лист персонажа.md' in files:
             # Пульт читает раздел «Алхимия» листа, вне генерируемых блоков запасов.
             builders.append(('scripts/cards/master_panel.py',))
             browsers.append('scripts/test_master_panel.cjs')
@@ -388,19 +386,21 @@ def single_scope_plan(scope, root, files):
             checks.append(('scripts/question_registry.py',))
     from player_book import BOOK, DOCUMENTS
     book_inputs = {BOOK + '.md', BOOK + '.html', *(doc.filename for doc in DOCUMENTS)}
-    if scope in {'inventory', 'helper', 'economy', 'master'} or book_inputs.intersection(files):
+    if scope in {'inventory', 'economy', 'master'} or book_inputs.intersection(files):
         builders.append(('scripts/player_book.py',))
     from session_kit import SCROLL_VIEW, SESSION19_LOG
-    needs_talis_kit = (scope in {'session', 'inventory', 'helper'}
+    needs_talis_kit = (scope in {'session', 'inventory'}
                        or scope == 'library' and SESSION19_LOG in files
                        or scope == 'crafts' and (not files or str(SCROLL_VIEW) in files))
-    if needs_talis_kit or scope == 'shaerra':
-        campaign = 'shaerra' if scope == 'shaerra' else 'talis'
-        command = ('scripts/session_kit.py', '--campaign', campaign)
+    if needs_talis_kit:
+        command = ('scripts/session_kit.py', '--campaign', 'talis')
+        builders.append(command)
+        checks.extend([(*command, '--check'), ('scripts/test_session_kit.py',)])
+    shared_session = {'scripts/session_kit.py', 'scripts/session_search.py', 'scripts/test_session_kit.py'}
+    if scope == 'shaerra' or (scope == 'session' and shared_session.intersection(files)):
+        command = ('scripts/session_kit.py', '--campaign', 'shaerra')
         builders.append(command)
         checks.append((*command, '--check'))
-        if campaign == 'talis':
-            checks.append(('scripts/test_session_kit.py',))
     return builders, checks, browsers, published_outputs(builders, root)
 
 

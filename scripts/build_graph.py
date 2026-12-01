@@ -35,7 +35,10 @@ def contract(command, root):
             raise ValueError(f'Неизвестный режим сборки: {command}')
         return io([sheet], [sheet])
     if script == 'scripts/cards/helper.py':
-        return io([sheet], ['Помощник варки.html'])
+        from current_inventory import POINTER
+        return io([sheet, POINTER.as_posix(), 'scripts/cards/helper_tpl.html',
+                   'scripts/cards/party_profile.json', 'scripts/cards/talis_resources.json'],
+                  ['Помощник варки.html'])
     if script == 'scripts/cards/craft_embed.py':
         from cards.craft_embed import CRAFTS
         return io(outputs=CRAFTS)
@@ -70,22 +73,25 @@ def contract(command, root):
             return io(outputs=[rules_html, table, table_html])
         raise ValueError(f'Неизвестный режим сборки: {command}')
     if script == 'scripts/campaign_library.py':
-        from campaign_library import PAGE
-        return io(outputs=[PAGE])
+        from campaign_library import INPUTS, PAGE
+        return io(INPUTS, [PAGE])
     if script == 'scripts/question_registry.py':
         if args != ['--write']:
             raise ValueError(f'Неизвестный режим сборки: {command}')
         return io(outputs=['questions.csv', 'STATUS.md'])
     if script == 'scripts/player_book.py':
         from player_book import BOOK, DOCUMENTS
-        return io([BOOK + '.md', 'Для игрока — начни отсюда.md',
+        return io([BOOK + '.md', 'Для игрока — начни отсюда.md', 'scripts/player_book_tpl.html',
                    *(doc.filename for doc in DOCUMENTS)], [BOOK + '.html'])
     if script == 'scripts/session_kit.py':
-        from session_kit import outputs
+        from session_kit import (PLAN, POINTER, RULES_PAGE, SCROLL_VIEW, SESSION19_LOG,
+                                 SHAERRA_STATE, TALIS_STATE, outputs)
         if len(args) != 2 or args[0] != '--campaign':
             raise ValueError(f'Неизвестный режим сборки: {command}')
         campaign = args[1]
-        reads = [sheet] if campaign == 'talis' else []
+        reads = ([sheet, TALIS_STATE, PLAN, RULES_PAGE, SESSION19_LOG, SCROLL_VIEW.as_posix(),
+                  POINTER.as_posix(), 'scripts/cards/party_profile.json'] if campaign == 'talis'
+                 else [SHAERRA_STATE])
         return io(reads, [path.as_posix() for path in outputs(campaign)])
     if script == 'scripts/master_pack.py':
         from master_pack import ARCHIVE, FILES

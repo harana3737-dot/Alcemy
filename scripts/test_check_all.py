@@ -129,7 +129,9 @@ class CheckAllTests(unittest.TestCase):
                 builders, checks, _, outputs = scoped_plan('helper', Path('.'), {path})
                 self.assertIn(('scripts/cards/helper.py',), builders)
                 self.assertIn(('scripts/cards/test_import_snapshot.cjs',), checks)
-                self.assertIn('Помощник варки.html', outputs)
+                self.assertEqual(builders, [('scripts/cards/helper.py',)])
+                self.assertEqual(outputs, {'Помощник варки.html'})
+                self.assertNotIn(('scripts/current_inventory.py', '--check'), checks)
         self.assertEqual(select_scope({'scripts/cards/cards_data.py'}), 'full')
         self.assertEqual(select_scope({'scripts/rules.json'}), 'full')
 
@@ -290,10 +292,12 @@ class CheckAllTests(unittest.TestCase):
     def test_party_profile_updates_all_consumers(self):
         path = 'scripts/cards/party_profile.json'
         scope = select_scope({path})
-        self.assertEqual(scope, 'helper+crafts+session')
+        self.assertEqual(scope, 'inventory+helper+crafts+session')
         builders, _, _, _ = scoped_plan(scope, Path('.'), {path})
         self.assertIn(('scripts/cards/helper.py',), builders)
         self.assertIn(('scripts/cards/craft_embed.py',), builders)
+        self.assertIn(('scripts/current_inventory.py', '--write'), builders)
+        self.assertIn(('scripts/player_book.py',), builders)
         self.assertIn(('scripts/session_kit.py', '--campaign', 'talis'), builders)
 
     def test_full_release_has_contracts_and_no_duplicate_html_writes(self):
@@ -314,6 +318,36 @@ class CheckAllTests(unittest.TestCase):
             for output in ('Алхимия Талиса — ядро правил.html', 'Образец — кровь шахтёра.html'):
                 self.assertEqual([cmd for cmd in commands if output in contract(cmd, root).outputs],
                                  [('scripts/cards/master_panel.py',)])
+
+    def test_helper_and_inventory_changes_preserve_both_routes(self):
+        files = {'scripts/cards/table_storage.js', 'Источники/Сохранения/current.json'}
+        scope = select_scope(files)
+        self.assertEqual(scope, 'inventory+helper')
+        builders, checks, browsers, outputs = scoped_plan(scope, Path('.'), files)
+        self.assertEqual(builders.count(('scripts/cards/helper.py',)), 1)
+        self.assertLess(builders.index(('scripts/current_inventory.py', '--write')),
+                        builders.index(('scripts/cards/helper.py',)))
+        self.assertIn(('scripts/current_inventory.py', '--check'), checks)
+        self.assertIn('scripts/cards/test_save_reliability.cjs', browsers)
+        self.assertIn('На игре.json', outputs)
+        self.assertIn('Для игрока — книга алхимии.html', outputs)
+
+    def test_shared_session_code_rebuilds_both_kits_without_unrelated_browser(self):
+        for file in ('scripts/session_kit.py', 'scripts/session_search.py', 'scripts/test_session_kit.py'):
+            self.assertEqual(select_scope({file}), 'session')
+            builders, checks, browsers, outputs = scoped_plan('session', Path('.'), {file})
+            for campaign in ('talis', 'shaerra'):
+                command = ('scripts/session_kit.py', '--campaign', campaign)
+                self.assertIn(command, builders)
+                self.assertIn((*command, '--check'), checks)
+            self.assertEqual(browsers, [])
+            self.assertEqual(outputs, {'На игре.md', 'На игре.json',
+                                       'Шаэрра/На игре.md', 'Шаэрра/На игре.json'})
+        from session_kit import PLAN
+        builders, _, _, outputs = scoped_plan(select_scope({PLAN}), Path('.'), {PLAN})
+        self.assertIn(('scripts/player_book.py',), builders)
+        self.assertIn('На игре.json', outputs)
+        self.assertNotIn('Шаэрра/На игре.json', outputs)
 
     def test_combined_crafts_build_before_helper_and_master_panel(self):
         builders, _, _, outputs = scoped_plan(
