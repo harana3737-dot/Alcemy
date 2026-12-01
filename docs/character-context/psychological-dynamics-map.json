@@ -115,6 +115,11 @@
       "path": "docs/character-context/interview-891-990-comparison.md",
       "revision": "bb5a0b57d3c7b5865cef643216c0f459cbbeca01",
       "blob_sha": "1a65c8f29db166b77ad955b05fc9aa5e0d64881c"
+    },
+    "i991": {
+      "path": "Кампании/Талис/Талис — анализ персонажа/03 — Анализ интервью/18 — Вопросы с 991.md",
+      "revision": "e30a3977047ef16118ea11ab503eca263bb9c241",
+      "blob_sha": "38a38c99aa25a2436d07c2dbd3dd526bc8b74a6f"
     }
   },
   "entries": [
@@ -2263,6 +2268,80 @@
         }
       ],
       "cross_context": "Ч.6 записок: случайная смесь вызывает гипотезу, сравнение способов, проверку пропорций. С19: исследования формул и эликсир для увеличения рабочего времени."
+    },
+    {
+      "id": "i993-training",
+      "session": 19,
+      "context": "авторское уточнение после с19; не новая сыгранная сцена",
+      "axes": [
+        "development",
+        "experience",
+        "practical"
+      ],
+      "observed": "Манёвр против отвлёкшегося Фаэнона в с19 — старая практика военных тренировок: застать отвлёкшегося врасплох.",
+      "awareness": "Автор объяснил конкретный мотив; внутренний монолог в логе отсутствует.",
+      "limit": "Не приписывать игровое удовольствие именно этому манёвру; не обобщать на все тренировки.",
+      "evidence": [
+        {
+          "source": "i991",
+          "start_line": 23,
+          "end_line": 23
+        },
+        {
+          "source": "s19",
+          "start_line": 13,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "id": "i994-teaching",
+      "session": 19,
+      "context": "авторское уточнение после с19; не новая сыгранная сцена",
+      "axes": [
+        "development",
+        "experience",
+        "practical"
+      ],
+      "observed": "Талис хотел именно научить Диану: заметил проблемы её техники ещё в с4 и воспользовался тренировкой с19, чтобы пояснить несколько моментов.",
+      "awareness": "Автор прямо подтвердил цель объяснений; не новая реплика персонажа.",
+      "limit": "Не подменять мотив проверкой защиты и не выводить сформированную роль наставника.",
+      "evidence": [
+        {
+          "source": "i991",
+          "start_line": 31,
+          "end_line": 31
+        },
+        {
+          "source": "s19",
+          "start_line": 9,
+          "end_line": 11
+        }
+      ]
+    },
+    {
+      "id": "i995-scale",
+      "session": 19,
+      "context": "авторское уточнение после с19; не новая сыгранная сцена",
+      "axes": [
+        "emotion",
+        "dragon-nature"
+      ],
+      "observed": "При обнаружении распространения чешуи в с19 — беспокойство и непонимание.",
+      "awareness": "Автор подтвердил непосредственную реакцию на изменение тела.",
+      "limit": "Причины неизвестны; не переносить реакцию на удар или срабатывание чешуйки, не выводить устойчивую динамику или принятие тела.",
+      "evidence": [
+        {
+          "source": "i991",
+          "start_line": 39,
+          "end_line": 39
+        },
+        {
+          "source": "s19",
+          "start_line": 13,
+          "end_line": 15
+        }
+      ]
     }
   ],
   "relationship_dimensions": [
@@ -2430,7 +2509,8 @@
         "healing-step",
         "process",
         "alchemy-choice",
-        "i891-aesthetics"
+        "i891-aesthetics",
+        "i993-training"
       ],
       "records": [
         "post-loss-pleasure",
@@ -2444,7 +2524,8 @@
         "s18-magic-embodiment",
         "i710-713-memory",
         "i807-810-aelius",
-        "i904-aesthetics"
+        "i904-aesthetics",
+        "i993-training"
       ],
       "boundary": "Не предвкушает, а не слабо предвкушает; непосредственное удовольствие сохранено; восстановление предвкушения не установлено."
     },
@@ -2515,7 +2596,8 @@
         "i891-development",
         "i891-regrets",
         "i891-expression",
-        "i891-affect"
+        "i891-affect",
+        "i995-scale"
       ],
       "records": [
         "i61-63-discipline",
@@ -2539,7 +2621,8 @@
         "s12-temper-dragon",
         "s16-temper-ink",
         "pre-campaign-temper-mercenary",
-        "s7-temper-phantom-fist"
+        "s7-temper-phantom-fist",
+        "i995-scale"
       ],
       "boundary": "Различать осознание, выражение, регуляцию и признание значимости чувств."
     },
@@ -2572,7 +2655,8 @@
         "hoard",
         "magic-body",
         "alchemy-choice",
-        "control"
+        "control",
+        "i995-scale"
       ],
       "records": [
         "body-adaptation",
@@ -2581,20 +2665,25 @@
         "i751-754-body-care",
         "i789-790-smell",
         "s18-magic-embodiment",
-        "s18-magic"
+        "s18-magic",
+        "i995-scale"
       ],
       "boundary": "Усиление прежнего, новые свойства, самоописание и планы раздельны; не две личности."
     },
     {
       "topic": "development",
       "correction_ids": [
-        "i891-development"
+        "i891-development",
+        "i993-training",
+        "i994-teaching"
       ],
       "records": [
         "i894-development",
         "army-competence",
         "pre-campaign-temper-mercenary",
-        "i9-symmetric-error"
+        "i9-symmetric-error",
+        "i993-training",
+        "i994-teaching"
       ],
       "boundary": "Ранняя черта и позднее самоописание; не додумывать промежуточный механизм."
     },
@@ -2614,11 +2703,15 @@
       "topic": "practical",
       "correction_ids": [
         "i891-practical",
-        "i891-learning-cost"
+        "i891-learning-cost",
+        "i993-training",
+        "i994-teaching"
       ],
       "records": [
         "i911-organization",
-        "i988-learning-cost"
+        "i988-learning-cost",
+        "i993-training",
+        "i994-teaching"
       ],
       "boundary": "Конкретные издержки, реальные задачи и доступность."
     },
@@ -2639,11 +2732,15 @@
     {
       "topic": "experience",
       "correction_ids": [
-        "i891-experience"
+        "i891-experience",
+        "i993-training",
+        "i994-teaching"
       ],
       "records": [
         "i951-experience",
-        "i894-development"
+        "i894-development",
+        "i993-training",
+        "i994-teaching"
       ],
       "boundary": "Биографическая доступность вопроса: знания, опыт, интерес и текущая роль раздельны."
     },

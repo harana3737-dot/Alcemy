@@ -5,7 +5,8 @@
     "Separate original reconstruction, author review, revised analysis and followups; same number may have different wording.",
     "Editorial labels reflect historical review, not independent evaluation. Read exact author statement and question.",
     "References valid only on specified revision and blob.",
-    "891–990: замороженная реконструкция, дословные авторские реплики/замечания и смешанная редакторская сверка разделены. «Верно» требует чтения исходной реплики; комментарий не равен новому ответу персонажа."
+    "891–990: замороженная реконструкция, дословные авторские реплики/замечания и смешанная редакторская сверка разделены. «Верно» требует чтения исходной реплики; комментарий не равен новому ответу персонажа.",
+    "991–995: текущий реестр, закреплённый срез; 991–992 отложены без ответа, 993–995 содержат дословные ответы и отдельные выводы. Следующий номер 996. При добавлении вопросов обновлять адреса, сохраняя прежний источник."
   ],
   "sources": [
     {
@@ -3191,6 +3192,44 @@
           "question": "990",
           "start_line": 639,
           "end_line": 643
+        }
+      ]
+    },
+    {
+      "path": "Кампании/Талис/Талис — анализ персонажа/03 — Анализ интервью/18 — Вопросы с 991.md",
+      "revision": "e30a3977047ef16118ea11ab503eca263bb9c241",
+      "blob_sha": "38a38c99aa25a2436d07c2dbd3dd526bc8b74a6f",
+      "kind": "open_register",
+      "blocks": [
+        {
+          "question": "991",
+          "start_line": 7,
+          "end_line": 12,
+          "status": "deferred_no_answer"
+        },
+        {
+          "question": "992",
+          "start_line": 13,
+          "end_line": 18,
+          "status": "deferred_no_answer"
+        },
+        {
+          "question": "993",
+          "start_line": 19,
+          "end_line": 26,
+          "status": "author_answer_with_separate_analysis"
+        },
+        {
+          "question": "994",
+          "start_line": 27,
+          "end_line": 34,
+          "status": "author_answer_with_separate_analysis"
+        },
+        {
+          "question": "995",
+          "start_line": 35,
+          "end_line": 41,
+          "status": "author_answer_with_separate_analysis"
         }
       ]
     }
