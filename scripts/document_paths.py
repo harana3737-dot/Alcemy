@@ -1,13 +1,30 @@
-"""Расположение исторических отчётов и дополнительных HTML.
+"""Канонические пути перенесённых документов и производных HTML.
 
-Имена для CLI остаются прежними; Markdown действующих документов остаётся
-в корне, отдельные HTML идут в дополнительную папку. Источники кампании
-и данные расчётов этим модулем не перемещаются.
+Имена CLI остаются прежними. Источники кампании и данные расчётов
+не перемещаются неявно. Памятки письма не являются входами сборки HTML.
 """
 from pathlib import Path
 
 HISTORY_DIR = Path('Архив/Проверки')
 EXTRA_DIR = Path('Дополнительные материалы')
+GUIDANCE_DIR = Path('docs/writing')
+GUIDANCE = ('WRITING', 'WRITING_QUICK')
+# Активные точки входа: проверяются вместе с памятками, а не с игровыми HTML.
+GUIDANCE_REFERENCES = {
+    'AGENTS.md': GUIDANCE,
+    'CLAUDE.md': GUIDANCE,
+    'scripts/README.md': GUIDANCE,
+    '.claude/skills/balance-auditor/SKILL.md': GUIDANCE,
+    'docs/architecture/context-budget.md': ('WRITING_QUICK',),
+}
+
+
+def guidance_inputs():
+    return set(GUIDANCE_REFERENCES) | {
+        path for name in GUIDANCE
+        for path in (name + '.md', (GUIDANCE_DIR / (name + '.md')).as_posix())
+    }
+
 HISTORY = (
     'Простой — чернила и остаток дня',
     'Сочетания — проверка баланса',
@@ -29,8 +46,11 @@ def markdown_path(root, name):
     name = Path(name)
     relative = name.with_suffix('.md') if name.suffix == '.md' else Path(str(name) + '.md')
     basename = name.name[:-3] if name.name.endswith('.md') else name.name
-    if name.parent == Path('.') and basename in HISTORY:
-        relative = HISTORY_DIR / relative
+    if name.parent == Path('.'):
+        if basename in HISTORY:
+            relative = HISTORY_DIR / relative
+        elif basename in GUIDANCE:
+            relative = GUIDANCE_DIR / relative
     return Path(root) / relative
 
 

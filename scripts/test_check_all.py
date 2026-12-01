@@ -194,6 +194,17 @@ class CheckAllTests(unittest.TestCase):
             self.assertIn(('scripts/master_html.py', 'Бонусы качества по карточкам'), builders)
             self.assertIn(output, outputs)
 
+    def test_writing_guides_select_only_path_checks(self):
+        from document_paths import guidance_inputs
+        for path in guidance_inputs():
+            with self.subTest(path=path):
+                self.assertEqual(select_scope({path}), 'text')
+                builders, checks, browsers, outputs = scoped_plan('text', Path('.'), {path})
+                self.assertEqual(builders, [])
+                self.assertEqual(checks, [('scripts/test_document_paths.py',)])
+                self.assertEqual(browsers, [])
+                self.assertEqual(outputs, set())
+
     def test_checks_plan_requires_node_without_browser(self):
         output = io.StringIO()
         with patch('sys.argv', ['check_all', '--quick', '--browser', '--plan',

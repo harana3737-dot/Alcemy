@@ -13,7 +13,7 @@ import sys
 import tempfile
 import threading
 import time
-from document_paths import paired_html_sources
+from document_paths import guidance_inputs, paired_html_sources
 from ci.build_handoff import emit_handoff
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -288,6 +288,8 @@ def select_scope(files):
             areas.add('helper')
         elif name.startswith('Для мастера —') or name in {'Пульт мастера.html', 'Образец — кровь шахтёра.md', 'Образец — кровь шахтёра.html', 'scripts/master_pack.py', 'scripts/test_master_pack.py', 'scripts/cards/master_panel.py', 'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}:
             areas.add('master')
+        elif name in guidance_inputs():
+            areas.add('text')
         elif name.startswith('scripts/') and name not in {'scripts/README.md'}:
             return 'full'
         elif name in {'Алхимия Талиса — полные правила v0.3.md', 'Алхимия Талиса — правила за столом.md', 'Алхимия Талиса — ядро правил.md'}:
@@ -385,6 +387,8 @@ def single_scope_plan(scope, root, files):
         checks = [('scripts/test_check_all.py',), ('scripts/test_build_handoff.py',), ('scripts/ci/check_build_handoff.cjs',), ('scripts/cards/check_transaction_baseline.cjs',), ('scripts/test_campaign_library.py',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/test_catalog_identity.py',)]
     elif scope == 'text':
         from document_paths import html_path, paired_html_sources
+        if guidance_inputs().intersection(files):
+            checks.append(('scripts/test_document_paths.py',))
         for source in paired_html_sources(root, SPECIAL_HTML):
             if source.relative_to(root).as_posix() in files or html_path(root, source).relative_to(root).as_posix() in files:
                 html(source.relative_to(root).with_suffix('').as_posix())

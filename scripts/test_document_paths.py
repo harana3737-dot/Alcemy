@@ -8,7 +8,10 @@ import sys
 import tempfile
 import unittest
 
-from document_paths import HISTORY, HISTORY_DIR, EXTRA_DIR, EXTRA_HTML, markdown_path, html_path, paired_html_sources
+from document_paths import (
+    HISTORY, HISTORY_DIR, EXTRA_DIR, EXTRA_HTML, GUIDANCE, GUIDANCE_DIR,
+    GUIDANCE_REFERENCES, guidance_inputs, markdown_path, html_path, paired_html_sources,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -22,6 +25,22 @@ class DocumentPathsTests(unittest.TestCase):
             self.assertEqual(markdown_path(ROOT, str(HISTORY_DIR / name)), expected)
             self.assertTrue(expected.exists())
             self.assertFalse((ROOT / (name + '.md')).exists())
+
+    def test_guides_have_one_canonical_location_and_live_entrypoints(self):
+        for name in GUIDANCE:
+            expected = ROOT / GUIDANCE_DIR / (name + '.md')
+            self.assertTrue(expected.is_file())
+            self.assertFalse((ROOT / (name + '.md')).exists())
+            for alias in (name, name + '.md', str(GUIDANCE_DIR / name)):
+                self.assertEqual(markdown_path(ROOT, alias), expected)
+            self.assertIn(expected.relative_to(ROOT).as_posix(), guidance_inputs())
+        for path, names in GUIDANCE_REFERENCES.items():
+            text = (ROOT / path).read_text(encoding='utf-8')
+            for name in names:
+                with self.subTest(source=path, guide=name):
+                    self.assertIn((GUIDANCE_DIR / (name + '.md')).as_posix(), text)
+        self.assertIn('[WRITING.md](WRITING.md)', (ROOT / GUIDANCE_DIR / 'WRITING_QUICK.md').read_text())
+        self.assertIn('(WRITING_QUICK.md)', (ROOT / GUIDANCE_DIR / 'WRITING.md').read_text())
 
     def test_html_location_keeps_markdown_and_main_materials(self):
         for name in EXTRA_HTML:
@@ -46,12 +65,13 @@ class DocumentPathsTests(unittest.TestCase):
     def test_links_to_moved_documents_are_relative_to_their_document(self):
         moved = {name + suffix for name in HISTORY for suffix in ('.md', '.html')}
         moved |= {name + '.html' for name in EXTRA_HTML}
+        moved |= {name + '.md' for name in GUIDANCE}
         for path in ROOT.rglob('*.md'):
             if '.git' in path.parts:
                 continue
             for target in re.findall(r'!?\[[^\]\n]*\]\(((?:[^()\n]|\([^()\n]*\))+)\)', path.read_text()):
-                parts = urlsplit(unquote(target))
-                if parts.scheme or not parts.path or Path(parts.path).name not in moved:
+                parts = urlsplit(unquote(target.strip().removeprefix('<').removesuffix('>')))
+                if parts.scheme or parts.netloc or not parts.path or Path(parts.path).name not in moved:
                     continue
                 with self.subTest(source=path.relative_to(ROOT), target=target):
                     self.assertTrue((path.parent / parts.path).is_file())
