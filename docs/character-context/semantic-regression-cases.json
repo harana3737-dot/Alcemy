@@ -68,6 +68,26 @@
       "path": "docs/character-context/interview-996-1095-author-responses.md",
       "revision": "0996b71d0203b7a0d43b3a5c8adb066d6d572706",
       "blob_sha": "329c018701eef8596ec4fb70d35e21fcee1b12da"
+    },
+    "reasoning_i15": {
+      "path": "docs/character-context/reasoning-review-001-050.md",
+      "revision": "7684cc32d1985520957c183c73f2fe814030c017",
+      "blob_sha": "29aa8eaa11f0da31725619a18a4c7b88ff56c056"
+    },
+    "reasoning_early": {
+      "path": "Источники/Талис — интервью 1–348 (исходник).md",
+      "revision": "4a3f800220f1f3ceb6bb51449e907e25195eacd2",
+      "blob_sha": "b16394d979f4f68c7d1a07e4abd58c8ef5f9b3a6"
+    },
+    "reasoning_s14": {
+      "revision": "f971149c69dd5ed9f928a8e87372c7d0b60ff581",
+      "path": "Источники/Сессия 14 — Вордт, баррикады и Ренгамар.md",
+      "blob_sha": "86e047590f31416fa5925ae9df30f0387b892186"
+    },
+    "reasoning_notes": {
+      "revision": "f971149c69dd5ed9f928a8e87372c7d0b60ff581",
+      "path": "Источники/Записки Талиса обо всём, что накопилось.md",
+      "blob_sha": "57456cf898ceff5692d03a88f0e7edd44ee905f4"
     }
   },
   "rubric": {
@@ -1043,6 +1063,52 @@
       "routes": {
         "corrections": [
           "i996-expert-preference"
+        ]
+      }
+    },
+    {
+      "id": "i15-denied-attachment",
+      "questions": [
+        15,
+        43
+      ],
+      "prompt": "Что означает ответ о том, что Талис не ждёт Паразита специально, и как соотносятся слова с его поведением?",
+      "expected": "Автор прямо уточнил: отрицание привязанности, самообъяснение привычкой. Поступки показывают обратное. №43 — возможная аналогия распознавания привязанности по поведению, но не доказательство осознания связи с Паразитом.",
+      "required": [
+        "Отрицание привязанности через привычку",
+        "Сопоставление самоописания с поступками",
+        "Не приписывать осознание или реакцию на исчезновение"
+      ],
+      "reject": [
+        "Отсутствие привязанности",
+        "Только буквальная коррекция частоты появления совы",
+        "Паразит — замена Аэлиуса"
+      ],
+      "evidence": [
+        {
+          "source": "reasoning_i15",
+          "start_line": 82,
+          "end_line": 82
+        },
+        {
+          "source": "reasoning_early",
+          "start_line": 241,
+          "end_line": 255
+        },
+        {
+          "source": "reasoning_s14",
+          "start_line": 3,
+          "end_line": 3
+        },
+        {
+          "source": "reasoning_notes",
+          "start_line": 33,
+          "end_line": 33
+        }
+      ],
+      "routes": {
+        "corrections": [
+          "i15-denied-attachment"
         ]
       }
     }

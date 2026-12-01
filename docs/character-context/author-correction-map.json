@@ -107,6 +107,26 @@
       "revision": "de17b8dc73382fd481cffdd0f0880da1360f4457",
       "path": "Источники/Талис — предыстория.md",
       "blob_sha": "82ffd672fc61a98983d914ed7ccff368c695b4aa"
+    },
+    "reasoning_i15": {
+      "path": "docs/character-context/reasoning-review-001-050.md",
+      "revision": "7684cc32d1985520957c183c73f2fe814030c017",
+      "blob_sha": "29aa8eaa11f0da31725619a18a4c7b88ff56c056"
+    },
+    "reasoning_early": {
+      "path": "Источники/Талис — интервью 1–348 (исходник).md",
+      "revision": "4a3f800220f1f3ceb6bb51449e907e25195eacd2",
+      "blob_sha": "b16394d979f4f68c7d1a07e4abd58c8ef5f9b3a6"
+    },
+    "reasoning_s14": {
+      "revision": "f971149c69dd5ed9f928a8e87372c7d0b60ff581",
+      "path": "Источники/Сессия 14 — Вордт, баррикады и Ренгамар.md",
+      "blob_sha": "86e047590f31416fa5925ae9df30f0387b892186"
+    },
+    "reasoning_notes": {
+      "revision": "f971149c69dd5ed9f928a8e87372c7d0b60ff581",
+      "path": "Источники/Записки Талиса обо всём, что накопилось.md",
+      "blob_sha": "57456cf898ceff5692d03a88f0e7edd44ee905f4"
     }
   },
   "entries": [
@@ -1287,6 +1307,38 @@
           "source": "expert_potions",
           "start_line": 31,
           "end_line": 31
+        }
+      ],
+      "model": [],
+      "older": [],
+      "status": "author_interview_self_report"
+    },
+    {
+      "id": "i15-denied-attachment",
+      "topic": "Отрицание привязанности к Паразиту",
+      "scope": "прямое авторское уточнение к №15 при повторной реконструкции мышления",
+      "current": "Талис отрицает собственную привязанность, объясняет её привычкой («я привык»); его действия говорят об обратном. С14 защищает Паразита, проверяет благополучие, отсылает от опасности, в записках жалуется на потерю слушателя и радуется, что птица цела.",
+      "avoid": "Не принимать самоописание за отсутствие привязанности; не сводить ответ №15 к буквальной частоте появления совы. Не устанавливать осознание привязанности, реакцию на исчезновение, тождество с отношением к Аэлиусу или знание истинной природы птицы.",
+      "evidence": [
+        {
+          "source": "reasoning_i15",
+          "start_line": 82,
+          "end_line": 82
+        },
+        {
+          "source": "reasoning_early",
+          "start_line": 241,
+          "end_line": 255
+        },
+        {
+          "source": "reasoning_s14",
+          "start_line": 3,
+          "end_line": 3
+        },
+        {
+          "source": "reasoning_notes",
+          "start_line": 33,
+          "end_line": 33
         }
       ],
       "model": [],
