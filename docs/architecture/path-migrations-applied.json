@@ -189,7 +189,7 @@
       "consumers": [
         "Кампании/Талис/Боевые журналы/README.md",
         "scripts/vordt/README.md",
-        "Талис — лист персонажа.md"
+        "Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md"
       ],
       "code_consumers": [
         "scripts/frozen_sources.py",
