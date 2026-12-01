@@ -26,11 +26,21 @@ def markdown_targets(text):
     targets = []
     replace_links(text, lambda match: targets.append(match[2]) or '')
     # Ссылки-определения Markdown; inline и изображения — общим разбором выше.
-    targets.extend(re.findall(r'^ {0,3}\\[[^\\]\\n]+\\]:\\s*<?([^>\\s]+)>?', text, re.M))
+    targets.extend(re.findall(r'^ {0,3}\[[^\]\n]+\]:\s*<?([^>\s]+)>?', text, re.M))
     return targets
 
 
 class WritingPathsTests(unittest.TestCase):
+    def test_reference_links_and_encoded_relative_paths(self):
+        text = '[кратко](<../writing/WRITING_QUICK.md#смысл>)\n[полное]: ../writing/WRITING.md\n'
+        targets = markdown_targets(text)
+        self.assertEqual(len(targets), 2)
+        source = ROOT / 'docs/architecture/context-budget.md'
+        self.assertEqual(local_target(source, targets[0]).resolve(), DEST / 'WRITING_QUICK.md')
+        self.assertEqual(local_target(source, targets[1]).resolve(), DEST / 'WRITING.md')
+        self.assertIsNone(local_target(source, 'https://example.org/WRITING.md'))
+        self.assertIsNone(local_target(source, '#anchor'))
+
     def test_only_new_paths_exist(self):
         for name in NAMES:
             self.assertTrue((DEST / name).is_file(), name)
@@ -58,8 +68,10 @@ class WritingPathsTests(unittest.TestCase):
             if not any(name in text for name in NAMES):
                 continue
             targets = markdown_targets(text) if source.suffix == '.md' else []
-            targets.extend(re.findall(r'\\bhref=["\\']([^"\\']+)["\\']', text))
+            targets.extend(re.findall(r'\bhref=["\']([^"\']+)["\']', text))
             for target in targets:
+                if not any(name in unquote(target) for name in NAMES):
+                    continue
                 path = local_target(source, target)
                 if path is not None and path.name in NAMES and not path.is_file():
                     broken.append(f'{source.relative_to(ROOT)}: {target}')
@@ -74,7 +86,7 @@ class WritingPathsTests(unittest.TestCase):
                         if (Path(ref_path).name in NAMES and '/docs/writing/' not in ref_path
                                 and not re.match(r'[0-9a-f]{40}/', ref_path)):
                             broken.append(f'{source.relative_to(ROOT)}: {target}')
-        self.assertEqual(broken, [], '\\n'.join(broken))
+        self.assertEqual(broken, [], '\n'.join(broken))
 
     def test_local_links_in_moved_guides(self):
         for name in NAMES:
