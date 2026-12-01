@@ -76,7 +76,7 @@ def contract(command, root):
         raise ValueError(f'Неизвестный режим сборки: {command}')
     if script == 'scripts/campaign_library.py':
         from campaign_library import INPUTS, PAGE
-        return io(INPUTS, [PAGE])
+        return io([*INPUTS, 'scripts/campaign_library_tpl.html', 'scripts/player_book.py'], [PAGE])
     if script == 'scripts/question_registry.py':
         if args != ['--write']:
             raise ValueError(f'Неизвестный режим сборки: {command}')

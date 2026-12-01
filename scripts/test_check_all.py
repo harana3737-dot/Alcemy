@@ -136,8 +136,8 @@ class CheckAllTests(unittest.TestCase):
                                 ({'scripts/report.py'}, 'full'),
                                 ({'scripts/check_all.py'}, 'checks'),
                                 ({'.github/workflows/check.yml'}, 'checks'),
-                                ({'scripts/campaign_library.py'}, 'full'),
-                                ({'scripts/campaign_library_tpl.html'}, 'full'),
+                                ({'scripts/campaign_library.py'}, 'library-ui'),
+                                ({'scripts/campaign_library_tpl.html'}, 'library-ui'),
                                 ({'Шаэрра/README.md', 'Талис — лист персонажа.md'}, 'inventory+shaerra')):
             with self.subTest(files=files):
                 self.assertEqual(select_scope(files), expected)
@@ -489,7 +489,8 @@ class CheckAllTests(unittest.TestCase):
         from campaign_library import INPUTS
         with patch('campaign_library.records', side_effect=AssertionError('не читать логи')):
             for name in INPUTS:
-                self.assertEqual(select_scope({name}), 'library')
+                expected = 'text+library' if name == 'Бой с Вордтом — журнал.md' else 'library'
+                self.assertEqual(select_scope({name}), expected)
             self.assertEqual(select_scope({'scripts/check_all.py'}), 'checks')
 
     def test_library_inputs_select_only_build_and_freshness_check(self):
@@ -497,13 +498,14 @@ class CheckAllTests(unittest.TestCase):
         inputs = {item['source'] for item in records()} | {NOTES}
         for name in inputs | {PAGE}:
             with self.subTest(name=name):
-                self.assertEqual(select_scope({name}), 'library')
+                expected = 'text+library' if name == 'Бой с Вордтом — журнал.md' else 'library'
+                self.assertEqual(select_scope({name}), expected)
         builders, checks, browsers, outputs = scoped_plan('library', Path('.'))
         self.assertEqual(builders, [('scripts/campaign_library.py',)])
         self.assertEqual(checks, [('scripts/campaign_library.py', '--check')])
         self.assertEqual(browsers, [])
         self.assertEqual(outputs, {PAGE})
-        self.assertEqual(select_scope({next(iter(inputs)), 'Талис — лист персонажа.md'}), 'inventory+library')
+        self.assertEqual(select_scope({NOTES, 'Талис — лист персонажа.md'}), 'inventory+library')
 
     def test_empty_plan_is_a_skip_even_with_build_or_sources(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -600,7 +602,35 @@ class CheckAllTests(unittest.TestCase):
             self.assertEqual(checks, [('scripts/player_book.py', '--check')])
             self.assertEqual(browsers, ['scripts/test_player_book.cjs'])
             self.assertEqual(outputs, {'Для игрока — книга алхимии.html'})
-        self.assertEqual(select_scope({'scripts/player_book.py'}), 'full')
+        self.assertEqual(select_scope({'scripts/player_book.py'}), 'library-ui+book+checks')
+
+    def test_library_ui_and_shared_renderer_routes(self):
+        for file in ('scripts/campaign_library.py', 'scripts/campaign_library_tpl.html',
+                     'scripts/test_campaign_library.cjs'):
+            builders, checks, browsers, outputs = scoped_plan(select_scope({file}), Path('.'), {file})
+            self.assertEqual(builders, [('scripts/campaign_library.py',)])
+            self.assertIn(('scripts/test_campaign_library.py',), checks)
+            self.assertEqual(browsers, ['scripts/test_campaign_library.cjs'])
+            from campaign_library import PAGE
+            self.assertEqual(outputs, {PAGE})
+        file = 'scripts/player_book.py'
+        builders, checks, browsers, outputs = scoped_plan(select_scope({file}), Path('.'), {file})
+        self.assertEqual(set(builders), {('scripts/campaign_library.py',), ('scripts/player_book.py',)})
+        self.assertIn(('scripts/test_build_graph.py',), checks)
+        self.assertEqual(set(browsers), {'scripts/test_campaign_library.cjs', 'scripts/test_player_book.cjs'})
+        self.assertEqual(outputs, {PAGE, 'Для игрока — книга алхимии.html'})
+        self.assertEqual(select_scope({'scripts/markdown_links.py'}), 'full')
+
+    def test_paired_library_source_builds_both_outputs(self):
+        from campaign_library import PAGE
+        file = 'Бой с Вордтом — журнал.md'
+        scope = select_scope({file})
+        self.assertEqual(scope, 'text+library')
+        builders, _, browsers, outputs = scoped_plan(scope, Path('.'), {file})
+        self.assertEqual(set(builders), {('scripts/campaign_library.py',),
+                                        ('scripts/master_html.py', 'Бой с Вордтом — журнал')})
+        self.assertEqual(outputs, {PAGE, 'Бой с Вордтом — журнал.html'})
+        self.assertEqual(browsers, [])
 
     def test_inventory_plan_excludes_unrelated_campaign_and_master(self):
         builders, checks, browsers, outputs = scoped_plan('inventory', Path('.'))

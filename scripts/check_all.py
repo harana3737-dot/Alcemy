@@ -236,7 +236,7 @@ MASTER_PANEL_PATHS = {'Пульт мастера.html', 'Образец — кр
 MASTER_PACK_CODE = {'scripts/master_pack.py', 'scripts/test_master_pack.py'}
 
 BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'master-text', 'master-panel',
-                     'text', 'library', 'session', 'shaerra', 'economy', 'master-pack',
+                     'text', 'library', 'library-ui', 'session', 'shaerra', 'economy', 'master-pack',
                      'book', 'card-registry', 'checks')
 
 
@@ -267,7 +267,9 @@ def select_scope(files):
                        *(path for item in migrations for path in item['consumers'])}
     text_inputs = {'Журнал решений.md', 'Очередь вопросов мастеру.md', BOOK + '.md', BOOK + '.html',
                    *(doc.filename for doc in DOCUMENTS)}
+    paired_inputs = set()
     for source in paired_html_sources(ROOT, SPECIAL_HTML):
+        paired_inputs.add(source.relative_to(ROOT).as_posix())
         text_inputs.add(source.relative_to(ROOT).as_posix())
         text_inputs.add(html_path(ROOT, source).relative_to(ROOT).as_posix())
     from session_kit import PAGES, PLAN, TALIS_STATE
@@ -301,6 +303,14 @@ def select_scope(files):
             areas.add('master-pack')
         elif name in library_inputs or name == PAGE:
             areas.add('library')
+            if name in paired_inputs:
+                areas.add('text')
+        elif name in {'scripts/campaign_library.py', 'scripts/campaign_library_tpl.html',
+                       'scripts/test_campaign_library.cjs'}:
+            areas.add('library-ui')
+        elif name == 'scripts/player_book.py':
+            # Renderer is imported by campaign_library.py.
+            areas.update(('book', 'library-ui', 'checks'))
         elif name in {'scripts/current_inventory.py', 'scripts/test_current_inventory.py', 'scripts/cards/test_session19_brewing.cjs', 'Талис — лист персонажа.md', 'Талис — лист персонажа.html'} or name in active_save_inputs:
             areas.add('inventory')
         elif name.startswith(save_prefix):
@@ -356,6 +366,8 @@ def scoped_plan(scope, root, files=()):
     scopes = set(scope.split('+'))
     if 'master' in scopes:
         scopes.difference_update({'master-text', 'master-panel'})
+    if 'library-ui' in scopes:
+        scopes.discard('library')
     plans = [single_scope_plan(area, root, files) for area in BUILD_SCOPE_ORDER if area in scopes]
     builders, checks, browsers = (
         list(dict.fromkeys(command for plan in plans for command in plan[index]))
@@ -413,9 +425,12 @@ def single_scope_plan(scope, root, files):
                    ('scripts/test_alchemy_guidance.py',), ('scripts/elixir_price_audit.py','--check'), ('scripts/economy_book.py','--check')]
     elif scope == 'shaerra':
         browsers = ['scripts/test_shaerra.cjs']
-    elif scope == 'library':
+    elif scope in {'library', 'library-ui'}:
         builders = [('scripts/campaign_library.py',)]
         checks = [('scripts/campaign_library.py', '--check')]
+        if scope == 'library-ui':
+            checks.append(('scripts/test_campaign_library.py',))
+            browsers = ['scripts/test_campaign_library.cjs']
     elif scope == 'card-registry':
         builders = [('scripts/cards/registry.py',)]
         checks = [('scripts/cards/test_registry.py',), ('scripts/test_migrated_paths.py',)]
@@ -442,7 +457,7 @@ def single_scope_plan(scope, root, files):
         builders.append(('scripts/player_book.py',))
     from session_kit import SCROLL_VIEW, SESSION19_LOG
     needs_talis_kit = (scope in {'session', 'inventory'}
-                       or scope == 'library' and SESSION19_LOG in files
+                       or scope in {'library', 'library-ui'} and SESSION19_LOG in files
                        or scope == 'crafts' and (not files or str(SCROLL_VIEW) in files))
     if needs_talis_kit:
         command = ('scripts/session_kit.py', '--campaign', 'talis')

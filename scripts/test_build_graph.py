@@ -77,7 +77,7 @@ class BuildGraphTests(unittest.TestCase):
         self.assertFalse(talis.reads & shaerra.reads)
         from campaign_library import INPUTS
         library = contract(('scripts/campaign_library.py',), ROOT)
-        self.assertEqual(library.reads, set(INPUTS))
+        self.assertEqual(library.reads, set(INPUTS) | {'scripts/campaign_library_tpl.html', 'scripts/player_book.py'})
 
     def test_active_snapshot_is_a_direct_dependency_of_three_builders(self):
         from current_inventory import POINTER, snapshot_inputs
