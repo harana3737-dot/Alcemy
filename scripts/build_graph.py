@@ -80,7 +80,8 @@ def contract(command, root):
     if script == 'scripts/question_registry.py':
         if args != ['--write']:
             raise ValueError(f'Неизвестный режим сборки: {command}')
-        return io(outputs=['questions.csv', 'STATUS.md'])
+        from question_registry import OUTPUTS
+        return io(outputs=OUTPUTS)
     if script == 'scripts/player_book.py':
         from player_book import BOOK, DOCUMENTS
         return io([BOOK + '.md', 'Для игрока — начни отсюда.md', 'scripts/player_book_tpl.html',
