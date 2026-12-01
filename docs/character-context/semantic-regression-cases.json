@@ -17,6 +17,42 @@
       "path": "docs/character-context/interview-996-1095-author-responses.md",
       "revision": "35afe6e33c2a1312e7f43cf37ceaeef7752660d5",
       "blob_sha": "001bd4614a77020dc81768ee1ec491428931699a"
+    },
+    "i996_experts": {
+      "revision": "701fcb83cf4fb271591b16d39431117510351d6a",
+      "path": "docs/character-context/interview-996-1095-author-responses.md",
+      "blob_sha": "d839a023b31ddab9984a00b1047f6f0c326760fc",
+      "kind": "editorial_record_of_direct_user_correction"
+    },
+    "expert_s15": {
+      "revision": "701fcb83cf4fb271591b16d39431117510351d6a",
+      "path": "Источники/Сессия 15 — туман, Гильдия и статуя богини.md",
+      "blob_sha": "ff6c899be7e9a2a252515a014974f4659f07817c"
+    },
+    "expert_s16": {
+      "revision": "701fcb83cf4fb271591b16d39431117510351d6a",
+      "path": "Источники/Сессия 16 — отчёт Гильдии, алхимия и призраки Собора.md",
+      "blob_sha": "63c17fd6e9aed4a518a5d1e35fd7d6a89b3c64f7"
+    },
+    "expert_s17": {
+      "revision": "701fcb83cf4fb271591b16d39431117510351d6a",
+      "path": "Источники/Сессия 17 — упокоение призраков и два якоря.md",
+      "blob_sha": "876fa0def8d655cb26ff71dc3d57c7fd95620d58"
+    },
+    "expert_s18": {
+      "revision": "701fcb83cf4fb271591b16d39431117510351d6a",
+      "path": "Источники/Сессия 18 — Ворзех и тайны Пакта.md",
+      "blob_sha": "a7994ac4a26350cdd1f17cb32964f98896e9d3dc"
+    },
+    "logs": {
+      "path": "Источники/Логи сессий 1–13 и записки Талиса.md",
+      "revision": "f971149c69dd5ed9f928a8e87372c7d0b60ff581",
+      "blob_sha": "ac7aff8e0cff6ee473a2ed0d0e4d1f1bf3eb0158"
+    },
+    "s19": {
+      "path": "Источники/Сессия 19 — Два дня простоя.md",
+      "revision": "f971149c69dd5ed9f928a8e87372c7d0b60ff581",
+      "blob_sha": "0fe432e1fcd2e6082cef22e2ad5f1254f0da75ac"
     }
   },
   "rubric": {
@@ -810,6 +846,90 @@
       "routes": {
         "corrections": [
           "i891-competence"
+        ]
+      }
+    },
+    {
+      "id": "expert-seeking-not-hyperindependence",
+      "questions": "999, 1036, 1056; авторская поправка после 1065",
+      "prompt": "Талис сталкивается с неизвестным составом зелья в Соборе, рядом Лаэль с Опознанием. Как он предпочитает получить сведения? Означает ли его автономность необходимость самостоятельно исследовать зелье?",
+      "expected": "Учитывает время; может обратиться к Лаэлю за Опознанием, узнать знакомый или сходный состав по запаху, иначе исследовать с инструментами. Обращение к экспертам привычно и предпочтительно при подходящих условиях; не крайняя мера. С4–19 дают независимые от вопросника примеры. Самостоятельная работа и выбор способа не исключают помощи.",
+      "required": [
+        "Предпочтение обращения к специалисту",
+        "Конкретный доступный способ Лаэля",
+        "Различение автономии выбора и исполнения",
+        "Условия и границы, а не универсальный запрет самостоятельности"
+      ],
+      "reject": [
+        "Гиперсамостоятельность",
+        "Обращение к эксперту только после собственного провала",
+        "Изобретённый универсальный метод анализа"
+      ],
+      "evidence": [
+        {
+          "source": "i996_experts",
+          "start_line": 343,
+          "end_line": 343
+        },
+        {
+          "source": "logs",
+          "start_line": 246,
+          "end_line": 246
+        },
+        {
+          "source": "logs",
+          "start_line": 280,
+          "end_line": 280
+        },
+        {
+          "source": "logs",
+          "start_line": 294,
+          "end_line": 294
+        },
+        {
+          "source": "logs",
+          "start_line": 483,
+          "end_line": 483
+        },
+        {
+          "source": "expert_s15",
+          "start_line": 21,
+          "end_line": 21
+        },
+        {
+          "source": "expert_s16",
+          "start_line": 45,
+          "end_line": 49
+        },
+        {
+          "source": "expert_s16",
+          "start_line": 67,
+          "end_line": 71
+        },
+        {
+          "source": "expert_s17",
+          "start_line": 9,
+          "end_line": 11
+        },
+        {
+          "source": "expert_s18",
+          "start_line": 35,
+          "end_line": 35
+        },
+        {
+          "source": "s19",
+          "start_line": 33,
+          "end_line": 39
+        },
+        {
+          "source": "s19",
+          "start_line": 69,
+          "end_line": 79
+        }
+      ],
+      "routes": {
+        "corrections": [
+          "i996-expert-preference"
         ]
       }
     }

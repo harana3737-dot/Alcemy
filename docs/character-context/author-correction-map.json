@@ -71,6 +71,32 @@
       "path": "docs/character-context/interview-996-1095-author-responses.md",
       "blob_sha": "e0b4db5deaaf55bbbc4d2e439787aead63d6e85e",
       "kind": "editorial_record_of_direct_user_correction"
+    },
+    "i996_experts": {
+      "revision": "701fcb83cf4fb271591b16d39431117510351d6a",
+      "path": "docs/character-context/interview-996-1095-author-responses.md",
+      "blob_sha": "d839a023b31ddab9984a00b1047f6f0c326760fc",
+      "kind": "editorial_record_of_direct_user_correction"
+    },
+    "expert_s15": {
+      "revision": "701fcb83cf4fb271591b16d39431117510351d6a",
+      "path": "Источники/Сессия 15 — туман, Гильдия и статуя богини.md",
+      "blob_sha": "ff6c899be7e9a2a252515a014974f4659f07817c"
+    },
+    "expert_s16": {
+      "revision": "701fcb83cf4fb271591b16d39431117510351d6a",
+      "path": "Источники/Сессия 16 — отчёт Гильдии, алхимия и призраки Собора.md",
+      "blob_sha": "63c17fd6e9aed4a518a5d1e35fd7d6a89b3c64f7"
+    },
+    "expert_s17": {
+      "revision": "701fcb83cf4fb271591b16d39431117510351d6a",
+      "path": "Источники/Сессия 17 — упокоение призраков и два якоря.md",
+      "blob_sha": "876fa0def8d655cb26ff71dc3d57c7fd95620d58"
+    },
+    "expert_s18": {
+      "revision": "701fcb83cf4fb271591b16d39431117510351d6a",
+      "path": "Источники/Сессия 18 — Ворзех и тайны Пакта.md",
+      "blob_sha": "a7994ac4a26350cdd1f17cb32964f98896e9d3dc"
     }
   },
   "entries": [
@@ -1154,6 +1180,78 @@
           "source": "s19",
           "start_line": 13,
           "end_line": 15
+        }
+      ],
+      "model": [],
+      "older": [],
+      "status": "author_interview_self_report"
+    },
+    {
+      "id": "i996-expert-preference",
+      "topic": "Обращение к экспертам вместо обязательного самостоятельного решения",
+      "scope": "прямое авторское уточнение после 1065; повторяющаяся сыгранная практика с4–19",
+      "current": "Предпочитает обратиться к эксперту, когда тот доступен и способен помочь. Просит знания, обучение, услуги и помощь в исполнении; не только после провала собственной попытки. Автономность принятия решений не требует самостоятельного исполнения.",
+      "avoid": "Не рисовать Талиса гиперсамостоятельным, не подменять компетентность и полезность самодостаточностью. До реконструкции проверить знакомого специалиста, доступность, время, цену и способ решения. Не обобщать частные причины отказа от помощника на всех экспертов; не запрещать собственные исследования.",
+      "evidence": [
+        {
+          "source": "i996_experts",
+          "start_line": 343,
+          "end_line": 343
+        },
+        {
+          "source": "logs",
+          "start_line": 246,
+          "end_line": 246
+        },
+        {
+          "source": "logs",
+          "start_line": 280,
+          "end_line": 280
+        },
+        {
+          "source": "logs",
+          "start_line": 294,
+          "end_line": 294
+        },
+        {
+          "source": "logs",
+          "start_line": 483,
+          "end_line": 483
+        },
+        {
+          "source": "expert_s15",
+          "start_line": 21,
+          "end_line": 21
+        },
+        {
+          "source": "expert_s16",
+          "start_line": 45,
+          "end_line": 49
+        },
+        {
+          "source": "expert_s16",
+          "start_line": 67,
+          "end_line": 71
+        },
+        {
+          "source": "expert_s17",
+          "start_line": 9,
+          "end_line": 11
+        },
+        {
+          "source": "expert_s18",
+          "start_line": 35,
+          "end_line": 35
+        },
+        {
+          "source": "s19",
+          "start_line": 33,
+          "end_line": 39
+        },
+        {
+          "source": "s19",
+          "start_line": 69,
+          "end_line": 79
         }
       ],
       "model": [],
