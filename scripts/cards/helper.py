@@ -113,7 +113,10 @@ def build():
 
     # Вкладки «Свитки» и «Кузня» — шпаргалки ремёсел союзников, встраиваются как есть в теневой DOM (свои стили и id не пересекаются с помощником)
     from craft_embed import embed_craft
-    CRAFTS = embed_craft(ROOT, "Шпаргалка свитков.html", "craft-scroll") + "\n" + embed_craft(ROOT, "Шпаргалка кузнеца.html", "craft-smith")
+    can_save = ("()=>!(typeof restoreRaw===\'function\'&&restoreRaw())"
+                "&&!(typeof cloudResearchUnfinished===\'function\'&&cloudResearchUnfinished())")
+    CRAFTS = (embed_craft(ROOT, "Шпаргалка свитков.html", "craft-scroll", can_save=can_save) + "\n"
+              + embed_craft(ROOT, "Шпаргалка кузнеца.html", "craft-smith", can_save=can_save))
 
     from generated_files import generated_html, pack_records
     from html_payload import compressed_json, payload_reader
