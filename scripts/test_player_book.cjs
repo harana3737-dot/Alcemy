@@ -148,6 +148,13 @@ async function assertPageFits(page, phase) {
     for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await assertPageFits(page, `${width}: до открытия главы`);
+      const nav = await page.locator('.route-nav a').evaluateAll(links => links.map(a => {
+        const rect = a.getBoundingClientRect();
+        return {name: a.textContent, left: rect.left, right: rect.right, height: rect.height, width: rect.width};
+      }));
+      assert.equal(nav.length, 5, 'Все пять переходов сохранены');
+      assert.ok(nav.every(a => a.left >= -1 && a.right <= width + 1), 'Все переходы помещаются на экране: ' + JSON.stringify(nav));
+      if (width <= 850) assert.ok(nav.every(a => a.height >= 44 && a.width >= 44), 'Мобильные цели не меньше 44×44 px');
       assert.equal(await page.locator('#chapter-02 table[data-columns="3"] td').first().evaluate(el => getComputedStyle(el).display), width < 650 ? 'grid' : 'table-cell', 'Широкие таблицы должны превращаться в карточки на телефоне');
       assert.equal(await page.locator('#chapter-03 table[data-columns="2"] td').first().evaluate(el => getComputedStyle(el).display), 'table-cell', 'Короткая справка сохраняет две колонки без повторения подписей');
       // Проверяем открытый рабочий раздел, не только свёрнутую обложку.
