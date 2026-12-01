@@ -395,6 +395,22 @@
       "source_blob": "ff84ef66728169382fd5d496de1b9e555aac9e3d",
       "change": "regenerate",
       "consumers": []
+    },
+    {
+      "old": "Талис — тактическая памятка.md",
+      "new": "Кампании/Талис/Аналитика/Талис — тактическая памятка.md",
+      "source_blob": "5641df9e3279fc7acec996b271b75d0d669c3b43",
+      "change": "relative_link_targets_only",
+      "consumers": []
+    },
+    {
+      "old": "Талис — тактическая памятка.html",
+      "new": "Кампании/Талис/Аналитика/Талис — тактическая памятка.html",
+      "source_blob": "ac8ace925d82bfcf8c2c540da1789577b679fbf6",
+      "change": "regenerate",
+      "consumers": [
+        "Для игрока — начни отсюда.md"
+      ]
     }
   ],
   "compatibility": "Корневые копии не оставлены. Исторические ссылки на фиксированный SHA GitHub остаются прежними. Активные ссылки направлены на новые пути.",
