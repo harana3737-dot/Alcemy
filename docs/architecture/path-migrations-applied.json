@@ -59,6 +59,29 @@
       "consumers": [
         "scripts/README.md"
       ]
+    },
+    {
+      "old": "Задание Codex — реорганизация и архитектура Alcemy.md",
+      "new": "docs/tasks/Задание Codex — реорганизация и архитектура Alcemy.md",
+      "source_blob": "4f29767f2cffac0293d4f5d3da7814f50564c063",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "docs/tasks/README.md",
+        "docs/architecture/chatgpt-handoff.md",
+        "docs/architecture/integration-2026-11-30.md",
+        "История состояния Талиса — 29.11.2026.md"
+      ]
+    },
+    {
+      "old": "Задание Codex — ювелирное дело.md",
+      "new": "docs/tasks/Задание Codex — ювелирное дело.md",
+      "source_blob": "d5f72f2a9677a6a39919a6cd4ad1fae4db7cde0a",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "docs/tasks/README.md",
+        "docs/tasks/Задание Codex — реорганизация и архитектура Alcemy.md",
+        "История состояния Талиса — 29.11.2026.md"
+      ]
     }
   ],
   "compatibility": "Корневые копии не оставлены. Исторические ссылки на фиксированный SHA GitHub остаются прежними. Активные ссылки направлены на новые пути."

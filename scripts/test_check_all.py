@@ -393,7 +393,8 @@ class CheckAllTests(unittest.TestCase):
         destination = markdown_path(Path('.'), CARD_REGISTRY).as_posix()
         for file in ('scripts/cards/registry.py', 'scripts/cards/test_registry.py',
                      CARD_REGISTRY + '.md', destination):
-            self.assertEqual(select_scope({file}), 'card-registry')
+            expected = 'card-registry+checks' if file.endswith('.md') else 'card-registry'
+            self.assertEqual(select_scope({file}), expected)
             builders, checks, browsers, outputs = scoped_plan('card-registry', Path('.'), {file})
             self.assertEqual(builders, [('scripts/cards/registry.py',)])
             self.assertIn(('scripts/cards/test_registry.py',), checks)
@@ -401,6 +402,13 @@ class CheckAllTests(unittest.TestCase):
             self.assertEqual(browsers, [])
             self.assertEqual(outputs, {destination})
         self.assertEqual(select_scope({'scripts/cards/cards_data.py'}), 'full')
+
+    def test_task_migrations_use_the_manifest(self):
+        for file in ('Задание Codex — реорганизация и архитектура Alcemy.md',
+                     'docs/tasks/Задание Codex — ювелирное дело.md', 'docs/tasks/README.md'):
+            self.assertEqual(select_scope({file}), 'checks')
+        self.assertIn('checks', select_scope({'Для игрока — книга экономики.md'}).split('+'))
+        self.assertIn('text', select_scope({'Для игрока — книга экономики.md'}).split('+'))
 
     def test_book_template_and_browser_test_have_addressed_route(self):
         for file in ('scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'):

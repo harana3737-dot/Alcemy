@@ -223,6 +223,11 @@ def select_scope(files):
                        'scripts/cards/registry.py', 'scripts/cards/test_registry.py'}
     from player_book import BOOK, DOCUMENTS
     from master_pack import FILES as pack_inputs
+    migration_manifest = 'docs/architecture/path-migrations-applied.json'
+    migrations = json.loads((ROOT / migration_manifest).read_text(encoding='utf-8'))['migrations']
+    migration_paths = {migration_manifest, 'docs/tasks/README.md',
+                       *(item[key] for item in migrations for key in ('old', 'new')),
+                       *(path for item in migrations for path in item['consumers'])}
     text_inputs = {'Журнал решений.md', 'Очередь вопросов мастеру.md', BOOK + '.md', BOOK + '.html',
                    *(doc.filename for doc in DOCUMENTS)}
     for source in paired_html_sources(ROOT, SPECIAL_HTML):
@@ -231,6 +236,9 @@ def select_scope(files):
     from session_kit import PAGES, PLAN, TALIS_STATE
     areas = set()
     for name in files:
+        # Incoming links can also be inputs of a build; do not shadow its route.
+        if name in migration_paths:
+            areas.add('checks')
         if name in {'scripts/session_kit.py', 'scripts/session_search.py', 'scripts/test_session_kit.py', 'docs/architecture/session-query-benchmark.json', PLAN, TALIS_STATE, str(PAGES['talis']), str(PAGES['talis'].with_suffix('.json'))}:
             areas.add('session')
         elif name in {'scripts/cards/party_profile.json', 'scripts/cards/party_profile.py',
@@ -252,12 +260,6 @@ def select_scope(files):
             areas.add('helper')
         elif name.startswith('Для мастера —') or name in {'Пульт мастера.html', 'Образец — кровь шахтёра.md', 'Образец — кровь шахтёра.html', 'scripts/master_pack.py', 'scripts/test_master_pack.py', 'scripts/cards/master_panel.py', 'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}:
             areas.add('master')
-        elif name in {'docs/writing/WRITING.md', 'docs/writing/WRITING_QUICK.md',
-                       'WRITING.md', 'WRITING_QUICK.md', 'Для ревьюера — памятка.md',
-                       'История проверок — оглавление.md', 'docs/development/Для ревьюера — памятка.md',
-                       'docs/development/История проверок — оглавление.md',
-                       'docs/architecture/path-migrations-applied.json'}:
-            areas.add('checks')
         elif name in registry_inputs:
             areas.add('card-registry')
         elif name in {'scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'}:
