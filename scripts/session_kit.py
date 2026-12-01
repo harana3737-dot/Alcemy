@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 from session_search import block_references, matching_blocks
-from document_paths import RESEARCH_PLAN
+from document_paths import ELIXIR_CATALOG, RESEARCH_PLAN
 from markdown_links import rebase_links
 
 from current_inventory import ROOT, SHEET, load, number, render_sheet, snapshot_path
@@ -93,7 +93,7 @@ def quick_reference(root, sheet, snapshot, profile):
                     f"Натуральные 1 и 20 — [особые исходы](<{RULES_PAGE}#812-успех-на-5-и-натуральная-20-для-эликсиров>). "
                     f"{level} {card['base'][:-2]}ых трав II, 1 эссенция ({card['ess']}), "
                     f"{CARD_TIME[level]}. "
-                    + mastery_note + effect + historical + '[Карточки эликсиров](<Карточки эликсиров.md>).',
+                    + mastery_note + effect + historical + f'[Карточки эликсиров](<{ELIXIR_CATALOG}>).',
                     aliases=(synonym,))
     # Do not infer mastery of an individual variant from an unlocked formula.
     if known is not None:

@@ -28,8 +28,8 @@ class PlayerBookLinkTests(unittest.TestCase):
         self.assertEqual(inline(f'[Заметки]({FUTURE_NOTES})'), '<a href="#doc-future">Заметки</a>')
         self.assertEqual(inline(f'[План]({RESEARCH_PLAN})'),
                          inline('[План](Талис — план исследований.md)', source_dir='Кампании/Талис/Планы'))
-        self.assertEqual(inline('[Карточка](Карточки%20эликсиров.md#e055)'),
-                         inline('[Карточка](../../../Карточки%20эликсиров.md#e055)', source_dir='Кампании/Талис/Планы'))
+        self.assertEqual(inline('[Карточка](Правила/Телессия/Алхимия/Карточки%20эликсиров.md#e055)'),
+                         inline('[Карточка](../../../Правила/Телессия/Алхимия/Карточки%20эликсиров.md#e055)', source_dir='Кампании/Талис/Планы'))
 
     def test_nested_renderer_uses_context_in_all_blocks(self):
         before = '[Правила](Правила/Телессия/Алхимия/Алхимия Талиса — ядро правил.md)'

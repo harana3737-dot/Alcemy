@@ -56,7 +56,7 @@ class MigratedPathsTests(unittest.TestCase):
             'Для игрока — книга экономики.md',
             'Кампании/Талис/Решения и вопросы мастеру/Потенциальные предложения мастеру.md',
             'Талис — лист персонажа.md',
-            'Карточки эликсиров.md',
+            'Правила/Телессия/Алхимия/Карточки эликсиров.md',
             'Источники/Наработки сцен Талиса/Сцена Талис объясняет тело.md',
             'Источники/Наработки сцен Талиса/Сцена Талис объясняет тело Ренгамару.md',
             'Источники/Наработки сцен Талиса/Сцена бой с верзилой.md',
@@ -66,6 +66,28 @@ class MigratedPathsTests(unittest.TestCase):
         fragments = {urlsplit(target).fragment for target in targets
                      if 'Карточки' in unquote(target)}
         self.assertEqual(fragments, {'e055', 'e050', 'e036'})
+
+    def test_catalog_registry_and_party_links_preserve_card_ids(self):
+        import csv
+        from document_paths import ELIXIR_CATALOG, ELIXIR_CATALOG_HTML, ELIXIR_REGISTRY
+        catalog = ROOT / ELIXIR_CATALOG
+        page = ROOT / ELIXIR_CATALOG_HTML
+        with (ROOT / ELIXIR_REGISTRY).open(encoding='utf-8-sig', newline='') as stream:
+            records = list(csv.DictReader(stream))
+        ids = {row['id'] for row in records}
+        self.assertEqual(len(records), 205)
+        self.assertEqual(len(ids), len(records))
+        for row in records:
+            self.assertEqual(row['карточка'], f"{ELIXIR_CATALOG}#{row['id']}")
+        for document in (catalog, page):
+            anchors = set(re.findall(r'id="(e\d+)"', document.read_text(encoding='utf-8')))
+            self.assertEqual(anchors, ids)
+        party = ROOT / 'Группа — баффы и расходники.md'
+        targets = [target for target in markdown_targets(party.read_text(encoding='utf-8'))
+                   if Path(unquote(urlsplit(target.strip('<>')).path)).name == catalog.name]
+        self.assertEqual(len(targets), len(ids))
+        self.assertEqual({urlsplit(target.strip('<>')).fragment for target in targets}, ids)
+        self.assertTrue(all(local_target(party, target).resolve() == catalog for target in targets))
 
     def test_registry_csv_sources_are_repository_relative(self):
         import csv
