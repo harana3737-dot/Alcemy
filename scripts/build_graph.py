@@ -52,9 +52,6 @@ def contract(command, root):
                    'Образец — кровь шахтёра.html'])
     if script == 'scripts/cards/quality.py':
         return io(outputs=['Бонусы качества по карточкам.md'])
-    if script == 'scripts/weekly_economy_report.py' and args == ['--write']:
-        weekly = 'Недельная варка — расчётные сценарии.md'
-        return io([weekly], [weekly])
     if script in {'scripts/elixir_catalog_review.py', 'scripts/party_kit_report.py'} and args == ['--write']:
         group = 'Группа — баффы и расходники.md'
         return io([group], [group])

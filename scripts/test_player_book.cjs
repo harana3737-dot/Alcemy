@@ -65,9 +65,10 @@ async function assertPageFits(page, phase) {
     for (const route of ['game', 'prepare', 'learn']) {
       assert.equal(await page.locator(`#route-${route} > .chapter`).count(), 6);
     }
-    assert.equal(await page.locator('.source-document').count(), 18);
+    assert.equal(await page.locator('.source-document').count(), 17);
+    assert.equal(await page.locator('#doc-week').count(), 0, 'Снятый отчёт не встраивается');
     assert.equal(await page.locator('#library > .source-document').count(), 6);
-    assert.equal(await page.locator('#library-extra .source-document').count(), 12);
+    assert.equal(await page.locator('#library-extra .source-document').count(), 11);
     assert.equal(await page.locator('#library-extra').evaluate(el => el.open), false);
     assert.equal(await page.locator('#doc-economy').count(), 0, 'Техническая симуляция не встраивается целиком');
     const reportLinks = await page.locator('#doc-economy-book a[href^="https://github.com/"]').evaluateAll(nodes => nodes.map(a => decodeURIComponent(a.href)));
@@ -205,7 +206,7 @@ async function assertPageFits(page, phase) {
     await nojs.close();
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, [], 'Книга не должна загружать внешние зависимости');
-    console.log('PASS: три маршрута, 18 разделов, 6+12 источников, поиск с областями, оглавления, телефон, выбор печати, чтение без JS и сети');
+    console.log('PASS: три маршрута, 18 разделов, 6+11 источников, поиск с областями, оглавления, телефон, выбор печати, чтение без JS и сети');
   } finally {
     await browser.close();
   }
