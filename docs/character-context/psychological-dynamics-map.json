@@ -2603,7 +2603,10 @@
         "r053-conversation",
         "r102-experience-dismissed",
         "r147-soldier-duty",
-        "r172-credit-memory-analysis"
+        "r172-credit-memory-analysis",
+        "r154-integrated-soldier-skills",
+        "r168-duty-praise",
+        "r184-unrequited-kindness"
       ],
       "records": [
         "pre-army-usefulness",
@@ -2706,7 +2709,10 @@
         "r054-aelius-character",
         "r098-fear",
         "r103-rengamar",
-        "r128-disclosure"
+        "r128-disclosure",
+        "r162-aelius-comfort",
+        "r184-unrequited-kindness",
+        "r190-od3-recollection"
       ],
       "records": [
         "army-aelius",
@@ -2785,7 +2791,8 @@
         "r139-spell-awakening",
         "r145-owl-negotiation",
         "r102-experience-dismissed",
-        "r147-soldier-duty"
+        "r147-soldier-duty",
+        "r162-aelius-comfort"
       ],
       "records": [
         "i61-63-discipline",
@@ -2821,7 +2828,10 @@
         "forgiveness",
         "i891-affect",
         "r008-feelings-value",
-        "r172-credit-memory-analysis"
+        "r172-credit-memory-analysis",
+        "r154-integrated-soldier-skills",
+        "r168-duty-praise",
+        "r184-unrequited-kindness"
       ],
       "records": [
         "i9-symmetric-error",
@@ -2918,7 +2928,9 @@
         "r103-rengamar",
         "r128-disclosure",
         "r145-owl-negotiation",
-        "r172-credit-memory-analysis"
+        "r172-credit-memory-analysis",
+        "r154-integrated-soldier-skills",
+        "r184-unrequited-kindness"
       ],
       "records": [
         "i911-organization",
@@ -2936,7 +2948,9 @@
         "r008-chest",
         "r029-responsibility",
         "r098-fear",
-        "r147-soldier-duty"
+        "r147-soldier-duty",
+        "r168-duty-praise",
+        "r184-unrequited-kindness"
       ],
       "records": [
         "i921-criteria",
@@ -2965,7 +2979,11 @@
         "r145-owl-negotiation",
         "r102-experience-dismissed",
         "r147-soldier-duty",
-        "r172-credit-memory-analysis"
+        "r172-credit-memory-analysis",
+        "r154-integrated-soldier-skills",
+        "r162-aelius-comfort",
+        "r168-duty-praise",
+        "r190-od3-recollection"
       ],
       "records": [
         "i951-experience",
@@ -3014,7 +3032,8 @@
     {
       "topic": "fear",
       "correction_ids": [
-        "r098-fear"
+        "r098-fear",
+        "r162-aelius-comfort"
       ],
       "records": [],
       "boundary": "Естественный страх только за ограниченный круг других; отделять магически навязанное состояние, оценку риска и защитные действия."
@@ -3023,7 +3042,8 @@
       "topic": "memory",
       "correction_ids": [
         "r083-memory",
-        "r172-credit-memory-analysis"
+        "r172-credit-memory-analysis",
+        "r190-od3-recollection"
       ],
       "records": [],
       "boundary": "Точность конкретной сцены и плохая память о бессмысленном периоде утраты не противоречат друг другу."
