@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import argparse
 from markdown_links import replace_links
+from document_paths import RESEARCH_PLAN
 import html
 import posixpath
 import re
@@ -41,7 +42,7 @@ DOCUMENTS = [
     Document('rules', 'Алхимия Талиса — правила за столом.md', 'Правила', 'Действующий текст v0.3 без истории и альтернатив. Главный справочник для игры.'),
     Document('full', 'Алхимия Талиса — полные правила v0.3.md', 'Правила', 'Единый исходник правил с пояснениями и статусами. Правила за столом собираются из него автоматически; варианты обсуждения не действуют одновременно.'),
     Document('glossary', 'Глоссарий.md', 'Правила', 'Определения терминов. Для первого знакомства — раздел «Разобраться» книги.'),
-    Document('plan', 'Талис — план исследований.md', 'Подготовка', 'Единственный актуальный план. В начале указаны подтверждённые запасы, доступная лаборатория и варианты следующей работы.'),
+    Document('plan', RESEARCH_PLAN, 'Подготовка', 'Единственный актуальный план. В начале указаны подтверждённые запасы, доступная лаборатория и варианты следующей работы.'),
     Document('economy-book', 'Для игрока — книга экономики.md', 'Подготовка', 'Полная книга экономики с объяснениями и таблицами. Средние расходы и условные продажи не заменяют текущий кошелёк.'),
     Document('party', 'Группа — баффы и расходники.md', 'Группа и развитие', 'Единая справка группы: сценарии боёв, расчёты по уровням и мастерству, уточнения заклинаний и оценки всего каталога. Текущая очередь — в плане Талиса.'),
     Document('sheet', 'Талис — лист персонажа.md', 'Группа и развитие', 'Выдержка: основные числа, алхимия, запасы и союзники. Снимок, не синхронизация с журналом; полный исходник в проекте и в архиве исходников, собираемом по запросу.', ('Основное', 'Алхимия', 'Снаряжение', 'Союзники')),
@@ -309,7 +310,8 @@ def build(root=ROOT):
             for doc in (doc for doc in documents if doc.category == category):
                 original = (root / doc.filename).read_text(encoding='utf-8')
                 text = namespace_anchors(select_sections(original, doc.sections), 'doc-' + doc.key)
-                content = Renderer('doc-' + doc.key).render(text.splitlines())
+                source_dir = Path(doc.filename).parent if doc.filename == RESEARCH_PLAN else None
+                content = Renderer('doc-' + doc.key, source_dir=source_dir).render(text.splitlines())
                 headings = re.findall(r'<h[3-6] id="([^"]+)">(.+?)</h[3-6]>', content)
                 contents = ''
                 if len(headings) > 5:
@@ -343,7 +345,8 @@ def build(root=ROOT):
     }
     for doc in DOCUMENTS:
         source_entries[doc.filename] = (root / doc.filename).read_bytes()
-    for name in ('scripts/player_book.py', 'scripts/player_book_tpl.html', 'scripts/generated_files.py', 'scripts/test_player_book.cjs'):
+    for name in ('scripts/player_book.py', 'scripts/player_book_tpl.html', 'scripts/generated_files.py',
+                 'scripts/document_paths.py', 'scripts/markdown_links.py', 'scripts/test_player_book.cjs'):
         source_entries[name] = (root / name).read_bytes()
     write_archive(root / ARCHIVE, entries)
     write_archive(root / SOURCE_ARCHIVE, source_entries)
@@ -357,7 +360,7 @@ def check(root=ROOT):
         inputs = {BOOK + '.md', 'Для игрока — начни отсюда.md',
                   *(doc.filename for doc in DOCUMENTS),
                   'scripts/player_book.py', 'scripts/player_book_tpl.html', 'scripts/generated_files.py',
-                  'scripts/test_player_book.cjs'}
+                  'scripts/document_paths.py', 'scripts/markdown_links.py', 'scripts/test_player_book.cjs'}
         for name in inputs:
             destination = temporary / name
             destination.parent.mkdir(parents=True, exist_ok=True)

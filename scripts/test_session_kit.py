@@ -14,6 +14,14 @@ class SessionKitTest(unittest.TestCase):
     def setUpClass(cls):
         cls.kit = talis(ROOT)
 
+    def test_nested_plan_links_rebase_without_changing_markup(self):
+        from markdown_links import rebase_links
+        from pathlib import Path
+        from session_kit import PLAN
+        source = '[Лог](<../../../Источники/лог.md#раздел>) · [Снимок](../../../Источники/a%20b.json) · [Якорь](#test) · [Внешняя](https://example.org/a)'
+        expected = '[Лог](<Источники/лог.md#раздел>) · [Снимок](Источники/a%20b.json) · [Якорь](#test) · [Внешняя](https://example.org/a)'
+        self.assertEqual(rebase_links(source, Path(PLAN).parent), expected)
+
     def test_prebuilt_search_does_not_import_catalog_or_rules(self):
         code = """
 import runpy

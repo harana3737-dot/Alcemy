@@ -9,7 +9,8 @@ import tempfile
 import unittest
 
 from document_paths import (HISTORY, HISTORY_DIR, EXTRA_DIR, EXTRA_HTML, CARD_REGISTRY,
-                            DEVELOPMENT_DIR, markdown_path, html_path, paired_html_sources)
+                            DEVELOPMENT_DIR, TALIS_PLANS_DIR, TALIS_PLANS, RESEARCH_PLAN,
+                            markdown_path, html_path, paired_html_sources)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -31,6 +32,18 @@ class DocumentPathsTests(unittest.TestCase):
         self.assertTrue(expected.is_file())
         self.assertFalse((ROOT / (CARD_REGISTRY + '.md')).exists())
         self.assertNotIn(expected, paired_html_sources(ROOT))
+
+    def test_campaign_plans_have_one_canonical_path(self):
+        for name in TALIS_PLANS:
+            expected = ROOT / TALIS_PLANS_DIR / (name + '.md')
+            self.assertEqual(markdown_path(ROOT, name), expected)
+            self.assertEqual(markdown_path(ROOT, name + '.md'), expected)
+            self.assertTrue(expected.is_file())
+            self.assertFalse((ROOT / (name + '.md')).exists())
+        from session_kit import PLAN
+        from player_book import DOCUMENTS
+        self.assertEqual(PLAN, RESEARCH_PLAN)
+        self.assertEqual(next(doc.filename for doc in DOCUMENTS if doc.key == 'plan'), RESEARCH_PLAN)
 
     def test_html_location_keeps_markdown_and_main_materials(self):
         for name in EXTRA_HTML:

@@ -84,6 +84,7 @@ def contract(command, root):
     if script == 'scripts/player_book.py':
         from player_book import BOOK, DOCUMENTS
         return io([BOOK + '.md', 'Для игрока — начни отсюда.md', 'scripts/player_book_tpl.html',
+                   'scripts/document_paths.py', 'scripts/markdown_links.py',
                    *(doc.filename for doc in DOCUMENTS)], [BOOK + '.html'])
     if script == 'scripts/session_kit.py':
         from current_inventory import snapshot_inputs

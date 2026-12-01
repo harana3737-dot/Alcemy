@@ -455,7 +455,7 @@ def single_scope_plan(scope, root, files):
     book_inputs = {BOOK + '.md', BOOK + '.html', *(doc.filename for doc in DOCUMENTS)}
     if scope in {'inventory', 'economy', 'master'} or book_inputs.intersection(files):
         builders.append(('scripts/player_book.py',))
-    from session_kit import SCROLL_VIEW, SESSION19_LOG
+    from session_kit import PLAN, SCROLL_VIEW, SESSION19_LOG
     needs_talis_kit = (scope in {'session', 'inventory'}
                        or scope in {'library', 'library-ui'} and SESSION19_LOG in files
                        or scope == 'crafts' and (not files or str(SCROLL_VIEW) in files))
@@ -463,6 +463,8 @@ def single_scope_plan(scope, root, files):
         command = ('scripts/session_kit.py', '--campaign', 'talis')
         builders.append(command)
         checks.extend([(*command, '--check'), ('scripts/test_session_kit.py',)])
+        if PLAN in files:
+            checks.append(('scripts/development_strategy.py', '--check'))
     shared_session = {'scripts/session_kit.py', 'scripts/session_search.py', 'scripts/test_session_kit.py'}
     if scope == 'shaerra' or (scope == 'session' and shared_session.intersection(files)):
         command = ('scripts/session_kit.py', '--campaign', 'shaerra')

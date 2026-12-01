@@ -19,6 +19,10 @@ class PlayerBookLinkTests(unittest.TestCase):
         for text in ('[Ссылка](https://example.org/a)', '[Якорь](#doc-plan)'):
             self.assertEqual(inline(text), inline(text, source_dir='Кампании/Талис/Планы'))
 
+    def test_relocated_plan_is_still_an_internal_book_link(self):
+        from document_paths import RESEARCH_PLAN
+        self.assertEqual(inline(f'[План]({RESEARCH_PLAN})'), '<a href="#doc-plan">План</a>')
+
     def test_nested_renderer_uses_context_in_all_blocks(self):
         before = '[Правила](Алхимия Талиса — ядро правил.md)'
         after = '[Правила](<../../../Алхимия Талиса — ядро правил.md>)'

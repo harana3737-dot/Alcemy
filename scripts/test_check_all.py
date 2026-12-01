@@ -393,7 +393,9 @@ class CheckAllTests(unittest.TestCase):
             self.assertEqual(outputs, {'На игре.md', 'На игре.json',
                                        'Шаэрра/На игре.md', 'Шаэрра/На игре.json'})
         from session_kit import PLAN
-        builders, _, _, outputs = scoped_plan(select_scope({PLAN}), Path('.'), {PLAN})
+        builders, checks, _, outputs = scoped_plan(select_scope({PLAN}), Path('.'), {PLAN})
+        self.assertIn(('scripts/development_strategy.py', '--check'), checks)
+        self.assertIn('checks', select_scope({PLAN}).split('+'))
         self.assertIn(('scripts/player_book.py',), builders)
         self.assertIn('На игре.json', outputs)
         self.assertNotIn('Шаэрра/На игре.json', outputs)

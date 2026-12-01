@@ -5,12 +5,14 @@ import re
 from pathlib import Path
 
 from session_search import block_references, matching_blocks
+from document_paths import RESEARCH_PLAN
+from markdown_links import rebase_links
 
 from current_inventory import ROOT, SHEET, load, number, render_sheet, snapshot_path
 
 TALIS_STATE = 'Состояние проекта.md'
 SHAERRA_STATE = 'Шаэрра/Состояние кампании.md'
-PLAN = 'Талис — план исследований.md'
+PLAN = RESEARCH_PLAN
 PAGES = {'talis': Path('На игре.md'), 'shaerra': Path('Шаэрра/На игре.md')}
 
 
@@ -160,7 +162,7 @@ def talis(root):
                         block('forge', 'Кузня Фаэнона', forge),
                         block('materials', 'Кошелёк и материалы', f"Кошелёк — {number(mat['gold'])} зм.\n\n{materials}"),
                         block('bag', 'Сумка Талиса', bag),
-                        block('research', 'Исследования и освоенные рецепты', section(plan, latest))])
+                        block('research', 'Исследования и освоенные рецепты', rebase_links(section(plan, latest), Path(PLAN).parent))])
 
 
 def shaerra(root):
