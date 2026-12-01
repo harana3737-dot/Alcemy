@@ -151,6 +151,30 @@
       "consumers": [
         "Состояние проекта.md"
       ]
+    },
+    {
+      "old": "STATUS.md",
+      "new": "docs/development/STATUS.md",
+      "source_blob": "e073d34527448587e086ef3afb298abc21090cd7",
+      "change": "none",
+      "generator": "scripts/question_registry.py",
+      "consumers": [],
+      "code_consumers": [
+        "scripts/question_registry.py",
+        "scripts/build_graph.py"
+      ]
+    },
+    {
+      "old": "questions.csv",
+      "new": "docs/development/questions.csv",
+      "source_blob": "9f32764b0af3671eb7fe96eb466c0809ef0959df",
+      "change": "none",
+      "generator": "scripts/question_registry.py",
+      "consumers": [],
+      "code_consumers": [
+        "scripts/question_registry.py",
+        "scripts/build_graph.py"
+      ]
     }
   ],
   "compatibility": "Корневые копии не оставлены. Исторические ссылки на фиксированный SHA GitHub остаются прежними. Активные ссылки направлены на новые пути."

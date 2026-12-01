@@ -262,6 +262,9 @@ def select_scope(files):
     if not manifest_path.is_file():
         return 'full'
     migrations = json.loads(manifest_path.read_text(encoding='utf-8'))['migrations']
+    # Moves must verify every dependent published artifact, not only link tests.
+    if any({item['old'], item['new']} <= files for item in migrations):
+        return 'full'
     migration_paths = {migration_manifest, 'docs/tasks/README.md',
                        *(item[key] for item in migrations for key in ('old', 'new')),
                        *(path for item in migrations for path in item['consumers'])}
@@ -283,6 +286,9 @@ def select_scope(files):
         except (OSError, ValueError):
             # Не удаётся определить актуальный снимок — не сужать проверки.
             return 'full'
+    from question_registry import OUTPUTS as QUESTION_OUTPUTS
+    if files.intersection(QUESTION_OUTPUTS):
+        return 'full'
     areas = set()
     for name in files:
         # Incoming links can also be inputs of a build; do not shadow its route.

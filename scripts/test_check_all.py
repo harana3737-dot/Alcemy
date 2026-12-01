@@ -555,6 +555,17 @@ class CheckAllTests(unittest.TestCase):
                        'files': ['Талис — лист персонажа.md'], 'release_order': False},
                       helper['requires'])
 
+    def test_actual_path_move_requires_full_release(self):
+        migrations = json.loads((Path(__file__).resolve().parent.parent / 'docs/architecture/path-migrations-applied.json').read_text(encoding='utf-8'))['migrations']
+        for item in migrations:
+            with self.subTest(path=item['old']):
+                self.assertEqual(select_scope({item['old'], item['new']}), 'full')
+
+    def test_question_registry_outputs_require_freshness_check(self):
+        from question_registry import OUTPUTS
+        for path in OUTPUTS:
+            self.assertEqual(select_scope({path}), 'full')
+
     def test_document_migration_and_edits_run_link_regressions(self):
         for file in ('WRITING.md', 'WRITING_QUICK.md', 'docs/writing/WRITING.md',
                      'docs/writing/WRITING_QUICK.md', 'scripts/test_migrated_paths.py',
