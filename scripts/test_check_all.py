@@ -591,7 +591,9 @@ class CheckAllTests(unittest.TestCase):
                      'scripts/audit_tools/README.md', 'scripts/optimization_audit/README.md',
                      'docs/architecture/path-migrations-applied.json',
                      'Ремёсла союзников — спорные места.md',
-                     'docs/development/Ремёсла союзников — спорные места.md'):
+                     'docs/development/Ремёсла союзников — спорные места.md',
+                     'Талис — карточки оснащения лаборатории.md',
+                     'Кампании/Талис/Планы/Талис — карточки оснащения лаборатории.md'):
             self.assertEqual(select_scope({file}), 'checks')
         self.assertIn('checks', select_scope({'Для игрока — книга экономики.md'}).split('+'))
         self.assertIn('text', select_scope({'Для игрока — книга экономики.md'}).split('+'))

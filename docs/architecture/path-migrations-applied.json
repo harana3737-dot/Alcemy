@@ -92,6 +92,13 @@
         "docs/tasks/Задание Codex — ювелирное дело.md",
         "docs/architecture/chatgpt-handoff.md"
       ]
+    },
+    {
+      "old": "Талис — карточки оснащения лаборатории.md",
+      "new": "Кампании/Талис/Планы/Талис — карточки оснащения лаборатории.md",
+      "source_blob": "8baeeb2fca188bbe6529fa7c7951d62725627045",
+      "change": "relative_link_targets_only",
+      "consumers": []
     }
   ],
   "compatibility": "Корневые копии не оставлены. Исторические ссылки на фиксированный SHA GitHub остаются прежними. Активные ссылки направлены на новые пути."
