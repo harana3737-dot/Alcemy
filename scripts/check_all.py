@@ -287,9 +287,8 @@ def select_scope(files):
         except (OSError, ValueError):
             # Не удаётся определить актуальный снимок — не сужать проверки.
             return 'full'
-    from question_registry import OUTPUTS as QUESTION_OUTPUTS
-    if files.intersection(QUESTION_OUTPUTS):
-        return 'full'
+    from question_registry import OUTPUTS as QUESTION_OUTPUTS, LEGACY, LEGACY_APPENDIX
+    registry_projection = {*QUESTION_OUTPUTS, LEGACY, LEGACY_APPENDIX}
     areas = set()
     for name in files:
         # Incoming links can also be inputs of a build; do not shadow its route.
@@ -340,6 +339,8 @@ def select_scope(files):
             areas.add('master')
         elif name in registry_inputs:
             areas.add('card-registry')
+        elif name in registry_projection:
+            areas.add('text')
         elif name in {'scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'}:
             areas.add('book')
         elif name == migration_manifest or (name in migration_paths and name.startswith('scripts/')
@@ -455,9 +456,10 @@ def single_scope_plan(scope, root, files):
         for source in paired_html_sources(root, SPECIAL_HTML):
             if source.relative_to(root).as_posix() in files or html_path(root, source).relative_to(root).as_posix() in files:
                 html(source.relative_to(root).with_suffix('').as_posix())
-        if any(n in files for n in ('Журнал решений.md','Очередь вопросов мастеру.md')):
-            builders.append(('scripts/question_registry.py','--write'))
-            checks.append(('scripts/question_registry.py',))
+        from question_registry import OUTPUTS, QUEUE, JOURNAL, LEGACY, LEGACY_APPENDIX
+        if set(files).intersection({QUEUE, JOURNAL, LEGACY, LEGACY_APPENDIX, *OUTPUTS}):
+            builders.append(('scripts/question_registry.py', '--write'))
+            checks.extend([('scripts/question_registry.py',), ('scripts/test_question_registry.py',)])
     from player_book import BOOK, DOCUMENTS
     book_inputs = {BOOK + '.md', BOOK + '.html', *(doc.filename for doc in DOCUMENTS)}
     if scope in {'inventory', 'economy', 'master'} or book_inputs.intersection(files):

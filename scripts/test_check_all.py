@@ -570,9 +570,20 @@ class CheckAllTests(unittest.TestCase):
                 self.assertEqual(select_scope({item['old'], item['new']}), 'full')
 
     def test_question_registry_outputs_require_freshness_check(self):
-        from question_registry import OUTPUTS
-        for path in OUTPUTS:
-            self.assertEqual(select_scope({path}), 'full')
+        from question_registry import OUTPUTS, LEGACY, LEGACY_APPENDIX
+        for path in (*OUTPUTS, LEGACY, LEGACY_APPENDIX):
+            with self.subTest(path=path):
+                scope = select_scope({path})
+                self.assertIn('text', scope.split('+'))
+                builders, checks, browsers, outputs = scoped_plan(scope, Path('.'), {path})
+                self.assertIn(('scripts/question_registry.py', '--write'), builders)
+                self.assertIn(('scripts/question_registry.py',), checks)
+                self.assertIn(('scripts/test_question_registry.py',), checks)
+                self.assertTrue(set(OUTPUTS) <= outputs)
+                self.assertEqual(browsers, [])
+                if path in OUTPUTS:
+                    self.assertEqual(set(OUTPUTS), outputs)
+                    self.assertEqual(builders, [('scripts/question_registry.py', '--write')])
 
     def test_document_migration_and_edits_run_link_regressions(self):
         for file in ('WRITING.md', 'WRITING_QUICK.md', 'docs/writing/WRITING.md',
