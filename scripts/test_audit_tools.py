@@ -41,7 +41,10 @@ class DocumentConsistencyTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(prefix='alcemy-rule-docs-')
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        for file in (CORE, CHEAT, ECONOMY): shutil.copyfile(ROOT / file, self.root / file)
+        for file in (CORE, CHEAT, ECONOMY):
+            target = self.root / file
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / file, target)
 
     def mutate(self, file, before, after):
         path = self.root / file

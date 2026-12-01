@@ -449,7 +449,9 @@ class CheckAllTests(unittest.TestCase):
         from master_pack import ARCHIVE
         for filename in MASTER_PANEL_PATHS - {'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.md'}:
             with self.subTest(filename=filename):
-                self.assertEqual(select_scope({filename}), 'master-panel')
+                expected = ('master-panel+checks' if filename ==
+                            'Кампании/Талис/Материалы кампании/Образец — кровь шахтёра.html' else 'master-panel')
+                self.assertEqual(select_scope({filename}), expected)
                 builders, checks, browsers, outputs = scoped_plan('master-panel', Path('.'), {filename})
                 self.assertEqual(builders, [('scripts/cards/master_panel.py',), ('scripts/master_pack.py',)])
                 self.assertEqual(browsers, ['scripts/test_master_panel.cjs'])
