@@ -35,7 +35,7 @@ class DocumentLinkTests(unittest.TestCase):
             root = Path(directory)
             archive = root / 'Архив' / 'Проверки'
             archive.mkdir(parents=True)
-            source = archive / 'Сочетания — проверка баланса.md'
+            source = archive / 'Вопросы v0.2 — Приложение Б.md'
             target = '../../Группа — баффы и расходники.md?mode=1#h2'
             expected = '../../Дополнительные материалы/Группа — баффы и расходники.html'
             from urllib.parse import unquote

@@ -13,7 +13,7 @@ class DocumentManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             pairs = dict(html_pairs(root))
-            names = ('Талис — тактическая памятка', 'Сочетания — проверка баланса',
+            names = ('Талис — тактическая памятка', 'Талис — лист персонажа',
                      'Бонусы качества по карточкам')
             for name in names:
                 source = markdown_path(root, name)
@@ -70,6 +70,14 @@ class DocumentManifestTests(unittest.TestCase):
             self.assertFalse((ROOT / name).exists(), name)
         self.assertFalse(any('Простой — чернила' in str(source)
                              for source, _ in html_pairs(ROOT)))
+
+    def test_retired_balance_reviews_do_not_return_to_release(self):
+        from player_book import DOCUMENTS
+        for name in ('Исключения — что можно сократить', 'Сочетания — проверка баланса'):
+            for suffix in ('.md', '.html'):
+                self.assertFalse((ROOT / HISTORY_DIR / (name + suffix)).exists())
+            self.assertFalse(any(name in str(source) for source, _ in html_pairs(ROOT)))
+            self.assertFalse(any(name in doc.filename for doc in DOCUMENTS))
 
     def test_existing_legacy_pairs_are_registered(self):
         # Только контроль полноты старых зон; не алгоритм выбора сборки.
