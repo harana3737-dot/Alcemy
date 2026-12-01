@@ -29,7 +29,7 @@ const assert=require('node:assert/strict');
  await page.locator('#avQty').fill('6');await page.locator('#avQty').dispatchEvent('change');
  assert.match(await page.locator('#avShopping').innerText(),/1.*0,1 зм/);
  const logic=await page.evaluate(()=>{
-  const old=JSON.stringify(ST);ST.knownRecipes=[recipeKey(D.find(c=>c.n==='Подмога'))];ST.mat.herbs=[];
+  const old=JSON.stringify(ST);recipeReferences.setKnown(ST,recipeKey(D.find(c=>c.n==='Подмога')),true);ST.mat.herbs=[];
   // Для проверки двойного расхода нужна одна единица, независимо от настоящего запаса игрока.
   Object.assign(ST.mat.ess.find(e=>e.id==='e4'),{q:1,held:false});
   const aid=D.find(c=>c.n==='Подмога');const first=supply(aid,1);ST.mat.herbs.push({k:'heal',l:2,q:2});
@@ -44,10 +44,10 @@ const assert=require('node:assert/strict');
  // Два требования, общая эссенция и два дополнительных трофея:
  // прежний жадный порядок давал ложный дефицит. Предпросмотр не списывает.
  const allocation=await page.evaluate(()=>{
-  const old=ST.mat,oldKeys=ST.knownRecipes,oldM=$('m').value;
+  const old=ST.mat,oldKeys=ST.knownRecipes,oldRefs=ST.recipeReferences,oldM=$('m').value;
   try{
    $('m').value='2';
-   const aid=D.find(c=>c.n==='Подмога');ST.knownRecipes=[recipeKey(aid)];
+   const aid=D.find(c=>c.n==='Подмога');recipeReferences.setKnown(ST,recipeKey(aid),true);
    ST.mat={...old,herbs:[{k:'heal',l:2,q:4}],ess:[
     {id:'shared',n:'Общая',types:['Тело','Разум'],l:2,q:2},
     {id:'body',n:'Тело и Покров',types:['Тело','Покров'],l:3,q:2},
@@ -60,7 +60,7 @@ const assert=require('node:assert/strict');
    const restricted=supply(recipe,2);
    return {full:full.ready,pure,restricted:restricted.ready,
            missing:restricted.deficits.filter(d=>d.n.startsWith('Эссенция')).reduce((n,d)=>n+d.q,0)};
-  }finally{ST.mat=old;ST.knownRecipes=oldKeys;$('m').value=oldM}
+  }finally{ST.mat=old;if(oldKeys===undefined)delete ST.knownRecipes;else ST.knownRecipes=oldKeys;if(oldRefs===undefined)delete ST.recipeReferences;else ST.recipeReferences=oldRefs;$('m').value=oldM}
  });
  assert.deepEqual(allocation,{full:true,pure:true,restricted:false,missing:2});
  await page.locator('#avMode').selectOption('all');await page.locator('#avRecipe').selectOption('Подмога');
@@ -85,14 +85,15 @@ const assert=require('node:assert/strict');
  assert.equal(await page.locator('#b').inputValue(),'5','старое сохранение без бонуса: текущее значение +5');
  await page.reload();await page.waitForFunction(()=>JDB&&ST.mat);assert.equal(await page.evaluate(()=>ST.mat.gold),77.25);assert.equal(await page.locator('#b').inputValue(),'5');
  const rollback=await page.evaluate(()=>{
-  const s=snapshot();s.state.mat.gold=22;window.oldJDB=JDB;let fail=true;
+  // Импорт неизменённых треков больше не вызывает set. Меняем именно трек, чтобы отказ был реальным.
+   const s=snapshot();s.state.mat.gold=22;s.tracks.find(t=>t.id==='test-root').current=2;window.oldJDB=JDB;let fail=true;
   JDB={collection:()=>({doc:id=>{
    const d=oldJDB.collection('tracks').doc(id);
    return {...d,set:async value=>{if(fail){fail=false;throw Error('Проверочный сбой записи')}return d.set(value)}};
   }})};return s;
  });
  await page.locator('#backupFile').setInputFiles({name:'rollback.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rollback))});await page.locator('#restoreApply').click();
- await page.waitForFunction(()=>document.getElementById('restoreSummary').textContent.includes('Предыдущее состояние возвращено'));assert.equal(await page.evaluate(()=>ST.mat.gold),77.25);await page.locator('#restoreCancel').click();await page.evaluate(()=>{JDB=oldJDB});
+ await page.waitForFunction(()=>document.getElementById('restoreSummary').textContent.includes('Предыдущее состояние возвращено'));assert.equal(await page.evaluate(()=>ST.mat.gold),77.25);assert.equal(await page.evaluate(()=>TR.find(t=>t.id==='test-root').current),0);assert.equal(await page.evaluate(()=>restoreRaw()),null);await page.locator('#restoreCancel').click();await page.evaluate(()=>{JDB=oldJDB});
  // Ж-153: проверяем запрет до любых расходов, независимо от отображения кнопок.
  // Проверка реальных адаптеров исследования на отдельной копии состояния.
  // Специальные формы: проверка выбранного ресурса и подтверждение отклонения.
@@ -194,8 +195,8 @@ const assert=require('node:assert/strict');
  assert.deepEqual(researchExpenseCheck,{normal:[],pure:true,doubleShort:true,herbs:.5,
   essences:0,reagents:0,gold:18,spent:true});
  const research=await page.evaluate(async()=>{
-  const oldKeys=ST.knownRecipes, oldMastery=$('m').value;
-  ST.knownRecipes=['Зелье лечения 1.1'];$('m').value='3';
+  const oldKeys=ST.knownRecipes,oldRefs=ST.recipeReferences, oldMastery=$('m').value;
+  ST.knownRecipes=['Зелье лечения 1.1'];delete ST.recipeReferences;recipeReferences.stamp(ST);$('m').value='3';
   const t={id:'test-basic-33',name:'Проверка последовательности',mode:'marks',target:4,current:0,done:false,cost:{type:'probe',k:'heal',l:3,herbs:.75,sample:'Зелье лечения 3.3'}};
   const p={...t,id:'test-poison-22',cost:{type:'probe',k:'poison',l:2,herbs:.5,sample:'Яд 2.2'}};
   const before=JSON.stringify(ST);
@@ -207,7 +208,7 @@ const assert=require('node:assert/strict');
   const above=basicResearchBlock(t,2,['Зелье лечения 2.2'],[]);
   const fromTrack=basicResearchBlock(t,3,['Зелье лечения 1.1'],[{id:'recipe-heal-22',done:true}]);
   const unrelated=basicResearchBlock({...t,cost:{...t.cost,sample:'Паук'}},1,[],[]);
-  if(oldKeys===undefined)delete ST.knownRecipes;else ST.knownRecipes=oldKeys;$('m').value=oldMastery;
+  if(oldKeys===undefined)delete ST.knownRecipes;else ST.knownRecipes=oldKeys;if(oldRefs===undefined)delete ST.recipeReferences;else ST.recipeReferences=oldRefs;$('m').value=oldMastery;
   return {reason,separate,unchanged,disabled,allowed,above,fromTrack,unrelated};
  });
  assert.match(research.reason,/2\.2/);assert.match(research.separate,/Яд 1\.1/);

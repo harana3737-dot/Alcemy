@@ -33,18 +33,40 @@ function createRecipeDomain(){
       if((byKey.has(key)&&byKey.get(key)!==id)||(byId.has(id)&&byId.get(id)!==key))throw Error('Неоднозначная ссылка на рецепт: '+key);
       byKey.set(key,id);byId.set(id,key);
     }
-    function read(state){
-      if(Array.isArray(state.knownRecipes))return state.knownRecipes;
-      if(state.recipeReferences?.version===1&&Array.isArray(state.recipeReferences.ids))
-        return state.recipeReferences.ids.map(id=>byId.get(id)).filter(Boolean);
-      return knownRecipeKeys();
+    function inspect(state){
+      const legacy=Array.isArray(state.knownRecipes)?state.knownRecipes:null;
+      const present=Object.hasOwn(state,'recipeReferences');
+      const refs=state.recipeReferences,valid=refs?.version===1&&Array.isArray(refs.ids)&&refs.ids.every(id=>typeof id==='string');
+      if(!present)return {keys:legacy||knownRecipeKeys(),conflicts:[],unknownIds:[],unknownKeys:(legacy||[]).filter(key=>!byKey.has(key)),unsupported:false};
+      if(!valid)return {keys:[],conflicts:[],unknownIds:[],unknownKeys:legacy?.filter(key=>!byKey.has(key))||[],unsupported:true};
+      const ids=new Set(refs.ids),names=new Set(legacy||[]);
+      const unknownIds=[...ids].filter(id=>!byId.has(id)),unknownKeys=(legacy||[]).filter(key=>!byKey.has(key));
+      const conflicts=legacy?[...new Set([...legacy.filter(key=>byKey.has(key)&&!ids.has(byKey.get(key))),...refs.ids.filter(id=>byId.has(id)&&!names.has(byId.get(id))).map(id=>byId.get(id))])]:[];
+      // Согласованные известные ключи; неизвестные исторические названия
+      // сохраняются как данные, но не распознаются как каталог.
+      const keys=legacy?legacy.filter(key=>!byKey.has(key)||ids.has(byKey.get(key))):refs.ids.map(id=>byId.get(id)).filter(Boolean);
+      return {keys,conflicts,unknownIds,unknownKeys,unsupported:false};
     }
+    function read(state){return inspect(state).keys}
     function stamp(state){
-      if(!Array.isArray(state.knownRecipes)||state.recipeReferences&&state.recipeReferences.version!==1)return;
-      const unresolved=(state.recipeReferences?.ids||[]).filter(id=>!byId.has(id));
-      state.recipeReferences={version:1,ids:[...new Set([...state.knownRecipes.map(key=>byKey.get(key)).filter(Boolean),...unresolved])]};
+      // Только миграция старого формата. Существующую ссылку никогда
+      // не переписываем при импорте, даже если она конфликтует.
+      if(Object.hasOwn(state,'recipeReferences')||!Array.isArray(state.knownRecipes))return;
+      state.recipeReferences={version:1,ids:[...new Set(state.knownRecipes.map(key=>byKey.get(key)).filter(Boolean))]};
     }
-    return {read,stamp};
+    function setKnown(state,key,on){
+      const id=byKey.get(key),info=inspect(state);
+      if(!id)throw Error('Рецепт отсутствует в карте ID');
+      if(info.unsupported)throw Error('Нужна сверка версии ссылок на рецепты');
+      // Явная команда/завершённое исследование подтверждает только свой
+      // ключ. Не удаляем другие расхождения и неизвестные записи.
+      if(!Array.isArray(state.knownRecipes))state.knownRecipes=[...info.keys];
+      stamp(state);
+      const keys=state.knownRecipes.filter(k=>k!==key),ids=state.recipeReferences.ids.filter(x=>x!==id);
+      if(on){keys.push(key);ids.push(id)}
+      state.knownRecipes=keys;state.recipeReferences={...state.recipeReferences,ids};
+    }
+    return {read,stamp,inspect,setKnown};
   }
   function knownRecipeKeys(keys){return keys||['Зелье лечения 1.1']}
   function knows(c, keys, tracks){

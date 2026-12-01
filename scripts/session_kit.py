@@ -5,12 +5,14 @@ import re
 from pathlib import Path
 
 from session_search import block_references, matching_blocks
+from document_paths import RESEARCH_PLAN
+from markdown_links import rebase_links
 
-from current_inventory import POINTER, ROOT, SHEET, load, number, render_sheet
+from current_inventory import ROOT, SHEET, load, number, render_sheet, snapshot_path
 
 TALIS_STATE = 'Состояние проекта.md'
 SHAERRA_STATE = 'Шаэрра/Состояние кампании.md'
-PLAN = 'Талис — план исследований.md'
+PLAN = RESEARCH_PLAN
 PAGES = {'talis': Path('На игре.md'), 'shaerra': Path('Шаэрра/На игре.md')}
 
 
@@ -124,26 +126,20 @@ def quick_reference(root, sheet, snapshot, profile):
 
 
 def talis(root):
-    from cards.party_profile import alchemy_values, load_profile
+    from cards.party_profile import alchemy_values, load_profile, render_faenon_craft_reference
     from rules_data import MB
 
     profile = load_profile(root)
-    name = json.loads((root / POINTER).read_text())['snapshot']
-    snapshot = load(root, snapshot=name)
+    path = snapshot_path(root)
+    snapshot = load(root, snapshot=path.name)
     state = (root / TALIS_STATE).read_text()
-    sheet = render_sheet((root / SHEET).read_text(), root, data=snapshot)
+    sheet = render_faenon_craft_reference(
+        render_sheet((root / SHEET).read_text(), root, data=snapshot), profile, MB)
     mat = snapshot['state']['mat']
     materials = sheet.split('<!-- current-materials:start -->')[1].split('<!-- current-materials:end -->')[0].strip()
     bag = sheet.split('<!-- current-bag:start -->')[1].split('<!-- current-bag:end -->')[0].strip()
-    forge_tail = next(line for line in sheet.splitlines()
-                      if line.startswith('Для кузнечного дела соответствующие бонусы')).partition('. ')[2]
-    forge_profile = profile['faenon']['forge']
-    training = forge_profile['proficiency'] + MB[forge_profile['mastery']]
-    forge_bonuses = ', '.join(f'{label} {bonus:+d}/{bonus + forge_profile["workplace"]:+d}'
-                            for key, label in (('str', 'Сила'), ('dex', 'Ловкость'),
-                                               ('int', 'Интеллект'), ('wis', 'Мудрость'))
-                            for bonus in (forge_profile['attributes'][key] + training,))
-    forge = 'Для кузнечного дела соответствующие бонусы на инструментах / в хорошей кузнице: ' + forge_bonuses + '. ' + forge_tail
+    forge = next(line for line in sheet.splitlines()
+                 if line.startswith('Для кузнечного дела соответствующие бонусы'))
     plan = (root / PLAN).read_text()
     latest = next(line for line in plan.splitlines() if line.startswith('## '))
     current = section(state,'## Текущее положение').split('\n\n')
@@ -153,14 +149,14 @@ def talis(root):
                   current[1])
     work = re.sub(r'На обычном рабочем месте \*\*[+-]\d+\*\*',
                   f'На обычном рабочем месте **{alchemy["ordinary_bonus"]:+d}**', work)
-    return dict(campaign='talis', source=str(POINTER.parent / name), created=snapshot['created'],
+    return dict(campaign='talis', source=path.as_posix(), created=snapshot['created'],
                 blocks=[*quick_reference(root, sheet, snapshot, profile),
                         block('party', 'После отдыха', current[0]),
                         block('work', 'Рабочие места и практика', work),
                         block('forge', 'Кузня Фаэнона', forge),
                         block('materials', 'Кошелёк и материалы', f"Кошелёк — {number(mat['gold'])} зм.\n\n{materials}"),
                         block('bag', 'Сумка Талиса', bag),
-                        block('research', 'Исследования и освоенные рецепты', section(plan, latest))])
+                        block('research', 'Исследования и освоенные рецепты', rebase_links(section(plan, latest), Path(PLAN).parent))])
 
 
 def shaerra(root):

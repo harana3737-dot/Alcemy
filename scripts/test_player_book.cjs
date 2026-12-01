@@ -9,6 +9,27 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'Для игрока �
 const candidate = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || ['/usr/bin/chromium', '/opt/pw-browsers/chromium', chromium.executablePath()].find(p => fs.existsSync(p));
 if (!candidate) throw Error('Chromium не найден');
 
+async function assertPageFits(page, phase) {
+  const info = await page.evaluate(() => {
+    const width = document.documentElement.scrollWidth;
+    if (width <= innerWidth + 1) return null;
+    const elements = [...document.querySelectorAll('body *')].flatMap(el => {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return [];
+      // Ignore overflowing children of intentional scroll containers.
+      for (let ancestor = el.parentElement; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
+        if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(ancestor).overflowX)) return [];
+      }
+      if (rect.right <= innerWidth + 1 && rect.left >= -1 && rect.left + el.scrollWidth <= innerWidth + 1) return [];
+      return [{tag: el.tagName, id: el.id, class: typeof el.className === 'string' ? el.className : '',
+        left: Math.round(rect.left), right: Math.round(rect.right), scroll: el.scrollWidth,
+        client: el.clientWidth, text: el.textContent.trim().slice(0, 100)}];
+    });
+    return {viewport: innerWidth, width, elements: elements.slice(0, 20)};
+  });
+  assert.equal(info, null, `Переполнение страницы (${phase}): ${JSON.stringify(info)}`);
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: candidate, headless: true, args: ['--no-sandbox'] });
   try {
@@ -44,9 +65,9 @@ if (!candidate) throw Error('Chromium не найден');
     for (const route of ['game', 'prepare', 'learn']) {
       assert.equal(await page.locator(`#route-${route} > .chapter`).count(), 6);
     }
-    assert.equal(await page.locator('.source-document').count(), 20);
+    assert.equal(await page.locator('.source-document').count(), 18);
     assert.equal(await page.locator('#library > .source-document').count(), 6);
-    assert.equal(await page.locator('#library-extra .source-document').count(), 14);
+    assert.equal(await page.locator('#library-extra .source-document').count(), 12);
     assert.equal(await page.locator('#library-extra').evaluate(el => el.open), false);
     assert.equal(await page.locator('#doc-economy').count(), 0, 'Техническая симуляция не встраивается целиком');
     const reportLinks = await page.locator('#doc-economy-book a[href^="https://github.com/"]').evaluateAll(nodes => nodes.map(a => decodeURIComponent(a.href)));
@@ -126,13 +147,20 @@ if (!candidate) throw Error('Chromium не найден');
     await page.locator('#font-larger').click();
     for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `Переполнение страницы ${width}`);
+      await assertPageFits(page, `${width}: до открытия главы`);
+      const nav = await page.locator('.route-nav a').evaluateAll(links => links.map(a => {
+        const rect = a.getBoundingClientRect();
+        return {name: a.textContent, left: rect.left, right: rect.right, height: rect.height, width: rect.width};
+      }));
+      assert.equal(nav.length, 5, 'Все пять переходов сохранены');
+      assert.ok(nav.every(a => a.left >= -1 && a.right <= width + 1), 'Все переходы помещаются на экране: ' + JSON.stringify(nav));
+      if (width <= 850) assert.ok(nav.every(a => a.height >= 44 && a.width >= 44), 'Мобильные цели не меньше 44×44 px');
       assert.equal(await page.locator('#chapter-02 table[data-columns="3"] td').first().evaluate(el => getComputedStyle(el).display), width < 650 ? 'grid' : 'table-cell', 'Широкие таблицы должны превращаться в карточки на телефоне');
       assert.equal(await page.locator('#chapter-03 table[data-columns="2"] td').first().evaluate(el => getComputedStyle(el).display), 'table-cell', 'Короткая справка сохраняет две колонки без повторения подписей');
       // Проверяем открытый рабочий раздел, не только свёрнутую обложку.
       await page.evaluate(() => { location.hash = 'chapter-02'; });
       await page.waitForFunction(() => document.getElementById('chapter-02').open);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+      await assertPageFits(page, `${width}: открытая глава 02`);
       assert.ok(await page.locator('#chapter-02 > summary').isVisible());
     }
     await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
@@ -177,7 +205,7 @@ if (!candidate) throw Error('Chromium не найден');
     await nojs.close();
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, [], 'Книга не должна загружать внешние зависимости');
-    console.log('PASS: три маршрута, 18 разделов, 6+14 источников, поиск с областями, оглавления, телефон, выбор печати, чтение без JS и сети');
+    console.log('PASS: три маршрута, 18 разделов, 6+12 источников, поиск с областями, оглавления, телефон, выбор печати, чтение без JS и сети');
   } finally {
     await browser.close();
   }

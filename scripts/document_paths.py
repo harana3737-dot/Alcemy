@@ -1,18 +1,22 @@
-"""Расположение исторических отчётов и дополнительных HTML.
+"""Расположение исторических отчётов, технических документов и дополнительных HTML.
 
-Имена для CLI остаются прежними; Markdown действующих документов остаётся
-в корне, отдельные HTML идут в дополнительную папку. Источники кампании
-и данные расчётов этим модулем не перемещаются.
+Имена для CLI остаются прежними. Источники кампании и данные расчётов
+этим модулем не перемещаются.
 """
 from pathlib import Path
+import os
 
 HISTORY_DIR = Path('Архив/Проверки')
 EXTRA_DIR = Path('Дополнительные материалы')
+DEVELOPMENT_DIR = Path('docs/development')
+GUIDANCE_DIR = Path('docs/writing')
+GUIDANCE = ('WRITING', 'WRITING_QUICK')
+CARD_REGISTRY = 'Реестр расхождений с источниками'
+TALIS_PLANS_DIR = Path('Кампании/Талис/Планы')
+RESEARCH_PLAN = (TALIS_PLANS_DIR / 'Талис — план исследований.md').as_posix()
+FUTURE_NOTES = (TALIS_PLANS_DIR / 'Заметки на будущее.md').as_posix()
+TALIS_PLANS = ('Талис — план исследований', 'Талис — карточки оснащения лаборатории', 'Заметки на будущее')
 HISTORY = (
-    'Простой — чернила и остаток дня',
-    'Сочетания — проверка баланса',
-    'Исключения — что можно сократить',
-    'Волна после Вордта — расчёт',
     'Вопросы v0.2 — Приложение Б',
     'сводка_проекта_2026-10-01',
 )
@@ -24,13 +28,47 @@ EXTRA_HTML = (
     'Недельная варка — расчётные сценарии',
 )
 
+# Явный реестр существовавших пар. HISTORY содержит также документы без HTML.
+# Специализированные пары исключаются вызывающим сборщиком через special.
+PAIRED_ROOT = (
+    'Алхимия Талиса — правила за столом',
+    'Алхимия Талиса — ядро правил',
+    'Бой с Вордтом — журнал',
+    'Для игрока — книга алхимии',
+    'Для игрока — книга экономики',
+    'Для мастера — вопросы и изменения',
+    'Для мастера — коротко на утверждение',
+    'Для мастера — начни отсюда',
+    'Для мастера — сводка варки',
+    'Карточки эликсиров',
+    'Конверсия заклинаний',
+    'Образец — кровь шахтёра',
+    'Очередь вопросов мастеру',
+    'Талис — алхимия, заклинания и метамагия',
+    'Талис — карта листа LSS',
+    'Талис — лист персонажа',
+    'Талис — стратегия развития алхимии — расчёты',
+    'Талис — стратегия развития алхимии',
+    'Талис — тактическая памятка',
+    'Цены эликсиров — проверка прибыли',
+    'Экономика алхимии — для мастера',
+)
+PAIRED_HISTORY = ()
+
 
 def markdown_path(root, name):
     name = Path(name)
     relative = name.with_suffix('.md') if name.suffix == '.md' else Path(str(name) + '.md')
     basename = name.name[:-3] if name.name.endswith('.md') else name.name
-    if name.parent == Path('.') and basename in HISTORY:
-        relative = HISTORY_DIR / relative
+    if name.parent == Path('.'):
+        if basename in HISTORY:
+            relative = HISTORY_DIR / relative
+        elif basename in GUIDANCE:
+            relative = GUIDANCE_DIR / relative
+        elif basename == CARD_REGISTRY:
+            relative = DEVELOPMENT_DIR / relative
+        elif basename in TALIS_PLANS:
+            relative = TALIS_PLANS_DIR / relative
     return Path(root) / relative
 
 
@@ -41,13 +79,32 @@ def html_path(root, source):
     return source.with_suffix('.html')
 
 
-def paired_html_sources(root, special=()):
-    """Только результаты проекта; оригинальные HTML в Источниках не собираем."""
+def html_pairs(root):
+    """Явные пары независимо от существования исходника или результата."""
     root = Path(root)
-    for folder in (root, root / HISTORY_DIR, root / EXTRA_DIR):
-        for result in sorted(folder.glob('*.html')):
-            if result.stem in special:
-                continue
-            source = markdown_path(root, result.stem)
-            if source.exists():
-                yield source
+    for names in (PAIRED_ROOT, PAIRED_HISTORY, EXTRA_HTML):
+        for name in sorted(names):
+            source = markdown_path(root, name)
+            yield source, html_path(root, source)
+
+
+def registered_html_path(root, source):
+    """Путь объявленного результата, даже если его ещё нет на диске."""
+    root = Path(os.path.abspath(root))
+    source = Path(os.path.abspath(source))
+    return dict(html_pairs(root)).get(source)
+
+
+def paired_html_sources(root, special=()):
+    """Вернуть источники, даже если результат ещё не создан или удалён.
+
+    Допускает частичное дерево в тестах. Целостность полного реестра проверяет
+    test_document_manifest.py. Если остался только HTML, сборщик должен
+    сообщить об отсутствии источника, а не молча пропустить его.
+    """
+    from frozen_sources import FROZEN
+    for source, output in html_pairs(root):
+        if source.relative_to(root).as_posix() in FROZEN:
+            continue  # Пара доступна для ссылок, но больше не генерируется.
+        if source.stem not in special and (source.is_file() or output.is_file()):
+            yield source

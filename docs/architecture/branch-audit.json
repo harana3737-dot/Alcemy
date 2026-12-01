@@ -1,0 +1,2032 @@
+{
+  "schema_version": 1,
+  "checked_against": "fc4bee3bbdd734eb619d507d914181d4c341bcdb",
+  "branch_count": 332,
+  "reachable_count": 324,
+  "unreachable_count": 8,
+  "method": "All commits reachable from unified merge, paginated API; unreachable is not proof of unique content (squash/cherry-pick possible). Ref deletion requires rechecking exact SHA and reachability.",
+  "branches": [
+    {
+      "name": "claude/alchemy-talis-crash-test-6g8sk7",
+      "sha": "083355a653f03460899cb99b6ee77006af689f89",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/agent-coordination",
+      "sha": "d5342eaa697af3e9d67310ce30bb8aadc2fda4c3",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/alchemy-bestiary-combos",
+      "sha": "e3ee7cb975d7162933c753b4c872cb1567a73030",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/alchemy-development-book-2026-11-13",
+      "sha": "37c87af07b49f0c7b3a715396989542d8538f367",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/alchemy-development-strategy",
+      "sha": "f53674d6ff1710c58ffeaf0418b5d7e79d1dd6a1",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/alchemy-planning",
+      "sha": "7ed47d7069041ef76b166854be649e076ce2cdec",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/alchemy-time-observation-2026-11-13",
+      "sha": "4046f2606416a3fd8c57b18caf822fe8e4f0741c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/all-files-check",
+      "sha": "17e204d09de71e88ab0c5b147f493756d9039683",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/allies-level-5",
+      "sha": "b6073542e4f30d92b76828f685c3dcc45add5b14",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/allies-vortex-session19",
+      "sha": "9909cb70beb65806e74742d092a16c17a0b5d660",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/analytical-writing-rules",
+      "sha": "868a0a333aa513814dfa53673816d22a46b1a999",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/architecture-baseline",
+      "sha": "dadbdfaa137363bedf509d2ea26674d99af53411",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/architecture-book-route",
+      "sha": "f2e71523431e943a68d41b0c838c35c04893a837",
+      "protected": false,
+      "reachable": false
+    },
+    {
+      "name": "codex/architecture-session-context",
+      "sha": "5c7d5b585b68ea93bddc187521894c48901a7220",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/archive-project-materials",
+      "sha": "096e5405f4e088ff39f6eab4ccfa99778bfc06d8",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/artifacts-access-status",
+      "sha": "5b03b4e13dee6c28036ceac98ba402506091daa1",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/audit-improvements-2026-11-13",
+      "sha": "ecda98d25fe4109a9d4c782d2429ff5bdaba5e5f",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/audit-master-rulings",
+      "sha": "9e1b01c9bd38d883f9ff36e02547e701a1e897d2",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/audit-tools",
+      "sha": "f2061bba15ad0636fc22f540d8e0c80a4b039506",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/body-resource-value",
+      "sha": "f9f7973cad9fffecfc32c9cf48e96d02192bb5bd",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/book-introduction",
+      "sha": "c0b0b867367b8ef46a1b7f4ff8ba52dd412aba7c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/book-readability",
+      "sha": "c7b12a2a9d7d0be269d2d4cbaf4ee60629adeaf4",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/books-essences",
+      "sha": "430cf0d232d3ef06b9d9697dad54126f0f61cdfb",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/books-readable",
+      "sha": "1af032736f942533d02b1637fd41c1f319a02b0b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/build-dependency-order",
+      "sha": "9897feab91e81a7baca07fd0da8d0f118aa88170",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/build-plan-details",
+      "sha": "b2bc9455a9acdbd4cb7cb44905faafdb8a0d6a8c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/campaign-copy-library",
+      "sha": "7bd4fc582c146cdf256c236128517eb21c9ad001",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/campaign-feedback-laboratory",
+      "sha": "acca876c3642797469110ac2503022eefb264bcf",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/campaign-rewards-context",
+      "sha": "260a4fd3ab6cec7ea5323dbb037cda2ed3be2840",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/campaign-startup-check",
+      "sha": "3c3bef9286801778352c0ac05ef9e07381047fa6",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/canonical-party-profile",
+      "sha": "f7e70dbd3271321601a9f86602ffb5aa3d0f3568",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/careful-short-rest",
+      "sha": "a5692a032f23ff021251ae385a2d70e72a784158",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/catalog-investment-review",
+      "sha": "dc4aab2113c27de20f60ae9163ec6065f5563c45",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/cathedral-guild-notes",
+      "sha": "b06e13ce35ddfa6a40a54203e23bb59f6bedef53",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/character-context-prep",
+      "sha": "6ec177200dbdff47a35b40e81baab9c10515d7af",
+      "protected": false,
+      "reachable": false
+    },
+    {
+      "name": "codex/chatgpt-architecture-review-20261201",
+      "sha": "a93a7f211d79bf078812c780449cf22753034d5c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-build-acceptance",
+      "sha": "483e51f83fc931c24b396c4835629574c0a1476e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-build-dependencies",
+      "sha": "9c23ab9b7f9a2d7fda6875bff44498fd1dc02697",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-build-manifest",
+      "sha": "5375858364e209d75892b4ee8c54ed6c9987edd6",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-build-metrics",
+      "sha": "f73cbd419721e11a0e56440ee5f18559a85b87a3",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-craft-audit-acceptance",
+      "sha": "e6f067ab0c60def749c677426b673d59ba004b72",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-craft-audit-path",
+      "sha": "e6f067ab0c60def749c677426b673d59ba004b72",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-generated-paths",
+      "sha": "e7eb67293056be7c27e92f93bd783510e95428fa",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-master-acceptance",
+      "sha": "d33c19f91b44805f9bbf5d6fdd1a576907ad8e9b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-master-dependencies",
+      "sha": "80cef84f00b44f9bb97899c1c066791d901234d5",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-path-migration",
+      "sha": "4c51ea11d54b02fae7243c298ad743dc0900e0cc",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-plan-paths",
+      "sha": "fc4bee3bbdd734eb619d507d914181d4c341bcdb",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-release-graph",
+      "sha": "d9ff78422a3cbc39975bde2a7b37c44f0a893278",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-snapshot-acceptance",
+      "sha": "40cfd76e4ff347dba30e1976680ab1c0577ed2e4",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-snapshot-dependencies",
+      "sha": "40cfd76e4ff347dba30e1976680ab1c0577ed2e4",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-talis-context",
+      "sha": "57ed5d304b42ce62f2462cdee4d80c22cf6ad72a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-task-acceptance",
+      "sha": "752bd8c17e79ab433b85e7914be2485bb58c2c92",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/chatgpt-task-paths",
+      "sha": "752bd8c17e79ab433b85e7914be2485bb58c2c92",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/ci-rename-routing",
+      "sha": "53547271a8ca433eb097870c7dc111e44ab345fc",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/close-answered-master-questions",
+      "sha": "550e6b470c900e463b1cbb3216f9f7251df19282",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/close-loot-sale",
+      "sha": "7283cd0531500884d3fd433607444e89bd990cf7",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/cloud-conflict-check",
+      "sha": "4b1187d401c7a0b07e17e7d5935cce545e3d88ac",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/cloud-conflict-recovery",
+      "sha": "a328e57e4629812d432fd119303e62431ddfb85a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/cloud-environment-setup",
+      "sha": "66d5db3118cf442222059da66c5ce945dcd84d3d",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/cloud-save-order",
+      "sha": "e8a04e0b5bda6e53e75127d9353022252b6ee6c1",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/code-optimization-audit-2026-10-08",
+      "sha": "f650944b4da1d8760544f2c2aabc9c5619b988cc",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/combined-build-routes",
+      "sha": "aaefd4471c410c10a66d0f9f05f93076e8793b36",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/concentration-note-origin",
+      "sha": "a75620c50ff1dc0d5957ad9fc61fc8be9786a18f",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/confirm-session-18-xp",
+      "sha": "8d502a11dfab263c0a8d914d73f52ae9dea5a02a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/current-plans-and-save",
+      "sha": "165db08286f6b7ba661a1bc7e37db6a5363535f5",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/current-project-audit-fixes",
+      "sha": "55e997cd1f1064671d2485796c2aacba1c9f19e4",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/current-state-consistency",
+      "sha": "e9718bff0ca866473d900e5df35bae924c27405d",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/dispel-master-ruling",
+      "sha": "e63b1a803f547df44f5519efd07e64b619657a0d",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/distinguish-catalyst-serebryanka",
+      "sha": "9c0a07bb101faa76cb22b433441b493faca28c3e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/document-audit",
+      "sha": "9a5a8557e3f1581d1966ea4f13e33aa6dd6bec63",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/download-dm-kit-20261112",
+      "sha": "66dd7325d1450eaa402d9c354160b1e9c4109798",
+      "protected": false,
+      "reachable": false
+    },
+    {
+      "name": "codex/downtime-ink-first",
+      "sha": "d4cda29f073b40d4573c81b0055199a824d3d524",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/dragon-library-intent",
+      "sha": "c7a928ffef0eee306db3da104118dc8fbdfbf1f2",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/economy-book",
+      "sha": "37845e91adcbe4fddbf9cd7c2e6c14cb378aeaf6",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/economy-full-batches",
+      "sha": "917fb72b8dd0c2ea50770dd2b32853bf61fe3131",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/economy-model-audit",
+      "sha": "03c63e65d4ef2a60d10ae939faebb4a6f3df8b22",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/economy-reading-summary-2026-11-13",
+      "sha": "d5ca07cee587c38fb53afd17c1f4053d319be2f6",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/ectoplasm-storage",
+      "sha": "1b960b1ad3c056c2b4da84a36ef2a32e75bb2ac2",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/elixir-catalog-review",
+      "sha": "ef135677104f06d93befe85a0b58ed2aa9194b5a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/elixir-price-profit-cap",
+      "sha": "1a18b03e8e6adce53683e2b30788291d650d7c87",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/escort-five-silver",
+      "sha": "c1d72019a633e12ddf4c1d960ed7e431f7423377",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/faenon-gesture",
+      "sha": "db66d6bf9798ef8f3668a4f1f6765971be7dc467",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/faenon-quality-mark",
+      "sha": "8289c882304fa813134c8acb0eddc4492fa50574",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/faenon-xp-correction",
+      "sha": "288b2c84b41c57e146ad089b4fdf762839b044c0",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/faster-checks-single-inventory",
+      "sha": "9572b666a004bd4f2a6132676979a7fee4759356",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/fix-economy-calculations",
+      "sha": "312960c4af642fd7c100f75d8b3ffad54d08eb41",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/fix-economy-rebuild-2026-10-08",
+      "sha": "fd770452d224fc60dbe7642e5108deb4d68d00b9",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/fix-full-review-2026-11-14",
+      "sha": "484570d8e7c6ac70f70122fe62a003765eb32a7e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/fix-vordt-simulation-2026-10-08",
+      "sha": "2f6abe82171c8b80f175fa9c2661d70b84516fc3",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/forge-domain",
+      "sha": "3e4f806376c9d358c3d0a8a4cd6fac0bf34e230b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/full-last-batch",
+      "sha": "ddfa730a17ebf7be6e490d73a537a51cf8a43865",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/full-project-review-2026-11-14",
+      "sha": "d7923211d03f5e77a9d095de76b31fdaaf394705",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/full-rules-current-2026-11-13",
+      "sha": "91fd7f5e5b7cd4cac4aef2275a7e0cd11f95af48",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/future-character-notes",
+      "sha": "3bcb190a80c44b111863c50c00703140d4545b03",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/game-day16",
+      "sha": "5ce574f8a3c3e7c1c2b78337341acd5d1af266ef",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/guidance-book-wording",
+      "sha": "29252584a60bb560ee5cfd3dae3f83b0e55c486f",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/guidance-economy-default",
+      "sha": "63d4bcc5debacd014a917953c9104703a3a77a05",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/guidance-in-alchemy-book",
+      "sha": "278b899408877cfa74bd8a818f01838e1ad207bc",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/guild-remaining-features",
+      "sha": "be9d58b3666897c54f15020d3b1ac8bde22edb4e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/guild-salary-2026-11-01",
+      "sha": "4c8111e015a73cda902f2af373fd28bf03dc1478",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/haste-extra-action",
+      "sha": "27dbaaf32c1ed1450d186f9ef328fbe003567d6d",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/held-shadow-essence",
+      "sha": "731109debc2c72294ce0f556996f5c3265563efb",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/held-shadow-legacy-name",
+      "sha": "a337680468a53c1a6a36ef260a13937f84ad292f",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/helper-known-ink-projects",
+      "sha": "2466f61a58912265e881fcb6364d200aa4b96a29",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/helper-session-15-restore",
+      "sha": "8b9c43b8ade53863ae85cab68b2e56a5f192e405",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/helper-table-tools",
+      "sha": "37e1661f3ddf86003a214558830b2ba1ee26c84f",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/icy-grasp-proposal",
+      "sha": "12b9e344f9c6e205aae89fa5f31213268cf8f89c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/icy-thistle-proposal",
+      "sha": "f5db4d92ba336386573ef5ac2b9f6e23363344d5",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/icy-thistle-upcast",
+      "sha": "a5db1f27a342b53ad470a9cd81b24be25fd3555a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/ink-herbs-equal-split",
+      "sha": "2a4f68c9e8d94bdaa6ddc3926050c0d134bdc055",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/ink-research-complete",
+      "sha": "2bd42ca97a4cf99a3310abd766eed7c6bc77dfde",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/known-recipe-recovery",
+      "sha": "3648caa041156c27da8ab0d03305653f3516e1a4",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/lab-first-plan-2026-11-13",
+      "sha": "fec67f0b49c7803b10e8b7206ed82807d88a50a4",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/lab-overnight",
+      "sha": "8a9f105c069084d3db3e9158ded21ef811cf62da",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/lab-plan-refresh",
+      "sha": "9f526bc2494e835cbc937b4eb2a45db27859d845",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/lael-defense-priorities",
+      "sha": "27aaaaf0df26925ef8e8bc1b83e10451efe454a3",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/lael-lucky-scrolls",
+      "sha": "ecdcdeb35119f96fa13ec87b76041cf34a011238",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/lael-lucky-session17",
+      "sha": "e507389fdf746adf0d7c1e0fc7ec672f357d1949",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/lael-tool-proficiencies",
+      "sha": "ded572bb15edc15d71d0e8bbeb0e0d389ad7089b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/lael-xp-10530",
+      "sha": "786b3c4cb4d20566ad70e15625dd6a3bf6f3be84",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/local-brew-transaction",
+      "sha": "cb84e8d2721ea8b75f1740a28be29b5697f45b3b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/local-tab-conflicts",
+      "sha": "e0a87c481ce85cfd6ed5b9a976a19fa56158abe8",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/log-check-scope-2026-11-12",
+      "sha": "573214a512439cc62b637b4b391ae68695d730ab",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/log-names",
+      "sha": "0fc7ef7584b45fcf1810d9f9bcaf0d331166c01b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/loot-before-shopping",
+      "sha": "8c738d785cbb245dc8c560daf3c8522198dcd751",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/loot-sale-46",
+      "sha": "46ae1a45545afd41365d5de58e18bd9511dd832d",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/loot-sale-75-percent-2026-11-13",
+      "sha": "d1ecaeb984f51072a5bbf83b8627db2340d3f7e0",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/maintenance-2026-10",
+      "sha": "65b1c89e792a4c15614148b942a2d460d5eb3bc6",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/master-crafts",
+      "sha": "ef58d15ccdd456169186abb25b81a0c13b0d2fe5",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/master-decisions-2026-11-08",
+      "sha": "4e5601d84fd54485a8aa8715a8e4e7d4c04d504f",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/master-materials-refresh",
+      "sha": "92f0a57e7d7b750057f1c9012530531ef7b44fce",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/mastery5-party-strategy",
+      "sha": "44e00f534fe6b697cacf81a44d2382c80f90359e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/materials-and-time",
+      "sha": "76121932640d3a8b6bda7e8bd3d12224a5dd987f",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/materials-audit",
+      "sha": "fc10820e8da88d5362078c3219e527c37b2cf3eb",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/materials-audit-followup",
+      "sha": "44c2f77ccc204c4ce58c328bdcc3a5e0f896dfd1",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/materials-fixes",
+      "sha": "a6841b4a6fc7de7dba3ffefe4e736626723e55fc",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/materials-organization",
+      "sha": "152be8ab71a8a553507cc9950c3ee7de07d765ac",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/merge-build-and-js-checks",
+      "sha": "a22fbebce19f0ec9feec3f30993d82a8b7f049de",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/metamagic-level5-review",
+      "sha": "90edaad3f0a2f05173ba7f9a326ed18d5449447c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/mixed-production-programs",
+      "sha": "51ebe9464d09bc86a4ba7eede8aba15f9e59be5e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/natural-reading-2026-11-13",
+      "sha": "f1e9ca75b5fc167917fd20944fd5f169d33aeb10",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/night-budget-clarification",
+      "sha": "082f50df9716d369eb381f3235d29742d7d2c785",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/notebook-authors",
+      "sha": "9dafa00724d52f20b1f583e0b9a514a2567b2214",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/optimize-code-2026-10-08",
+      "sha": "2f37943144b0af9c51a03a1ce27d0060d1d8a663",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/optimize-simulation-search-2026-11-12",
+      "sha": "953a8269b8fe415c509d2caf3eb98e426e865088",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/party-consumables-analysis",
+      "sha": "8997c0eff06c39fa37dfeaba720dac386a4cef63",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/party-xp-session17",
+      "sha": "690642de0ae334b2789e7e5eb0bd153d465ae776",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/plain-upcast-comparison",
+      "sha": "ffa4ab0c09323135994a8b0dd7e19dcac59070df",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/plan-cleanup-2026-11-13",
+      "sha": "3d90826d56b88f02d081b5b16a6dfce354cc8d9e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/player-book-decisions-2026-11-13",
+      "sha": "ffb3e9a520cfae3b0f78e4c7382dd4ba4a425563",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/player-book-rewrite",
+      "sha": "949c87c6d1db66b181ecaaf1ba1498f3963f6eac",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/player-decision-guide",
+      "sha": "2b107545c3aae567f93fabe30c48929c7f5e2ffc",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/player-library-pact",
+      "sha": "13de8f8b2afabb1e6618883082b7735e96200402",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/player-readable-guide",
+      "sha": "dda615f1a83bfe0fd19bb4f75b08730773db0698",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/poltergeist-ectoplasm",
+      "sha": "f8f2745068513bbe0b7444248628dda4b774ad61",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/prepared-serebryanka-note",
+      "sha": "608976db866eb89be604ce4849813b42ee70d6ea",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/preserve-character-reactions",
+      "sha": "9d76c269a4b3c02c0c94ef4e9b25bc6a2f690ab8",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/probe-local-transaction",
+      "sha": "b83b80ea55e31543fc5cc1e801f8d54b11e07ead",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/project-audit-2026-10-26",
+      "sha": "b0a105191e10f3a86d799c478f88287980419a8e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/project-audit-2026-11-13",
+      "sha": "6ad99b1e1058c5893cdfdeb59d2a25b333d32a82",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/project-cleanup",
+      "sha": "3ac3cbf84f2b6dbe13df3c827f778161c4ee7f1f",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/project-review-current-2026-10-08",
+      "sha": "fe037c94fa11562c42612a7e15c7e135509f05a5",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/readability-pass-2026-11-13",
+      "sha": "539f18cc8b62448b1b0f276c782d12cc5be9f930",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/reading-guides",
+      "sha": "c123598b516bd3cc9753f02ebb6c39dbda71e390",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/recipe-practice",
+      "sha": "e3b78972b3fa3069a7fd293b5d901b37539a14e8",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/refactor-helper-panel",
+      "sha": "f4c89100d7de238839689809848e0e6f4e6a2564",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/remaining-herbs-ink-i",
+      "sha": "6efc85c62e9391799493f4ee15ed1dc7db965e64",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/remove-ink-reminders",
+      "sha": "631a2debc7354b4c70c9ca84a888c52cf4238ef7",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/remove-lost-soul-spark",
+      "sha": "b9ffc88157739c3f6ada345080ab277304a7e781",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/remove-obsolete-check-files",
+      "sha": "586e8f15c4b94fe439246b4ca700d22d21cb6086",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/remove-old-costs-report-2026-11-13",
+      "sha": "47a8d58ca2ab15111858d21f704e9b231c994601",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/repository-check-20261129",
+      "sha": "28e3a3496b9d3e969c5c0cc1af81d30f4eecc48e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/research-essence-deferred",
+      "sha": "6ca8204cdd40e0d4f17a9c532a6c6719e2fcb890",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/research-knowledge",
+      "sha": "44dbc28e011976c9bfba07680fab9ff8c3116d09",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/research-tradeoffs",
+      "sha": "5cbd9978d99f3f24f73e2db7efe546ed94daf183",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/restore-confirmed-spark",
+      "sha": "c8e1b592e4c2a735859640e111e9afe0c8d38719",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/review-checks",
+      "sha": "cc0a0726d5f9dc22b5f71e1e3a1f57fddf96fba1",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/review-claude-2026-10-08",
+      "sha": "c0e231266d1aba1d8244bbc5efbff18735641bd6",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/review-economy-2026-10-08",
+      "sha": "9ac9d32ca4b3b6ae549493579133c84fe5944d0d",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/review-vordt-simulation-2026-10-08",
+      "sha": "73c1ce5d10977c7c85ae0d552f394c4a7091f526",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/reviewer-technical-improvements",
+      "sha": "3728dde26d5ac06f359d4c16c648261f9a28c8e8",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/rinn-at-junk-dealer",
+      "sha": "7431bb216d336edbb704393927674f06c8eac1a9",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/root-progress-carryover",
+      "sha": "9ff920c249f955314b0127f199525240487b6a7b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/root-stage-one-complete",
+      "sha": "75bec8983159eb231c5723a0f11ee67419fcbf3e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/ruins-laboratory",
+      "sha": "d00d2aee8399742f05a1dac44564b8e773902631",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/samples-with-anariel",
+      "sha": "2f06d4946d13a321fb9d6f4aed4eb7338a0904c2",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/save-reliability",
+      "sha": "718c22b6873489d32aa587a332e64fb8a29333a7",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/scroll-alchemy-strategy-review",
+      "sha": "0152b6f8c2fbb683b4933330a245188c92aec417",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/separate-campaigns",
+      "sha": "e06ea95c0ea646d6ab3382fec83b9d44ffbd793d",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-bandit-battle",
+      "sha": "536e090a844cd453e55cdd9a0f6952b2611b0315",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-bestiary-checks",
+      "sha": "4250d645577019cbc1eaa2d13bb38f6ac5e0904c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-compact-paragraphs",
+      "sha": "a5402d20c32c075d151536f3c9bb192898c720d4",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-companions-dialogue",
+      "sha": "1e07dd3813fed8b71ae6e23813a1c41a7f38994c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-company-toast",
+      "sha": "73e68e5ba58e9ac1ded3bef8171b97037e02e82a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-dragon-tavern",
+      "sha": "ce82e73d42eb725583026593603710886f2dbf89",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-falco-justen-pact",
+      "sha": "a2346f43fbead72d397bc356790745cf31a7624b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-fenris-counsel",
+      "sha": "0e4ff87b8e88437a2a430239c6e605d3484e09d2",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-guild-job-board",
+      "sha": "78558cf85407c2194d4632d140107ff05cb3a81d",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-justen-final-question",
+      "sha": "81d4f60e8f590aedd7920f206903184643d07d77",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-lael-fire-bolt",
+      "sha": "d25f2c6d764cf78b13e31c4f646e6decbc58ec5a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-map-conversation",
+      "sha": "e499b4797e6046ded91562bc0a73aa122a6cab21",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-marta-archive",
+      "sha": "b61879751e4a15ef72d5d4a5c4339b3730eb5959",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-marta-purchases",
+      "sha": "b7cecacaaeae669b5c27dae4c8ab110417dd67f2",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-morning-caravans",
+      "sha": "225dde5b23984cea206317ce4e53cc16a67a16a6",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-morning-sparring",
+      "sha": "5190cf1d09a213f4d6670d0acd3c1a2223604dcc",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-overheard-pact",
+      "sha": "7b276219e09ce68817d97962e7a003838c6b4c5a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-priest-pact-dialogue",
+      "sha": "4dec68961983417172ad14cdd7aebb3641b794a3",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-recording-addendum",
+      "sha": "81483cc373625f348141d75b18360b9c1f3c135e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-rengamar-equipment",
+      "sha": "9cd344eda2864e65a5ed23e9336acd5f97284065",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-separate-bandit-battle",
+      "sha": "0f0ddc7cd31f329ed8855aac32c38f9b2341cd86",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-sunset-lodging",
+      "sha": "6cec74d147047684742f1bec10a937b1578db320",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session1-urg-name-note",
+      "sha": "6d3538ee5538dfb59843afa4f09b17641db20e1c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session3-bandit-battle",
+      "sha": "ef240091287037f7cfa5bd453b12f93fa6ef003e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session3-faenon-sweep-lesson",
+      "sha": "c4cb273043fbfbbc1f5f1fa137ba23342cf2e685",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session3-rengamar-training",
+      "sha": "49cf68a4cb7ed85eb5c13a53907c53ea97a2231f",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session3-talis-pushups",
+      "sha": "3133c81bc14d91afe29f9bf1fe08465c239ab5c2",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session4-anariel-shop",
+      "sha": "90ca9fd112be8ebc2b88df9ae91c1fa0132eaff1",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session4-bandit-interrogation",
+      "sha": "0625d197d0170b855a763f74fa3f31f6aa53cf35",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session4-falco-erika-return",
+      "sha": "5f5293826b2ef4fdd2bb475dd4765fb04b0504c1",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session4-guild-insider-deduction",
+      "sha": "e8befd35a8f60263a72d26c2b44f76fbd4746226",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session4-horses-reward",
+      "sha": "a2ea6d08306b5a41bb3813560cecf7506a97f36c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session4-interrogation-insight",
+      "sha": "0358cc6fda9d58fcf2ac61f9254014a39f6c7ef0",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session4-meeting-room-opening",
+      "sha": "9d27c4f997e7f02ea61cca7612ce63caa7fc870c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session4-orvik-investigation",
+      "sha": "49f2466e3b82d4e5f537077b21ccd423782b0bcd",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session4-recovered-bridle",
+      "sha": "e84e7017a8c7f1141c3c73bce3ae095ab1f74230",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session4-surprise-note",
+      "sha": "cd3b38f2086c90a7e064db618214e6f72f418bac",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session4-trust-rest-dialogue",
+      "sha": "cec1f6b72e6e1604a83a53ae50432ec570a6006a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session4-two-insight-crits",
+      "sha": "eadd5b80cc20149a6b8bcbf1194f78da3ce24875",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session6-vii-dialogue-2026-11-12",
+      "sha": "ca99f40414893e19640f110b85854333ae2cd69e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session14-experience",
+      "sha": "2e350411fc7e981a60fd2b9396524815cb088c26",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session14-resource-update",
+      "sha": "64b9175e850d36d656ee6b23ff6373b7ad1e0ea6",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session14-sync",
+      "sha": "a220d6544b57478ad36581c287b147defc07a576",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session16-consistency",
+      "sha": "503ef49081d27dfd235b3ebd1ed6615050739112",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session16-helper-save",
+      "sha": "cd3990a5665b56012c1be7741ba33aefd9d223fc",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session16-lake-dialogue",
+      "sha": "132b37b8aeb436c970ee62f121dc35872b973425",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session18-ink-cost",
+      "sha": "e574f93e992ef87a7889bf90ed9ab6f40968905d",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session19-alchemy",
+      "sha": "076a0af0f87bf53926c2193125c745337540c585",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session19-brewing-regression",
+      "sha": "19f7286043dcb0126f99bb18da2c9ec721dcf986",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session19-ink-handoff",
+      "sha": "84ac10e5dcd545c751c0bed8fb9347ea5e978faf",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session19-lss-audit",
+      "sha": "354bb1d1570163539815bf3a033504adf182ed74",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session19-party-rest",
+      "sha": "96599cb75534dbb0be9712e639369f85f19aa97a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session19-reader-sync",
+      "sha": "072e1ea39ddd3433eeb9e243658164ee898c6f20",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session19-visible-ledger",
+      "sha": "9da3cf4daad4f41faf5656ce9c85ddb6cd599755",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session19-watchful-night",
+      "sha": "4e62986baa21469c635ed6c7de2c7de8e18348de",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-5-combat-log",
+      "sha": "485c41a2137f69e42997ef38ae3a56a93cd4f843",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-6-fish-initiative",
+      "sha": "51555d0c833c62e5e7eb1a8bc54feeac13ac1a21",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-8-breakfast",
+      "sha": "a581fe77b77de2397fff8f018e791a6845cfc92b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-9-combat",
+      "sha": "eeaab757570e465d2a8bcc873f98f00bc9c726b3",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-16-full-log",
+      "sha": "3effa3b6a8c49484017f5a18bff8efd198244c9e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-17",
+      "sha": "c4786fd5511977a2bb55940cbfcd5b3a8b22e16a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-18-clock",
+      "sha": "b66cc3b9861c230d05bedeeca385ece221975246",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-18-crossbow-xp",
+      "sha": "2f9a4cd7627f8dc3835ddaa2a24016d5f6b032fa",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-18-xp",
+      "sha": "2a4e8bea9e3a1445a987919489c0e89ce304b18b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-18",
+      "sha": "deee6d18500c011c657e8a5f2e4df4f9eca3bc9e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-19-library",
+      "sha": "9694dacf24eb0df33d4d046bcc03706d4b3df887",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-kit",
+      "sha": "be8cebaeea262bd11e94d69fffd5a1cfc7d86ee4",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/session-recipe-search",
+      "sha": "4d963dbe84c96682f12cc5297890884bfcd2bc80",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/shaerra-amulet-flask",
+      "sha": "176a28ec00488d175ff0db27c265ed6a10abd157",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/shaerra-atmosphere",
+      "sha": "03a2454320f6130aaf843ed2e8e6aae58ec49f5e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/shaerra-current-runes",
+      "sha": "dbec4268528cac952f45e264c833e985130cfe23",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/shaerra-diary",
+      "sha": "a358d336c1a0325b0644a70618b5c926ae464883",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/shaerra-drafts",
+      "sha": "b311427591624765c233699c1475c174cddf287c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/shaerra-eihwaz-berkana",
+      "sha": "16d43b3480b05f54847226183f74617def41edb5",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/shaerra-game-ready",
+      "sha": "3344bf11621252f205699b7febd1f241ccad005e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/shaerra-materials",
+      "sha": "aef1b72887305dd2507321bf10c913ee63f2594c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/shaerra-road-outcome",
+      "sha": "a1b58ed0fb96f8bfbd47653c3d15eeb62a2901cb",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/shared-sorcery-pool",
+      "sha": "c6b9a38cc36c3bb547d829290eb2bf4f93f3e340",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/shield-of-faith-ruling",
+      "sha": "bf8fdcbea4c78caae49447f4f8350d2bec65e49b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/silver-cup-holy-water-signet",
+      "sha": "bb3f0f61e7e47caf25fcc02f59e65c697c9e0c75",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/silver-thread-cross-loot",
+      "sha": "af9cc4b1c59ee791e3c0e39b160d8f8c91df144a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/simplify-shared-code",
+      "sha": "0f7b01bb11d96f39a1e094a998ba5452376c8788",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/single-maintainer-workflow",
+      "sha": "b363e6d6bbf2aa80dc07ce66c6e1455813bb1d65",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/snapshot-contract",
+      "sha": "bf394aa7f8fb02639bb21de2d3d29289cc7a1331",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/sorcerer-bestiary",
+      "sha": "dd6cce763fb80dc188123300c27aea901235aff7",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/special-brew-transactions",
+      "sha": "e66298851561fa4e986fcbe5824f25510f0929eb",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/spent-dust-root-herbs",
+      "sha": "9a2f2748e54c2f5b9b99ff13c2633f30b24f1bc5",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/stable-bag-card-references",
+      "sha": "d8aace5fc21cdebcb255333f5874784e486d800b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/stable-recipe-knowledge",
+      "sha": "8edb5e87eb0a497217d1d7f7d2e5a6f2b4700a0d",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/stable-snapshot-card-references",
+      "sha": "040e739f1a5c03ec91eaef9e2857c2fee636e9d6",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/standout-elixirs",
+      "sha": "6d04fca743781568e4d1934b35f715f586fdb2f7",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/strategy-development-story",
+      "sha": "47fce247f934d86358e3267137b92b005dfa1bdd",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/strategy-through-possibilities",
+      "sha": "cdad7d6c22a34a5538600ddae1a6511b6afa0f08",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/sych-payment-accounted-2026-11-13",
+      "sha": "569ee507c3e97c88caa6cc8e43214f8f1251207b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/table-combinations",
+      "sha": "14ab49be7d2de02e8e77908e5fc59474e746249b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/table-tools",
+      "sha": "31e681f0d422b9ab3d40780167ecf6088c474f3a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-alchemy-discussion",
+      "sha": "13c43e71c5e50874467dfacd9042b2ddf737a326",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-analysis-audit",
+      "sha": "b990a4b04aef9c1804dcdd389c4916af657ee92d",
+      "protected": false,
+      "reachable": false
+    },
+    {
+      "name": "codex/talis-analysis-mind-stock",
+      "sha": "6cf4e190188110a477e0d02ad0259ea1891ed11c",
+      "protected": false,
+      "reachable": false
+    },
+    {
+      "name": "codex/talis-analysis-revision",
+      "sha": "ac634db8710dfb1dd8a94144cf282eab4842500d",
+      "protected": false,
+      "reachable": false
+    },
+    {
+      "name": "codex/talis-balanced-cards",
+      "sha": "0fb673a65f40b3482ffb919bace62041c07d5f2a",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-base-cards",
+      "sha": "f905c89e55aae6506d639c1dd93d396256f323dd",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-coins-2026-11-01",
+      "sha": "7fde7ae4d35d23424470652ed7f152b596ca7fff",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-collected-notes",
+      "sha": "095023a1e446fd88eb19af54e703244625122109",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-compact-catalogs",
+      "sha": "a9a4d63b9dabff098d32894caa336245ee2c2661",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-current-resources",
+      "sha": "f06ca32deed412f16136503c35a221e384f1b0b3",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-development-revision",
+      "sha": "88578e19c7c13a8463594bb8bb9a281e5f2f1e26",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-formula-gaps",
+      "sha": "b8d7093fd9056f5665224aa266cf5482f273e017",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-formula-review",
+      "sha": "38fdc5b9f9f5950ee1acda0c75a89d5f55818c98",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-healing-route",
+      "sha": "a2387f15ac11f12661f0c6b85e5f14a68094d6c1",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-helper-navigation",
+      "sha": "2ef1fb164808e68a1503a59e787b54aa8bf08c5e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-illusion-expertise",
+      "sha": "08487667e547083bf20afc8a7ddfddcdc0d5760d",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-inventory-20261122",
+      "sha": "8167c35f23df42ea283ba59995b8ba1f50b963a7",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-laboratory-goal",
+      "sha": "b293c0455d87871c592567b13056be4e2dc3d87c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-level5",
+      "sha": "206103fbc835d86dea0801932034a9f80a1822b9",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-magical-guidance",
+      "sha": "96c6045572dda9fe57b49f9a171298b2eb974412",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-mastery-timing",
+      "sha": "0bbf96b32a23e5220b2854681a1fc93b1e4d35c1",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-material-history",
+      "sha": "f75456cdd23bd1ab13a183fc0aa58d2ae33cfcba",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-notes-6",
+      "sha": "2766ed6c74808de1932479f4c21aab10ad262c96",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-party-supply-time",
+      "sha": "0809faf4a0666708a28e8119890631f2458653f1",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-profile-numbers",
+      "sha": "844e1af7f7807784421608c5387b66a9505b0173",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-research-strategy",
+      "sha": "6a63eab87b59f180440cdbbe79fac8499c55b6d9",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-session-entry",
+      "sha": "5226ed322a4ff43a6543ff37e7550d5d9aa28bae",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-skill-proficiency",
+      "sha": "e308b5f91fa641ba35ac2d69106e8415fe92c88c",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-spell-options",
+      "sha": "c5bcfe16b9d8e963c8a26a044cfc516907f6fe90",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-spell-plan",
+      "sha": "5279d6e4e5f20ed8925f88172d006c6b6ba6cb5d",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-synthesis",
+      "sha": "e5aec5c8a30a92dfea40dc49796dfd1c7ec5bbee",
+      "protected": false,
+      "reachable": false
+    },
+    {
+      "name": "codex/talis-ten-xp",
+      "sha": "040d458dbd81fea2224ffcabbaaa57068bba8394",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-xp-5185",
+      "sha": "c4c95ff6846b6af9df65cefe8e7b1f159776a248",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/talis-xp-7710",
+      "sha": "333b0ca288277f5d72c8b311015082896e2df221",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/tier-three-priorities",
+      "sha": "e0b52e5eb9e699fd98515c55d1418a7fd3a00dc9",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/tough-progress-34",
+      "sha": "cf3962073a679ae2637274e533b1b1f7be04fb24",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/tough-session17-hits",
+      "sha": "3a805acaaebc452c1e9f888b484e88c10435f3b0",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/training-progress-2026-11-01",
+      "sha": "c90a543e7f27a51e663a80e3e9ba50da898aba70",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/useful-mastery-practice",
+      "sha": "178428fb5a1bcff0d757ca21138b5a2de692e5ca",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/vishta-interview-name",
+      "sha": "d015d17c22a3eb79f23afceefc367b33c579befa",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/vordt-log-library",
+      "sha": "b45f843eb74da6507b770d896361bf196dbac594",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/vordt-wave",
+      "sha": "49cb7a2536d2af0e01f8dbc3abf693814d5ed313",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/watchful-rest-plan",
+      "sha": "17b1f1b5b5a75a4e50491c8771b68a32b60aa25b",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/workshop-unique-components",
+      "sha": "a11d235a047b7561bc44ecddb6a5c6767b91599e",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/workshop-upgrade-question",
+      "sha": "3c37003ac33f003d0295dbb1ef7a0316aecdfc09",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "codex/writing-guide",
+      "sha": "6c7219dc086ec9e8ae2bd82251becdb110c70f44",
+      "protected": false,
+      "reachable": true
+    },
+    {
+      "name": "talis-character-analysis",
+      "sha": "bd9229e63a4be0f029a2fd2bc00faeb9b4678294",
+      "protected": false,
+      "reachable": false
+    }
+  ],
+  "resolution": {
+    "snapshot": "332 refs observed before consolidation",
+    "reviewed_heads": [
+      {
+        "branch": "talis-character-analysis",
+        "sha": "bd9229e63a4be0f029a2fd2bc00faeb9b4678294",
+        "action": "131 new paths; retain latest versions; update navigation only; no current campaign files overwritten"
+      },
+      {
+        "branch": "codex/character-context-prep",
+        "sha": "6ec177200dbdff47a35b40e81baab9c10515d7af",
+        "action": "14 identical files, 3 older superseded docs, task moved; preserve ancestry"
+      },
+      {
+        "branch": "codex/architecture-book-route",
+        "sha": "f2e71523431e943a68d41b0c838c35c04893a837",
+        "action": "superseded by current book/library graph and route tests; preserve ancestry"
+      },
+      {
+        "branch": "codex/download-dm-kit-20261112",
+        "sha": "66dd7325d1450eaa402d9c354160b1e9c4109798",
+        "action": "independent historical delivery, 4 ZIPs; preserve ancestry; do not import historical binaries into active tree"
+      }
+    ],
+    "keep": [
+      "claude/alchemy-talis-crash-test-6g8sk7",
+      "codex/chatgpt-plan-paths"
+    ],
+    "note": "No branch refs deleted. Before any pruning, verify all audited heads are reachable from the verified default branch, current remote head matches audited SHA, and no active links rely on branch names. Preserve any newly changed or new branch."
+  }
+}

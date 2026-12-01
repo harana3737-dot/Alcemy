@@ -78,11 +78,11 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium python3 -B scripts/check_a
 
 ## Повторить замеры помощника
 
-[Сводка аудитов](../../История%20проверок%20—%20оглавление.md) содержит результаты и список файлов продолжения. `benchmark_helper.cjs` измеряет обработчики на двух размерах сохранения и двух ширинах экрана; `helper_timings.json` хранит выборки до и после. Помощник обновляет скрытый пояс при открытии вкладки, сохраняя состояние после каждой мутации.
+[Сводка аудитов](../../docs/development/История%20проверок%20—%20оглавление.md) содержит результаты и список файлов продолжения. `benchmark_helper.cjs` измеряет обработчики на двух размерах сохранения и двух ширинах экрана; `helper_timings.json` хранит выборки до и после. Помощник обновляет скрытый пояс при открытии вкладки, сохраняя состояние после каждой мутации.
 
 ## Использовать полный пакет сопровождения
 
-- [`../../STATUS.md`](../../STATUS.md) и `questions.csv` — проверяемая проекция вопросов и решений, включая отметку утерянных старых вопросов. Сверка: `python3 -B scripts/question_registry.py`.
+- [`STATUS.md`](../../docs/development/STATUS.md) и [`questions.csv`](../../docs/development/questions.csv) — проверяемая проекция вопросов и решений, включая восстановленные исторические вопросы. Сверка: `python3 -B scripts/question_registry.py`.
 - `cards_data.py` хранит булевы `soft`, `stacks_8_9` (подпадает под ограничение одного эффекта), `concentration` и исключения вариантов `soft_variants`. Текстовые `a89`/`conc` сохраняют совместимость. Списки 8.7/8.9 проверяет `card_rule_lists.py`; обновление `--write` выполнять в проверочной копии и переносить только полученные блоки.
 - [`../ci/README.md`](../ci/README.md) — режим CI для исходников и строгая проверка готового комплекта.
 - [`phone_check.md`](phone_check.md) — локальная проверка своего сохранения на телефоне; [`market_guidance.md`](market_guidance.md) — сценарии спроса и выбора перебросов.
@@ -90,4 +90,4 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium python3 -B scripts/check_a
 
 ## Повторить проверки оставшихся гипотез
 
-[Отчёт игроку](../../История%20проверок%20—%20оглавление.md) содержит условия и выводы. Числа: `python3 -B scripts/audit_tools/hypotheses_probe.py --runs 10000 --output /tmp/hypotheses.json`. Для графика добавить `--plot /tmp/volume.png` (нужен matplotlib). Мобильная разметка: `node scripts/audit_tools/probe_mobile_tables.cjs /tmp/fresh-repo /tmp/mobile-tables.json`; экономика должна быть собрана в свежей временной копии. Скрипты не меняют игровые цены и решения.
+[Отчёт игроку](../../docs/development/История%20проверок%20—%20оглавление.md) содержит условия и выводы. Числа: `python3 -B scripts/audit_tools/hypotheses_probe.py --runs 10000 --output /tmp/hypotheses.json`. Для графика добавить `--plot /tmp/volume.png` (нужен matplotlib). Мобильная разметка: `node scripts/audit_tools/probe_mobile_tables.cjs /tmp/fresh-repo /tmp/mobile-tables.json`; экономика должна быть собрана в свежей временной копии. Скрипты не меняют игровые цены и решения.

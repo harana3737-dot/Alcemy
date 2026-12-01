@@ -237,6 +237,14 @@ details.card summary{cursor:pointer;font:400 16px Prata,serif}
   <p>Закрой другую вкладку помощника, затем обнови эту. Здесь загрузятся последние сохранённые запасы и журнал.</p>
   <button type="button" class="btn" id="localTabReload">Обновить вкладку</button>
 </dialog>
+<dialog id="cloudResearchRecovery"><h2>Незавершённая облачная операция</h2>
+  <p id="cloudResearchStatus" role="status"></p>
+  <p>Не повторяй пробу или варку. Можно продолжить именно эту запись после восстановления связи. При расхождении версий требуется ручная сверка.</p>
+  <div class="btns"><button type="button" class="btn" id="cloudResearchRetry">Продолжить запись</button><button type="button" class="btn ghost" id="cloudResearchDownload">Скачать данные сверки</button></div>
+</dialog>
+<dialog id="restoreRecovery" aria-labelledby="restoreRecoveryTitle"><h2 id="restoreRecoveryTitle">Незавершённое восстановление</h2>
+<p id="restoreRecoveryStatus" role="status"></p><p>Состояние может быть частично изменено. Обычные действия и экспорт заблокированы до сверки. Можно скачать предыдущую копию и повторить откат; неизвестные изменения автоматически не перезаписываются.</p>
+<div class="btns"><button type="button" class="btn" id="restoreRecoveryRetry">Повторить откат</button><button type="button" class="btn ghost" id="restoreRecoveryDownload">Скачать предыдущую копию</button></div></dialog>
 <dialog id="restoreDialog"><h2>Восстановление сохранения</h2><p id="restoreSummary"></p><p class="note">Заменит сумки, материалы, деньги, журнал и настройки. Перед заменой скачивается копия текущего состояния.</p><div class="btns"><button type="button" class="btn" id="restoreApply">Восстановить</button><button type="button" class="btn ghost" id="restoreCancel" autofocus>Отмена</button></div></dialog>
 <dialog id="lssDialog" aria-labelledby="lssH"><h2 id="lssH">Блоки для листа LSS</h2><p class="note">Текст собран из сумки, материалов и журнала помощника. Скопируй блок и вставь в указанный раздел листа. Порядок разделов и журнал переносов — в «Талис — карта листа LSS».</p><div id="lssBody"></div><div class="btns"><button type="button" class="btn ghost" id="lssClose" autofocus>Закрыть</button></div></dialog>
 </header>
@@ -628,18 +636,49 @@ let DM={};
 const SEED=JSON.parse($('seed').textContent);
 const TALIS_LIMITS=__COMBAT_LIMITS__;
 const catalogById=new Map(D.map(c=>[c.id,c]));
+// Спорная ссылка не заменяется совпадением имени. Не меняем входные данные:
+ // исходное название нужно сохранить для последующей сверки.
+function cardReferenceIssue(b){
+  const explicit=byName(b.card),label=byName(b.n);
+  if(explicit&&label&&explicit!==label)return 'Название карточки противоречит названию записи';
+  const hasId=Object.hasOwn(b,'card_id')||Object.hasOwn(b,'card_ref_version');
+  if(hasId){
+    if(b.card_ref_version!==1)return 'Версия ссылки на карточку не подтверждена';
+    const linked=catalogById.get(b.card_id);
+    if(!linked)return 'ID карточки отсутствует в каталоге';
+    if(explicit&&explicit!==linked||label&&label!==linked)return 'ID карточки противоречит названию';
+    // Неизвестное отображаемое имя при известном ID допустимо:
+    // переименование не должно ломать сохранение.
+  }else if(b.card&&!explicit)return 'Явная карточка не найдена в каталоге';
+  return '';
+}
 function cardForRecord(b){
-  const named=byName(b.card||b.n);
-  if(b.card_ref_version!==1)return named;
-  const linked=catalogById.get(b.card_id);
-  return linked&&(!named||named===linked)?linked:named;
+  if(cardReferenceIssue(b))return undefined;
+  return b.card_ref_version===1?catalogById.get(b.card_id):byName(b.card||b.n);
 }
 function stampCardReference(b){
-  if(Object.hasOwn(b,'card_id')||Object.hasOwn(b,'card_ref_version'))return b;
-  const named=byName(b.card||b.n), label=byName(b.n);
-  if(named&&(!label||label===named)){
+  if(Object.hasOwn(b,'card_id')||Object.hasOwn(b,'card_ref_version')||cardReferenceIssue(b))return b;
+  const named=byName(b.card||b.n);
+  if(named){
     b.card_id=named.id;
     b.card_ref_version=1;
+  }
+  return b;
+}
+function snapshotCardIssues(data){
+  return [data.state.bag,data.state.ent,data.state.plan?.items||[],
+    (data.state.vol||[]).filter(v=>v.kind==='elixir'),data.plans?.combo?.items||[]]
+    .flat().filter(b=>cardReferenceIssue(b)).length;
+}
+// lot_id — идентификатор строки запасов, а не карточки или исторической
+// физической дозы. Старые строки получают ID только при импорте/изменении.
+function stampBagLot(b,bag=ST.bag){
+  stampCardReference(b);
+  if(!Object.hasOwn(b,'lot_id')){
+    let id;
+    do{id='lot-v1-'+(globalThis.crypto?.randomUUID?.()||uid()+uid()+uid())}
+    while(bag.some(x=>x.lot_id===id));
+    b.lot_id=id;
   }
   return b;
 }
@@ -647,15 +686,45 @@ function bagLotKey(b){
   const lot=stampCardReference({...b});
   if(lot.note==='')delete lot.note;
   if(lot.card===lot.n)delete lot.card;
-  return JSON.stringify(Object.keys(lot).sort().filter(key=>key!=='q'&&key!=='who')
+  // ID не входит в свойства объединяемой строки. Происхождение/вариант,
+  // если они известны, остаются в ключе, как и остальные поля.
+  return JSON.stringify(Object.keys(lot).sort().filter(key=>!['q','who','lot_id'].includes(key))
     .map(key=>[key,lot[key]]));
 }
-function putBagLot(lot){
-  stampCardReference(lot);
-  const key=bagLotKey(lot);
-  const existing=ST.bag.find(b=>b.who===lot.who&&b.n===lot.n&&bagLotKey(b)===key);
-  if(existing){stampCardReference(existing);existing.q+=lot.q}
-  else ST.bag.push(lot);
+function putBagLot(lot,exclude=null){
+  const incoming=stampCardReference({...lot});
+  const key=bagLotKey(incoming);
+  const existing=ST.bag.find(b=>b!==exclude&&b.who===incoming.who&&b.n===incoming.n&&bagLotKey(b)===key);
+  if(existing){stampBagLot(existing);existing.q+=incoming.q;return existing}
+  // При разделении/передаче создаётся новая строка; не копируем ID источника.
+  if(ST.bag.some(b=>b.lot_id&&b.lot_id===incoming.lot_id))delete incoming.lot_id;
+  ST.bag.push(stampBagLot(incoming));return incoming;
+}
+function resolveBagLot(ref,legacyIndex=-1){
+  if(!ref||ref==='')return null;
+  const current=ref.lot_id?ST.bag.find(b=>b.lot_id===ref.lot_id):
+    ST.bag.includes(ref)?ref:ST.bag[legacyIndex];
+  return current&&current.q>0&&current.who===ref.who&&bagLotKey(current)===bagLotKey(ref)?current:null;
+}
+function changeOneBagDose(b,patch){
+  const source=resolveBagLot(b);
+  if(!source||source.q<1)return false;
+  stampBagLot(source);
+  const next={...source,...patch,q:1},key=bagLotKey(next);
+  const same=ST.bag.find(x=>x!==source&&x.who===next.who&&bagLotKey(x)===key);
+  if(same){stampBagLot(same);same.q++;source.q--}
+  else if(source.q===1&&next.who===source.who)Object.assign(source,patch);
+  else if(source.q===1){
+    // Переносим ID действительной строки. Нулевому остатку листа,
+    // если он нужен для прежнего механизма учёта, выделяем другой ID.
+    if(SEED.items.some(it=>it.who===source.who&&it.n===source.n)){
+      source.q=0;delete source.lot_id;stampBagLot(source,[...ST.bag,next]);
+    }else ST.bag.splice(ST.bag.indexOf(source),1);
+    ST.bag.push(next);
+  }else{
+    source.q--;delete next.lot_id;putBagLot(next,source);
+  }
+  return true;
 }
 const uid=()=>Math.random().toString(36).slice(2,9);
 const NEW=()=>({v:1,u:0,T:8*60,dayOff:13,people:[{id:'p1',name:'Талис',limit:8,exh:0,intox:false},{id:'pF',name:'Фаэнон',limit:7,exh:0,intox:false},{id:'pL',name:'Лаэль',limit:7,exh:0,intox:false}],allies:1,ent:[],rests:[],r10:[],lrs:[],trig:[],bag:[],log:[]});
@@ -677,7 +746,7 @@ const P=id=>ST.people.find(p=>p.id===id);
 
 let journalWrites=0, undoing=false;
 function mutate(change){
-  if(localTabBlocked)return null;
+  if(localTabBlocked||restoreRaw())return null;
   const action={before:JSON.stringify(ST),journal:[]};
   change();
   UNDO.push(action);
@@ -689,7 +758,7 @@ function mutate(change){
   return action;
 }
 function renderUndo(){
-  $('undo').disabled=!UNDO.length||journalWrites>0||undoing;
+  $('undo').disabled=!UNDO.length||journalWrites>0||undoing||!!restoreRaw();
 }
 function logx(t){ST.log.unshift({T:ST.T,t});ST.log=ST.log.slice(0,80)}
 function tidy(){
@@ -712,7 +781,7 @@ const sk=it=>it.who+'|'+it.n;
 const seedQ=()=>Object.fromEntries(SEED.items.map(it=>[sk(it),it.q]));
 const normQ=q=>q&&Object.fromEntries(Object.entries(q).map(([k,v])=>[k.includes('|')?k:'p1|'+k,v]));
 function applySeed(){mutate(()=>{
-  SEED.items.forEach(it=>{const b=ST.bag.find(b=>b.who===it.who&&b.n===it.n);if(b){b.q=it.q;b.note=it.note;if(it.card)b.card=it.card}else ST.bag.push(stampCardReference({...it}))});
+  SEED.items.forEach(it=>{const b=ST.bag.find(b=>b.who===it.who&&b.n===it.n);if(b){b.q=it.q;b.note=it.note;if(it.card)b.card=it.card;stampBagLot(b)}else ST.bag.push(stampBagLot({...it}))});
   ST.seed=SEED.id;ST.seedQ=seedQ();logx('Сумки взяты из листа персонажа')})}
 // лист изменился: прибавить к сумке только разницу между старым и новым листом, отмеченное в трекере не трогать
 const LEGACY={"73c0a59648":{"Зелье лечения 2.2":2,"Зелье 3.3":3}};
@@ -721,8 +790,8 @@ function syncSeed(){
   if(!old){renderBelt();return}
   mutate(()=>{const nw=seedQ(),ch=[];
     new Set([...Object.keys(old),...Object.keys(nw)]).forEach(n=>{const d=(nw[n]||0)-(old[n]||0);if(!d)return;
-      const [w,nm]=[n.split('|')[0],n.slice(n.indexOf('|')+1)];let b=ST.bag.find(b=>b.who===w&&b.n===nm);if(!b){const it=SEED.items.find(i=>sk(i)===n);if(!it)return;b=stampCardReference({...it,q:0});ST.bag.push(b)}
-      b.q=Math.max(0,b.q+d);ch.push(`${P(b.who)?P(b.who).name+': ':''}«${b.n}» ${d>0?'+':''}${d}`)});
+      const [w,nm]=[n.split('|')[0],n.slice(n.indexOf('|')+1)];let b=ST.bag.find(b=>b.who===w&&b.n===nm);if(!b){const it=SEED.items.find(i=>sk(i)===n);if(!it)return;b=stampBagLot({...it,q:0});ST.bag.push(b)}
+      stampBagLot(b);b.q=Math.max(0,b.q+d);ch.push(`${P(b.who)?P(b.who).name+': ':''}«${b.n}» ${d>0?'+':''}${d}`)});
     ST.seed=SEED.id;ST.seedQ=nw;logx('Сумки обновлены по листу: '+(ch.join(', ')||'без изменений'))})}
 
 // время и отдых
@@ -734,11 +803,25 @@ $('restL').onclick=()=>mutate(()=>{ST.T+=480;ST.lrs.push(ST.T);ST.rests.push(ST.
   logx('Долгий отдых завершён: остаточная токсичность пересчитана (действующие эффекты держат свою), истощение −1'+(left.length?'. Интоксикация остаётся: '+left.join(', '):''))});
 $('undo').onclick=async()=>{
   const action=UNDO.at(-1);
-  if(!action||journalWrites||undoing)return;
+  if(!action||journalWrites||undoing||restoreRaw())return;
   undoing=true;
   if(action.journal.length)document.body.inert=true;
   renderUndo();
   try{
+    if(action.cloudResearch){await undoCloudResearch(action);return}
+    if(action.localStage&&JDB.commitBeltAndTracks&&!DOC){
+      const restored=JSON.parse(action.before);
+      restored.u=Math.max(Date.now(),(ST.u||0)+1);
+      JDB.commitBeltAndTracks(restored,tracks=>{
+        const [stage,mastery]=action.localStage;
+        if(!sameResearchRow(tracks[stage.id],stage.afterRow)||!tracks[mastery.id])
+          throw Error('Этап или трек мастерства изменился; нужна сверка.');
+        tracks[stage.id]=stage.beforeRow;
+        const row=tracks[mastery.id];
+        tracks[mastery.id]={...row,...trackProgress(row,-1,'отмена',0,{},true)};
+      });
+      UNDO.pop();OD=null;renderBelt();return;
+    }
     if(action.localTrack&&JDB.commitBeltAndTrack&&!DOC){
       const {id,d,extra,fields,note}=action.journal[0];
       const restored=JSON.parse(action.before);
@@ -814,7 +897,7 @@ function preview(){
   if(c.a){const cur=ST.ent.find(e=>e.who===p.id&&e.a&&isActive(e));if(cur)h+=` <span class="wr">Алхимическая концентрация: «${esc(cur.n)}» прекратится.</span>`}
   const own=ST.bag.filter(b=>cardForRecord(b)===c&&b.q>0);
   if(own.length){
-    const selected=BAGPICK===null?(own.find(b=>b.who===p.id)||own[0]):BAGPICK;
+    const selected=BAGPICK===null?(own.find(b=>b.who===p.id)||own[0]):resolveBagLot(BAGPICK);
     h+=`<div style="margin-top:8px"><label class="f" for="fromBag">Списать из сумки</label><select id="fromBag">${own.map((b,i)=>
       `<option value="${i}" ${b===selected?'selected':''}>${esc(P(b.who).name)} · ${esc(b.n)}${b.note?' · '+esc(b.note):''}${typeof b.variant==='string'?' · '+esc(b.variant):''} (там ${b.q})</option>`).join('')}
       <option value="" ${own.includes(selected)?'':'selected'}>не списывать</option></select></div>`;
@@ -831,9 +914,9 @@ $('dwho').onchange=preview;$('dtox').oninput=preview;$('ddur').oninput=preview;
 $('drink').onclick=()=>{
   const c=drinkCard();if(!c||!DRINK(c)){fillDrink();return}
   const p=P($('dwho').value);if(!p)return;
-  const fb=$('fromBag'), useBag=fb?.value?fb._lots[+fb.value]:null;
-  if((fb?.value&&(!ST.bag.includes(useBag)||useBag.q<=0||cardForRecord(useBag)!==c))||
-    (BAGPICK&&(!ST.bag.includes(BAGPICK)||BAGPICK.q<=0)&&!useBag)){
+  const fb=$('fromBag'), useBag=fb?.value?resolveBagLot(fb._lots[+fb.value]):null;
+  if((fb?.value&&(!useBag||cardForRecord(useBag)!==c))||
+    (BAGPICK&&!resolveBagLot(BAGPICK)&&!useBag)){
     $('dprev').textContent='Выбранной дозы больше нет. Выбери дозу заново.';
     return;
   }
@@ -842,7 +925,7 @@ $('drink').onclick=()=>{
     if(c.a){ST.ent.filter(e=>e.who===p.id&&e.a&&isActive(e)).forEach(e=>{e.stopped=ST.T;logx(`${p.name}: «${e.n}» прекратился (алхимическая концентрация)`)})}
     const before=toxOfP(p.id);
     ST.ent.push(stampCardReference({id:uid(),who:p.id,n:c.n,k,t0:ST.T,tox,dur:k==='eff'?d:0,win:k==='chg'?d:0,uses:0,max:DM.twin?2:1,a:!!c.a,clean:!!DM.clean,stopped:null}));
-    if(useBag)useBag.q--;
+    if(useBag){stampBagLot(useBag);useBag.q--}
     const aft=before+tox, ex=tox>0?aft-p.limit:0;
     logx(`${p.name} выпивает «${c.n}» (+${tox}, всего ${aft} из ${p.limit})`);
     OD=ex>0?{who:p.id,ex,n:c.n}:null;
@@ -872,24 +955,24 @@ function renderBag(){
   const items=myBag(BAGWHO).filter(b=>b.q>0).sort(ABC), others=ST.people.filter(p=>p.id!==BAGWHO);
   if(!items.length){const e=document.createElement('div');e.className='note';e.textContent='Пусто';box.appendChild(e)}
   items.forEach(b=>{const c=cardForRecord(b)||{};const r=document.createElement('div');r.className='bagi';
+    if(b.lot_id)r.dataset.lotId=b.lot_id;
     const drink=c.k&&DRINK(c);
     r.innerHTML=`<span class="nm"></span><button type="button" class="btn sm" aria-label="Меньше">−</button><span class="q">${b.q}</span><button type="button" class="btn sm" aria-label="Больше">+</button><button type="button" class="btn sm soft">${drink?'Выпить':'Потратить'}</button>${others.length?`<select class="give" aria-label="Отдать один" style="width:auto;padding:3px 4px;font-size:12px"><option value="">отдать</option>${others.map(p=>`<option value="${p.id}">→ ${esc(p.name)}</option>`).join('')}</select>`:''}`;
-    const sub=[c.l?ROM[c.l]+' · '+CLS[c.k]:'',b.note||''].filter(Boolean).join(' · ');
+    const issue=cardReferenceIssue(b);
+    const sub=[c.l?ROM[c.l]+' · '+CLS[c.k]:'',b.note||'',issue?'Нужна сверка: '+issue:''].filter(Boolean).join(' · ');
     r.querySelector('.nm').innerHTML=`${esc(b.n)}<small>${esc(sub)}</small>`;
-    if(b.note==='дефект: ещё не назначен'){const base=b.n.replace(/ \(нестабильное\)$/,''),cc=cardForRecord(b)||byName(base),lv=cc?cc.l:+((base.match(/(\d+)\.\1/)||[])[1]||1);
+    if(!issue&&b.note==='дефект: ещё не назначен'){const base=b.n.replace(/ \(нестабильное\)$/,''),cc=cardForRecord(b)||byName(base),lv=cc?cc.l:+((base.match(/(\d+)\.\1/)||[])[1]||1);
       const sel=document.createElement('select');sel.style.cssText='width:auto;max-width:100%;padding:3px 4px;font-size:12px;margin-top:4px;display:block';sel.setAttribute('aria-label','Назначить дефект');
       sel.innerHTML='<option value="">назначить дефект…</option>'+defectList(base,lv,cc).map((d,j)=>`<option value="${esc(d)}">${j+1}. ${esc(d)}</option>`).join('');
-      sel.onchange=()=>{if(!sel.value)return;const nt='дефект: '+defShort(sel.value);mutate(()=>{const lot={...b,q:1,note:nt}, key=bagLotKey(lot);
-        const same=ST.bag.find(x=>x!==b&&x.who===b.who&&x.n===b.n&&bagLotKey(x)===key);
-        if(b.q>1){b.q--;if(same)same.q++;else ST.bag.push(stampCardReference(lot))}else if(same){same.q++;b.q=0}else b.note=nt;logx(`«${b.n}»: ${nt}`)})};
+      sel.onchange=()=>{if(!sel.value||!resolveBagLot(b))return;const nt='дефект: '+defShort(sel.value);mutate(()=>{if(changeOneBagDose(b,{note:nt}))logx(`«${b.n}»: ${nt}`)})};
       r.querySelector('.nm').appendChild(sel)}
     const bs=r.querySelectorAll('button');
-    bs[0].onclick=()=>mutate(()=>{b.q--});bs[1].onclick=()=>mutate(()=>{b.q++});
-    bs[2].onclick=drink?()=>{$('dq').value=c.n;$('dwho').value=b.who;DM={};const NM={'Долгое действие':'long','Двойной срок':'dbl','Чистый':'clean','Долгое окно':'lwin','Двойной заряд':'twin','дефект: Короткое':'short','дефект: Тяжёлое':'heavy'};String(b.note||'').split(' + ').forEach(x=>{if(NM[x])DM[NM[x]]=true});BAGPICK=b;fillDrink();$('dq').scrollIntoView({behavior:'smooth',block:'center'})}
-      :()=>mutate(()=>{b.q--;logx(`${P(b.who).name}: потрачено «${b.n}», осталось ${b.q}`);const lv=healLvl(b.n);if(lv&&ST.fight&&ST.fight.on)startHeal(b.who,b.n,lv,healMods(b.n+' '+(b.note||'')))});
-    const g=r.querySelector('.give');if(g)g.onchange=()=>{const to=g.value;if(!to)return;mutate(()=>{b.q--;
-      putBagLot({...b,q:1,who:to});
-      logx(`${P(b.who).name} → ${P(to).name}: «${b.n}»`)})};
+    bs[0].onclick=()=>{const row=resolveBagLot(b);if(row)mutate(()=>{stampBagLot(row);row.q--})};bs[1].onclick=()=>{const row=resolveBagLot(b);if(row)mutate(()=>{stampBagLot(row);row.q++})};
+    bs[2].disabled=!!issue;if(issue)bs[2].title=issue;
+    bs[2].onclick=()=>{if(cardReferenceIssue(b))return;return drink?(()=>{$('dq').value=c.n;$('dwho').value=b.who;DM={};const NM={'Долгое действие':'long','Двойной срок':'dbl','Чистый':'clean','Долгое окно':'lwin','Двойной заряд':'twin','дефект: Короткое':'short','дефект: Тяжёлое':'heavy'};String(b.note||'').split(' + ').forEach(x=>{if(NM[x])DM[NM[x]]=true});BAGPICK=b;fillDrink();$('dq').scrollIntoView({behavior:'smooth',block:'center'})})()
+      :(()=>{const row=resolveBagLot(b);if(row&&!cardReferenceIssue(row))mutate(()=>{stampBagLot(row);row.q--;logx(`${P(row.who).name}: потрачено «${row.n}», осталось ${row.q}`);const lv=healLvl(row.n);if(lv&&ST.fight&&ST.fight.on)startHeal(row.who,row.n,lv,healMods(row.n+' '+(row.note||'')))})})();};
+    const g=r.querySelector('.give');if(g)g.onchange=()=>{const to=g.value;if(!to||!resolveBagLot(b))return;const from=b.who;mutate(()=>{
+      if(changeOneBagDose(b,{who:to}))logx(`${P(from).name} → ${P(to).name}: «${b.n}»`)})};
     box.appendChild(r)});
   const f=document.createElement('div');f.className='row';f.style.marginTop='10px';
   f.innerHTML=`<div><input id="bagN" data-list="bagList" type="search" placeholder="Положить: название" autocomplete="off"></div><div style="flex:.35"><input id="bagQ" type="number" min="1" value="1" aria-label="Сколько"></div><div style="flex:none"><button type="button" class="btn" id="bagAdd">+</button></div>`;
@@ -1011,16 +1094,16 @@ function renderPlan(){
     if(!it.length)H.insertAdjacentHTML('beforeend','<div class="note">Пусто</div>');
     it.forEach(b=>{const c=cardForRecord(b),r=document.createElement('div');r.className='bagi';
       r.innerHTML=`<span class="nm"></span><span class="q">×${b.q}</span>`;
-      r.querySelector('.nm').innerHTML=`${esc(b.n)}<small>${esc([c?ROM[c.l]+' · '+CLS[c.k]:'',c&&DRINK(c)?'токс. '+doseTox(c):'',c&&c.a?'алх. концентрация':'',b.note||''].filter(Boolean).join(' · '))}</small>`;H.appendChild(r)});
+      r.querySelector('.nm').innerHTML=`${esc(b.n)}<small>${esc([c?ROM[c.l]+' · '+CLS[c.k]:'',c&&DRINK(c)?'токс. '+doseTox(c):'',c&&c.a?'алх. концентрация':'',b.note||'',cardReferenceIssue(b)].filter(Boolean).join(' · '))}</small>`;H.appendChild(r)});
     if(it.length){const over=now+tox>p.limit;H.insertAdjacentHTML('beforeend',`<div class="note">По одной каждого вида: токсичность ${fmtZ(now)}${now?' (уже есть)':''} + ${fmtZ(tox)} = <b${over?' style="color:var(--bad)"':''}>${fmtZ(now+tox)}</b> из ${p.limit}${over?' — выше предела, будет спасбросок':''}${ac>1?` · алхимическая концентрация у ${ac} видов — держится одна`:''}</div>`)}});
   // заказано / хотим
   const W=$('plWant');W.innerHTML='';
   const items=P0.items;if(!items.length)W.innerHTML='<div class="note">Пока ничего</div>';
   items.forEach(i=>{const c=cardForRecord(i),r=document.createElement('div');r.className='bagi';
     r.innerHTML=`<span class="nm"></span><button type="button" class="btn sm" aria-label="Меньше">−</button><span class="q">${i.q}</span><button type="button" class="btn sm" aria-label="Больше">+</button><select class="pst" aria-label="Статус" style="width:auto"><option value="want">хотим</option><option value="work">в работе</option><option value="got">получено</option></select><button type="button" class="btn sm ghost" aria-label="Убрать">×</button>`;
-    r.querySelector('.nm').innerHTML=`${esc(i.n)}<small>${esc([P(i.who)?P(i.who).name:'?',i.how==='buy'?'купить':'сварить',i.price!=null?fmtZ(i.price)+' зм за дозу':'цена не указана',i.how==='brew'?(i.hours!=null?i.hours+' ч':'часы не указаны'):'',c&&DRINK(c)?'токс. '+doseTox(c):''].filter(Boolean).join(' · '))}</small>`;
+    r.querySelector('.nm').innerHTML=`${esc(i.n)}<small>${esc([P(i.who)?P(i.who).name:'?',i.how==='buy'?'купить':'сварить',i.price!=null?fmtZ(i.price)+' зм за дозу':'цена не указана',i.how==='brew'?(i.hours!=null?i.hours+' ч':'часы не указаны'):'',c&&DRINK(c)?'токс. '+doseTox(c):'',cardReferenceIssue(i)].filter(Boolean).join(' · '))}</small>`;
     const b=r.querySelectorAll('button'),sel=r.querySelector('.pst');sel.value=i.st;
-    const rh=()=>{if(i.ha){const h=planHours(i.n,Math.max(1,i.q));if(h)i.hours=h.h}};b[0].onclick=()=>mutate(()=>{i.q=Math.max(0,i.q-1);rh()});b[1].onclick=()=>mutate(()=>{i.q++;rh()});b[2].onclick=()=>mutate(()=>{P0.items=P0.items.filter(x=>x!==i)});
+    const rh=()=>{if(i.ha&&!cardReferenceIssue(i)){const h=planHours(c?.n||i.n,Math.max(1,i.q));if(h)i.hours=h.h}};b[0].onclick=()=>mutate(()=>{i.q=Math.max(0,i.q-1);rh()});b[1].onclick=()=>mutate(()=>{i.q++;rh()});b[2].onclick=()=>mutate(()=>{P0.items=P0.items.filter(x=>x!==i)});
     sel.onchange=()=>mutate(()=>{i.st=sel.value;if(sel.value==='got')logx(`Вылазка: «${i.n}» ×${i.q} получено — положи в сумку ${P(i.who)?P(i.who).name:''} вручную`)});
     if(i.st==='got')r.style.opacity='.55';W.appendChild(r)});
   // итог: деньги и время только по тому, что ещё не получено
@@ -1069,7 +1152,7 @@ function tab(t){
       else button.removeAttribute('aria-current');
     }
   }
-  ls.set('tab',activeTab);
+  if(!restoreRaw())ls.set('tab',activeTab);
   renderActiveTab();
 }
 tabButtons.forEach(button=>button.onclick=()=>{tab(button.dataset.tab||button.dataset.view);window.scrollTo(0,0)});
@@ -1104,10 +1187,16 @@ function localDB(){
     }
   };
   function commitBeltAndTrack(id,state,patchFor){
+    return commitBeltAndTracks(state,tracks=>{
+      const patch=patchFor(tracks[id]);
+      if(patch)tracks[id]={...tracks[id],...patch};
+    });
+  }
+  function commitBeltAndTracks(state,patchFor){
     if((readLocalBelt()?.u||0)>(ST.u||0))throw Error('Состояние изменилось в другой вкладке');
-    const tracks=readLocalTracks(), patch=patchFor(tracks[id]);
-    if(patch)tracks[id]={...tracks[id],...patch};
-    // Точка записи обоих изменений. «.belt» не может быть ID трека.
+    const tracks=readLocalTracks();
+    patchFor(tracks);
+    // Одна запись ресурсов и всех изменённых треков. «.belt» — контрольная копия.
     tracks['.belt']=state;
     localStorage.setItem('tracks',JSON.stringify(tracks));
     ST=state;
@@ -1121,7 +1210,7 @@ function localDB(){
     setSave('сохранено в этом браузере');
     notify();
   }
-  return {collection:()=>col,commitBeltAndTrack};
+  return {collection:()=>col,commitBeltAndTrack,commitBeltAndTracks};
 }
 const JG=[["mastery","Мастерство"],["recipe","Рецепты"],["research","Исследования"],["project","Сюжетные проекты"]];
 const JQ={marks:[[1,"успех +1"],[2,"на 5+ +2"],[3,"нат. 20 +3"]],count:[[1,"успех +1"],[2,"нат. 20 +2"]],roll:[]};
@@ -1141,6 +1230,7 @@ function journalErrorMessage(error){
     :'Журнал не сохранён. Проверь связь и попробуй ещё раз.';
 }
 function queueJournal(write,id){
+  if(restoreRaw()){jstat('Сначала заверши откат восстановления.',true);return Promise.resolve(false)}
   journalWrites++;
   if(id)pendingTracks.set(id,(pendingTracks.get(id)||0)+1);
   renderUndo();
@@ -1217,13 +1307,66 @@ function masteryTrackData(M){
   return {name:`Мастерство ${M} → ${M+1}`,group:'mastery',mode:'count',target:MGOAL(M),current:0,done:false,log:[],order:M,
     rule:`Успешные зелья ${M}.${M} (каждая доза партии), натуральная 20 = 2. Эликсир ${ROM[M]} = зелье ${M}.`};
 }
-function recordBrewResult(M,d,note,apply){
-  if(!d||!JDB?.commitBeltAndTrack||DOC)return {action:mutate(apply)};
+// План оплаты использует только подтверждённые треки и копию ресурсов.
+// При повторе готовое намерение, а не этот расчёт, завершает запись.
+function stagePaymentPlan(t,id,stage,mastery,initial,state){
+  if(!stage||!sameResearchRow(stage,researchRow(t))||!stage.done||stage.paid||stage.cost?.type!=='stage')
+    throw Error('Этап изменился или уже оплачен.');
+  if(id===t.id||!id||id==='.belt'||t.id==='.belt')throw Error('Некорректные ID этапа.');
+  if(mastery&&mastery.group!=='mastery')throw Error('ID занят другим треком.');
+  const it=stage.cost.matItem&&state.mat.other.find(o=>o.q>0&&o.n===stage.cost.matItem);
+  const need=(it?0:Number(stage.cost.mat))+(+stage.extra||0);
+  if(!Number.isFinite(need)||need<0)throw Error('Стоимость этапа не распознана.');
+  if((state.mat.gold||0)<need)throw Error('Не хватает монет: нужно '+need+' зм.');
+  const previous=ST;
+  try{
+    ST=state;
+    if(it)it.q--;
+    if(need)spendGold(need,'этап '+stage.name);
+    const spent=[it?`«${it.n}»`:'',need?`${need} зм`:''].filter(Boolean).join(' + ');
+    logx(`${stage.name} завершён: списано ${spent}`);
+    tidy();state.u=Math.max(Date.now(),(previous.u||0)+1);
+  }finally{ST=previous}
+  const base=mastery||initial;
+  return [
+    {id:t.id,beforeRow:stage,afterRow:{...stage,...trackProgress(stage,0,null,0,{paid:true})}},
+    {id,beforeRow:mastery,afterRow:{...base,...trackProgress(base,1,`${stage.name} завершён — практика`)}}
+  ];
+}
+function recordStagePayment(t,M){
+  if(journalWrites||undoing||trackBusy(t.id)||cloudResearchUnfinished())return Promise.resolve(false);
+  const initial=masteryTrackData(M),track=TR.find(x=>x.group==='mastery'&&x.name===initial.name);
+  const id=track?.id||`mastery-${M}-${M+1}`;
+  if(trackBusy(id))return Promise.resolve(false);
+  if(DOC)return cloudStagePayment(t,id,track,initial);
+  if(!JDB?.commitBeltAndTracks){jstat('Согласованное хранилище недоступно.',true);return Promise.resolve(false)}
+  return queueJournal(()=>{
+    const action={before:JSON.stringify(ST),journal:[],localStage:null},state=JSON.parse(action.before);
+    JDB.commitBeltAndTracks(state,tracks=>{
+      const row=tracks[id]||null;
+      if(!sameResearchRow(row,track?researchRow(track):null))throw Error('Трек мастерства изменился.');
+      const rows=stagePaymentPlan(t,id,tracks[t.id],row,initial,state);
+      for(const change of rows)tracks[change.id]=change.afterRow;
+      action.localStage=rows;
+    });
+    UNDO.push(action);if(UNDO.length>30)UNDO.shift();
+    jstat('Сохранено в этом браузере');renderBelt();return true;
+  },t.id);
+}
+async function recordBrewResult(M,d,note,apply,onRecovered){
+  if(DOC&&cloudResearchUnfinished())return {error:'Варка ожидает завершения облачной записи. Не повторяй её.'};
+  if(!d||(!DOC&&!JDB?.commitBeltAndTrack))return {action:mutate(apply)};
   if(journalWrites||undoing)return {error:'Дождись сохранения журнала и повтори запись.'};
   const initial=masteryTrackData(M);
-  const track=TR.find(t=>t.group==='mastery'&&t.name===initial.name);
+  const track=TR.find(t=>t.group==='mastery'&&t.name===initial.name),id=track?.id||`mastery-${M}-${M+1}`;
+  if(DOC){
+    const ok=await cloudBrew(id,track,initial,d,note,apply,onRecovered);
+    return ok?{atomic:true}:{error:cloudResearchRaw()
+      ?'Варка ожидает восстановления. Не записывай её повторно.'
+      :'Варка не сохранена. Сверь журнал и связь.'};
+  }
   try{
-    commitLocalProgress(track?.id||`mastery-${M}-${M+1}`,d,()=>{
+    commitLocalProgress(id,d,()=>{
       apply();
       return note;
     },{initial:track?null:initial});
@@ -1289,13 +1432,25 @@ function jCard(t){
     row.insertAdjacentHTML('beforeend',`<input type="number" placeholder="${t.mode==='roll'?'бросок':'число'}" aria-label="Сколько добавить" style="width:84px;padding:4px 8px">${hv?'<select aria-label="Исход" style="width:auto;padding:4px 6px;font-size:13px"><option value="1">обычный</option><option value="0">нат. 20</option><option value="2">нат. 1</option></select>':''}${stg?'<select aria-label="Исход подхода" style="width:auto;padding:4px 6px;font-size:13px"><option value="ok">успех</option><option value="hi">успех 5+</option><option value="un">провал 1–4</option><option value="fl">провал 5+</option><option value="n20">нат. 20</option><option value="n1">нат. 1</option></select>':''}<input type="search" placeholder="заметка" aria-label="Заметка" style="flex:1;min-width:90px;width:auto;padding:4px 8px"><button type="button" class="btn sm soft">Добавить</button>`);
     const ins=row.querySelectorAll('input'), n=ins[0], m=ins[ins.length-1], ms=row.querySelector('select'), go=row.lastElementChild;go.disabled=dis||!!blocked;
     go.onclick=()=>{if(trackBusy(t.id)||!researchAllowed(t))return;const v=+n.value;if(!n.value||!isFinite(v))return n.focus();
-      if(hv){const mult=+ms.value;let spent='';const action=mutate(()=>{spent=spendProbe(t,mult);addHours(2,`попытка «${t.name}»`);logx(`Попытка «${t.name}»: +${v}${spent?'. Расход: '+spent:''}`)});
-        jAdd(t,v,[m.value.trim(),mult===0?'нат. 20, травы не тратились':'',spent].filter(Boolean).join(' · '),action)}
+      const memo=m.value.trim();
+      // renderJournal переносит поля при перерисовке. Очищаем использованный
+      // бросок только после подтверждения, в том числе при retry.
+      const clear=()=>{
+        const card=[...$('jgroups').querySelectorAll('.jc[data-id]')].find(x=>x.dataset.id===t.id);
+        const input=card?.querySelector('input[aria-label="Сколько добавить"]');
+        if(input&&+input.value===v)input.value='';
+      };
+      if(hv){const mult=+ms.value;return recordResearchAttempt(t,v,()=>{
+        const spent=spendProbe(t,mult);addHours(2,`попытка «${t.name}»`);
+        logx(`Попытка «${t.name}»: +${v}${spent?'. Расход: '+spent:''}`);
+        return [memo,mult===0?'нат. 20, травы не тратились':'',spent].filter(Boolean).join(' · ');
+      },{onRecovered:clear}).then(ok=>{if(ok)clear();return ok})}
       else if(stg){const o=ms.value,L=t.cost.loss||[0,0,0];const add=o==='ok'?v:o==='hi'?v+5:o==='un'?v/2:o==='n20'?2*v:0;const loss=o==='un'?L[0]:o==='fl'?L[1]:o==='n1'?L[2]:0;
-        let txt=`итог ${v}: ${ms.options[ms.selectedIndex].text}`;if(loss)txt+=`, +${loss} зм к стоимости этапа`;const action=mutate(()=>{addHours(2,`подход «${t.name}»`);logx(`${t.name}: ${txt}`)});
-        const note=[m.value.trim(),txt,o==='hi'&&t.cost.mark?t.cost.mark:'',['fl','n1'].includes(o)&&t.cost.harm?t.cost.harm[o]:''].filter(Boolean).join(' · ');
-        jAdd(t,add,note,action,{extra:loss})}
-      else if(t.cost)probe(t,v,m.value.trim()||'проба');else jAdd(t,v,m.value.trim())};
+        let txt=`итог ${v}: ${ms.options[ms.selectedIndex].text}`;if(loss)txt+=`, +${loss} зм к стоимости этапа`;
+        const note=[memo,txt,o==='hi'&&t.cost.mark?t.cost.mark:'',['fl','n1'].includes(o)&&t.cost.harm?t.cost.harm[o]:''].filter(Boolean).join(' · ');
+        return recordResearchAttempt(t,add,()=>{addHours(2,`подход «${t.name}»`);logx(`${t.name}: ${txt}`);return note},
+          {extra:loss,onRecovered:clear}).then(ok=>{if(ok)clear();return ok})}
+      else if(t.cost)probe(t,v,memo||'проба');else jAdd(t,v,memo)};
     c.appendChild(row);
     if(t.cost){const ct=document.createElement('p');ct.className='note';ct.style.margin='6px 0 0';const w=costShort(t);
       ct.innerHTML=esc(costText(t))+(w.length?` <span style="color:var(--bad)">${esc(w.join('; '))}</span>`:'');c.appendChild(ct)}
@@ -1308,23 +1463,7 @@ function jCard(t){
     if(t.done&&!t.paid){const it=t.cost.matItem&&ST.mat&&ST.mat.other.find(o=>o.q>0&&o.n===t.cost.matItem);
       const pb=document.createElement('button');pb.type='button';pb.className='btn sm soft';pb.disabled=trackBusy(t.id);
       pb.textContent=`Завершить этап: ${it?`«${it.n}»`:`${t.cost.mat} зм`}${ex?` + ${ex} зм потерь`:''}`;
-      pb.onclick=()=>{
-        if(trackBusy(t.id))return;
-        const need=(it?0:t.cost.mat)+ex;
-        if((ST.mat.gold||0)<need){jstat('не хватает монет: нужно '+need+' зм',true);return}
-        const mastery=Math.max(1,Math.min(10,+$('m').value||1));
-        const action=mutate(()=>{
-          if(it)it.q--;
-          if(need)spendGold(need,'этап '+t.name);
-          const spent=[it?`«${it.n}»`:'',need?`${need} зм`:''].filter(Boolean).join(' + ');
-          logx(`${t.name} завершён: списано ${spent}`);
-        });
-        return queueJournal(async()=>{
-          if(!await recordProgress(t.id,0,null,action,{fields:{paid:true}}))return false;
-          const track=await masteryTrack(mastery);
-          return track?recordProgress(track.id,1,`${t.name} завершён — практика`,action):false;
-        },t.id);
-      };
+      pb.onclick=()=>recordStagePayment(t,Math.max(1,Math.min(10,+$('m').value||1)));
       const r3=document.createElement('div');r3.className='btns';r3.appendChild(pb);c.appendChild(r3)}}
   const log=Array.isArray(t.log)?t.log.slice(-5).reverse():[];
   if(log.length){const l=document.createElement('div');l.className='log';l.style.marginTop='8px';
@@ -1490,11 +1629,16 @@ function recForm(box,opts){
     const grow=k.ok+k.hi+2*k.n20;
     const practice=grow&&lvl===M;
     const practiceNote=`${n}: ${good} успешных${k.n20?`, нат. 20 ×${k.n20}`:''}`;
-    const {action,atomic,error}=recordBrewResult(M,practice?grow:0,practiceNote,apply);
+    const reset=()=>{
+      box.querySelectorAll('[data-k]').forEach(i=>i.value=0);
+      box.querySelector('.rn1').value=0;
+      if(!opts.finish&&box.isConnected)upd();
+    };
+    const {action,atomic,error}=await recordBrewResult(M,practice?grow:0,practiceNote,apply,()=>{
+      reset();box.querySelector('.rmsg').textContent='Варка восстановлена и записана. Не повторяй её.';
+    });
     if(error){box.querySelector('.rmsg').textContent=error;return}
-    box.querySelectorAll('[data-k]').forEach(i=>i.value=0);
-    box.querySelector('.rn1').value=0;
-    if(!opts.finish)upd();
+    reset();
     const notes=doses.filter(d=>d.note||d.n!==n).map(d=>d.n!==n?d.n:d.note);
     let msg=(spent?`Расход: ${spent}. `:'')+`В сумку Талиса: ${doses.length}${k.un?` + ${k.un} нестабильных`:''}${notes.length?` (${notes.join(', ')})`:''}.`;
     if(practice){if(atomic||await addPractice(action,M,grow,practiceNote))msg+=` В рост мастерства ${M} → ${M+1}: +${grow}.`;else if(!JDB)msg+=' Журнал ещё не загрузился.'}
@@ -1513,8 +1657,10 @@ __TABLE_MATERIALS__
 const PROBE_OUT=[[1,'успех +1'],[2,'на 5+ +2'],[3,'нат. 20 +3'],[0,'провал 1–4'],[0,'провал 5+'],[0,'нат. 1']];
 function costText(t){
   const c=t.cost;if(!c)return '';
-  if(c.type==='stage'){c.loss=c.loss||[0,0,0];}
-  if(c.type==='stage')return `Подход — 2 часа. Провалы увеличивают стоимость этапа: 1–4 +${c.loss[0]} зм, 5+ +${c.loss[1]} зм, нат. 1 +${c.loss[2]} зм; урон и прочее — в описании.`;
+  if(c.type==='stage'){
+    const loss=c.loss||[0,0,0];
+    return `Подход — 2 часа. Провалы увеличивают стоимость этапа: 1–4 +${loss[0]} зм, 5+ +${loss[1]} зм, нат. 1 +${loss[2]} зм; урон и прочее — в описании.`;
+  }
   if(c.type==='herbval')return `Попытка: ${KIND[c.k].toLowerCase()} травы на ${c.value} зм (нат. 20 — не тратятся, нат. 1 — вдвое).`;
   const p=[];if(c.herbs)p.push(`${fmtZ(c.herbs)} ${KIND[c.k].toLowerCase()} травы ур. ${c.l}`);if(c.hv)p.push(`${KIND[c.k].toLowerCase()} травы ур. ${c.l}+ на ${fmtZ(c.hv)} зм`);
   [c.ess,c.ess2].filter(Boolean).forEach(E=>p.push(`эссенция ${E.type} ${ROM[E.l]}`));if(c.gold)p.push(`реактивы ${c.gold} зм`);
@@ -1547,7 +1693,7 @@ function spendProbe(t,mult){ // внутри mutate; расчёт на теку�
   return out.join(', ');
 }
 const probeHours=t=>{const c=t.cost,l=c&&c.l||1;return c&&c.type==='probe'&&(c.ess||c.gold)?(l>=10?12:l>=8?6:2):2};
-function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSample=false,learnResearch=false}={}){
+function commitLocalProgress(id,d,apply,{fields={},extra=0,initial=null,requireUnusedSample=false,learnResearch=false}={}){
   const previous=ST, action={before:JSON.stringify(ST),journal:[],localTrack:true};
   const state=JSON.parse(action.before);
   let note;
@@ -1562,8 +1708,8 @@ function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSam
     const row=stored||initial;
     if(!row||(requireUnusedSample&&row.sampleUsed))throw Error('Запись журнала изменилась');
     const previousFields=Object.fromEntries(Object.keys(fields).map(key=>[key,row[key]??false]));
-    action.journal.push({id,d,extra:0,note,fields:previousFields});
-    const next={...row,...trackProgress(row,d,note,0,fields)};
+    action.journal.push({id,d,extra,note,fields:previousFields});
+    const next={...row,...trackProgress(row,d,note,extra,fields)};
     if(learnResearch)learnCompletedResearch(state,id,row,next);
     return next;
   });
@@ -1574,7 +1720,13 @@ function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSam
   return true;
 }
 function localResearch(t,d,apply,options){
-  return queueJournal(()=>researchAllowed(t)&&commitLocalProgress(t.id,d,apply,{...options,learnResearch:true}),t.id);
+  return queueJournal(()=>researchAllowed(t)&&commitLocalProgress(t.id,d,apply,{learnResearch:true,...options}),t.id);
+}
+async function recordResearchAttempt(t,d,apply,{extra=0,onRecovered}={}){
+  if(DOC)return cloudResearch(t,d,apply,{extra,learnResearch:false,onRecovered});
+  if(JDB?.commitBeltAndTrack)return localResearch(t,d,apply,{extra,learnResearch:false});
+  // Не списываем ресурсы через раздельный запасной адаптер.
+  jstat('Не удалось открыть согласованное хранилище журнала.',true);return false;
 }
 function probe(t,d,label,mult=1){
   if(trackBusy(t.id)||!researchAllowed(t))return;
@@ -1586,6 +1738,7 @@ function probe(t,d,label,mult=1){
     return label+(spent?' · '+spent:'');
   };
   if(JDB?.commitBeltAndTrack&&!DOC)return localResearch(t,d,apply);
+  if(DOC)return cloudResearch(t,d,apply);
   let note;
   const action=mutate(()=>{note=apply()});
   return jAdd(t,d,note,action);
@@ -1602,20 +1755,22 @@ function n1Pick(card,t){
 }
 function sampleBtn(t){
   const s=t.cost&&t.cost.sample;if(!s||t.sampleUsed)return null;
-  const b=ST.bag.find(x=>x.who==='p1'&&x.n===s&&x.q>0);
+  const b=ST.bag.find(x=>x.who==='p1'&&x.n===s&&x.q>0&&!cardReferenceIssue(x));
   const btn=document.createElement('button');btn.type='button';btn.className='btn sm soft';
   btn.textContent=b?`Разобрать образец «${s}» (+1)`:`Образца «${s}» нет в сумке`;btn.disabled=!b||trackBusy(t.id)||!!researchBlock(t);
   btn.onclick=()=>{
     if(!b||trackBusy(t.id)||!researchAllowed(t))return;
+    const legacyIndex=ST.bag.indexOf(b);
     const apply=()=>{
-      const sample=ST.bag.find(x=>x.who==='p1'&&x.n===s&&x.q>0);
-      if(!sample)return null;
-      sample.q--;
+      const sample=resolveBagLot(b,legacyIndex);
+      if(!sample||cardReferenceIssue(sample))return null;
+      stampBagLot(sample);sample.q--;
       logx(`Разобран образец «${s}» для «${t.name}»`);
       return `образец «${s}» разобран`;
     };
     const fields={sampleUsed:true};
     if(JDB?.commitBeltAndTrack&&!DOC)return localResearch(t,1,apply,{fields,requireUnusedSample:true});
+    if(DOC)return cloudResearch(t,1,apply,{fields,requireUnusedSample:true});
     if(!ST.bag.includes(b)||b.q<=0)return;
     const action=mutate(apply);
     return jAdd(t,1,`образец «${s}» разобран`,action,{fields});
@@ -1728,13 +1883,15 @@ function inkForm(box){
       const essT=review.essType;
       spent=applySpecialExpense(review,box);
       if(INKQ[o]){const [q,mod]=INKQ[o];const nm=`${inkName(l)} — ${q} (${mod})`;const note=[essT?`эссенция: ${essT}`:'',sp?`для «${sp}»`:''].filter(Boolean).join(' · ');
-        const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===note);if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})});res=`В сумку: «${nm}».`}
+        putBagLot({n:nm,q:1,who:'p1',...(note?{note}:{})});res=`В сумку: «${nm}».`}
       else res=o==='n1'?'Осечка (таблица раздела 2), материалы испорчены.':'Набор не создан, материалы потеряны.';
       addHours(l<=2?2:4,`чернила ${l?ROM[l]:'заговора'}`);
       logx(`Варка чернил ${l?ROM[l]:'заговора'}: ${b.textContent}. ${res} Расход: ${spent}`)};
     const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
     const note=`${inkName(l)}: ${b.textContent}`;
-    const {action,atomic,error}=recordBrewResult(M,l===M?g:0,note,apply);
+    const {action,atomic,error}=await recordBrewResult(M,l===M?g:0,note,apply,()=>{
+      box.querySelector('.imsg').textContent='Варка восстановлена и записана. Не повторяй её.';upd();
+    });
     if(error){box.querySelector('.imsg').textContent=error;return}
     if(o==='n1')setTimeout(()=>mishapPicker(box,'чернила'),0);
     // рост мастерства: 2 набора своего уровня = 1 зелье, нат. 20 — сам по себе 1 (3.2)
@@ -1831,7 +1988,7 @@ function antiForm(box){
     let spent='',res='';
     const apply=()=>{
       spent=(save?'Экономия трав: половина матрицы. ':'')+applySpecialExpense(review,box);
-      const put=(nm,note)=>{const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===(note||''));if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})})};
+      const put=(nm,note)=>putBagLot({n:nm,q:1,who:'p1',...(note?{note}:{})});
       const bon0=box.querySelector('.abon')?.value||'', bon=o==='hi'&&['Ещё одно','Два бонуса'].includes(bon0)?'':bon0, two=bon==='Два бонуса'?[box.querySelector('.abon2').value,box.querySelector('.abon3').value]:[bon], def=box.querySelector('.adef')?.value||'';
       if(o==='ok'){put(antiName(a),'');res=`В сумку: «${antiName(a)}».`}
       else if(o==='hi'){put(antiName(a),bon==='Экономия трав'?'':bon);res=`В сумку: «${antiName(a)}»${bon?` (${bon})`:''}.`}
@@ -1842,7 +1999,9 @@ function antiForm(box){
       logx(`Варка противоядия (${a.t}): ${b.textContent}. ${res} Расход: ${spent}`)};
     const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
     const note=`${antiName(a)}: ${b.textContent}`;
-    const {action,atomic,error}=recordBrewResult(M,a.m===M?g:0,note,apply);
+    const {action,atomic,error}=await recordBrewResult(M,a.m===M?g:0,note,apply,()=>{
+      box.querySelector('.amsg').textContent='Варка восстановлена и записана. Не повторяй её.';upd();
+    });
     if(error){box.querySelector('.amsg').textContent=error;return}
     if(o==='n1')setTimeout(()=>mishapPicker(box,'противоядие'),0);
     let msg=res+' Расход: '+spent+'.';
@@ -2018,11 +2177,11 @@ function renderVol(){
         const status=document.createElement('p');status.className='note vmsg';fin.append(status);
         fin.querySelectorAll('.chip').forEach(b=>b.onclick=async()=>{const blocked=guard('finish');if(blocked){b.title=blocked;return}const o=b.dataset.o,M=Math.max(1,Math.min(10,+$('m').value||1));
           const apply=()=>{if(INKQ[o]){const [q,md]=INKQ[o];const nm=`${inkName(v.l)} — ${q} (${md})`;const note=[v.ess?`эссенция: ${v.ess}`:'',v.spell?`для «${v.spell}»`:''].filter(Boolean).join(' · ');
-              const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===note);if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})})}
+              putBagLot({n:nm,q:1,who:'p1',...(note?{note}:{})})}
             ST.vol=vols().filter(x=>x.id!==v.id);logx(`Долгая варка «${v.n}» завершена: ${b.textContent}${o==='n1'?'; осечка — мастер ещё не назначил':''}`)};
           const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
           const note=`${inkName(v.l)}: ${b.textContent}`;
-          const {action,atomic,error}=recordBrewResult(M,v.l===M?g:0,note,apply);
+          const {action,atomic,error}=await recordBrewResult(M,v.l===M?g:0,note,apply);
           if(error){status.textContent=error;return}
           if(o==='n1')mishapPicker($('jvol'),`завершение «${v.n}»`);
           if(g&&v.l===M&&!atomic)await addPractice(action,M,g,note)})}
@@ -2042,14 +2201,15 @@ function spendGold(v,what){ST.mat.gold=+((ST.mat.gold||0)-v).toFixed(2);const e=
 function addHours(h,what){if(!h)return;const H=hrs();H.total=+(H.total+h).toFixed(2);const e=ldg(dayOf(ST.T));e.h=+(e.h+h).toFixed(2);H.log.unshift({T:ST.T,h,w:what});H.log=H.log.slice(0,300);if(H.clock)ST.T+=Math.round(h*60)}
 const fmtH=h=>`${fmtZ(+(+h).toFixed(1))} ч`;
 function renderHours(){
-  const box=$('jhrs');if(!box)return;const H=hrs();
+  const box=$('jhrs');if(!box)return;const H=ST.hrs||{total:0,log:[],clock:false};
   const wk=H.log.filter(l=>l.T>ST.T-WEEK).reduce((s,l)=>s+l.h,0), day=H.log.filter(l=>Math.floor(l.T/1440)===Math.floor(ST.T/1440)).reduce((s,l)=>s+l.h,0);
   box.innerHTML=`<div class="facts" style="margin-top:0"><div class="fact"><div class="k">Всего</div><div class="v">${fmtH(H.total)}</div></div><div class="fact"><div class="k">Сегодня в игре</div><div class="v">${fmtH(day)}</div></div><div class="fact"><div class="k">За 7 дней по отдельным записям</div><div class="v">${fmtH(wk)}</div></div></div>
    ${H.undated?.some(row=>row.h>0)?`<div class="note">Сводные часы уже в общем итоге. ${H.undated.filter(row=>row.h>0).map(row=>esc(row.w)+' · '+fmtH(row.h)).join(' · ')}</div>`:''}
    <label class="tg"><input type="checkbox" class="hclk" ${H.clock?'checked':''}><span>Двигать время в игре на эти часы<small>варка, пробы, подходы, переработка — время на «Поясе» сдвигается само</small></span></label>
    <div class="row" style="margin-top:6px"><div style="flex:0 0 90px"><input class="hn" type="number" step="0.5" placeholder="± часы" aria-label="Часы вручную"></div><div><input class="hw" type="search" placeholder="за что (учёба, разбор…)" aria-label="За что"></div><div style="flex:none"><button type="button" class="btn hadd">Учесть</button></div></div>
    <div class="log" style="margin-top:8px;max-height:160px">${H.log.slice(0,8).map(l=>`<div><span>${fmtT(l.T)}</span>${l.h>0?'+':''}${fmtZ(l.h)} ч — ${esc(l.w)}</div>`).join('')||'<div class="note">Пока пусто</div>'}</div>`;
-  const rows=Object.entries(ledger()).map(([d,row])=>({label:d,startDay:+d,...row}));
+  // Просмотр старого снимка не создаёт ledger и не меняет облачную ревизию.
+  const rows=Object.entries(ST.ledger||{}).map(([d,row])=>({label:d,startDay:+d,...row}));
   for(const row of H.undated||[]){
     const {startDay,endDay,h,g,w}=row;
     const label=startDay==null?(h===0?'Без даты — '+w:'Без даты'):startDay===endDay?String(startDay):`${startDay}–${endDay}`;
@@ -2062,7 +2222,7 @@ function renderHours(){
   box.insertAdjacentHTML('beforeend',`<div class="sect">По дням</div><div class="ref" style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;width:100%"><thead><tr><th style="text-align:left;padding:3px 8px 3px 0">День или период</th><th style="text-align:right;padding:3px 8px">Алхимия</th><th style="text-align:right;padding:3px 0">На материалы</th></tr></thead><tbody>${rows.map(row=>hoursRow(row.label,row.h,row.g)).join('')}</tbody><tfoot>${hoursRow('Всего учтено',H.total,materials,'th')}</tfoot></table></div>`);
   box.querySelector('.hday').onchange=e=>{const v=Math.max(1,+e.target.value||1);if(v===dayOf(ST.T))return;mutate(()=>{const was=dayOf(ST.T);ST.dayOff=(ST.dayOff||0)+(v-was);
     const L=ledger(),N={};Object.keys(L).forEach(k=>{N[+k+(v-was)]=L[k]});ST.ledger=N;
-    for(const row of H.undated||[]){if(row.startDay==null)continue;row.startDay+=v-was;row.endDay+=v-was}
+    for(const row of hrs().undated||[]){if(row.startDay==null)continue;row.startDay+=v-was;row.endDay+=v-was}
     logx(`День кампании: ${was} → ${v}`)})};
   box.querySelector('.hclk').onchange=e=>mutate(()=>{hrs().clock=e.target.checked});
   box.querySelector('.hadd').onclick=()=>{const v=+box.querySelector('.hn').value;if(!v)return;const w=box.querySelector('.hw').value.trim()||'вручную';mutate(()=>{const H=hrs(),c=H.clock;H.clock=c&&v>0;addHours(v,w);H.clock=c;logx(`Часы на алхимию: ${v>0?'+':''}${fmtZ(v)} — ${w}`)})};

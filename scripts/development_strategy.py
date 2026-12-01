@@ -14,6 +14,7 @@ import sys
 
 from alchemy_guidance import chances
 from current_inventory import load
+from document_paths import RESEARCH_PLAN
 from economy_book import formula_research, progress_research
 from mastery_timing import compare_timing, timing_details, timing_overview
 from rules_data import (BATCH_T, CAT_PRICE, CAT_STABLE, ELIXIR_DC, HERB,
@@ -795,7 +796,7 @@ def main():
     strategy_source=strategy.read_text()
     data=json.loads(content)
     timing=data['mastery_timing']
-    plan=ROOT/'Талис — план исследований.md'
+    plan=ROOT/RESEARCH_PLAN
     plan_source=plan.read_text()
     short,longer=current_timing_tables(data['current_timing'])
 

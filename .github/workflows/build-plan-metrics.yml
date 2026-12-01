@@ -1,0 +1,52 @@
+name: Метрики планов сборки
+
+on:
+  push:
+    paths:
+      - scripts/measure_build_plans.py
+      - scripts/measure_build_execution.py
+      - .github/workflows/build-plan-metrics.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Сравнить планы двух ревизий
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -B scripts/measure_build_plans.py | tee "$GITHUB_STEP_SUMMARY"
+      - name: Измерить исполнение генераторов адресных планов
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -B scripts/measure_build_execution.py | tee -a "$GITHUB_STEP_SUMMARY"
+  full-control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Измерить полный контроль без браузеров
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -B scripts/measure_build_execution.py --full --repeats 2 | tee "$GITHUB_STEP_SUMMARY"

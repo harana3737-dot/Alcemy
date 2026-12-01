@@ -36,5 +36,9 @@ addEventListener('message',async event=>{
   if(normalized(ST)!==before)throw Error('undo');
   const counts={people:ST.people.length,bag:ST.bag.length,tracks:TR.length,log:ST.log.length};
   send({ok:true,counts,results,width:innerWidth});
- }catch(_){send({ok:false,error:'Проверка не выполнена: сохранение несовместимо или действие завершилось ошибкой.'})}
+ }catch(error){
+  // Только фиксированные диагностические коды, без текста исключений/данных игрока.
+  const code=['init','undo','background'].includes(error?.message)?error.message:'action';
+  send({ok:false,error:'Проверка не выполнена: сохранение несовместимо или действие завершилось ошибкой. Код: '+code})
+ }
 });

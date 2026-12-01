@@ -117,6 +117,74 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   assert.equal(await cloud.evaluate(()=>ls.get(CLOUD_PENDING)),null);
   assert.deepEqual(cloud.errors,[]);
   await cloud.close();
+  // Облачная проба: потерянный ответ после записи трека, затем восстановление.
+  const recovery=await open();
+  await recovery.evaluate(async()=>{
+   const id='formula-move-common';
+   mutate(()=>{ST.mat.gold=20;ST.mat.reagents=0;hrs().clock=true;ST.knownRecipes=[];delete ST.recipeReferences;recipeReferences.stamp(ST)});
+   await JDB.collection('tracks').doc(id).set({name:'Движение',group:'recipe',target:3,current:2,
+    cost:{type:'probe',l:2,gold:5},log:[]});
+   const stored=JSON.parse(localStorage.getItem('tracks'))[id];
+   const server={row:stored,belt:{s:JSON.stringify(ST),u:ST.u}};
+   localStorage.setItem('test-research-server',JSON.stringify(server));
+  });
+  await recovery.addInitScript(()=>{
+   const key='test-research-server',read=()=>JSON.parse(localStorage.getItem(key)),write=x=>localStorage.setItem(key,JSON.stringify(x));
+   const snap=x=>({exists:true,data:()=>x});
+   const track={get:async()=>snap(read().row),set:async row=>{write({...read(),row});if(window.rejectTrackReply)throw Error('Ответ трека потерян')}};
+   const belt={get:async()=>snap(read().belt),set:async value=>{write({...read(),belt:value});if(window.rejectBeltReply)throw Error('Ответ ресурсов потерян')},onSnapshot(){}};
+   const db={collection:name=>name==='tracks'?{doc:()=>track,onSnapshot(fn){fn({docs:[{id:'formula-move-common',data:()=>read().row}]})}}:{doc:()=>belt}};
+   window.claude={use:async name=>name==='db'?db:name==='user'?{id:async()=> 'test-research'}:null};
+  });
+  await recovery.reload();await recovery.waitForFunction(()=>DOC&&cloudAccount==='test-research'&&!cloudDirty&&!document.body.inert);
+  const originalResearch=await recovery.evaluate(()=>({gold:ST.mat.gold,T:ST.T,hours:hrs().total}));
+  await recovery.evaluate(()=>{window.rejectTrackReply=true});
+  assert.equal(await recovery.evaluate(()=>probe(TR.find(t=>t.id==='formula-move-common'),1,'успех')),false);
+  await recovery.locator('#cloudResearchRecovery').waitFor({state:'visible'});
+  assert.equal(await recovery.evaluate(()=>ST.mat.gold),20);
+  assert.equal(await recovery.evaluate(()=>JSON.parse(localStorage.getItem('test-research-server')).row.current),3);
+  assert.ok(await recovery.evaluate(()=>cloudResearchRaw()));
+  const incomplete=await recovery.evaluate(async()=>{
+   const intent=cloudResearchRaw(),gold=ST.mat.gold;
+   await $('backupExport').onclick();
+   const exportStatus=$('backupStatus').textContent;
+   $('lssOpen').onclick();
+   const lssStatus=$('backupStatus').textContent;
+   await $('restoreApply').onclick();
+   return {intentUnchanged:cloudResearchRaw()===intent,goldUnchanged:ST.mat.gold===gold,
+    exportStatus,lssStatus,restoreStatus:$('restoreSummary').textContent,lssOpen:$('lssDialog').open};
+  });
+  assert.equal(incomplete.intentUnchanged,true);assert.equal(incomplete.goldUnchanged,true);
+  for(const message of [incomplete.exportStatus,incomplete.lssStatus,incomplete.restoreStatus])
+   assert.match(message,/Сначала заверши незаписанную облачную операцию/);
+  assert.equal(incomplete.lssOpen,false);
+  const download=recovery.waitForEvent('download');
+  await recovery.locator('#cloudResearchDownload').click();
+  const recoveryFile=JSON.parse(fs.readFileSync(await (await download).path(),'utf8'));
+  assert.equal(recoveryFile.format,'alcemy-research-recovery');
+  const sanitized=JSON.parse(recoveryFile.intent);
+  const original=await recovery.evaluate(()=>JSON.parse(cloudResearchRaw()));
+  assert.equal(original.account,'test-research');
+  assert.equal(Object.hasOwn(sanitized,'account'),false);
+  const {account,...remaining}=original;
+  assert.equal(account,'test-research');
+  assert.deepEqual(sanitized,remaining);
+  await recovery.reload();
+  await recovery.locator('#cloudResearchRecovery').waitFor({state:'visible'});
+  await recovery.evaluate(()=>{window.rejectBeltReply=true});
+  await recovery.locator('#cloudResearchRetry').click();
+  await recovery.waitForFunction(()=>$('cloudResearchStatus').textContent.includes('Ответ ресурсов потерян'));
+  assert.equal(await recovery.evaluate(()=>JSON.parse(JSON.parse(localStorage.getItem('test-research-server')).belt.s).mat.gold),15);
+  await recovery.evaluate(()=>{window.rejectBeltReply=false});
+  await recovery.locator('#cloudResearchRetry').click();
+  await recovery.locator('#cloudResearchRecovery').waitFor({state:'hidden'});
+  assert.deepEqual(await recovery.evaluate(()=>({gold:ST.mat.gold,T:ST.T,hours:hrs().total,progress:TR[0].current,known:knownRecipes().includes('Эликсир Движения · обычная'),pending:cloudResearchRaw()})),
+   {gold:15,T:originalResearch.T+120,hours:originalResearch.hours+2,progress:3,known:true,pending:null});
+  await recovery.evaluate(()=>$('undo').onclick());
+  assert.deepEqual(await recovery.evaluate(()=>({gold:ST.mat.gold,T:ST.T,hours:hrs().total,progress:TR[0].current,known:knownRecipes().includes('Эликсир Движения · обычная'),pending:cloudResearchRaw()})),
+   {...originalResearch,progress:2,known:false,pending:null});
+  assert.deepEqual(recovery.errors,[]);
+  await recovery.close();
   const page=await open();
   await page.evaluate(async()=>{await JDB.collection('tracks').doc('quota-test').set({name:'Проверка',group:'project',target:10,current:1,log:[]})});
   await failWrites(page,'tracks');
@@ -335,6 +403,59 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
   assert.equal(await fresh.locator('#craft-scroll #when').inputValue(),'rush');
   await fresh.reload();await fresh.waitForFunction(()=>JDB&&ST.mat);
   assert.equal(await fresh.locator('#craft-smith #o-p').innerText(),progress);
+  // Двойной отказ: импорт дошёл до настроек, компенсация не может вернуть belt.
+  const recoveryBefore=await fresh.evaluate(()=>snapshot()),damaged=structuredClone(recoveryBefore);
+  damaged.state.mat.gold=77;damaged.settings.b='7';
+  damaged.tracks=[{id:'new-import-track',name:'Импорт',group:'research',mode:'count',current:1,target:3,log:[]}];
+  await load(fresh,damaged);
+  await fresh.evaluate(()=>{
+   window.originalSetItem=Storage.prototype.setItem;let beltWrites=0;
+   Storage.prototype.setItem=function(k,v){
+    if(k==='b'||k==='belt'&&++beltWrites>1)throw Error('Проверочный двойной отказ');
+    return window.originalSetItem.call(this,k,v);
+   };
+  });
+  await fresh.locator('#restoreApply').click();
+  await fresh.locator('#restoreRecovery').waitFor({state:'visible'});
+  assert.ok(await fresh.evaluate(()=>restoreRaw()));
+  assert.match(await fresh.locator('#restoreRecoveryStatus').innerText(),/Откат не завершён/);
+  assert.equal(await fresh.evaluate(()=>JSON.parse(restoreRaw()).account),null,'local intent has no account identifier');
+  await fresh.reload();await fresh.locator('#restoreRecovery').waitFor({state:'visible'});
+  const blocked=await fresh.evaluate(async()=>{
+   const raw=restoreRaw(),before=JSON.stringify(ST);
+   mutate(()=>{ST.mat.gold=999});
+   await $('backupExport').onclick();$('lssOpen').onclick();
+   return {same:before===JSON.stringify(ST)&&raw===restoreRaw(),lss:$('lssDialog').open};
+  });
+  assert.deepEqual(blocked,{same:true,lss:false});
+  const rollbackFile=fresh.waitForEvent('download');
+  await fresh.locator('#restoreRecoveryDownload').click();
+  const savedOld=JSON.parse(fs.readFileSync(await (await rollbackFile).path(),'utf8'));
+  assert.deepEqual(savedOld.state,recoveryBefore.state);
+  // Неизвестное изменение после сбоя не должно быть затёрто откатом.
+  await fresh.evaluate(()=>{localStorage.setItem('b','29')});
+  await fresh.locator('#restoreRecoveryRetry').click();
+  await fresh.waitForFunction(()=>$('restoreRecoveryStatus').textContent.includes('ручная сверка'));
+  assert.equal(await fresh.evaluate(()=>ls.get('b')),'29');
+  assert.ok(await fresh.evaluate(()=>restoreRaw()));
+  await fresh.evaluate(()=>{
+    const value=JSON.parse(restoreRaw()).stored.b;
+    if(value===null)localStorage.removeItem('b');else localStorage.setItem('b',value);
+  });
+  await fresh.locator('#restoreRecoveryRetry').click();
+  await fresh.waitForFunction(()=>$('restoreRecoveryRetry').disabled===false);
+  const recoveryDiagnostic=await fresh.evaluate(()=>{
+    const p=JSON.parse(restoreRaw()||'null');
+    return {open:$('restoreRecovery').open,status:$('restoreRecoveryStatus').textContent,
+      mismatched:p?restoreKeys.filter(k=>{const v=localStorage.getItem(k);return v!==p.stored[k]&&v!==p.target[k]}):[]};
+  });
+  assert.equal(recoveryDiagnostic.open,false,JSON.stringify(recoveryDiagnostic));
+  const recovered=await fresh.evaluate(()=>snapshot());
+  assert.deepEqual(recovered.state,recoveryBefore.state);
+  assert.deepEqual(recovered.tracks,recoveryBefore.tracks);
+  assert.deepEqual(recovered.crafts,recoveryBefore.crafts);
+  assert.equal(await fresh.evaluate(()=>restoreRaw()),null);
+  console.log('PASS import recovery: persistent failed compensation, reload, blocked export, conflict, exact rollback');
   // Враждебная строка импортируется как текст; обработчик не попадает в DOM.
   const hostile=await fresh.evaluate(()=>snapshot());
   const payload='<img src=x onerror="window.importExecuted=true">';

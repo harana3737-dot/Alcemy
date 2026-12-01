@@ -51,6 +51,11 @@ jobs:
           else
             args=(--scope full --browser --plan)
           fi
+          # Routing changes must themselves pass the full release, not rely on
+          # the potentially changed router to select its own verification.
+          if [ -f "$RUNNER_TEMP/changed-files.z" ] && grep -zFxq -e 'scripts/check_all.py' -e '.github/workflows/check.yml' "$RUNNER_TEMP/changed-files.z"; then
+            args=(--scope full --browser --plan)
+          fi
           python3 -B scripts/check_all.py "${args[@]}" > "$RUNNER_TEMP/check-plan.json"
           python3 - "$RUNNER_TEMP/check-plan.json" >> "$GITHUB_OUTPUT" <<'PY'
           import json, sys
@@ -99,6 +104,10 @@ jobs:
       - name: Отметить отсутствие автоматических проверок
         if: steps.plan.outputs.automatic != 'true'
         run: echo 'Автоматические проверки не выбраны; требуется ручная сверка текста. Это пропуск, а не успешный прогон тестов.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Проверить закреплённые источники и адреса контекста Талиса
+        if: steps.plan.outputs.scope == 'full'
+        run: node docs/character-context/context-index.mjs --verify
 
       - name: Сверить точный расчёт и Монте-Карло на сетке
         if: steps.plan.outputs.scope == 'full'

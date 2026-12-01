@@ -12,6 +12,10 @@ JOURNAL='Журнал решений.md'
 LEGACY='Архив/Проверки/сводка_проекта_2026-10-01.md'
 LEGACY_APPENDIX='Архив/Проверки/Вопросы v0.2 — Приложение Б.md'
 LEGACY_SOURCES=((LEGACY_APPENDIX,1,8,'Приложение Б'),(LEGACY,9,39,'раздел 4'))
+REGISTRY_DIR=Path('docs/development')
+QUESTIONS_CSV=(REGISTRY_DIR/'questions.csv').as_posix()
+STATUS_MD=(REGISTRY_DIR/'STATUS.md').as_posix()
+OUTPUTS=(QUESTIONS_CSV,STATUS_MD)
 FIELDS=('id','kind','status','section','date','title','source','source_status')
 
 
@@ -112,9 +116,11 @@ def check_references(root,records):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,default=ROOT);p.add_argument('--write',action='store_true');a=p.parse_args()
     records=rows(a.root);errors=check_references(a.root,records)
-    for name,body in [('questions.csv',csv_text(records)),('STATUS.md',status_text(records))]:
+    for name,body in [(QUESTIONS_CSV,csv_text(records)),(STATUS_MD,status_text(records))]:
         path=a.root/name
-        if a.write:path.write_text(body,encoding='utf-8')
+        if a.write:
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_text(body,encoding='utf-8')
         elif not path.exists() or path.read_text(encoding='utf-8')!=body:errors.append(f'{name}: реестр устарел или отсутствует')
     if errors:raise SystemExit('\n'.join(errors))
     print(f'Реестр: {len(records)} строк; В-/Ж-ссылки правил проверены')

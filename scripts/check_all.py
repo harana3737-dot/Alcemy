@@ -14,9 +14,11 @@ import tempfile
 import threading
 import time
 from document_paths import paired_html_sources
+from ci.build_handoff import emit_handoff
+from build_graph import coalesce_builders, describe_graph, order_builders, published_outputs
 
 ROOT = Path(__file__).resolve().parent.parent
-CHECKS = ('cards/craft_embed.py', 'session_kit.py', 'development_strategy.py', 'current_inventory.py', 'elixir_price_audit.py', 'campaign_library.py', 'bestiary_report.py', 'alchemy_bestiary_report.py', 'alchemy_magic_review.py', 'downtime_day.py')
+CHECKS = ('cards/craft_embed.py', 'session_kit.py', 'development_strategy.py', 'current_inventory.py', 'elixir_price_audit.py', 'campaign_library.py', 'bestiary_report.py', 'alchemy_bestiary_report.py', 'alchemy_magic_review.py')
 BUILDERS = (
     ('rules_html.py',), ('cards/gen.py',),
     ('cards/quality.py',), ('cards/registry.py',), ('cards/helper.py',),
@@ -127,6 +129,27 @@ def run_browsers(scripts, root, env, failures, jobs):
         thread.join()
 
 
+def release_builders(root, *, slow=False):
+    """Основные генераторы полного выпуска; проверки свежести идут отдельно."""
+    primary = [('scripts/' + name, *args) for name, *args in BUILDERS]
+    if slow:
+        primary.append(('scripts/report.py',))
+    pairs = [('scripts/master_html.py', source.relative_to(root).with_suffix('').as_posix())
+             for source in paired_html_sources(root, SPECIAL_HTML)]
+    commands = coalesce_builders(primary + pairs + [('scripts/player_book.py',)], root)
+    ordered = order_builders(commands, root)
+    # Проверка паспорта моделей остаётся между обновлением Markdown и HTML.
+    # Книга замыкает выпуск, после проверки комплекта мастера.
+    primary_set = set(primary)
+    stages = ([cmd for cmd in ordered if cmd in primary_set],
+              [cmd for cmd in ordered if cmd[0] == 'scripts/master_html.py'],
+              [cmd for cmd in ordered if cmd[0] == 'scripts/player_book.py'])
+    staged = [cmd for stage in stages for cmd in stage]
+    if order_builders(staged, root) != staged:
+        raise ValueError('Граф полного выпуска противоречит границам этапов проверки')
+    return stages
+
+
 def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
     started = time.monotonic()
     failures = []
@@ -140,6 +163,11 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1',
                    PYTHONPATH=os.pathsep.join((str(copy/'scripts'), str(copy/'scripts/cards'))))
         py = [sys.executable, '-B']
+        try:
+            primary, pairs, final = release_builders(copy, slow=slow)
+        except (OSError, ValueError) as error:
+            print(f'ОШИБКА: граф полного выпуска: {error}', file=sys.stderr)
+            return 1
         test_dirs = sorted({p.parent for p in (copy/'scripts').rglob('test_*.py')})
         for test_dir in test_dirs:
             run(py+['-m', 'unittest', 'discover', '-s', str(test_dir.relative_to(copy)),
@@ -155,25 +183,26 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
         run(['node', 'scripts/cards/check_combat_domain.cjs'], copy, env, failures)
         run(['node', 'scripts/cards/check_architecture_fixtures.cjs'], copy, env, failures)
         run(['node', 'scripts/cards/check_identity_audit.cjs'], copy, env, failures)
+        run(['node', 'scripts/cards/check_transaction_baseline.cjs'], copy, env, failures)
+        run(['node', 'scripts/ci/check_build_handoff.cjs'], copy, env, failures)
         run(py+['scripts/cards/check.py'], copy, env, failures)
         run(py+['scripts/economy_book.py', '--check'], copy, env, failures)
         for script in CHECKS:
             if sources:
                 run(py+['scripts/'+script], copy, env, failures)
             run(py+['scripts/'+script, '--check'], copy, env, failures)
-        for command in BUILDERS:
-            run(py+['scripts/'+command[0], *command[1:]], copy, env, failures)
-        if slow:
-            run(py+['scripts/report.py'], copy, env, failures)
+        for command in primary:
+            run(py+list(command), copy, env, failures)
         if sources:
             run(py+['scripts/economy_conditions.py', '--write'], copy, env, failures)
         run(py+['scripts/economy_conditions.py', '--check'], copy, env, failures)
         # HTML с парным Markdown, кроме специализированных сборщиков.
-        for source in paired_html_sources(copy, SPECIAL_HTML):
-            run(py+['scripts/master_html.py', source.relative_to(copy).with_suffix('').as_posix()], copy, env, failures)
+        for command in pairs:
+            run(py+list(command), copy, env, failures)
         run(['node', 'scripts/cards/test_import_snapshot.cjs'], copy, env, failures)
         run(py+['scripts/master_pack.py', '--check'], copy, env, failures)
-        run(py+['scripts/player_book.py'], copy, env, failures)
+        for command in final:
+            run(py+list(command), copy, env, failures)
         run(py+['scripts/player_book.py', '--check'], copy, env, failures)
         run(py+['scripts/check_html_budget.py'], copy, env, failures)
         lint = subprocess.run(['node', '-e', "require.resolve('eslint'); require.resolve('globals')"],
@@ -186,6 +215,10 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
                           if p.name != 'test_import_snapshot.cjs'],
                          copy, env, failures, jobs)
         stale = outdated(before, snapshot(copy))
+        # Полный граф теперь объявляет результаты; передача остаётся read-only
+        # и разрешена только при всех успешных тестах и неизменном checkout.
+        if stale and not failures and not sources and snapshot(root) == before:
+            emit_handoff(copy, root, stale, published_outputs(primary + pairs + final, copy), 'full')
     if stale:
         print('Устаревшие файлы:')
         print('\n'.join('  '+p for p in stale))
@@ -201,33 +234,17 @@ def check_full(root=ROOT, *, slow=False, browser=False, sources=False, jobs=4):
 
 
 # Источники запасов и ремёсел собираются до зависимых представлений.
-BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'text', 'library',
-                     'session', 'shaerra', 'economy', 'master-pack', 'checks')
-LATE_BUILDERS = ('scripts/session_kit.py', 'scripts/player_book.py', 'scripts/master_pack.py')
-BUILD_AFTER = {
-    'scripts/cards/helper.py': {'scripts/current_inventory.py', 'scripts/cards/craft_embed.py'},
-    'scripts/cards/master_panel.py': {'scripts/current_inventory.py', 'scripts/cards/craft_embed.py',
-                                     'scripts/cards/gen.py', 'scripts/rules_html.py'},
-}
+MASTER_TEXT = ('Для мастера — начни отсюда', 'Для мастера — коротко на утверждение',
+               'Для мастера — сводка варки', 'Для мастера — вопросы и изменения')
+MASTER_TEXT_PATHS = {name + suffix for name in MASTER_TEXT for suffix in ('.md', '.html')}
+MASTER_PANEL_PATHS = {'Пульт мастера.html', 'Образец — кровь шахтёра.md',
+                      'Образец — кровь шахтёра.html', 'scripts/cards/master_panel.py',
+                      'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}
+MASTER_PACK_CODE = {'scripts/master_pack.py', 'scripts/test_master_pack.py'}
 
-
-def order_builders(commands):
-    """Порядок производителей до потребителей среди выбранных команд."""
-    pending = list(dict.fromkeys(commands))
-    ordered = []
-    while pending:
-        remaining = {command[0] for command in pending}
-        for index, command in enumerate(pending):
-            script = command[0]
-            after = (remaining.difference(LATE_BUILDERS) if script in LATE_BUILDERS else
-                     remaining.intersection(BUILD_AFTER.get(script, ())))
-            if not after:
-                ordered.append(pending.pop(index))
-                break
-        else:
-            raise ValueError('Цикл зависимостей сборщиков: '+', '.join(sorted(remaining)))
-    return ordered
-
+BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'master-text', 'master-panel',
+                     'text', 'library', 'library-ui', 'session', 'shaerra', 'economy', 'master-pack',
+                     'book', 'card-registry', 'checks')
 
 
 def scope_argument(value):
@@ -241,42 +258,115 @@ def select_scope(files):
     """Небольшая явная карта областей; неизвестный общий код проверяется полностью."""
     if files is None:
         return 'full'
+    files = set(files)
     from campaign_library import INPUTS as library_inputs, PAGE
-    from document_paths import html_path
+    from document_paths import html_path, CARD_REGISTRY, markdown_path
+    registry_inputs = {CARD_REGISTRY + '.md', markdown_path(ROOT, CARD_REGISTRY).relative_to(ROOT).as_posix(),
+                       'scripts/cards/registry.py', 'scripts/cards/test_registry.py'}
+    from frozen_sources import FROZEN, FROZEN_HTML, FROZEN_INTERVIEWS
     from player_book import BOOK, DOCUMENTS
     from master_pack import FILES as pack_inputs
-    text_inputs = {'Журнал решений.md', 'Очередь вопросов мастеру.md', BOOK + '.md',
+    migration_manifest = 'docs/architecture/path-migrations-applied.json'
+    manifest_path = ROOT / migration_manifest
+    if not manifest_path.is_file():
+        return 'full'
+    migrations = json.loads(manifest_path.read_text(encoding='utf-8'))['migrations']
+    # Moves must verify every dependent published artifact, not only link tests.
+    if any({item['old'], item['new']} <= files for item in migrations):
+        return 'full'
+    migration_paths = {migration_manifest, 'docs/tasks/README.md',
+                       *(item[key] for item in migrations for key in ('old', 'new')),
+                       *(path for item in migrations for path in item['consumers'])}
+    text_inputs = {'Журнал решений.md', 'Очередь вопросов мастеру.md', BOOK + '.md', BOOK + '.html',
                    *(doc.filename for doc in DOCUMENTS)}
+    paired_inputs = set()
     for source in paired_html_sources(ROOT, SPECIAL_HTML):
+        paired_inputs.add(source.relative_to(ROOT).as_posix())
         text_inputs.add(source.relative_to(ROOT).as_posix())
         text_inputs.add(html_path(ROOT, source).relative_to(ROOT).as_posix())
     from session_kit import PAGES, PLAN, TALIS_STATE
+    from current_inventory import POINTER, snapshot_inputs
+    save_prefix = POINTER.parent.as_posix() + '/'
+    save_changes = {name for name in files if name.startswith(save_prefix)}
+    active_save_inputs = set()
+    if save_changes:
+        try:
+            active_save_inputs = snapshot_inputs(ROOT)
+        except (OSError, ValueError):
+            # Не удаётся определить актуальный снимок — не сужать проверки.
+            return 'full'
+    from question_registry import OUTPUTS as QUESTION_OUTPUTS, LEGACY, LEGACY_APPENDIX
+    registry_projection = {*QUESTION_OUTPUTS, LEGACY, LEGACY_APPENDIX}
     areas = set()
     for name in files:
+        # Incoming links can also be inputs of a build; do not shadow its route.
+        if name in migration_paths:
+            areas.add('checks')
         if name in {'scripts/session_kit.py', 'scripts/session_search.py', 'scripts/test_session_kit.py', 'docs/architecture/session-query-benchmark.json', PLAN, TALIS_STATE, str(PAGES['talis']), str(PAGES['talis'].with_suffix('.json'))}:
             areas.add('session')
         elif name in {'scripts/cards/party_profile.json', 'scripts/cards/party_profile.py',
                        'scripts/cards/talis_resources.json'}:
-            areas.update(('helper', 'crafts', 'session'))
+            areas.update(('inventory', 'helper', 'crafts', 'session'))
         elif name.startswith('scripts/cards/crafts/') or name in {'scripts/cards/craft_embed.py','Шпаргалка кузнеца.html','Шпаргалка свитков.html'}:
             areas.add('crafts')
         elif name.startswith('Шаэрра/') or name == 'scripts/test_shaerra.cjs':
             areas.add('shaerra')
-        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_campaign_library.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
+        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_build_handoff.py', 'scripts/ci/build_handoff.py', 'scripts/ci/read_build_handoff.cjs', 'scripts/ci/check_build_handoff.cjs', 'scripts/cards/check_transaction_baseline.cjs', 'scripts/test_document_manifest.py', 'scripts/test_document_paths.py', 'scripts/battle_archive.py', 'scripts/test_battle_archive.py', 'Кампании/Талис/Боевые журналы/index.json', 'scripts/test_master_html.py', 'scripts/test_build_graph.py', 'scripts/test_migrated_paths.py', 'scripts/test_campaign_library.py', 'scripts/test_player_book_links.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
             areas.add('checks')
         elif name in pack_inputs and name.endswith('.md'):
             areas.add('master-pack')
+        elif name in FROZEN or name in FROZEN_HTML or name in FROZEN_INTERVIEWS:
+            areas.add('checks')
         elif name in library_inputs or name == PAGE:
             areas.add('library')
-        elif name in {'scripts/current_inventory.py', 'scripts/test_current_inventory.py', 'scripts/cards/test_session19_brewing.cjs', 'Талис — лист персонажа.md', 'Талис — лист персонажа.html'} or name.startswith('Источники/Сохранения/'):
+            if name in paired_inputs:
+                areas.add('text')
+        elif name in {'scripts/campaign_library.py', 'scripts/campaign_library_tpl.html',
+                       'scripts/test_campaign_library.cjs'}:
+            areas.add('library-ui')
+        elif name == 'scripts/player_book.py':
+            # Renderer is imported by campaign_library.py.
+            areas.update(('book', 'library-ui', 'checks'))
+        elif name in {'scripts/current_inventory.py', 'scripts/test_current_inventory.py', 'scripts/cards/test_session19_brewing.cjs', 'Талис — лист персонажа.md', 'Талис — лист персонажа.html'} or name in active_save_inputs:
             areas.add('inventory')
-        elif name in {'scripts/cards/helper.py', 'Помощник варки.html', 'scripts/cards/helper_tpl.html', 'scripts/cards/brew_domain.js', 'scripts/cards/check_brew_domain.cjs', 'scripts/cards/recipe_domain.js', 'scripts/cards/material_domain.js', 'scripts/cards/check_material_domain.cjs', 'scripts/cards/effect_domain.js', 'scripts/cards/check_effect_domain.cjs', 'scripts/cards/combat_domain.js', 'scripts/cards/check_combat_domain.cjs', 'scripts/cards/table_tools.js', 'scripts/cards/table_storage.js', 'scripts/cards/table_combat.js', 'scripts/cards/table_materials.js', 'scripts/cards/table_combinations.js', 'scripts/cards/snapshot_contract.js', 'scripts/cards/check_basic_recipe_progression.cjs', 'docs/architecture/basic-recipe-progression-tests.json'}:
+        elif name.startswith(save_prefix):
+            # Архивные снимки — исторические фикстуры восстановления и экономики.
+            # Без полной карты их потребителей не ограничивать проверку запасами.
+            if name.endswith('.json'):
+                return 'full'
+        elif name == 'scripts/cards/test_save_reliability.cjs':
+            areas.update(('helper', 'crafts'))
+        elif name in {'scripts/cards/helper.py', 'scripts/cards/test_table_tools.cjs', 'scripts/cards/test_table_combinations.cjs', 'scripts/cards/test_table_planning.cjs', 'scripts/cards/test_import_snapshot.cjs', 'scripts/cards/test_cloud_brewing.cjs', 'scripts/audit_tools/mobile_probe.js', 'Помощник варки.html', 'scripts/cards/helper_tpl.html', 'scripts/cards/brew_domain.js', 'scripts/cards/check_brew_domain.cjs', 'scripts/cards/recipe_domain.js', 'scripts/cards/material_domain.js', 'scripts/cards/check_material_domain.cjs', 'scripts/cards/effect_domain.js', 'scripts/cards/check_effect_domain.cjs', 'scripts/cards/combat_domain.js', 'scripts/cards/check_combat_domain.cjs', 'scripts/cards/table_tools.js', 'scripts/cards/table_storage.js', 'scripts/cards/table_combat.js', 'scripts/cards/table_materials.js', 'scripts/cards/table_combinations.js', 'scripts/cards/snapshot_contract.js', 'scripts/cards/check_basic_recipe_progression.cjs', 'docs/architecture/basic-recipe-progression-tests.json'}:
             areas.add('helper')
-        elif name.startswith('Для мастера —') or name in {'Пульт мастера.html', 'Образец — кровь шахтёра.md', 'Образец — кровь шахтёра.html', 'scripts/master_pack.py', 'scripts/test_master_pack.py', 'scripts/cards/master_panel.py', 'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}:
+        elif name in MASTER_TEXT_PATHS:
+            areas.add('master-text')
+            if name == 'Для мастера — коротко на утверждение.md':
+                areas.add('master-panel')
+        elif name in MASTER_PANEL_PATHS:
+            areas.add('master-panel')
+        elif name in MASTER_PACK_CODE:
+            areas.add('master-pack')
+        elif name.startswith('Для мастера —'):
+            # Неизвестный материал мастера — сохранить прежний широкий маршрут.
             areas.add('master')
+        elif name in registry_inputs:
+            areas.add('card-registry')
+        elif name in registry_projection:
+            areas.add('text')
+        elif name in {'scripts/player_book_tpl.html', 'scripts/test_player_book.cjs'}:
+            areas.add('book')
+        elif name == migration_manifest or (name in migration_paths and name.startswith('scripts/')
+                                           and name.endswith('.md')):
+            # The migration checks were already selected above. These paths are
+            # documentation, not unknown shared Python/JS code.
+            pass
         elif name.startswith('scripts/') and name not in {'scripts/README.md'}:
             return 'full'
-        elif name in {'Алхимия Талиса — полные правила v0.3.md', 'Алхимия Талиса — правила за столом.md', 'Алхимия Талиса — ядро правил.md'}:
+        elif name in {'Алхимия Талиса — полные правила v0.3.md', 'Алхимия Талиса — правила за столом.md',
+                       'Алхимия Талиса — ядро правил.md', 'Алхимия Талиса — правила v0.3.html',
+                       'Алхимия Талиса — правила за столом.html', 'Карточки эликсиров.md',
+                       'Карточки эликсиров.html'}:
+            # Не заменять специализированные производители обычным HTML-рендером.
             return 'full'
         elif not name.endswith(('.md', '.html')):
             return 'full'
@@ -288,105 +378,120 @@ def select_scope(files):
                 return 'full'
         elif name in text_inputs:
             areas.add('text')
-    if 'helper' in areas:
-        areas.discard('inventory')
     return '+'.join(area for area in BUILD_SCOPE_ORDER if area in areas) or 'text'
 
 
 def scoped_plan(scope, root, files=()):
     """Объединить адресные маршруты, сохраняя порядок и исключая дубли."""
     scopes = set(scope.split('+'))
-    if 'helper' in scopes:
-        scopes.discard('inventory')
+    if 'master' in scopes:
+        scopes.difference_update({'master-text', 'master-panel'})
+    if 'library-ui' in scopes:
+        scopes.discard('library')
     plans = [single_scope_plan(area, root, files) for area in BUILD_SCOPE_ORDER if area in scopes]
     builders, checks, browsers = (
         list(dict.fromkeys(command for plan in plans for command in plan[index]))
         for index in range(3))
     outputs = set().union(*(plan[3] for plan in plans))
-    from master_pack import ARCHIVE, FILES
+    from master_pack import FILES
     if outputs.intersection(FILES) or set(files).intersection(FILES) or 'master-pack' in scopes:
         builders.append(('scripts/master_pack.py',))
         checks.append(('scripts/master_pack.py', '--check'))
-        outputs.add(ARCHIVE)
-    return order_builders(builders), list(dict.fromkeys(checks)), browsers, outputs
+    builders = coalesce_builders(builders, root)
+    return order_builders(builders, root), list(dict.fromkeys(checks)), browsers, published_outputs(builders, root)
 
 
 def single_scope_plan(scope, root, files):
     """Сборщики, проверки, браузерные сценарии и разрешённые результаты области."""
-    builders, checks, browsers, outputs = [], [], [], set()
+    builders, checks, browsers = [], [], []
     def html(name):
-        from document_paths import markdown_path, html_path
         builders.append(('scripts/master_html.py', name))
-        outputs.add(html_path(root, markdown_path(root, name)).relative_to(root).as_posix())
     if scope in {'inventory', 'helper'}:
-        builders += [('scripts/current_inventory.py', '--write'), ('scripts/cards/helper.py',)]
-        outputs |= {'Талис — лист персонажа.md', 'Помощник варки.html'}
-        html('Талис — лист персонажа')
-        checks += [('scripts/current_inventory.py', '--check'), ('scripts/test_current_inventory.py',),
-                   ('scripts/cards/test_seed_inventory.py',), ('scripts/cards/test_combat_limits.py',), ('scripts/cards/test_catalog_identity.py',),
-                   ('scripts/cards/test_import_snapshot.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/check_brew_domain.cjs',), ('scripts/cards/check_material_domain.cjs',), ('scripts/cards/check_effect_domain.cjs',), ('scripts/cards/check_combat_domain.cjs',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',)]
+        if scope == 'inventory':
+            builders.append(('scripts/current_inventory.py', '--write'))
+            html('Талис — лист персонажа')
+            checks += [('scripts/current_inventory.py', '--check'), ('scripts/test_current_inventory.py',)]
+        builders.append(('scripts/cards/helper.py',))
+        checks += [('scripts/cards/test_seed_inventory.py',), ('scripts/cards/test_combat_limits.py',), ('scripts/cards/test_catalog_identity.py',),
+                   ('scripts/cards/test_import_snapshot.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/check_brew_domain.cjs',), ('scripts/cards/check_material_domain.cjs',), ('scripts/cards/check_effect_domain.cjs',), ('scripts/cards/check_combat_domain.cjs',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',), ('scripts/cards/check_transaction_baseline.cjs',)]
         browsers = ['scripts/cards/'+n for n in ('test_held_shadow.cjs','test_save_reliability.cjs','test_session17_snapshot.cjs','test_session19_brewing.cjs','test_table_tools.cjs')]
         if scope == 'helper':
             browsers = sorted(p.relative_to(root).as_posix() for p in (root/'scripts/cards').glob('test_*.cjs') if p.name != 'test_import_snapshot.cjs')
-        if 'Талис — лист персонажа.md' in files:
+        if scope == 'inventory' and 'Талис — лист персонажа.md' in files:
             # Пульт читает раздел «Алхимия» листа, вне генерируемых блоков запасов.
             builders.append(('scripts/cards/master_panel.py',))
-            outputs.update(('Пульт мастера.html', 'Алхимия Талиса — ядро правил.html',
-                            'Образец — кровь шахтёра.html'))
             browsers.append('scripts/test_master_panel.cjs')
     elif scope == 'crafts':
-        from cards.craft_embed import CRAFTS
         builders = [('scripts/cards/craft_embed.py',), ('scripts/cards/helper.py',), ('scripts/cards/master_panel.py',)]
         checks = [('scripts/cards/craft_embed.py','--check'), ('scripts/cards/test_import_snapshot.cjs',)]
-        outputs.update([*CRAFTS, 'Помощник варки.html', 'Пульт мастера.html',
-                        'Алхимия Талиса — ядро правил.html', 'Образец — кровь шахтёра.html'])
         browsers = ['scripts/cards/test_claude_review.cjs','scripts/cards/test_save_reliability.cjs','scripts/test_master_panel.cjs']
-    elif scope == 'master':
-        for name in ('Для мастера — начни отсюда','Для мастера — коротко на утверждение','Для мастера — сводка варки','Для мастера — вопросы и изменения','Образец — кровь шахтёра'):
-            html(name)
-        builders += [('scripts/cards/gen.py',), ('scripts/cards/master_panel.py',)]
-        outputs |= {'Пульт мастера.html','Алхимия Талиса — ядро правил.html','Карточки эликсиров.html','Образец — кровь шахтёра.html','Карточки эликсиров.md','Реестр эликсиров.csv'}
+    elif scope in {'master', 'master-text', 'master-panel'}:
+        if scope in {'master', 'master-text'}:
+            selected = [name for name in MASTER_TEXT
+                        if name + '.md' in files or name + '.html' in files]
+            for name in (MASTER_TEXT if scope == 'master' or not selected else selected):
+                html(name)
+        if scope == 'master':
+            builders.append(('scripts/cards/gen.py',))
+        if scope in {'master', 'master-panel'}:
+            builders.append(('scripts/cards/master_panel.py',))
+            browsers = ['scripts/test_master_panel.cjs']
         checks += [('scripts/check_master_rulings.py',), ('scripts/test_master_pack.py',)]
-        browsers = ['scripts/test_master_panel.cjs']
+    elif scope == 'master-pack':
+        if MASTER_PACK_CODE.intersection(files):
+            checks.append(('scripts/test_master_pack.py',))
     elif scope == 'economy':
         checks += [('-m','unittest','discover','-s','scripts','-p','test_economy*.py'),
                    ('scripts/test_alchemy_guidance.py',), ('scripts/elixir_price_audit.py','--check'), ('scripts/economy_book.py','--check')]
     elif scope == 'shaerra':
         browsers = ['scripts/test_shaerra.cjs']
-    elif scope == 'library':
-        from campaign_library import PAGE
+    elif scope in {'library', 'library-ui'}:
         builders = [('scripts/campaign_library.py',)]
         checks = [('scripts/campaign_library.py', '--check')]
-        outputs.add(PAGE)
+        if scope == 'library-ui':
+            checks.append(('scripts/test_campaign_library.py',))
+            browsers = ['scripts/test_campaign_library.cjs']
+    elif scope == 'card-registry':
+        builders = [('scripts/cards/registry.py',)]
+        checks = [('scripts/cards/test_registry.py',), ('scripts/test_migrated_paths.py',)]
+    elif scope == 'book':
+        builders = [('scripts/player_book.py',)]
+        checks = [('scripts/player_book.py', '--check')]
+        browsers = ['scripts/test_player_book.cjs']
     elif scope == 'checks':
-        checks = [('scripts/test_check_all.py',), ('scripts/test_campaign_library.py',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/test_catalog_identity.py',)]
+        checks = [('scripts/test_check_all.py',), ('scripts/test_build_handoff.py',), ('scripts/ci/check_build_handoff.cjs',), ('scripts/cards/check_transaction_baseline.cjs',), ('scripts/test_document_manifest.py',),
+                  ('scripts/test_document_paths.py',), ('scripts/test_battle_archive.py',), ('scripts/test_master_html.py',),
+                  ('scripts/test_build_graph.py',), ('scripts/test_migrated_paths.py',),
+                  ('scripts/test_campaign_library.py',), ('scripts/test_player_book_links.py',), ('scripts/cards/check_architecture_fixtures.cjs',), ('scripts/cards/check_identity_audit.cjs',), ('scripts/cards/check_basic_recipe_progression.cjs',), ('scripts/cards/test_catalog_identity.py',)]
     elif scope == 'text':
         from document_paths import html_path, paired_html_sources
         for source in paired_html_sources(root, SPECIAL_HTML):
             if source.relative_to(root).as_posix() in files or html_path(root, source).relative_to(root).as_posix() in files:
                 html(source.relative_to(root).with_suffix('').as_posix())
-        if any(n in files for n in ('Журнал решений.md','Очередь вопросов мастеру.md')):
-            builders.append(('scripts/question_registry.py','--write'))
-            checks.append(('scripts/question_registry.py',))
-            outputs |= {'questions.csv','STATUS.md'}
+        from question_registry import OUTPUTS, QUEUE, JOURNAL, LEGACY, LEGACY_APPENDIX
+        if set(files).intersection({QUEUE, JOURNAL, LEGACY, LEGACY_APPENDIX, *OUTPUTS}):
+            builders.append(('scripts/question_registry.py', '--write'))
+            checks.extend([('scripts/question_registry.py',), ('scripts/test_question_registry.py',)])
     from player_book import BOOK, DOCUMENTS
-    book_inputs = {BOOK + '.md', *(doc.filename for doc in DOCUMENTS)}
-    if scope in {'inventory', 'helper', 'economy', 'master'} or book_inputs.intersection(files):
+    book_inputs = {BOOK + '.md', BOOK + '.html', *(doc.filename for doc in DOCUMENTS)}
+    if scope in {'inventory', 'economy', 'master'} or book_inputs.intersection(files):
         builders.append(('scripts/player_book.py',))
-        outputs.add('Для игрока — книга алхимии.html')
-    from session_kit import SCROLL_VIEW, SESSION19_LOG, outputs as kit_outputs
-    needs_talis_kit = (scope in {'session', 'inventory', 'helper'}
-                       or scope == 'library' and SESSION19_LOG in files
+    from session_kit import PLAN, SCROLL_VIEW, SESSION19_LOG
+    needs_talis_kit = (scope in {'session', 'inventory'}
+                       or scope in {'library', 'library-ui'} and SESSION19_LOG in files
                        or scope == 'crafts' and (not files or str(SCROLL_VIEW) in files))
-    if needs_talis_kit or scope == 'shaerra':
-        campaign = 'shaerra' if scope == 'shaerra' else 'talis'
-        command = ('scripts/session_kit.py', '--campaign', campaign)
+    if needs_talis_kit:
+        command = ('scripts/session_kit.py', '--campaign', 'talis')
+        builders.append(command)
+        checks.extend([(*command, '--check'), ('scripts/test_session_kit.py',)])
+        if PLAN in files:
+            checks.append(('scripts/development_strategy.py', '--check'))
+    shared_session = {'scripts/session_kit.py', 'scripts/session_search.py', 'scripts/test_session_kit.py'}
+    if scope == 'shaerra' or (scope == 'session' and shared_session.intersection(files)):
+        command = ('scripts/session_kit.py', '--campaign', 'shaerra')
         builders.append(command)
         checks.append((*command, '--check'))
-        outputs.update(str(path) for path in kit_outputs(campaign))
-        if campaign == 'talis':
-            checks.append(('scripts/test_session_kit.py',))
-    return builders, checks, browsers, outputs
+    return builders, checks, browsers, published_outputs(builders, root)
 
 
 def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,
@@ -401,7 +506,11 @@ def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,
     files = set(files if files is not None else changed_files(root) or ())
     if any(Path(p).is_absolute() or '..' in Path(p).parts for p in files):
         raise ValueError('--files принимает только пути внутри проекта')
-    builders, checks, browsers, outputs = scoped_plan(scope, root, files)
+    try:
+        builders, checks, browsers, outputs = scoped_plan(scope, root, files)
+    except (OSError, ValueError) as error:
+        print(f'ОШИБКА: граф адресной сборки: {error}', file=sys.stderr)
+        return 1
     print(f'Область: {scope}; сборщиков {len(builders)}, проверок {len(checks)}, браузерных сценариев {len(browsers)}', flush=True)
     if not (builders or checks or browsers):
         print('ПРОПУЩЕНО: автоматические проверки не выбраны. Нужна ручная сверка текста; это не успешный прогон.')
@@ -422,6 +531,11 @@ def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,
                 break
         if slow and not failures:
             run(py+['scripts/report.py'], copy, env, failures)
+        if not failures:
+            missing = sorted(name for name in outputs if not (copy / name).is_file())
+            if missing:
+                print('ОШИБКА: объявленные результаты не созданы: ' + ', '.join(missing), file=sys.stderr)
+                return 1
         if browsers and not failures:
             run_browsers(browsers, copy, env, failures, jobs)
         stale = outdated(before, snapshot(copy))
@@ -433,14 +547,19 @@ def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,
             if unexpected:
                 print('Сборка затронула необъявленные файлы:', ', '.join(sorted(unexpected)))
                 return 1
-            for name in outputs:
-                source = copy/name
-                if source.exists():
-                    (root/name).parent.mkdir(parents=True,exist_ok=True)
-                    shutil.copy2(source,root/name)
+            # Проверять весь набор до первой записи, в том числе после браузеров.
+            missing = sorted(name for name in outputs if not (copy / name).is_file())
+            if missing:
+                print('ОШИБКА: объявленные результаты исчезли: ' + ', '.join(missing), file=sys.stderr)
+                return 1
+            for name in sorted(outputs):
+                (root/name).parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(copy/name,root/name)
             print('Перенесены только результаты выбранной области.')
         elif stale:
             print('Устаревшие файлы:\n'+'\n'.join('  '+p for p in stale))
+            if not failures and not sources:
+                emit_handoff(copy, root, stale, outputs, scope)
         print(f'Время: {time.monotonic()-started:.1f} с')
         return int(bool(failures or stale and not (sources or build)))
 
@@ -455,7 +574,7 @@ def main():
     parser.add_argument('--scope', type=scope_argument, help='Явно выбрать область или несколько областей через + (например library+shaerra)')
     parser.add_argument('--files', nargs='*', help='Изменённые файлы; пустой список означает отсутствие изменений')
     parser.add_argument('--plan', action='store_true', help='Вывести JSON плана без запуска проверок и сборки')
-    parser.add_argument('--details', action='store_true', help='Добавить команды и выходы адресного плана')
+    parser.add_argument('--details', action='store_true', help='Добавить команды, выходы и известные рёбра графа')
     parser.add_argument('--build', action='store_true', help='После успешных точечных проверок перенести только объявленные результаты сборки')
     parser.add_argument('--jobs', type=int, default=min(4, os.cpu_count() or 1),
                         help='Сколько браузерных тестов запускать одновременно')
@@ -463,7 +582,12 @@ def main():
     if args.plan:
         files = set(args.files) if args.files is not None else changed_files(ROOT)
         scope = args.scope or (select_scope(files) if args.quick else 'full')
-        builders, checks, browsers, outputs = scoped_plan(scope, ROOT, files or ())
+        try:
+            builders, checks, browsers, outputs = scoped_plan(scope, ROOT, files or ())
+            stages = release_builders(ROOT, slow=args.slow) if scope == 'full' and args.details else None
+        except (OSError, ValueError) as error:
+            print(f'ОШИБКА: граф сборки: {error}', file=sys.stderr)
+            return 1
         plan = dict(scope=scope, automatic=scope == 'full' or bool(builders or checks or browsers),
                     node=scope == 'full' or bool(browsers) or any(command[0].endswith('.cjs') for command in builders + checks),
                     browser=args.browser if scope == 'full' else bool(browsers),
@@ -471,12 +595,17 @@ def main():
                     files=sorted(files) if files is not None else None)
         if args.details:
             if scope == 'full':
+                commands = [command for stage in stages for command in stage]
+                plan['builders'] = commands
+                plan['outputs'] = sorted(published_outputs(commands, ROOT))
+                plan['graph'] = describe_graph(commands, ROOT)
                 plan['command'] = ['python3', '-B', 'scripts/check_all.py',
                                    *(['--slow'] if args.slow else []),
                                    *(['--browser'] if args.browser else []),
                                    *(['--sources'] if args.sources else [])]
             else:
-                plan.update(builders=builders, checks=checks, browsers=browsers, outputs=sorted(outputs))
+                plan.update(builders=builders, checks=checks, browsers=browsers, outputs=sorted(outputs),
+                            graph=describe_graph(builders, ROOT))
         print(json.dumps(plan, ensure_ascii=False))
         return 0
     return check(slow=args.slow, browser=args.browser, sources=args.sources, quick=args.quick, jobs=args.jobs, scope=args.scope, files=args.files, build=args.build)

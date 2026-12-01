@@ -123,3 +123,29 @@ assert.throws(()=>variantRollTable([cards[0],cards[0]]),/Неоднозначн�
 assert.throws(()=>variantRollTable([{n:'Без ID',l:1}]),/ID/);
 console.log('Ж-154: '+knowledge.variant_roll_examples.groups.length+' исторических таблиц, '+rolls+' возможных результатов; конкретный уровень.');
 assert.throws(()=>unknownEffectVariants(cards,{formula:'Эликсир Движения',level:[1,2],keys:historicalKeys,tracks,masteredIds:[]}),RangeError);
+
+ // Два представления знания: импорт не решает расхождение, явная команда
+ // исправляет только выбранный рецепт, отсутствие и пустой список различны.
+ const refs=createRecipeDomain().createRecipeReferences([]);
+ const legacy={knownRecipes:['Зелье лечения 1.1','неизвестное название']};
+ refs.stamp(legacy);assert.deepEqual(legacy.recipeReferences,{version:1,ids:['basic:heal:1']});
+ const conflict={knownRecipes:['Зелье лечения 1.1','Зелье лечения 2.2','старый ключ'],
+   recipeReferences:{version:1,ids:['basic:heal:1','basic:heal:3','unknown:id']}};
+ const old=JSON.stringify(conflict);
+ assert.deepEqual(refs.read(conflict),['Зелье лечения 1.1','старый ключ']);
+ assert.deepEqual(refs.inspect(conflict).conflicts,['Зелье лечения 2.2','Зелье лечения 3.3']);
+ refs.stamp(conflict);assert.equal(JSON.stringify(conflict),old);
+ refs.setKnown(conflict,'Зелье лечения 2.2',true);
+ assert.deepEqual(refs.inspect(conflict).conflicts,['Зелье лечения 3.3']);
+ assert.ok(conflict.recipeReferences.ids.includes('unknown:id'));
+ assert.ok(conflict.knownRecipes.includes('старый ключ'));
+ refs.setKnown(conflict,'Зелье лечения 3.3',false);
+ assert.deepEqual(refs.inspect(conflict).conflicts,[]);
+ assert.deepEqual(refs.read({knownRecipes:[],recipeReferences:{version:1,ids:['basic:heal:1']}}),[]);
+ assert.deepEqual(refs.read({recipeReferences:{version:1,ids:['basic:heal:3']}}),['Зелье лечения 3.3']);
+ assert.deepEqual(refs.read({recipeReferences:{version:2,ids:['basic:heal:1']}}),[]);
+ assert.deepEqual(refs.read({}),['Зелье лечения 1.1']);
+ const unsupported={knownRecipes:['Зелье лечения 1.1'],recipeReferences:{version:2,ids:['basic:heal:1']}};
+ const saved=JSON.stringify(unsupported);assert.throws(()=>refs.setKnown(unsupported,'Зелье лечения 2.2',true),/сверка/);
+ assert.equal(JSON.stringify(unsupported),saved);
+ console.log('PASS recipe references: legacy, explicit empty, intersection, unknowns, targeted resolution and unsupported version');

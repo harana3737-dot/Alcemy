@@ -1,11 +1,12 @@
 """Реестр расхождений карточек с источниками (PHB, XGE, TCE, DMG и др., тексты 5etools).
-Запуск: python3 scripts/cards/registry.py → «Реестр расхождений с источниками.md».
+Запуск: python3 scripts/cards/registry.py → «docs/development/Реестр расхождений с источниками.md».
 Сравнивает уровень/редкость, длительность, кубы урона и спасбросок. Каждое отличие помечается:
 намеренное (записано в карточке или следует из правила системы) или «не объяснено»."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reading_guides import add_guide
+from document_paths import CARD_REGISTRY, markdown_path
 import json, re
 
 from cards_model import (
@@ -194,7 +195,9 @@ def main():
     for c, s, ds in sorted(with_diff, key=lambda r: (r[0]["lvl"], r[0]["name"])):
         for d in ds:
             L.append(f"| {c['name']} ({ROM[c['lvl']]}) | {s} | {d[0]} | {d[1]} | {d[2]} | {d[3]} |")
-    (ROOT / "Реестр расхождений с источниками.md").write_text(add_guide("\n".join(L) + "\n", "Реестр расхождений с источниками"), encoding="utf-8")
+    output = markdown_path(ROOT, CARD_REGISTRY)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(add_guide("\n".join(L) + "\n", CARD_REGISTRY), encoding="utf-8")
     print(f"проверено {checked}, с отличиями {len(with_diff)}, не объяснено {len(unexpl)}")
     for c, s, d in unexpl:
         print(" ", c["name"], "|", d)

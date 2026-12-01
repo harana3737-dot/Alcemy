@@ -1,13 +1,13 @@
 from pathlib import Path
 import tempfile
 import unittest
-from question_registry import ROOT, rows, csv_text, status_text, check_references, references, LEGACY, LEGACY_APPENDIX, legacy_rows
+from question_registry import ROOT, rows, csv_text, status_text, check_references, references, LEGACY, LEGACY_APPENDIX, legacy_rows, QUESTIONS_CSV, STATUS_MD
 
 
 class RegistryTests(unittest.TestCase):
     def test_projection(self):
-        records=rows();self.assertEqual((ROOT/'questions.csv').read_text(),csv_text(records))
-        self.assertEqual((ROOT/'STATUS.md').read_text(),status_text(records))
+        records=rows();self.assertEqual((ROOT/QUESTIONS_CSV).read_text(),csv_text(records))
+        self.assertEqual((ROOT/STATUS_MD).read_text(),status_text(records))
         self.assertEqual(sum(r['kind']=='historical_question' and r['status']=='recovered' for r in records),39)
         self.assertFalse(any(r['status']=='missing' for r in records))
         by={r['id']:r for r in records}
@@ -17,6 +17,11 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(by['В-19']['status'],'closed');self.assertEqual(by['В-05']['status'],'closed');self.assertEqual(by['В-09']['status'],'closed')
         self.assertEqual(by['В-33']['status'],'closed');self.assertEqual(by['Ж-107']['date'],'08.10.2026')
         self.assertEqual(check_references(ROOT,records),[])
+
+    def test_outputs_have_only_canonical_paths(self):
+        for path in (QUESTIONS_CSV, STATUS_MD):
+            self.assertTrue((ROOT/path).is_file())
+            self.assertFalse((ROOT/Path(path).name).exists())
 
     def test_legacy_integrity(self):
         known={r['id'] for r in rows()}

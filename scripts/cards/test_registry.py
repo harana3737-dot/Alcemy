@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import registry
+from document_paths import CARD_REGISTRY, markdown_path
 
 
 class RegistryFallbackTests(unittest.TestCase):
@@ -17,7 +18,10 @@ class RegistryFallbackTests(unittest.TestCase):
             root = Path(directory)
             with patch.object(registry, 'prepare_cards', return_value=[card]), patch.object(registry, 'ROOT', root):
                 registry.main()
-            output = (root / 'Реестр расхождений с источниками.md').read_text()
+            path = markdown_path(root, CARD_REGISTRY)
+            self.assertEqual(path, root / 'docs/development/Реестр расхождений с источниками.md')
+            self.assertFalse((root / (CARD_REGISTRY + '.md')).exists())
+            output = path.read_text()
             self.assertIn('намеренное: пересмотр уровней', output)
 
 

@@ -12,7 +12,9 @@ from dataclasses import dataclass
 from pathlib import Path
 import argparse
 from markdown_links import replace_links
+from document_paths import RESEARCH_PLAN, FUTURE_NOTES
 import html
+import posixpath
 import re
 import shutil
 import tempfile
@@ -40,11 +42,11 @@ DOCUMENTS = [
     Document('rules', 'Алхимия Талиса — правила за столом.md', 'Правила', 'Действующий текст v0.3 без истории и альтернатив. Главный справочник для игры.'),
     Document('full', 'Алхимия Талиса — полные правила v0.3.md', 'Правила', 'Единый исходник правил с пояснениями и статусами. Правила за столом собираются из него автоматически; варианты обсуждения не действуют одновременно.'),
     Document('glossary', 'Глоссарий.md', 'Правила', 'Определения терминов. Для первого знакомства — раздел «Разобраться» книги.'),
-    Document('plan', 'Талис — план исследований.md', 'Подготовка', 'Единственный актуальный план. В начале указаны подтверждённые запасы, доступная лаборатория и варианты следующей работы.'),
+    Document('plan', RESEARCH_PLAN, 'Подготовка', 'Единственный актуальный план. В начале указаны подтверждённые запасы, доступная лаборатория и варианты следующей работы.'),
     Document('economy-book', 'Для игрока — книга экономики.md', 'Подготовка', 'Полная книга экономики с объяснениями и таблицами. Средние расходы и условные продажи не заменяют текущий кошелёк.'),
     Document('party', 'Группа — баффы и расходники.md', 'Группа и развитие', 'Единая справка группы: сценарии боёв, расчёты по уровням и мастерству, уточнения заклинаний и оценки всего каталога. Текущая очередь — в плане Талиса.'),
     Document('sheet', 'Талис — лист персонажа.md', 'Группа и развитие', 'Выдержка: основные числа, алхимия, запасы и союзники. Снимок, не синхронизация с журналом; полный исходник в проекте и в архиве исходников, собираемом по запросу.', ('Основное', 'Алхимия', 'Снаряжение', 'Союзники')),
-    Document('future', 'Заметки на будущее.md', 'Группа и развитие', 'Выдержка планов развития и отыгрыша. Библиотека — план проявления драконьих инстинктов. Выборы заклинаний и покупки ещё не получены; полный исходник в проекте и в архиве исходников, собираемом по запросу.', ('Алхимия и кузнечное дело', 'Катализатор IV', 'Библиотека', 'Ледяной шкаф', 'Своя мастерская', 'Контрольная точка', 'План заклинаний')),
+    Document('future', FUTURE_NOTES, 'Группа и развитие', 'Выдержка планов развития и отыгрыша. Библиотека — план проявления драконьих инстинктов. Выборы заклинаний и покупки ещё не получены; полный исходник в проекте и в архиве исходников, собираемом по запросу.', ('Алхимия и кузнечное дело', 'Катализатор IV', 'Библиотека', 'Ледяной шкаф', 'Своя мастерская', 'Контрольная точка', 'План заклинаний')),
     Document('bonuses', 'Бонусы за 5+ и 20 — что выгоднее брать.md', 'Практика', 'Рекомендации под цель. Предел Талиса на 5-м уровне — 8; примеры 7/6 относятся к срезу 4-го уровня перед Гильдией. Чистый снимает остаток своей дозы, не токсичность действующего эффекта.'),
     Document('quality', 'Бонусы качества по карточкам.md', 'Практика', 'Подсказки для выбора, не обязательная награда. Длительность и ограничения сверяй с 8.12.'),
     Document('cards', 'Карточки эликсиров.md', 'Практика', 'Полный каталог 185 карточек со статусом черновиков. Включение в каталог не означает известную формулу. Альтернативы в карточках отделяй от основной версии.'),
@@ -53,8 +55,6 @@ DOCUMENTS = [
     Document('master-economy', 'Экономика алхимии — для мастера.md', 'Экономика', 'Обоснования экономических моделей. Документ полезен для понимания системы, но гипотетический алхимик может иметь другие бонусы.'),
     Document('decisions', 'Журнал решений.md', 'Альтернативы и проверки', 'Кто и что решил. Рабочее принятие всей v0.3 и персональное утверждение отдельного пункта — разные статусы.'),
     Document('questions', 'Очередь вопросов мастеру.md', 'Альтернативы и проверки', 'Открытые вопросы и варианты ответа. Очередь не заменяет действующие правила.'),
-    Document('exceptions', 'Архив/Проверки/Исключения — что можно сократить.md', 'Альтернативы и проверки', 'Предложения упрощений и принятые решения. Не считать каждую колонку «как свести» уже действующей заменой.'),
-    Document('combinations', 'Архив/Проверки/Сочетания — проверка баланса.md', 'Альтернативы и проверки', 'Проверка крайних сочетаний, а не список обязательных усилений группы.'),
     Document('bestiary', 'Талис — алхимия, заклинания и метамагия.md', 'Альтернативы и проверки', 'Единый разбор заклинаний, алхимии и метамагии с тремя независимыми моделями и их ограничениями.'),
 ]
 
@@ -77,7 +77,7 @@ for _report in ('Симуляция экономики зелий.md', 'Цены
     LINKS[_report] = 'https://github.com/harana3737-dot/Alcemy/blob/claude/alchemy-talis-crash-test-6g8sk7/' + quote(_report, safe='')
 
 
-def inline(text):
+def inline(text, *, source_dir=None):
     """Безопасный небольшой Markdown: текст, ссылки, код, выделение."""
     tokens = []
 
@@ -93,6 +93,11 @@ def inline(text):
 
     def link(match):
         label, target = match[1], unquote(match[2].strip().strip('<>'))
+        # New nested sources opt in to repo-relative lookup; legacy rendering
+        # stays byte-identical until the document's own migration is verified.
+        if source_dir is not None and target and not target.startswith(('#', '/', 'http:', 'https:')):
+            path, anchor, fragment = target.partition('#')
+            target = posixpath.normpath(posixpath.join(str(source_dir), path)) + anchor + fragment
         target = LINKS.get(target, target)
         if not (target.startswith('#') or target.startswith(('https://', 'http://'))):
             return keep(html.escape(label) + ' <span class="muted">(' + html.escape(target) + ')</span>')
@@ -107,9 +112,13 @@ def inline(text):
 
 
 class Renderer:
-    def __init__(self, prefix):
+    def __init__(self, prefix, *, source_dir=None):
         self.prefix = prefix
         self.counter = 0
+        self.source_dir = source_dir
+
+    def inline(self, text):
+        return inline(text, source_dir=self.source_dir)
 
     def render(self, lines, examples=False):
         result = []
@@ -137,19 +146,19 @@ class Renderer:
                     while end < len(lines) and not re.match(r'^#{1,3}\s', lines[end]):
                         end += 1
                     detail_class = 'example' if label.startswith('Пример:') else 'explanation'
-                    summary = f'<h4>{inline(label)}</h4>'
+                    summary = f'<h4>{self.inline(label)}</h4>'
                     result.append(f'<details class="{detail_class}" id="{hid}"><summary>{summary}</summary><div class="detail-content">' + self.render(lines[i+1:end], examples=False) + '</div></details>')
                     i = end
                     continue
                 if self.prefix.startswith('doc-'):
                     if level == 1:
-                        result.append(f'<p class="source-title" id="{hid}">{inline(label)}</p>')
+                        result.append(f'<p class="source-title" id="{hid}">{self.inline(label)}</p>')
                         i += 1
                         continue
                     level = min(6, level + 3)
                 elif self.prefix.startswith('chapter-'):
                     level = min(6, level + 1)
-                result.append(f'<h{level} id="{hid}">{inline(label)}</h{level}>')
+                result.append(f'<h{level} id="{hid}">{self.inline(label)}</h{level}>')
                 i += 1
                 continue
             if line.strip() == '---':
@@ -173,7 +182,7 @@ class Renderer:
                     cards = self.prefix.startswith('chapter-') or (self.prefix == 'doc-cards' and width > 2)
                     columns = f' data-columns="{width}"' if cards else ''
                     table = '<div class="table-wrap" tabindex="0" role="region" aria-label="Таблица, прокручивается по горизонтали"><table' + columns + '><thead><tr>'
-                    table += ''.join('<th scope="col">' + inline(cell) + '</th>' for cell in rows[0])
+                    table += ''.join('<th scope="col">' + self.inline(cell) + '</th>' for cell in rows[0])
                     table += '</tr></thead><tbody>'
                     for row in rows[1:]:
                         row = row + [''] * max(0, width-len(row))
@@ -181,7 +190,7 @@ class Renderer:
                         for column, cell in enumerate(row):
                             label = rows[0][column] if column < width else ''
                             attribute = ' data-label="' + html.escape(label, quote=True) + '"' if cards else ''
-                            value = inline(cell)
+                            value = self.inline(cell)
                             if not self.prefix.startswith('doc-'):
                                 value = '<span>' + value + '</span>'
                             table += '<td' + attribute + '>' + value + '</td>'
@@ -214,10 +223,10 @@ class Renderer:
                 paragraph.append(current.strip())
                 i += 1
             if paragraph:
-                result.append('<p>' + inline(' '.join(paragraph)) + '</p>')
+                result.append('<p>' + self.inline(' '.join(paragraph)) + '</p>')
             else:
                 # Неизвестная конструкция остаётся текстом; цикл всегда продвигается.
-                result.append('<p>' + inline(lines[i]) + '</p>'); i += 1
+                result.append('<p>' + self.inline(lines[i]) + '</p>'); i += 1
         return ''.join(result)
 
 
@@ -299,7 +308,8 @@ def build(root=ROOT):
             for doc in (doc for doc in documents if doc.category == category):
                 original = (root / doc.filename).read_text(encoding='utf-8')
                 text = namespace_anchors(select_sections(original, doc.sections), 'doc-' + doc.key)
-                content = Renderer('doc-' + doc.key).render(text.splitlines())
+                source_dir = Path(doc.filename).parent if doc.filename in {RESEARCH_PLAN, FUTURE_NOTES} else None
+                content = Renderer('doc-' + doc.key, source_dir=source_dir).render(text.splitlines())
                 headings = re.findall(r'<h[3-6] id="([^"]+)">(.+?)</h[3-6]>', content)
                 contents = ''
                 if len(headings) > 5:
@@ -333,7 +343,8 @@ def build(root=ROOT):
     }
     for doc in DOCUMENTS:
         source_entries[doc.filename] = (root / doc.filename).read_bytes()
-    for name in ('scripts/player_book.py', 'scripts/player_book_tpl.html', 'scripts/generated_files.py', 'scripts/test_player_book.cjs'):
+    for name in ('scripts/player_book.py', 'scripts/player_book_tpl.html', 'scripts/generated_files.py',
+                 'scripts/document_paths.py', 'scripts/markdown_links.py', 'scripts/test_player_book.cjs'):
         source_entries[name] = (root / name).read_bytes()
     write_archive(root / ARCHIVE, entries)
     write_archive(root / SOURCE_ARCHIVE, source_entries)
@@ -347,7 +358,7 @@ def check(root=ROOT):
         inputs = {BOOK + '.md', 'Для игрока — начни отсюда.md',
                   *(doc.filename for doc in DOCUMENTS),
                   'scripts/player_book.py', 'scripts/player_book_tpl.html', 'scripts/generated_files.py',
-                  'scripts/test_player_book.cjs'}
+                  'scripts/document_paths.py', 'scripts/markdown_links.py', 'scripts/test_player_book.cjs'}
         for name in inputs:
             destination = temporary / name
             destination.parent.mkdir(parents=True, exist_ok=True)

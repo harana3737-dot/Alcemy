@@ -7,11 +7,58 @@ const COMBO_KITS={
   'Урон и реакция':['Психическая плеть','Щит']
 };
 function comboMatches(c){return (!COMBO.search||c.n.toLocaleLowerCase('ru').includes(COMBO.search.toLocaleLowerCase('ru')))&&(!COMBO.filter||COMBO.filter==='soft'&&toxVars(c).some(v=>v.t===0)||COMBO.filter==='alchemy'&&c.a||COMBO.filter==='normal'&&c.cc||COMBO.filter==='none'&&!c.a&&!c.cc)}
-function checkCombo(items,context){return checkEffectCombo(items.map(item=>({...item,n:cardForRecord(item)?.n||item.n})),context,byName)}
+function checkCombo(items,context){
+  const unresolved=items.filter(item=>!cardForRecord(item));
+  const result=checkEffectCombo(items.filter(item=>cardForRecord(item)).map(item=>({...item,n:cardForRecord(item).n})),context,byName);
+  for(const item of unresolved)result.warnings.push(`«${item.n}»: не учтён в расчёте; ${cardReferenceIssue(item)||'карточка не найдена'}.`);
+  return result;
+}
 function comboStock(pid){
   const stock=new Map();
   for(const b of myBag(pid)){const c=cardForRecord(b);if(c&&DRINK(c)&&b.q>0)stock.set(c.n,(stock.get(c.n)||0)+b.q)}
   return stock;
+}
+// Ссылка на строку запасов и снимок её свойств. План не резервирует
+// и не списывает дозы; устаревшую ссылку не заменяем другой строкой.
+function comboLot(item,pid,bag=ST.bag){
+  if(!Object.hasOwn(item,'lot_id'))return null;
+  const row=bag.find(b=>b.lot_id===item.lot_id);
+  return row&&row.q>0&&row.who===pid&&cardForRecord(row)&&cardForRecord(row)===cardForRecord(item)&&
+    item.lot_key===bagLotKey(row)?row:null;
+}
+function clearComboLot(item){
+  delete item.lot_id;delete item.lot_key;delete item.note;
+}
+function comboStockWarnings(items,pid,bag=ST.bag){
+  const warnings=[],exact=new Map(),notes=new Map(),all=new Map();
+  const owned=bag.filter(b=>b.who===pid&&b.q>0&&cardForRecord(b));
+  for(const item of items){
+    const c=cardForRecord(item);if(!c)continue;
+    all.set(c.n,(all.get(c.n)||0)+item.q);
+    if(Object.hasOwn(item,'lot_id')){
+      const row=comboLot(item,pid,bag);
+      if(!row){warnings.push(`«${item.n}»: выбранная партия недоступна или её свойства изменились. Расчёт — только сценарий; выбери флакон заново.`);continue}
+      exact.set(row.lot_id,(exact.get(row.lot_id)||0)+item.q);
+    }else if(item.note!==undefined){
+      const key=JSON.stringify([c.n,item.note]);
+      notes.set(key,(notes.get(key)||0)+item.q);
+    }
+  }
+  for(const [id,q] of exact){
+    const row=owned.find(b=>b.lot_id===id);
+    if(q>row.q)warnings.push(`«${row.n}»: в выбранной партии не хватает ${q-row.q} доз.`);
+  }
+  for(const [key,q] of notes){
+    const [name,note]=JSON.parse(key);
+    const have=owned.filter(b=>cardForRecord(b).n===name&&(b.note||'')===note)
+      .reduce((s,b)=>s+Math.max(0,b.q-(exact.get(b.lot_id)||0)),0);
+    if(q>have)warnings.push(`«${name}» (${note||'обычный'}): не хватает ${q-have} доз с этой пометкой.`);
+  }
+  for(const [name,q] of all){
+    const have=owned.filter(b=>cardForRecord(b).n===name).reduce((s,b)=>s+b.q,0);
+    if(q>have)warnings.push(`«${name}»: не хватает ${q-have} доз в сумке.`);
+  }
+  return warnings;
 }
 function renderCombo(){
   if($('tab-combo').hidden)return;
@@ -36,29 +83,39 @@ function renderCombo(){
     if(!c)return;
     const extras=document.createElement('div');extras.className='card';extras.style.marginBottom='12px';
     const bottles=myBag(p.id).filter(b=>cardForRecord(b)===c&&b.q>0);
-    extras.innerHTML=`<label class="f">Флакон из сумки / сценарий</label><select class="combo-bottle"><option value="">Сценарий: бонусы задаются вручную</option>${bottles.map(b=>`<option value="${esc(b.note||'') || '__plain__'}">${esc(b.note||'Обычный')} · ${b.q} доз</option>`).join('')}</select><label class="f">Вариант токсичности</label><select class="combo-variant">${toxVars(c).map((v,i)=>`<option value="${i}">${esc(v.v)} · ${v.t}</option>`).join('')}</select><div class="toggles">${MODS[isChg(c)?'chg':'eff'].filter(m=>isChg(c)||durMin(c.d)>0||!['long','dbl','short'].includes(m[0])).map(([id,n,h])=>`<label class="tg"><input type="checkbox" data-mod="${id}" ${item.mods?.[id]?'checked':''}><span>${esc(n)}<small>${esc(h)}</small></span></label>`).join('')}</div><p class="note">5+: ${esc(c.b5)}. Нат. 20: ${esc(c.b20)}. Бонусы к СЛ, кубам и целям применяются по карточке; продление ограниченного ресурса не добавляет применений.</p>`;
+    const choices=bottles.filter((b,i)=>b.lot_id||bottles.findIndex(x=>!x.lot_id&&(x.note||'')===(b.note||''))===i)
+      .map(b=>({value:b.lot_id?'lot:'+b.lot_id:'note:'+(b.note||''),row:b}));
+    const selected=Object.hasOwn(item,'lot_id')?'lot:'+item.lot_id:item.note===undefined?'':'note:'+item.note;
+    const stale=Object.hasOwn(item,'lot_id')?!comboLot(item,p.id):selected&&!choices.some(x=>x.value===selected);
+    extras.innerHTML=`<label class="f">Флакон из сумки / сценарий</label><select class="combo-bottle"><option value="">Сценарий: бонусы задаются вручную</option>${stale?`<option value="__stale__" disabled>${Object.hasOwn(item,'lot_id')?'Партия недоступна — выбери заново':'Старая пометка — выбери заново'}</option>`:''}${choices.map(({value,row:b})=>`<option value="${esc(value)}">${esc(b.note||'Обычный')}${b.variant!=null?' · '+esc(b.variant):''} · ${b.lot_id?esc(b.lot_id.slice(-8)):'без ID (по пометке)'} · ${b.lot_id?b.q:bottles.filter(x=>!x.lot_id&&(x.note||'')===(b.note||'')).reduce((n,x)=>n+x.q,0)} доз</option>`).join('')}</select><label class="f">Вариант токсичности</label><select class="combo-variant">${toxVars(c).map((v,i)=>`<option value="${i}">${esc(v.v)} · ${v.t}</option>`).join('')}</select><div class="toggles">${MODS[isChg(c)?'chg':'eff'].filter(m=>isChg(c)||durMin(c.d)>0||!['long','dbl','short'].includes(m[0])).map(([id,n,h])=>`<label class="tg"><input type="checkbox" data-mod="${id}" ${item.mods?.[id]?'checked':''}><span>${esc(n)}<small>${esc(h)}</small></span></label>`).join('')}</div><p class="note">5+: ${esc(c.b5)}. Нат. 20: ${esc(c.b20)}. Бонусы к СЛ, кубам и целям применяются по карточке; продление ограниченного ресурса не добавляет применений.</p>`;
     const special=document.createElement('div');special.className='toggles';
     const basicNames=new Set(MODS[isChg(c)?'chg':'eff'].map(x=>x[1]));
     const qualities=bonusLists(c.n,c.l,c),other=[...qualities.L5,...qualities.L20].filter(n=>!KEEP_OFF.has(n)&&!basicNames.has(n));
     special.innerHTML=other.map(n=>`<label class="tg"><input type="checkbox" data-quality="${esc(n)}" ${(item.other||[]).includes(n)?'checked':''}><span>${esc(n)}</span></label>`).join('');
-    special.querySelectorAll('input').forEach(el=>el.onchange=()=>{item.other=(item.other||[]).filter(n=>n!==el.dataset.quality);if(el.checked)item.other.push(el.dataset.quality);delete item.note;saveCombo()});extras.appendChild(special);
-    extras.querySelector('.combo-bottle').value=item.note===undefined?'':item.note||'__plain__';
-    extras.querySelector('.combo-bottle').onchange=e=>{if(!e.target.value){delete item.note}else{item.note=e.target.value==='__plain__'?'':e.target.value;item.mods=flaskNote(item.note);item.other=item.note.split(' + ').filter(n=>other.includes(n));const variant=toxVars(c).findIndex(v=>v.v!=='основной'&&item.note.includes(v.v));item.variant=Math.max(0,variant)}saveCombo()};
+    special.querySelectorAll('input').forEach(el=>el.onchange=()=>{item.other=(item.other||[]).filter(n=>n!==el.dataset.quality);if(el.checked)item.other.push(el.dataset.quality);clearComboLot(item);saveCombo()});extras.appendChild(special);
+    extras.querySelector('.combo-bottle').value=stale?'__stale__':selected;
+    extras.querySelector('.combo-bottle').onchange=e=>{
+      const choice=choices.find(x=>x.value===e.target.value);
+      clearComboLot(item);
+      if(choice){
+        const b=choice.row;item.note=b.note||'';
+        if(b.lot_id){item.lot_id=b.lot_id;item.lot_key=bagLotKey(b)}
+        item.mods=flaskNote(item.note);item.other=item.note.split(' + ').filter(n=>other.includes(n));
+        const variant=toxVars(c).findIndex(v=>v.v!=='основной'&&item.note.includes(v.v));
+        // Не выводим неизвестный вариант из произвольной пометки партии.
+        item.variant=Math.max(0,variant);
+      }
+      saveCombo();
+    };
     extras.querySelector('.combo-variant').value=item.variant||0;
-    extras.querySelector('.combo-variant').onchange=e=>{item.variant=+e.target.value;saveCombo()};
-    extras.querySelectorAll('[data-mod]').forEach(el=>el.onchange=()=>{item.mods={...item.mods,[el.dataset.mod]:el.checked};delete item.note;if(el.checked&&el.dataset.mod==='long')item.mods.dbl=false;if(el.checked&&el.dataset.mod==='dbl')item.mods.long=false;saveCombo()});root.appendChild(extras);
+    extras.querySelector('.combo-variant').onchange=e=>{item.variant=+e.target.value;clearComboLot(item);saveCombo()};
+    extras.querySelectorAll('[data-mod]').forEach(el=>el.onchange=()=>{item.mods={...item.mods,[el.dataset.mod]:el.checked};clearComboLot(item);if(el.checked&&el.dataset.mod==='long')item.mods.dbl=false;if(el.checked&&el.dataset.mod==='dbl')item.mods.long=false;saveCombo()});root.appendChild(extras);
   });
   const result=checkCombo(COMBO.items,{tox:toxOfP(p.id),limit:p.limit,
     alchemy:ST.ent.filter(e=>e.who===p.id&&e.a&&isActive(e)).map(e=>e.n),
     names:ST.ent.filter(e=>e.who===p.id&&isActive(e)&&e.k==='eff').map(e=>e.n),
     concentration:$('comboConcentration').value});
-  const stockWarnings=[];
-  const requested=new Map();
-  for(const item of COMBO.items){const key=JSON.stringify([cardForRecord(item)?.n||item.n,item.note??null]);requested.set(key,(requested.get(key)||0)+item.q)}
-
-  for(const [key,q] of requested){const [name,note]=JSON.parse(key);if(note===null)continue;const have=myBag(p.id).filter(b=>cardForRecord(b)?.n===name&&(b.note||'')===note).reduce((s,b)=>s+b.q,0);if(q>have)stockWarnings.push(`«${name}» (${note||'обычный'}): не хватает ${q-have} доз с этой пометкой.`)}
-  const all=new Map();for(const item of COMBO.items){const name=cardForRecord(item)?.n||item.n;all.set(name,(all.get(name)||0)+item.q)}
-  for(const [name,q] of all){const lack=q-(stock.get(name)||0);if(lack>0)stockWarnings.push(`«${name}»: не хватает ${lack} доз в сумке.`)}
+  const stockWarnings=comboStockWarnings(COMBO.items,p.id);
   const warnings=[...result.warnings,...stockWarnings];
   $('comboResult').innerHTML=`<p><b>Токсичность: ${toxOfP(p.id)} + ${result.added} = ${result.total} из ${p.limit}</b>${result.excess?' · превышение '+result.excess:' · запас '+(p.limit-result.total)}</p>
     ${warnings.length?'<ul class="combo-warnings">'+warnings.map(w=>`<li>${esc(w)}</li>`).join('')+'</ul>':'<p>Конфликтов концентрации и превышения токсичности по выбранному плану нет.</p>'}

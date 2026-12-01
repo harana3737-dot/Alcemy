@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "description": "Фактически перемещённые документы. Исходные blob SHA относятся к моменту переноса, не запрещают последующие правки. Исторический path-migration-manifest.json остаётся предложением.",
+  "migrations": [
+    {
+      "old": "WRITING.md",
+      "new": "docs/writing/WRITING.md",
+      "source_blob": "054a3592ce63b8e02a6eff0e79738a30089ae64d",
+      "change": "none",
+      "consumers": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "docs/writing/WRITING_QUICK.md"
+      ]
+    },
+    {
+      "old": "WRITING_QUICK.md",
+      "new": "docs/writing/WRITING_QUICK.md",
+      "source_blob": "27d9fff504258a4a393d0bdba89a1ebd15163a18",
+      "change": "none",
+      "consumers": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "docs/architecture/context-budget.md",
+        "docs/writing/WRITING.md"
+      ]
+    },
+    {
+      "old": "Для ревьюера — памятка.md",
+      "new": "docs/development/Для ревьюера — памятка.md",
+      "source_blob": "7cdc4ee2f9c2c59340e09f202bfa3c4268feeee0",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "CLAUDE.md"
+      ]
+    },
+    {
+      "old": "История проверок — оглавление.md",
+      "new": "docs/development/История проверок — оглавление.md",
+      "source_blob": "88d80522275bd4f978b8ab67197f78cacf115f3e",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "CLAUDE.md",
+        "Для игрока — начни отсюда.md",
+        "Архив/Проверки/README.md",
+        "scripts/audit_tools/README.md",
+        "docs/development/Для ревьюера — памятка.md",
+        "Архив/Талис/История состояния Талиса — 29.11.2026.md",
+        "Для игрока — книга экономики.md",
+        "scripts/optimization_audit/README.md"
+      ]
+    },
+    {
+      "old": "Реестр расхождений с источниками.md",
+      "new": "docs/development/Реестр расхождений с источниками.md",
+      "source_blob": "9e571acbaff2f2d45384bc7119aba6482f8ebd91",
+      "change": "none",
+      "generator": "scripts/cards/registry.py",
+      "consumers": [
+        "scripts/README.md"
+      ]
+    },
+    {
+      "old": "Задание Codex — реорганизация и архитектура Alcemy.md",
+      "new": "docs/tasks/Задание Codex — реорганизация и архитектура Alcemy.md",
+      "source_blob": "4f29767f2cffac0293d4f5d3da7814f50564c063",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "docs/tasks/README.md",
+        "docs/architecture/chatgpt-handoff.md",
+        "docs/architecture/integration-2026-11-30.md",
+        "Архив/Талис/История состояния Талиса — 29.11.2026.md"
+      ]
+    },
+    {
+      "old": "Задание Codex — ювелирное дело.md",
+      "new": "docs/tasks/Задание Codex — ювелирное дело.md",
+      "source_blob": "d5f72f2a9677a6a39919a6cd4ad1fae4db7cde0a",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "docs/tasks/README.md",
+        "docs/tasks/Задание Codex — реорганизация и архитектура Alcemy.md",
+        "Архив/Талис/История состояния Талиса — 29.11.2026.md"
+      ]
+    },
+    {
+      "old": "Ремёсла союзников — спорные места.md",
+      "new": "docs/development/Ремёсла союзников — спорные места.md",
+      "source_blob": "255183ec8107ef8a1e641a5ea831c019c6d40c5d",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "docs/tasks/Задание Codex — ювелирное дело.md",
+        "docs/architecture/chatgpt-handoff.md"
+      ]
+    },
+    {
+      "old": "Талис — карточки оснащения лаборатории.md",
+      "new": "Кампании/Талис/Планы/Талис — карточки оснащения лаборатории.md",
+      "source_blob": "8baeeb2fca188bbe6529fa7c7951d62725627045",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "Талис — пробелы в алхимических формулах.md",
+        "Талис — аудит алхимических формул.md"
+      ]
+    },
+    {
+      "old": "Талис — план исследований.md",
+      "new": "Кампании/Талис/Планы/Талис — план исследований.md",
+      "source_blob": "810b22ab96a36a95c2174a686a1f3d4847d57bf4",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "Кампании/Талис/Планы/Талис — карточки оснащения лаборатории.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "Состояние проекта.md",
+        "Кампании/Талис/Планы/Заметки на будущее.md",
+        "Для игрока — книга алхимии.md",
+        "Для игрока — начни отсюда.md",
+        "Архив/Талис/История состояния Талиса — 29.11.2026.md",
+        "Для игрока — книга экономики.md",
+        "Талис — стратегия развития алхимии.md",
+        "Талис — стратегия развития алхимии — расчёты.md",
+        "Недельная варка — расчётные сценарии.md",
+        "Группа — баффы и расходники.md",
+        "Источники/Талис — сверка добычи и запасов 22.11.2026.md",
+        "docs/development/Для ревьюера — памятка.md"
+      ],
+      "code_consumers": [
+        "scripts/document_paths.py",
+        "scripts/player_book.py",
+        "scripts/session_kit.py",
+        "scripts/development_strategy.py"
+      ]
+    },
+    {
+      "old": "Заметки на будущее.md",
+      "new": "Кампании/Талис/Планы/Заметки на будущее.md",
+      "source_blob": "a0e0a27e5b20a1f28f5d019b9a4649c82f3a87d9",
+      "change": "relative_link_targets_only",
+      "consumers": [],
+      "code_consumers": [
+        "scripts/document_paths.py",
+        "scripts/player_book.py"
+      ]
+    },
+    {
+      "old": "История состояния Талиса — 29.11.2026.md",
+      "new": "Архив/Талис/История состояния Талиса — 29.11.2026.md",
+      "source_blob": "ce145816b9230264b0711db8096a4ce973d99959",
+      "change": "relative_link_targets_only",
+      "consumers": [
+        "Состояние проекта.md"
+      ]
+    },
+    {
+      "old": "STATUS.md",
+      "new": "docs/development/STATUS.md",
+      "source_blob": "e073d34527448587e086ef3afb298abc21090cd7",
+      "change": "none",
+      "generator": "scripts/question_registry.py",
+      "consumers": [
+        "scripts/audit_tools/README.md"
+      ],
+      "code_consumers": [
+        "scripts/question_registry.py",
+        "scripts/build_graph.py"
+      ]
+    },
+    {
+      "old": "questions.csv",
+      "new": "docs/development/questions.csv",
+      "source_blob": "9f32764b0af3671eb7fe96eb466c0809ef0959df",
+      "change": "none",
+      "generator": "scripts/question_registry.py",
+      "consumers": [
+        "scripts/audit_tools/README.md"
+      ],
+      "code_consumers": [
+        "scripts/question_registry.py",
+        "scripts/build_graph.py"
+      ]
+    }
+  ],
+  "compatibility": "Корневые копии не оставлены. Исторические ссылки на фиксированный SHA GitHub остаются прежними. Активные ссылки направлены на новые пути."
+}

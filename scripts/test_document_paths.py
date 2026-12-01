@@ -8,12 +8,38 @@ import sys
 import tempfile
 import unittest
 
-from document_paths import HISTORY, HISTORY_DIR, EXTRA_DIR, EXTRA_HTML, markdown_path, html_path, paired_html_sources
+from document_paths import (HISTORY, HISTORY_DIR, EXTRA_DIR, EXTRA_HTML, CARD_REGISTRY,
+                            DEVELOPMENT_DIR, TALIS_PLANS_DIR, TALIS_PLANS, RESEARCH_PLAN, FUTURE_NOTES,
+                            markdown_path, html_path, paired_html_sources)
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 class DocumentPathsTests(unittest.TestCase):
+    def test_frozen_sources_keep_exact_blobs_without_builders(self):
+        from frozen_sources import FROZEN, verify_frozen
+        from document_paths import registered_html_path
+        self.assertEqual(verify_frozen(ROOT), [])
+        for path, entry in FROZEN.items():
+            source = ROOT / path
+            self.assertNotIn(source, paired_html_sources(ROOT))
+            if path == 'Бой с Вордтом — журнал.md':
+                self.assertEqual(registered_html_path(ROOT, source), ROOT / entry['html'])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = next(iter(FROZEN))
+            (root / path).write_text('изменённый архив', encoding='utf-8')
+            self.assertTrue(any('blob изменён' in error for error in verify_frozen(root)))
+            self.assertTrue(any('отсутствует' in error for error in verify_frozen(root)))
+
+    def test_interview_originals_have_fixed_provenance(self):
+        from frozen_sources import FROZEN_INTERVIEWS, git_blob_id, source_identity
+        self.assertEqual(len(FROZEN_INTERVIEWS), 4)
+        for path, record in FROZEN_INTERVIEWS.items():
+            self.assertEqual(git_blob_id(ROOT / path), record['blob'])
+            self.assertEqual(source_identity(path), record['identity'])
+            self.assertNotIn(ROOT / path, paired_html_sources(ROOT))
+
     def test_old_cli_names_and_explicit_paths_resolve_to_same_source(self):
         for name in HISTORY:
             expected = ROOT / HISTORY_DIR / (name + '.md')
@@ -22,6 +48,36 @@ class DocumentPathsTests(unittest.TestCase):
             self.assertEqual(markdown_path(ROOT, str(HISTORY_DIR / name)), expected)
             self.assertTrue(expected.exists())
             self.assertFalse((ROOT / (name + '.md')).exists())
+
+    def test_writing_cli_aliases_resolve_canonical_paths(self):
+        from document_paths import GUIDANCE, GUIDANCE_DIR
+        for name in GUIDANCE:
+            expected = ROOT / GUIDANCE_DIR / (name + '.md')
+            self.assertTrue(expected.is_file())
+            self.assertFalse((ROOT / (name + '.md')).exists())
+            for alias in (name, name + '.md', str(GUIDANCE_DIR / name)):
+                self.assertEqual(markdown_path(ROOT, alias), expected)
+
+    def test_generated_registry_has_one_canonical_path(self):
+        expected = ROOT / DEVELOPMENT_DIR / (CARD_REGISTRY + '.md')
+        for name in (CARD_REGISTRY, CARD_REGISTRY + '.md', DEVELOPMENT_DIR / CARD_REGISTRY):
+            self.assertEqual(markdown_path(ROOT, name), expected)
+        self.assertTrue(expected.is_file())
+        self.assertFalse((ROOT / (CARD_REGISTRY + '.md')).exists())
+        self.assertNotIn(expected, paired_html_sources(ROOT))
+
+    def test_campaign_plans_have_one_canonical_path(self):
+        for name in TALIS_PLANS:
+            expected = ROOT / TALIS_PLANS_DIR / (name + '.md')
+            self.assertEqual(markdown_path(ROOT, name), expected)
+            self.assertEqual(markdown_path(ROOT, name + '.md'), expected)
+            self.assertTrue(expected.is_file())
+            self.assertFalse((ROOT / (name + '.md')).exists())
+        from session_kit import PLAN
+        from player_book import DOCUMENTS
+        self.assertEqual(PLAN, RESEARCH_PLAN)
+        self.assertEqual(next(doc.filename for doc in DOCUMENTS if doc.key == 'plan'), RESEARCH_PLAN)
+        self.assertEqual(next(doc.filename for doc in DOCUMENTS if doc.key == 'future'), FUTURE_NOTES)
 
     def test_html_location_keeps_markdown_and_main_materials(self):
         for name in EXTRA_HTML:

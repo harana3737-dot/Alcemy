@@ -14,6 +14,14 @@ class SessionKitTest(unittest.TestCase):
     def setUpClass(cls):
         cls.kit = talis(ROOT)
 
+    def test_nested_plan_links_rebase_without_changing_markup(self):
+        from markdown_links import rebase_links
+        from pathlib import Path
+        from session_kit import PLAN
+        source = '[Лог](<../../../Источники/лог.md#раздел>) · [Снимок](../../../Источники/a%20b.json) · [Якорь](#test) · [Внешняя](https://example.org/a)'
+        expected = '[Лог](<Источники/лог.md#раздел>) · [Снимок](Источники/a%20b.json) · [Якорь](#test) · [Внешняя](https://example.org/a)'
+        self.assertEqual(rebase_links(source, Path(PLAN).parent), expected)
+
     def test_prebuilt_search_does_not_import_catalog_or_rules(self):
         code = """
 import runpy
@@ -33,8 +41,12 @@ assert 'rules_data' not in sys.modules
 
     def test_party_reference_follows_profile(self):
         from cards.craft_embed import standalone
-        from cards.party_profile import load_profile
+        from cards.party_profile import load_profile, render_faenon_craft_reference
+        from current_inventory import SHEET
+        from rules_data import MB
         profile = load_profile(ROOT)
+        sheet = (ROOT / SHEET).read_text()
+        self.assertEqual(render_faenon_craft_reference(sheet, profile, MB), sheet)
         profile['lael']['inscription']['intelligence'] += 1
         profile['faenon']['forge']['attributes']['str'] += 1
         with patch('cards.party_profile.load_profile', return_value=profile), \
@@ -42,6 +54,14 @@ assert 'rules_data' not in sys.modules
             blocks = {entry['id']: entry['text'] for entry in talis(ROOT)['blocks']}
             self.assertIn('**+12**', blocks['inscription-ink'])
             self.assertIn('Сила +10/+13', blocks['forge'])
+            self.assertIn('| Сила +6 (с поясом) | +10 | +11 | +13 |', blocks['jewelry'])
+            rendered = render_faenon_craft_reference(sheet, profile, MB)
+            self.assertIn('| Сила +6 (с поясом) | +10 | +11 | +13 |', rendered)
+            self.assertIn('Сила +10/+13', rendered)
+            self.assertEqual(render_faenon_craft_reference(rendered, profile, MB), rendered)
+            changed = [(a, b) for a, b in zip(sheet.splitlines(), rendered.splitlines()) if a != b]
+            self.assertEqual(len(changed), 2)
+            self.assertTrue(all(a.startswith(('| Сила ', 'Для кузнечного дела')) for a, _ in changed))
             self.assertIn('id="base" type="number" value="9"', standalone(ROOT, 'Шпаргалка свитков.html'))
             self.assertIn('id="ab" type="number" value="6"', standalone(ROOT, 'Шпаргалка кузнеца.html'))
 

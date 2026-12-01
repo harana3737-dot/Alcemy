@@ -238,6 +238,14 @@ details.card summary{cursor:pointer;font:400 16px Prata,serif}
   <p>Закрой другую вкладку помощника, затем обнови эту. Здесь загрузятся последние сохранённые запасы и журнал.</p>
   <button type="button" class="btn" id="localTabReload">Обновить вкладку</button>
 </dialog>
+<dialog id="cloudResearchRecovery"><h2>Незавершённая облачная операция</h2>
+  <p id="cloudResearchStatus" role="status"></p>
+  <p>Не повторяй пробу или варку. Можно продолжить именно эту запись после восстановления связи. При расхождении версий требуется ручная сверка.</p>
+  <div class="btns"><button type="button" class="btn" id="cloudResearchRetry">Продолжить запись</button><button type="button" class="btn ghost" id="cloudResearchDownload">Скачать данные сверки</button></div>
+</dialog>
+<dialog id="restoreRecovery" aria-labelledby="restoreRecoveryTitle"><h2 id="restoreRecoveryTitle">Незавершённое восстановление</h2>
+<p id="restoreRecoveryStatus" role="status"></p><p>Состояние может быть частично изменено. Обычные действия и экспорт заблокированы до сверки. Можно скачать предыдущую копию и повторить откат; неизвестные изменения автоматически не перезаписываются.</p>
+<div class="btns"><button type="button" class="btn" id="restoreRecoveryRetry">Повторить откат</button><button type="button" class="btn ghost" id="restoreRecoveryDownload">Скачать предыдущую копию</button></div></dialog>
 <dialog id="restoreDialog"><h2>Восстановление сохранения</h2><p id="restoreSummary"></p><p class="note">Заменит сумки, материалы, деньги, журнал и настройки. Перед заменой скачивается копия текущего состояния.</p><div class="btns"><button type="button" class="btn" id="restoreApply">Восстановить</button><button type="button" class="btn ghost" id="restoreCancel" autofocus>Отмена</button></div></dialog>
 <dialog id="lssDialog" aria-labelledby="lssH"><h2 id="lssH">Блоки для листа LSS</h2><p class="note">Текст собран из сумки, материалов и журнала помощника. Скопируй блок и вставь в указанный раздел листа. Порядок разделов и журнал переносов — в «Талис — карта листа LSS».</p><div id="lssBody"></div><div class="btns"><button type="button" class="btn ghost" id="lssClose" autofocus>Закрыть</button></div></dialog>
 </header>
@@ -1453,18 +1461,49 @@ let DM={};
 const SEED=JSON.parse($('seed').textContent);
 const TALIS_LIMITS={"level": 5, "hp": 52, "sp": 5, "meta": 2, "slots": {"1": 4, "2": 3, "3": 2}, "costs": {"1": 2, "2": 3, "3": 5, "4": 6, "5": 7}};
 const catalogById=new Map(D.map(c=>[c.id,c]));
+// Спорная ссылка не заменяется совпадением имени. Не меняем входные данные:
+ // исходное название нужно сохранить для последующей сверки.
+function cardReferenceIssue(b){
+  const explicit=byName(b.card),label=byName(b.n);
+  if(explicit&&label&&explicit!==label)return 'Название карточки противоречит названию записи';
+  const hasId=Object.hasOwn(b,'card_id')||Object.hasOwn(b,'card_ref_version');
+  if(hasId){
+    if(b.card_ref_version!==1)return 'Версия ссылки на карточку не подтверждена';
+    const linked=catalogById.get(b.card_id);
+    if(!linked)return 'ID карточки отсутствует в каталоге';
+    if(explicit&&explicit!==linked||label&&label!==linked)return 'ID карточки противоречит названию';
+    // Неизвестное отображаемое имя при известном ID допустимо:
+    // переименование не должно ломать сохранение.
+  }else if(b.card&&!explicit)return 'Явная карточка не найдена в каталоге';
+  return '';
+}
 function cardForRecord(b){
-  const named=byName(b.card||b.n);
-  if(b.card_ref_version!==1)return named;
-  const linked=catalogById.get(b.card_id);
-  return linked&&(!named||named===linked)?linked:named;
+  if(cardReferenceIssue(b))return undefined;
+  return b.card_ref_version===1?catalogById.get(b.card_id):byName(b.card||b.n);
 }
 function stampCardReference(b){
-  if(Object.hasOwn(b,'card_id')||Object.hasOwn(b,'card_ref_version'))return b;
-  const named=byName(b.card||b.n), label=byName(b.n);
-  if(named&&(!label||label===named)){
+  if(Object.hasOwn(b,'card_id')||Object.hasOwn(b,'card_ref_version')||cardReferenceIssue(b))return b;
+  const named=byName(b.card||b.n);
+  if(named){
     b.card_id=named.id;
     b.card_ref_version=1;
+  }
+  return b;
+}
+function snapshotCardIssues(data){
+  return [data.state.bag,data.state.ent,data.state.plan?.items||[],
+    (data.state.vol||[]).filter(v=>v.kind==='elixir'),data.plans?.combo?.items||[]]
+    .flat().filter(b=>cardReferenceIssue(b)).length;
+}
+// lot_id — идентификатор строки запасов, а не карточки или исторической
+// физической дозы. Старые строки получают ID только при импорте/изменении.
+function stampBagLot(b,bag=ST.bag){
+  stampCardReference(b);
+  if(!Object.hasOwn(b,'lot_id')){
+    let id;
+    do{id='lot-v1-'+(globalThis.crypto?.randomUUID?.()||uid()+uid()+uid())}
+    while(bag.some(x=>x.lot_id===id));
+    b.lot_id=id;
   }
   return b;
 }
@@ -1472,15 +1511,45 @@ function bagLotKey(b){
   const lot=stampCardReference({...b});
   if(lot.note==='')delete lot.note;
   if(lot.card===lot.n)delete lot.card;
-  return JSON.stringify(Object.keys(lot).sort().filter(key=>key!=='q'&&key!=='who')
+  // ID не входит в свойства объединяемой строки. Происхождение/вариант,
+  // если они известны, остаются в ключе, как и остальные поля.
+  return JSON.stringify(Object.keys(lot).sort().filter(key=>!['q','who','lot_id'].includes(key))
     .map(key=>[key,lot[key]]));
 }
-function putBagLot(lot){
-  stampCardReference(lot);
-  const key=bagLotKey(lot);
-  const existing=ST.bag.find(b=>b.who===lot.who&&b.n===lot.n&&bagLotKey(b)===key);
-  if(existing){stampCardReference(existing);existing.q+=lot.q}
-  else ST.bag.push(lot);
+function putBagLot(lot,exclude=null){
+  const incoming=stampCardReference({...lot});
+  const key=bagLotKey(incoming);
+  const existing=ST.bag.find(b=>b!==exclude&&b.who===incoming.who&&b.n===incoming.n&&bagLotKey(b)===key);
+  if(existing){stampBagLot(existing);existing.q+=incoming.q;return existing}
+  // При разделении/передаче создаётся новая строка; не копируем ID источника.
+  if(ST.bag.some(b=>b.lot_id&&b.lot_id===incoming.lot_id))delete incoming.lot_id;
+  ST.bag.push(stampBagLot(incoming));return incoming;
+}
+function resolveBagLot(ref,legacyIndex=-1){
+  if(!ref||ref==='')return null;
+  const current=ref.lot_id?ST.bag.find(b=>b.lot_id===ref.lot_id):
+    ST.bag.includes(ref)?ref:ST.bag[legacyIndex];
+  return current&&current.q>0&&current.who===ref.who&&bagLotKey(current)===bagLotKey(ref)?current:null;
+}
+function changeOneBagDose(b,patch){
+  const source=resolveBagLot(b);
+  if(!source||source.q<1)return false;
+  stampBagLot(source);
+  const next={...source,...patch,q:1},key=bagLotKey(next);
+  const same=ST.bag.find(x=>x!==source&&x.who===next.who&&bagLotKey(x)===key);
+  if(same){stampBagLot(same);same.q++;source.q--}
+  else if(source.q===1&&next.who===source.who)Object.assign(source,patch);
+  else if(source.q===1){
+    // Переносим ID действительной строки. Нулевому остатку листа,
+    // если он нужен для прежнего механизма учёта, выделяем другой ID.
+    if(SEED.items.some(it=>it.who===source.who&&it.n===source.n)){
+      source.q=0;delete source.lot_id;stampBagLot(source,[...ST.bag,next]);
+    }else ST.bag.splice(ST.bag.indexOf(source),1);
+    ST.bag.push(next);
+  }else{
+    source.q--;delete next.lot_id;putBagLot(next,source);
+  }
+  return true;
 }
 const uid=()=>Math.random().toString(36).slice(2,9);
 const NEW=()=>({v:1,u:0,T:8*60,dayOff:13,people:[{id:'p1',name:'Талис',limit:8,exh:0,intox:false},{id:'pF',name:'Фаэнон',limit:7,exh:0,intox:false},{id:'pL',name:'Лаэль',limit:7,exh:0,intox:false}],allies:1,ent:[],rests:[],r10:[],lrs:[],trig:[],bag:[],log:[]});
@@ -1502,7 +1571,7 @@ const P=id=>ST.people.find(p=>p.id===id);
 
 let journalWrites=0, undoing=false;
 function mutate(change){
-  if(localTabBlocked)return null;
+  if(localTabBlocked||restoreRaw())return null;
   const action={before:JSON.stringify(ST),journal:[]};
   change();
   UNDO.push(action);
@@ -1514,7 +1583,7 @@ function mutate(change){
   return action;
 }
 function renderUndo(){
-  $('undo').disabled=!UNDO.length||journalWrites>0||undoing;
+  $('undo').disabled=!UNDO.length||journalWrites>0||undoing||!!restoreRaw();
 }
 function logx(t){ST.log.unshift({T:ST.T,t});ST.log=ST.log.slice(0,80)}
 function tidy(){
@@ -1556,6 +1625,240 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&JDB?.commitBeltAn
 document.body.inert=true;
 
 const CLOUD_PENDING='alcemy-cloud-pending-belt';
+// Устойчивое намерение для оплачиваемой пробы, разбора образца и варки с мастерством.
+// API аккаунта не обещает CAS между устройствами. Сверяем точные снимки,
+// при неизвестном результате продолжаем тот же intent, не пересчитываем расход.
+const CLOUD_RESEARCH_PENDING='alcemy-cloud-research-intent';
+const RESTORE_PENDING='alcemy-restore-intent';
+const restoreRaw=()=>ls.get(RESTORE_PENDING);
+let cloudAccount=null,cloudResearchActive=false,cloudOperationRecoveryReset=null;
+const cloudResearchRaw=()=>ls.get(CLOUD_RESEARCH_PENDING);
+const cloudResearchUnfinished=()=>cloudResearchActive||!!cloudResearchRaw();
+function sameResearchRow(a,b){
+  const canonical=v=>v&&typeof v==='object'
+    ?Array.isArray(v)?v.map(canonical):Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]))
+    :v;
+  return JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+}
+function researchRow(t){const {id,...row}=t;return row}
+function researchPayload(state){return {s:JSON.stringify(state),u:state.u}}
+async function researchRead(doc,allowMissing=false){
+  if(!doc?.get)throw Error('Сверка версии аккаунта недоступна.');
+  const sn=await doc.get();
+  if(sn.metadata?.fromCache||sn.metadata?.hasPendingWrites)throw Error('Подтверждённая версия аккаунта недоступна.');
+  if(allowMissing&&sn.exists===false)return null;
+  if(!sn.exists)throw Error('Подтверждённая версия аккаунта недоступна.');
+  const row=sn.data();
+  if(!row||typeof row!=='object'||Array.isArray(row))throw Error('Версия аккаунта не распознана.');
+  return row;
+}
+const recoveryDialog=$('cloudResearchRecovery');
+recoveryDialog.oncancel=e=>e.preventDefault();
+function showResearchRecovery(message){
+  $('cloudResearchStatus').textContent=message;
+  $('cloudResearchRetry').disabled=!DOC||!cloudAccount||cloudResearchActive;
+  document.body.inert=false;
+  if(!recoveryDialog.open)recoveryDialog.showModal();
+}
+function researchIntent(){
+  const p=JSON.parse(cloudResearchRaw()||'null');
+  const brew=p?.version===2&&p.operation==='brew'&&Number.isFinite(p.delta)&&p.delta>0;
+  const missing=brew&&p.kind==='apply'&&p.beforeRow===null;
+  const multi=p?.version===3&&p.operation==='stage-payment'&&Array.isArray(p.rows)&&p.rows.length===2&&
+    p.rows.every((r,i)=>r&&typeof r.id==='string'&&r.id&&r.id!=='.belt'&&r.afterRow&&typeof r.afterRow==='object'&&
+      !Array.isArray(r.afterRow)&&(r.beforeRow&&typeof r.beforeRow==='object'&&!Array.isArray(r.beforeRow)||
+        i===1&&p.kind==='apply'&&r.beforeRow===null))&&p.rows[0].id===p.id&&p.rows[0].id!==p.rows[1].id;
+  if(!p||p.account!==cloudAccount||!p.id||!p.before||!p.after||!['apply','undo'].includes(p.kind)||
+      !(multi||(p.version===1||brew)&&((p.beforeRow||missing)&&p.afterRow)))
+    throw Error('Намерение не распознано или принадлежит другому аккаунту.');
+  return p;
+}
+function intentRows(p){
+  return p.version===3?p.rows:[{id:p.id,beforeRow:p.beforeRow,afterRow:p.afterRow}];
+}
+function rebaseEarlierCloudUndo(id,expected,replacement){
+  const earlier=UNDO.findLast(a=>a.cloudResearch?.id===id||a.cloudResearch?.rows?.some(r=>r.id===id))?.cloudResearch;
+  if(!earlier)return;
+  if(earlier.rows){
+    const r=earlier.rows.find(r=>r.id===id);
+    if(sameResearchRow(r.afterRow,expected))r.afterRow=replacement;
+  }else if(sameResearchRow(earlier.after,expected))earlier.after=replacement;
+}
+async function finishResearchIntent(){
+  const p=researchIntent(),rows=intentRows(p).map(r=>({...r,doc:JDB.collection('tracks').doc(r.id)}));
+  const readRow=r=>researchRead(r.doc,r.beforeRow===null);
+  const [belt,...actual]=await Promise.all([researchRead(DOC),...rows.map(readRow)]);
+  const beltBefore=sameCloudState(belt,p.before),beltAfter=sameCloudState(belt,p.after);
+  const valid=(r,row)=>sameResearchRow(row,r.beforeRow)||sameResearchRow(row,r.afterRow);
+  if((!beltBefore&&!beltAfter)||rows.some((r,i)=>!valid(r,actual[i])||
+      beltAfter&&!sameResearchRow(actual[i],r.afterRow)))throw cloudConflict();
+  for(const r of rows){
+    // Перепроверка непосредственно перед записью уменьшает окно гонки,
+    // но не заменяет отсутствующую серверную CAS.
+    const current=await readRow(r);
+    if(sameResearchRow(current,r.afterRow))continue;
+    if(!sameResearchRow(current,r.beforeRow)||!sameCloudState(await researchRead(DOC),p.before))throw cloudConflict();
+    await r.doc.set(r.afterRow);
+    if(!sameResearchRow(await readRow(r),r.afterRow))throw cloudConflict();
+  }
+  if(!beltAfter){
+    const current=await Promise.all(rows.map(readRow));
+    if(rows.some((r,i)=>!sameResearchRow(current[i],r.afterRow))||
+       !sameCloudState(await researchRead(DOC),p.before))throw cloudConflict();
+    await DOC.set(p.after);
+  }
+  const [finalBelt,...finalRows]=await Promise.all([researchRead(DOC),...rows.map(readRow)]);
+  if(!sameCloudState(finalBelt,p.after)||rows.some((r,i)=>!sameResearchRow(finalRows[i],r.afterRow)))throw cloudConflict();
+  // После отказа зеркала или потерянного ответа intent остаётся на диске.
+  if(!ls.set('belt',p.after.s))throw Error('Версия аккаунта записана, но зеркало не сохранено.');
+  localStorage.removeItem(CLOUD_RESEARCH_PENDING);
+  ST=JSON.parse(p.after.s);cloudBase=p.after;cloudBootConflict=false;markCloudSaved();
+  for(const r of rows){
+    TR=TR.map(t=>t.id===r.id?{id:r.id,...r.afterRow}:t);
+    if(!TR.some(t=>t.id===r.id))TR.push({id:r.id,...r.afterRow});
+  }
+  if(p.kind==='apply'){
+    const cloudResearch=p.version===3?{id:p.id,rows:p.rows}:
+      {id:p.id,before:p.beforeRow,after:p.afterRow,...(p.version===2?{delta:p.delta}:{})};
+    UNDO.push({before:p.before.s,journal:[],cloudResearch});
+    if(UNDO.length>30)UNDO.shift();
+  }else if(UNDO.at(-1)?.cloudResearch?.id===p.id){
+    const reverted=UNDO.pop().cloudResearch;
+    if(p.version===2)rebaseEarlierCloudUndo(p.id,reverted.before,p.afterRow);
+    if(p.version===3)for(const r of p.rows){
+      const original=reverted.rows?.find(x=>x.id===r.id);
+      if(original)rebaseEarlierCloudUndo(r.id,original.beforeRow,r.afterRow);
+    }
+  }else UNDO=[];
+  setSave('сохранено в аккаунте');jstat('Сохранено');
+  if(recoveryDialog.open)recoveryDialog.close();
+  renderBelt();renderTrackViews();
+  return true;
+}
+async function runCloudResearch(prepare){
+  if(cloudResearchActive||cloudResearchRaw()||restoreRaw())return false;
+  cloudResearchActive=true;document.body.inert=true;
+  try{
+    if(!cloudAccount||!DOC||cloudDirty||cloudBootConflict||saveT!==null)
+      throw Error('Дождись подтверждения предыдущих ресурсов в аккаунте.');
+    await cloudTail;
+    const before=researchPayload(ST);
+    if(!sameCloudState(cloudBase,before)||!sameCloudState(await researchRead(DOC),before))throw cloudConflict();
+    const p=await prepare(before);
+    if(!p)return false;
+    if(!ls.set(CLOUD_RESEARCH_PENDING,JSON.stringify(p)))throw Error('Намерение не сохранено. Расход не записан.');
+    return await finishResearchIntent();
+  }catch(e){
+    if(cloudResearchRaw())showResearchRecovery(e.message);
+    else jstat('Операция не записана: '+e.message,true);
+    return false;
+  }finally{
+    cloudResearchActive=false;document.body.inert=false;
+    if(cloudResearchRaw())$('cloudResearchRetry').disabled=!DOC||!cloudAccount;
+  }
+}
+function cloudResearch(t,d,apply,{fields={},extra=0,requireUnusedSample=false,learnResearch=true,onRecovered}={}){
+  if(journalWrites||undoing||cloudResearchActive||cloudResearchRaw()){
+    jstat('Дождись завершения предыдущей записи.',true);return false;
+  }
+  return queueJournal(()=>runCloudResearch(async before=>{
+    const row=await researchRead(JDB.collection('tracks').doc(t.id));
+    if(!sameResearchRow(row,researchRow(t))||(requireUnusedSample&&row.sampleUsed)||!researchAllowed(t))throw Error('Запись журнала изменилась.');
+    const previous=ST,state=JSON.parse(before.s);let note;
+    try{ST=state;note=apply();if(note===null)return null;tidy();state.u=Math.max(Date.now(),(previous.u||0)+1)}
+    finally{ST=previous}
+    const next={...row,...trackProgress(row,d,note,extra,fields),alcemyResearchOperation:uid()+uid()+'-'+state.u};
+    if(learnResearch)learnCompletedResearch(state,t.id,row,next);
+    return {version:1,kind:'apply',account:cloudAccount,id:t.id,before,after:researchPayload(state),beforeRow:row,afterRow:next};
+  }),t.id).then(ok=>{
+    if(!ok&&cloudResearchRaw()&&onRecovered)cloudOperationRecoveryReset=onRecovered;
+    return ok;
+  });
+}
+// Та же точка фиксации, что для исследования. Для первого мастерства
+// null означает подтверждённое отсутствие документа, а не ошибку чтения.
+async function cloudBrew(id,track,initial,d,note,apply,onRecovered){
+  if(journalWrites||undoing||cloudResearchUnfinished()){
+    jstat('Дождись завершения предыдущей записи.',true);return false;
+  }
+  const expected=track?researchRow(track):null;
+  const result=await queueJournal(()=>runCloudResearch(async before=>{
+    const row=await researchRead(JDB.collection('tracks').doc(id),!track);
+    if(!sameResearchRow(row,expected))throw Error('Трек мастерства изменился; обнови журнал.');
+    const previous=ST,state=JSON.parse(before.s);
+    try{ST=state;apply();tidy();state.u=Math.max(Date.now(),(previous.u||0)+1)}
+    finally{ST=previous}
+    const base=row||initial;
+    const next={...base,...trackProgress(base,d,note),alcemyResearchOperation:uid()+uid()+'-'+state.u};
+    return {version:2,operation:'brew',delta:d,kind:'apply',account:cloudAccount,id,before,
+      after:researchPayload(state),beforeRow:row,afterRow:next};
+  }),id);
+  if(!result&&cloudResearchRaw())cloudOperationRecoveryReset=onRecovered||null;
+  return result;
+}
+function cloudStagePayment(t,id,track,initial){
+  return queueJournal(()=>runCloudResearch(async before=>{
+    const [stage,mastery]=await Promise.all([
+      researchRead(JDB.collection('tracks').doc(t.id)),
+      researchRead(JDB.collection('tracks').doc(id),!track)
+    ]);
+    if(!sameResearchRow(mastery,track?researchRow(track):null))throw Error('Трек мастерства изменился.');
+    const state=JSON.parse(before.s),rows=stagePaymentPlan(t,id,stage,mastery,initial,state);
+    for(const r of rows)r.afterRow.alcemyResearchOperation=uid()+uid()+'-'+state.u;
+    return {version:3,operation:'stage-payment',kind:'apply',account:cloudAccount,id:t.id,
+      before,after:researchPayload(state),rows};
+  }),t.id);
+}
+function undoCloudResearch(action){
+  const r=action.cloudResearch;
+  return runCloudResearch(async before=>{
+    if(r.rows){
+      const state=JSON.parse(action.before);state.u=Math.max(Date.now(),(ST.u||0)+1);
+      const current=await Promise.all(r.rows.map(x=>researchRead(JDB.collection('tracks').doc(x.id))));
+      if(r.rows.some((x,i)=>!sameResearchRow(current[i],x.afterRow)))throw Error('Трек изменился после оплаты; нужна сверка.');
+      const rows=r.rows.map((x,i)=>({id:x.id,beforeRow:current[i],
+        afterRow:i===0?x.beforeRow:{...current[i],...trackProgress(current[i],-1,'отмена',0,{},true),
+          alcemyResearchOperation:uid()+uid()+'-'+state.u}}));
+      return {version:3,operation:'stage-payment',kind:'undo',account:cloudAccount,id:r.id,
+        before,after:researchPayload(state),rows};
+    }
+    const row=await researchRead(JDB.collection('tracks').doc(r.id));
+    if(!sameResearchRow(row,r.after))throw Error('Трек изменился после операции; нужна сверка.');
+    const state=JSON.parse(action.before);state.u=Math.max(Date.now(),(ST.u||0)+1);
+    if(r.delta!==undefined){
+      // Как при локальной отмене: сохраняем трек (даже первый, с нулём)
+      // и добавляем обратную запись. Не удаляем документ и чужую историю.
+      const afterRow={...row,...trackProgress(row,-r.delta,'отмена',0,{},true),
+        alcemyResearchOperation:uid()+uid()+'-'+state.u};
+      return {version:2,operation:'brew',delta:r.delta,kind:'undo',account:cloudAccount,id:r.id,before,
+        after:researchPayload(state),beforeRow:row,afterRow};
+    }
+    return {version:1,kind:'undo',account:cloudAccount,id:r.id,before,after:researchPayload(state),
+      beforeRow:row,afterRow:r.before};
+  });
+}
+$('cloudResearchRetry').onclick=async()=>{
+  if(cloudResearchActive||!DOC||!cloudAccount)return;
+  cloudResearchActive=true;$('cloudResearchRetry').disabled=true;
+  try{
+    await finishResearchIntent();
+    const reset=cloudOperationRecoveryReset;cloudOperationRecoveryReset=null;
+    // Ошибка обновления формы не превращает уже подтверждённую запись в незаписанную.
+    try{reset?.()}catch(e){jstat('Запись завершена; обнови форму перед следующей варкой.',true)}
+  }catch(e){showResearchRecovery(e.message)}
+  finally{cloudResearchActive=false;$('cloudResearchRetry').disabled=!DOC||!cloudAccount}
+};
+$('cloudResearchDownload').onclick=async()=>{
+  try{
+    // Файл для ручной сверки не является импортом; ID аккаунта нужен только локальному retry.
+    const intent=JSON.parse(cloudResearchRaw()||'null');
+    if(!intent||typeof intent!=='object'||Array.isArray(intent))throw Error('Нет читаемых данных сверки. Локальная запись не изменена.');
+    delete intent.account;
+    const data={format:'alcemy-research-recovery',version:1,intent:JSON.stringify(intent)};
+    if(!await downloadSnapshot(data,'alcemy-research-recovery'))throw Error('Файл не сохранён.');
+  }catch(e){$('cloudResearchStatus').textContent=e.message}
+};
+
 function sameCloudState(a,b){
   return a===b||!!(a&&b&&a.u===b.u&&a.s===b.s);
 }
@@ -1591,7 +1894,7 @@ function cancelCloudSave(){
   saveGeneration++;
 }
 function save(){
-  if(localTabBlocked)return;
+  if(localTabBlocked||restoreRaw())return;
   const payload={s:JSON.stringify(ST),u:ST.u};
   const local=ls.set('belt',payload.s);
   if(!DOC){if(local)setSave('сохранено в этом браузере');return}
@@ -1615,7 +1918,7 @@ function save(){
 }
 $('cloudRecover').onclick=async()=>{
   const button=$('cloudRecover');
-  if(!DOC?.get||button.disabled||journalWrites||undoing||JBUSY.size||$('restoreApply').disabled)return;
+  if(!DOC?.get||button.disabled||journalWrites||undoing||JBUSY.size||$('restoreApply').disabled||restoreRaw())return;
   button.disabled=true;
   document.body.inert=true;
   cancelCloudSave();
@@ -1638,7 +1941,7 @@ $('cloudRecover').onclick=async()=>{
   finally{document.body.inert=false;button.disabled=false}
 };
 function acceptCloudState(sn){
-  if(!sn.exists||sn.metadata?.hasPendingWrites||sn.metadata?.fromCache||cloudDirty||$('restoreApply').disabled)return;
+  if(!sn.exists||sn.metadata?.hasPendingWrites||sn.metadata?.fromCache||cloudDirty||cloudResearchActive||cloudResearchRaw()||restoreRaw()||$('restoreApply').disabled)return;
   const d=sn.data();
   if(!d||!d.s||(d.u||0)<=(ST.u||0))return;
   try{
@@ -1653,11 +1956,13 @@ setTimeout(async()=>{
     const db=await window.claude.use('db'), user=await window.claude.use('user');
     if(!db||!user)return;
     const id=await user.id();if(!id)return;
+    cloudAccount=id;
     JDB=db;db.collection('tracks').onSnapshot(sn=>{TR=sn.docs.map(d=>({id:d.id,...d.data()}));jstat('Журнал сохраняется автоматически.');renderTrackViews()},()=>jstat('Связь с журналом потеряна — обнови страницу.',true));
     DOC=db.collection('belt').doc('state');
     let snap=await DOC.get();
     const shared=snap.exists;
     cloudBase=shared?snap.data():null;
+    if(cloudResearchRaw()||restoreRaw()){DOC.onSnapshot(acceptCloudState,()=>{});return}
     const local=readLocalBelt();
     const pending=!!local&&ls.get(CLOUD_PENDING)===String(local.u);
     const localPayload=local?{s:JSON.stringify(local),u:local.u}:null;
@@ -1681,6 +1986,7 @@ setTimeout(async()=>{
     renderBelt();
   }catch(e){setSave('сохраняется в этом браузере')}
   finally{
+    if(cloudResearchRaw()){showResearchRecovery('Найдена незавершённая запись. Продолжи её в том же аккаунте.');return}
     if(!JDB){
       localTabBlocked=!await claimLocalTab();
       document.body.inert=false;
@@ -1690,6 +1996,7 @@ setTimeout(async()=>{
       JDB.collection('tracks').onSnapshot(sn=>{TR=sn.docs.map(d=>({id:d.id,...d.data()}));jstat('Журнал сохраняется только в этом браузере (не на claude.ai).');renderTrackViews()});
     }
     document.body.inert=false;
+    if(restoreRaw()){showRestoreRecovery('Найдено незавершённое восстановление. Повтори откат после сверки связи.');return}
     if(matInit()){ST.u=Math.max(Date.now(),(ST.u||0)+1);save()}
     migrate();if(ST.seed===undefined)applySeed();else renderBelt();
   }
@@ -1703,7 +2010,7 @@ const sk=it=>it.who+'|'+it.n;
 const seedQ=()=>Object.fromEntries(SEED.items.map(it=>[sk(it),it.q]));
 const normQ=q=>q&&Object.fromEntries(Object.entries(q).map(([k,v])=>[k.includes('|')?k:'p1|'+k,v]));
 function applySeed(){mutate(()=>{
-  SEED.items.forEach(it=>{const b=ST.bag.find(b=>b.who===it.who&&b.n===it.n);if(b){b.q=it.q;b.note=it.note;if(it.card)b.card=it.card}else ST.bag.push(stampCardReference({...it}))});
+  SEED.items.forEach(it=>{const b=ST.bag.find(b=>b.who===it.who&&b.n===it.n);if(b){b.q=it.q;b.note=it.note;if(it.card)b.card=it.card;stampBagLot(b)}else ST.bag.push(stampBagLot({...it}))});
   ST.seed=SEED.id;ST.seedQ=seedQ();logx('Сумки взяты из листа персонажа')})}
 // лист изменился: прибавить к сумке только разницу между старым и новым листом, отмеченное в трекере не трогать
 const LEGACY={"73c0a59648":{"Зелье лечения 2.2":2,"Зелье 3.3":3}};
@@ -1712,8 +2019,8 @@ function syncSeed(){
   if(!old){renderBelt();return}
   mutate(()=>{const nw=seedQ(),ch=[];
     new Set([...Object.keys(old),...Object.keys(nw)]).forEach(n=>{const d=(nw[n]||0)-(old[n]||0);if(!d)return;
-      const [w,nm]=[n.split('|')[0],n.slice(n.indexOf('|')+1)];let b=ST.bag.find(b=>b.who===w&&b.n===nm);if(!b){const it=SEED.items.find(i=>sk(i)===n);if(!it)return;b=stampCardReference({...it,q:0});ST.bag.push(b)}
-      b.q=Math.max(0,b.q+d);ch.push(`${P(b.who)?P(b.who).name+': ':''}«${b.n}» ${d>0?'+':''}${d}`)});
+      const [w,nm]=[n.split('|')[0],n.slice(n.indexOf('|')+1)];let b=ST.bag.find(b=>b.who===w&&b.n===nm);if(!b){const it=SEED.items.find(i=>sk(i)===n);if(!it)return;b=stampBagLot({...it,q:0});ST.bag.push(b)}
+      stampBagLot(b);b.q=Math.max(0,b.q+d);ch.push(`${P(b.who)?P(b.who).name+': ':''}«${b.n}» ${d>0?'+':''}${d}`)});
     ST.seed=SEED.id;ST.seedQ=nw;logx('Сумки обновлены по листу: '+(ch.join(', ')||'без изменений'))})}
 
 // время и отдых
@@ -1725,11 +2032,25 @@ $('restL').onclick=()=>mutate(()=>{ST.T+=480;ST.lrs.push(ST.T);ST.rests.push(ST.
   logx('Долгий отдых завершён: остаточная токсичность пересчитана (действующие эффекты держат свою), истощение −1'+(left.length?'. Интоксикация остаётся: '+left.join(', '):''))});
 $('undo').onclick=async()=>{
   const action=UNDO.at(-1);
-  if(!action||journalWrites||undoing)return;
+  if(!action||journalWrites||undoing||restoreRaw())return;
   undoing=true;
   if(action.journal.length)document.body.inert=true;
   renderUndo();
   try{
+    if(action.cloudResearch){await undoCloudResearch(action);return}
+    if(action.localStage&&JDB.commitBeltAndTracks&&!DOC){
+      const restored=JSON.parse(action.before);
+      restored.u=Math.max(Date.now(),(ST.u||0)+1);
+      JDB.commitBeltAndTracks(restored,tracks=>{
+        const [stage,mastery]=action.localStage;
+        if(!sameResearchRow(tracks[stage.id],stage.afterRow)||!tracks[mastery.id])
+          throw Error('Этап или трек мастерства изменился; нужна сверка.');
+        tracks[stage.id]=stage.beforeRow;
+        const row=tracks[mastery.id];
+        tracks[mastery.id]={...row,...trackProgress(row,-1,'отмена',0,{},true)};
+      });
+      UNDO.pop();OD=null;renderBelt();return;
+    }
     if(action.localTrack&&JDB.commitBeltAndTrack&&!DOC){
       const {id,d,extra,fields,note}=action.journal[0];
       const restored=JSON.parse(action.before);
@@ -1805,7 +2126,7 @@ function preview(){
   if(c.a){const cur=ST.ent.find(e=>e.who===p.id&&e.a&&isActive(e));if(cur)h+=` <span class="wr">Алхимическая концентрация: «${esc(cur.n)}» прекратится.</span>`}
   const own=ST.bag.filter(b=>cardForRecord(b)===c&&b.q>0);
   if(own.length){
-    const selected=BAGPICK===null?(own.find(b=>b.who===p.id)||own[0]):BAGPICK;
+    const selected=BAGPICK===null?(own.find(b=>b.who===p.id)||own[0]):resolveBagLot(BAGPICK);
     h+=`<div style="margin-top:8px"><label class="f" for="fromBag">Списать из сумки</label><select id="fromBag">${own.map((b,i)=>
       `<option value="${i}" ${b===selected?'selected':''}>${esc(P(b.who).name)} · ${esc(b.n)}${b.note?' · '+esc(b.note):''}${typeof b.variant==='string'?' · '+esc(b.variant):''} (там ${b.q})</option>`).join('')}
       <option value="" ${own.includes(selected)?'':'selected'}>не списывать</option></select></div>`;
@@ -1822,9 +2143,9 @@ $('dwho').onchange=preview;$('dtox').oninput=preview;$('ddur').oninput=preview;
 $('drink').onclick=()=>{
   const c=drinkCard();if(!c||!DRINK(c)){fillDrink();return}
   const p=P($('dwho').value);if(!p)return;
-  const fb=$('fromBag'), useBag=fb?.value?fb._lots[+fb.value]:null;
-  if((fb?.value&&(!ST.bag.includes(useBag)||useBag.q<=0||cardForRecord(useBag)!==c))||
-    (BAGPICK&&(!ST.bag.includes(BAGPICK)||BAGPICK.q<=0)&&!useBag)){
+  const fb=$('fromBag'), useBag=fb?.value?resolveBagLot(fb._lots[+fb.value]):null;
+  if((fb?.value&&(!useBag||cardForRecord(useBag)!==c))||
+    (BAGPICK&&!resolveBagLot(BAGPICK)&&!useBag)){
     $('dprev').textContent='Выбранной дозы больше нет. Выбери дозу заново.';
     return;
   }
@@ -1833,7 +2154,7 @@ $('drink').onclick=()=>{
     if(c.a){ST.ent.filter(e=>e.who===p.id&&e.a&&isActive(e)).forEach(e=>{e.stopped=ST.T;logx(`${p.name}: «${e.n}» прекратился (алхимическая концентрация)`)})}
     const before=toxOfP(p.id);
     ST.ent.push(stampCardReference({id:uid(),who:p.id,n:c.n,k,t0:ST.T,tox,dur:k==='eff'?d:0,win:k==='chg'?d:0,uses:0,max:DM.twin?2:1,a:!!c.a,clean:!!DM.clean,stopped:null}));
-    if(useBag)useBag.q--;
+    if(useBag){stampBagLot(useBag);useBag.q--}
     const aft=before+tox, ex=tox>0?aft-p.limit:0;
     logx(`${p.name} выпивает «${c.n}» (+${tox}, всего ${aft} из ${p.limit})`);
     OD=ex>0?{who:p.id,ex,n:c.n}:null;
@@ -1863,24 +2184,24 @@ function renderBag(){
   const items=myBag(BAGWHO).filter(b=>b.q>0).sort(ABC), others=ST.people.filter(p=>p.id!==BAGWHO);
   if(!items.length){const e=document.createElement('div');e.className='note';e.textContent='Пусто';box.appendChild(e)}
   items.forEach(b=>{const c=cardForRecord(b)||{};const r=document.createElement('div');r.className='bagi';
+    if(b.lot_id)r.dataset.lotId=b.lot_id;
     const drink=c.k&&DRINK(c);
     r.innerHTML=`<span class="nm"></span><button type="button" class="btn sm" aria-label="Меньше">−</button><span class="q">${b.q}</span><button type="button" class="btn sm" aria-label="Больше">+</button><button type="button" class="btn sm soft">${drink?'Выпить':'Потратить'}</button>${others.length?`<select class="give" aria-label="Отдать один" style="width:auto;padding:3px 4px;font-size:12px"><option value="">отдать</option>${others.map(p=>`<option value="${p.id}">→ ${esc(p.name)}</option>`).join('')}</select>`:''}`;
-    const sub=[c.l?ROM[c.l]+' · '+CLS[c.k]:'',b.note||''].filter(Boolean).join(' · ');
+    const issue=cardReferenceIssue(b);
+    const sub=[c.l?ROM[c.l]+' · '+CLS[c.k]:'',b.note||'',issue?'Нужна сверка: '+issue:''].filter(Boolean).join(' · ');
     r.querySelector('.nm').innerHTML=`${esc(b.n)}<small>${esc(sub)}</small>`;
-    if(b.note==='дефект: ещё не назначен'){const base=b.n.replace(/ \(нестабильное\)$/,''),cc=cardForRecord(b)||byName(base),lv=cc?cc.l:+((base.match(/(\d+)\.\1/)||[])[1]||1);
+    if(!issue&&b.note==='дефект: ещё не назначен'){const base=b.n.replace(/ \(нестабильное\)$/,''),cc=cardForRecord(b)||byName(base),lv=cc?cc.l:+((base.match(/(\d+)\.\1/)||[])[1]||1);
       const sel=document.createElement('select');sel.style.cssText='width:auto;max-width:100%;padding:3px 4px;font-size:12px;margin-top:4px;display:block';sel.setAttribute('aria-label','Назначить дефект');
       sel.innerHTML='<option value="">назначить дефект…</option>'+defectList(base,lv,cc).map((d,j)=>`<option value="${esc(d)}">${j+1}. ${esc(d)}</option>`).join('');
-      sel.onchange=()=>{if(!sel.value)return;const nt='дефект: '+defShort(sel.value);mutate(()=>{const lot={...b,q:1,note:nt}, key=bagLotKey(lot);
-        const same=ST.bag.find(x=>x!==b&&x.who===b.who&&x.n===b.n&&bagLotKey(x)===key);
-        if(b.q>1){b.q--;if(same)same.q++;else ST.bag.push(stampCardReference(lot))}else if(same){same.q++;b.q=0}else b.note=nt;logx(`«${b.n}»: ${nt}`)})};
+      sel.onchange=()=>{if(!sel.value||!resolveBagLot(b))return;const nt='дефект: '+defShort(sel.value);mutate(()=>{if(changeOneBagDose(b,{note:nt}))logx(`«${b.n}»: ${nt}`)})};
       r.querySelector('.nm').appendChild(sel)}
     const bs=r.querySelectorAll('button');
-    bs[0].onclick=()=>mutate(()=>{b.q--});bs[1].onclick=()=>mutate(()=>{b.q++});
-    bs[2].onclick=drink?()=>{$('dq').value=c.n;$('dwho').value=b.who;DM={};const NM={'Долгое действие':'long','Двойной срок':'dbl','Чистый':'clean','Долгое окно':'lwin','Двойной заряд':'twin','дефект: Короткое':'short','дефект: Тяжёлое':'heavy'};String(b.note||'').split(' + ').forEach(x=>{if(NM[x])DM[NM[x]]=true});BAGPICK=b;fillDrink();$('dq').scrollIntoView({behavior:'smooth',block:'center'})}
-      :()=>mutate(()=>{b.q--;logx(`${P(b.who).name}: потрачено «${b.n}», осталось ${b.q}`);const lv=healLvl(b.n);if(lv&&ST.fight&&ST.fight.on)startHeal(b.who,b.n,lv,healMods(b.n+' '+(b.note||'')))});
-    const g=r.querySelector('.give');if(g)g.onchange=()=>{const to=g.value;if(!to)return;mutate(()=>{b.q--;
-      putBagLot({...b,q:1,who:to});
-      logx(`${P(b.who).name} → ${P(to).name}: «${b.n}»`)})};
+    bs[0].onclick=()=>{const row=resolveBagLot(b);if(row)mutate(()=>{stampBagLot(row);row.q--})};bs[1].onclick=()=>{const row=resolveBagLot(b);if(row)mutate(()=>{stampBagLot(row);row.q++})};
+    bs[2].disabled=!!issue;if(issue)bs[2].title=issue;
+    bs[2].onclick=()=>{if(cardReferenceIssue(b))return;return drink?(()=>{$('dq').value=c.n;$('dwho').value=b.who;DM={};const NM={'Долгое действие':'long','Двойной срок':'dbl','Чистый':'clean','Долгое окно':'lwin','Двойной заряд':'twin','дефект: Короткое':'short','дефект: Тяжёлое':'heavy'};String(b.note||'').split(' + ').forEach(x=>{if(NM[x])DM[NM[x]]=true});BAGPICK=b;fillDrink();$('dq').scrollIntoView({behavior:'smooth',block:'center'})})()
+      :(()=>{const row=resolveBagLot(b);if(row&&!cardReferenceIssue(row))mutate(()=>{stampBagLot(row);row.q--;logx(`${P(row.who).name}: потрачено «${row.n}», осталось ${row.q}`);const lv=healLvl(row.n);if(lv&&ST.fight&&ST.fight.on)startHeal(row.who,row.n,lv,healMods(row.n+' '+(row.note||'')))})})();};
+    const g=r.querySelector('.give');if(g)g.onchange=()=>{const to=g.value;if(!to||!resolveBagLot(b))return;const from=b.who;mutate(()=>{
+      if(changeOneBagDose(b,{who:to}))logx(`${P(from).name} → ${P(to).name}: «${b.n}»`)})};
     box.appendChild(r)});
   const f=document.createElement('div');f.className='row';f.style.marginTop='10px';
   f.innerHTML=`<div><input id="bagN" data-list="bagList" type="search" placeholder="Положить: название" autocomplete="off"></div><div style="flex:.35"><input id="bagQ" type="number" min="1" value="1" aria-label="Сколько"></div><div style="flex:none"><button type="button" class="btn" id="bagAdd">+</button></div>`;
@@ -2081,7 +2402,7 @@ function renderFight(){const box=$('fight');if(!box)return;const F=fight();
   if(!F.on){box.innerHTML=`<div class="row" style="align-items:center"><h2 style="margin:0;flex:1">Бой</h2><button type="button" class="btn" id="fStart">Начать бой</button></div><p class="note">В бою: «Мой ход» в начале каждого хода Талиса — сдвигает время на раунд (10 раундов = 1 минута) и показывает, что сейчас бросить и проверить. Зелье лечения, потраченное из сумки, само идёт по раундам (7.2). Чужие ходы, спасброски врагов и сроки контроля на целях ведёт мастер.</p>`;
     $('fStart').onclick=()=>mutate(()=>{Object.assign(F,{on:true,round:1,sub:0,turned:false,heals:[],ctl:false,now:['Бой начат. Нажми «Мой ход» в начале хода Талиса.']});logx('Бой начат')});return}
   const others=ST.people.filter(p=>p.id!=='p1'&&F.heals.some(h=>h.who===p.id));
-  const bagPs=ST.bag.filter(b=>b.q>0&&(/^Яд \d+\.\d+/.test(b.n)||(cardForRecord(b)&&cardForRecord(b).k==='psn')));
+  const bagPs=ST.bag.filter(b=>b.q>0&&!cardReferenceIssue(b)&&(/^Яд \d+\.\d+/.test(b.n)||(cardForRecord(b)&&cardForRecord(b).k==='psn')));
   box.innerHTML=`<div class="row" style="align-items:center;flex-wrap:wrap"><h2 style="margin:0;flex:1">Бой · раунд ${F.round}</h2>
     <button type="button" class="btn" id="fTurn" style="background:var(--acc);color:var(--panel);border-color:var(--acc);font-weight:600">Мой ход</button>
     ${others.map(p=>`<button type="button" class="btn soft" data-ot="${p.id}">Ход: ${esc(p.name)}</button>`).join('')}
@@ -2118,8 +2439,8 @@ function renderFight(){const box=$('fight');if(!box)return;const F=fight();
     if(F.sub>0)ST.T+=1;F.on=false;F.heals=[];logx('Бой окончен'+(rest.length?'. Лечение доходит в следующие раунды: '+rest.join('; '):''));
     F.now=[];F.coats=F.coats.filter(c=>!c.ctl||c.left>0)});
   $('fhAdd').onclick=()=>mutate(()=>{const lv=+$('fhL').value;startHeal($('fhW').value,`Зелье лечения ${lv}.${lv}`+($('fhM').value?` (${$('fhM').value})`:''),lv,healMods($('fhM').value))});
-  $('fcAdd').onclick=()=>{const b=bagPs[+$('fcB').value];if(!b)return;mutate(()=>{const c=cardForRecord(b),ctl=!!(c&&c.k==='psn'),t=(b.note||'')+' '+b.n;
-    b.q--;F.coats.push({id:uid(),who:b.who,n:b.n,ctl,left:ctl?1:/долг/i.test(t)?6:/Коротк/i.test(t)?3:5});logx(`Бой: ${P(b.who)?P(b.who).name:''} наносит «${b.n}»`);F.now=[`«${b.n}» нанесён (действие; с чертой «Отравитель» — бонусное)`]})};
+  $('fcAdd').onclick=()=>{const b=resolveBagLot(bagPs[+$('fcB').value]);if(!b||cardReferenceIssue(b))return;mutate(()=>{const c=cardForRecord(b),ctl=!!(c&&c.k==='psn'),t=(b.note||'')+' '+b.n;
+    stampBagLot(b);b.q--;F.coats.push({id:uid(),who:b.who,n:b.n,ctl,left:ctl?1:/долг/i.test(t)?6:/Коротк/i.test(t)?3:5});logx(`Бой: ${P(b.who)?P(b.who).name:''} наносит «${b.n}»`);F.now=[`«${b.n}» нанесён (действие; с чертой «Отравитель» — бонусное)`]})};
 }
 
 // ===== Вылазка: что есть, что заказано и что хотим; цена, время, кому; без автосписаний =====
@@ -2159,16 +2480,16 @@ function renderPlan(){
     if(!it.length)H.insertAdjacentHTML('beforeend','<div class="note">Пусто</div>');
     it.forEach(b=>{const c=cardForRecord(b),r=document.createElement('div');r.className='bagi';
       r.innerHTML=`<span class="nm"></span><span class="q">×${b.q}</span>`;
-      r.querySelector('.nm').innerHTML=`${esc(b.n)}<small>${esc([c?ROM[c.l]+' · '+CLS[c.k]:'',c&&DRINK(c)?'токс. '+doseTox(c):'',c&&c.a?'алх. концентрация':'',b.note||''].filter(Boolean).join(' · '))}</small>`;H.appendChild(r)});
+      r.querySelector('.nm').innerHTML=`${esc(b.n)}<small>${esc([c?ROM[c.l]+' · '+CLS[c.k]:'',c&&DRINK(c)?'токс. '+doseTox(c):'',c&&c.a?'алх. концентрация':'',b.note||'',cardReferenceIssue(b)].filter(Boolean).join(' · '))}</small>`;H.appendChild(r)});
     if(it.length){const over=now+tox>p.limit;H.insertAdjacentHTML('beforeend',`<div class="note">По одной каждого вида: токсичность ${fmtZ(now)}${now?' (уже есть)':''} + ${fmtZ(tox)} = <b${over?' style="color:var(--bad)"':''}>${fmtZ(now+tox)}</b> из ${p.limit}${over?' — выше предела, будет спасбросок':''}${ac>1?` · алхимическая концентрация у ${ac} видов — держится одна`:''}</div>`)}});
   // заказано / хотим
   const W=$('plWant');W.innerHTML='';
   const items=P0.items;if(!items.length)W.innerHTML='<div class="note">Пока ничего</div>';
   items.forEach(i=>{const c=cardForRecord(i),r=document.createElement('div');r.className='bagi';
     r.innerHTML=`<span class="nm"></span><button type="button" class="btn sm" aria-label="Меньше">−</button><span class="q">${i.q}</span><button type="button" class="btn sm" aria-label="Больше">+</button><select class="pst" aria-label="Статус" style="width:auto"><option value="want">хотим</option><option value="work">в работе</option><option value="got">получено</option></select><button type="button" class="btn sm ghost" aria-label="Убрать">×</button>`;
-    r.querySelector('.nm').innerHTML=`${esc(i.n)}<small>${esc([P(i.who)?P(i.who).name:'?',i.how==='buy'?'купить':'сварить',i.price!=null?fmtZ(i.price)+' зм за дозу':'цена не указана',i.how==='brew'?(i.hours!=null?i.hours+' ч':'часы не указаны'):'',c&&DRINK(c)?'токс. '+doseTox(c):''].filter(Boolean).join(' · '))}</small>`;
+    r.querySelector('.nm').innerHTML=`${esc(i.n)}<small>${esc([P(i.who)?P(i.who).name:'?',i.how==='buy'?'купить':'сварить',i.price!=null?fmtZ(i.price)+' зм за дозу':'цена не указана',i.how==='brew'?(i.hours!=null?i.hours+' ч':'часы не указаны'):'',c&&DRINK(c)?'токс. '+doseTox(c):'',cardReferenceIssue(i)].filter(Boolean).join(' · '))}</small>`;
     const b=r.querySelectorAll('button'),sel=r.querySelector('.pst');sel.value=i.st;
-    const rh=()=>{if(i.ha){const h=planHours(i.n,Math.max(1,i.q));if(h)i.hours=h.h}};b[0].onclick=()=>mutate(()=>{i.q=Math.max(0,i.q-1);rh()});b[1].onclick=()=>mutate(()=>{i.q++;rh()});b[2].onclick=()=>mutate(()=>{P0.items=P0.items.filter(x=>x!==i)});
+    const rh=()=>{if(i.ha&&!cardReferenceIssue(i)){const h=planHours(c?.n||i.n,Math.max(1,i.q));if(h)i.hours=h.h}};b[0].onclick=()=>mutate(()=>{i.q=Math.max(0,i.q-1);rh()});b[1].onclick=()=>mutate(()=>{i.q++;rh()});b[2].onclick=()=>mutate(()=>{P0.items=P0.items.filter(x=>x!==i)});
     sel.onchange=()=>mutate(()=>{i.st=sel.value;if(sel.value==='got')logx(`Вылазка: «${i.n}» ×${i.q} получено — положи в сумку ${P(i.who)?P(i.who).name:''} вручную`)});
     if(i.st==='got')r.style.opacity='.55';W.appendChild(r)});
   // итог: деньги и время только по тому, что ещё не получено
@@ -2217,7 +2538,7 @@ function tab(t){
       else button.removeAttribute('aria-current');
     }
   }
-  ls.set('tab',activeTab);
+  if(!restoreRaw())ls.set('tab',activeTab);
   renderActiveTab();
 }
 tabButtons.forEach(button=>button.onclick=()=>{tab(button.dataset.tab||button.dataset.view);window.scrollTo(0,0)});
@@ -2252,10 +2573,16 @@ function localDB(){
     }
   };
   function commitBeltAndTrack(id,state,patchFor){
+    return commitBeltAndTracks(state,tracks=>{
+      const patch=patchFor(tracks[id]);
+      if(patch)tracks[id]={...tracks[id],...patch};
+    });
+  }
+  function commitBeltAndTracks(state,patchFor){
     if((readLocalBelt()?.u||0)>(ST.u||0))throw Error('Состояние изменилось в другой вкладке');
-    const tracks=readLocalTracks(), patch=patchFor(tracks[id]);
-    if(patch)tracks[id]={...tracks[id],...patch};
-    // Точка записи обоих изменений. «.belt» не может быть ID трека.
+    const tracks=readLocalTracks();
+    patchFor(tracks);
+    // Одна запись ресурсов и всех изменённых треков. «.belt» — контрольная копия.
     tracks['.belt']=state;
     localStorage.setItem('tracks',JSON.stringify(tracks));
     ST=state;
@@ -2269,7 +2596,7 @@ function localDB(){
     setSave('сохранено в этом браузере');
     notify();
   }
-  return {collection:()=>col,commitBeltAndTrack};
+  return {collection:()=>col,commitBeltAndTrack,commitBeltAndTracks};
 }
 const JG=[["mastery","Мастерство"],["recipe","Рецепты"],["research","Исследования"],["project","Сюжетные проекты"]];
 const JQ={marks:[[1,"успех +1"],[2,"на 5+ +2"],[3,"нат. 20 +3"]],count:[[1,"успех +1"],[2,"нат. 20 +2"]],roll:[]};
@@ -2289,6 +2616,7 @@ function journalErrorMessage(error){
     :'Журнал не сохранён. Проверь связь и попробуй ещё раз.';
 }
 function queueJournal(write,id){
+  if(restoreRaw()){jstat('Сначала заверши откат восстановления.',true);return Promise.resolve(false)}
   journalWrites++;
   if(id)pendingTracks.set(id,(pendingTracks.get(id)||0)+1);
   renderUndo();
@@ -2365,13 +2693,66 @@ function masteryTrackData(M){
   return {name:`Мастерство ${M} → ${M+1}`,group:'mastery',mode:'count',target:MGOAL(M),current:0,done:false,log:[],order:M,
     rule:`Успешные зелья ${M}.${M} (каждая доза партии), натуральная 20 = 2. Эликсир ${ROM[M]} = зелье ${M}.`};
 }
-function recordBrewResult(M,d,note,apply){
-  if(!d||!JDB?.commitBeltAndTrack||DOC)return {action:mutate(apply)};
+// План оплаты использует только подтверждённые треки и копию ресурсов.
+// При повторе готовое намерение, а не этот расчёт, завершает запись.
+function stagePaymentPlan(t,id,stage,mastery,initial,state){
+  if(!stage||!sameResearchRow(stage,researchRow(t))||!stage.done||stage.paid||stage.cost?.type!=='stage')
+    throw Error('Этап изменился или уже оплачен.');
+  if(id===t.id||!id||id==='.belt'||t.id==='.belt')throw Error('Некорректные ID этапа.');
+  if(mastery&&mastery.group!=='mastery')throw Error('ID занят другим треком.');
+  const it=stage.cost.matItem&&state.mat.other.find(o=>o.q>0&&o.n===stage.cost.matItem);
+  const need=(it?0:Number(stage.cost.mat))+(+stage.extra||0);
+  if(!Number.isFinite(need)||need<0)throw Error('Стоимость этапа не распознана.');
+  if((state.mat.gold||0)<need)throw Error('Не хватает монет: нужно '+need+' зм.');
+  const previous=ST;
+  try{
+    ST=state;
+    if(it)it.q--;
+    if(need)spendGold(need,'этап '+stage.name);
+    const spent=[it?`«${it.n}»`:'',need?`${need} зм`:''].filter(Boolean).join(' + ');
+    logx(`${stage.name} завершён: списано ${spent}`);
+    tidy();state.u=Math.max(Date.now(),(previous.u||0)+1);
+  }finally{ST=previous}
+  const base=mastery||initial;
+  return [
+    {id:t.id,beforeRow:stage,afterRow:{...stage,...trackProgress(stage,0,null,0,{paid:true})}},
+    {id,beforeRow:mastery,afterRow:{...base,...trackProgress(base,1,`${stage.name} завершён — практика`)}}
+  ];
+}
+function recordStagePayment(t,M){
+  if(journalWrites||undoing||trackBusy(t.id)||cloudResearchUnfinished())return Promise.resolve(false);
+  const initial=masteryTrackData(M),track=TR.find(x=>x.group==='mastery'&&x.name===initial.name);
+  const id=track?.id||`mastery-${M}-${M+1}`;
+  if(trackBusy(id))return Promise.resolve(false);
+  if(DOC)return cloudStagePayment(t,id,track,initial);
+  if(!JDB?.commitBeltAndTracks){jstat('Согласованное хранилище недоступно.',true);return Promise.resolve(false)}
+  return queueJournal(()=>{
+    const action={before:JSON.stringify(ST),journal:[],localStage:null},state=JSON.parse(action.before);
+    JDB.commitBeltAndTracks(state,tracks=>{
+      const row=tracks[id]||null;
+      if(!sameResearchRow(row,track?researchRow(track):null))throw Error('Трек мастерства изменился.');
+      const rows=stagePaymentPlan(t,id,tracks[t.id],row,initial,state);
+      for(const change of rows)tracks[change.id]=change.afterRow;
+      action.localStage=rows;
+    });
+    UNDO.push(action);if(UNDO.length>30)UNDO.shift();
+    jstat('Сохранено в этом браузере');renderBelt();return true;
+  },t.id);
+}
+async function recordBrewResult(M,d,note,apply,onRecovered){
+  if(DOC&&cloudResearchUnfinished())return {error:'Варка ожидает завершения облачной записи. Не повторяй её.'};
+  if(!d||(!DOC&&!JDB?.commitBeltAndTrack))return {action:mutate(apply)};
   if(journalWrites||undoing)return {error:'Дождись сохранения журнала и повтори запись.'};
   const initial=masteryTrackData(M);
-  const track=TR.find(t=>t.group==='mastery'&&t.name===initial.name);
+  const track=TR.find(t=>t.group==='mastery'&&t.name===initial.name),id=track?.id||`mastery-${M}-${M+1}`;
+  if(DOC){
+    const ok=await cloudBrew(id,track,initial,d,note,apply,onRecovered);
+    return ok?{atomic:true}:{error:cloudResearchRaw()
+      ?'Варка ожидает восстановления. Не записывай её повторно.'
+      :'Варка не сохранена. Сверь журнал и связь.'};
+  }
   try{
-    commitLocalProgress(track?.id||`mastery-${M}-${M+1}`,d,()=>{
+    commitLocalProgress(id,d,()=>{
       apply();
       return note;
     },{initial:track?null:initial});
@@ -2437,13 +2818,25 @@ function jCard(t){
     row.insertAdjacentHTML('beforeend',`<input type="number" placeholder="${t.mode==='roll'?'бросок':'число'}" aria-label="Сколько добавить" style="width:84px;padding:4px 8px">${hv?'<select aria-label="Исход" style="width:auto;padding:4px 6px;font-size:13px"><option value="1">обычный</option><option value="0">нат. 20</option><option value="2">нат. 1</option></select>':''}${stg?'<select aria-label="Исход подхода" style="width:auto;padding:4px 6px;font-size:13px"><option value="ok">успех</option><option value="hi">успех 5+</option><option value="un">провал 1–4</option><option value="fl">провал 5+</option><option value="n20">нат. 20</option><option value="n1">нат. 1</option></select>':''}<input type="search" placeholder="заметка" aria-label="Заметка" style="flex:1;min-width:90px;width:auto;padding:4px 8px"><button type="button" class="btn sm soft">Добавить</button>`);
     const ins=row.querySelectorAll('input'), n=ins[0], m=ins[ins.length-1], ms=row.querySelector('select'), go=row.lastElementChild;go.disabled=dis||!!blocked;
     go.onclick=()=>{if(trackBusy(t.id)||!researchAllowed(t))return;const v=+n.value;if(!n.value||!isFinite(v))return n.focus();
-      if(hv){const mult=+ms.value;let spent='';const action=mutate(()=>{spent=spendProbe(t,mult);addHours(2,`попытка «${t.name}»`);logx(`Попытка «${t.name}»: +${v}${spent?'. Расход: '+spent:''}`)});
-        jAdd(t,v,[m.value.trim(),mult===0?'нат. 20, травы не тратились':'',spent].filter(Boolean).join(' · '),action)}
+      const memo=m.value.trim();
+      // renderJournal переносит поля при перерисовке. Очищаем использованный
+      // бросок только после подтверждения, в том числе при retry.
+      const clear=()=>{
+        const card=[...$('jgroups').querySelectorAll('.jc[data-id]')].find(x=>x.dataset.id===t.id);
+        const input=card?.querySelector('input[aria-label="Сколько добавить"]');
+        if(input&&+input.value===v)input.value='';
+      };
+      if(hv){const mult=+ms.value;return recordResearchAttempt(t,v,()=>{
+        const spent=spendProbe(t,mult);addHours(2,`попытка «${t.name}»`);
+        logx(`Попытка «${t.name}»: +${v}${spent?'. Расход: '+spent:''}`);
+        return [memo,mult===0?'нат. 20, травы не тратились':'',spent].filter(Boolean).join(' · ');
+      },{onRecovered:clear}).then(ok=>{if(ok)clear();return ok})}
       else if(stg){const o=ms.value,L=t.cost.loss||[0,0,0];const add=o==='ok'?v:o==='hi'?v+5:o==='un'?v/2:o==='n20'?2*v:0;const loss=o==='un'?L[0]:o==='fl'?L[1]:o==='n1'?L[2]:0;
-        let txt=`итог ${v}: ${ms.options[ms.selectedIndex].text}`;if(loss)txt+=`, +${loss} зм к стоимости этапа`;const action=mutate(()=>{addHours(2,`подход «${t.name}»`);logx(`${t.name}: ${txt}`)});
-        const note=[m.value.trim(),txt,o==='hi'&&t.cost.mark?t.cost.mark:'',['fl','n1'].includes(o)&&t.cost.harm?t.cost.harm[o]:''].filter(Boolean).join(' · ');
-        jAdd(t,add,note,action,{extra:loss})}
-      else if(t.cost)probe(t,v,m.value.trim()||'проба');else jAdd(t,v,m.value.trim())};
+        let txt=`итог ${v}: ${ms.options[ms.selectedIndex].text}`;if(loss)txt+=`, +${loss} зм к стоимости этапа`;
+        const note=[memo,txt,o==='hi'&&t.cost.mark?t.cost.mark:'',['fl','n1'].includes(o)&&t.cost.harm?t.cost.harm[o]:''].filter(Boolean).join(' · ');
+        return recordResearchAttempt(t,add,()=>{addHours(2,`подход «${t.name}»`);logx(`${t.name}: ${txt}`);return note},
+          {extra:loss,onRecovered:clear}).then(ok=>{if(ok)clear();return ok})}
+      else if(t.cost)probe(t,v,memo||'проба');else jAdd(t,v,memo)};
     c.appendChild(row);
     if(t.cost){const ct=document.createElement('p');ct.className='note';ct.style.margin='6px 0 0';const w=costShort(t);
       ct.innerHTML=esc(costText(t))+(w.length?` <span style="color:var(--bad)">${esc(w.join('; '))}</span>`:'');c.appendChild(ct)}
@@ -2456,23 +2849,7 @@ function jCard(t){
     if(t.done&&!t.paid){const it=t.cost.matItem&&ST.mat&&ST.mat.other.find(o=>o.q>0&&o.n===t.cost.matItem);
       const pb=document.createElement('button');pb.type='button';pb.className='btn sm soft';pb.disabled=trackBusy(t.id);
       pb.textContent=`Завершить этап: ${it?`«${it.n}»`:`${t.cost.mat} зм`}${ex?` + ${ex} зм потерь`:''}`;
-      pb.onclick=()=>{
-        if(trackBusy(t.id))return;
-        const need=(it?0:t.cost.mat)+ex;
-        if((ST.mat.gold||0)<need){jstat('не хватает монет: нужно '+need+' зм',true);return}
-        const mastery=Math.max(1,Math.min(10,+$('m').value||1));
-        const action=mutate(()=>{
-          if(it)it.q--;
-          if(need)spendGold(need,'этап '+t.name);
-          const spent=[it?`«${it.n}»`:'',need?`${need} зм`:''].filter(Boolean).join(' + ');
-          logx(`${t.name} завершён: списано ${spent}`);
-        });
-        return queueJournal(async()=>{
-          if(!await recordProgress(t.id,0,null,action,{fields:{paid:true}}))return false;
-          const track=await masteryTrack(mastery);
-          return track?recordProgress(track.id,1,`${t.name} завершён — практика`,action):false;
-        },t.id);
-      };
+      pb.onclick=()=>recordStagePayment(t,Math.max(1,Math.min(10,+$('m').value||1)));
       const r3=document.createElement('div');r3.className='btns';r3.appendChild(pb);c.appendChild(r3)}}
   const log=Array.isArray(t.log)?t.log.slice(-5).reverse():[];
   if(log.length){const l=document.createElement('div');l.className='log';l.style.marginTop='8px';
@@ -2638,11 +3015,16 @@ function recForm(box,opts){
     const grow=k.ok+k.hi+2*k.n20;
     const practice=grow&&lvl===M;
     const practiceNote=`${n}: ${good} успешных${k.n20?`, нат. 20 ×${k.n20}`:''}`;
-    const {action,atomic,error}=recordBrewResult(M,practice?grow:0,practiceNote,apply);
+    const reset=()=>{
+      box.querySelectorAll('[data-k]').forEach(i=>i.value=0);
+      box.querySelector('.rn1').value=0;
+      if(!opts.finish&&box.isConnected)upd();
+    };
+    const {action,atomic,error}=await recordBrewResult(M,practice?grow:0,practiceNote,apply,()=>{
+      reset();box.querySelector('.rmsg').textContent='Варка восстановлена и записана. Не повторяй её.';
+    });
     if(error){box.querySelector('.rmsg').textContent=error;return}
-    box.querySelectorAll('[data-k]').forEach(i=>i.value=0);
-    box.querySelector('.rn1').value=0;
-    if(!opts.finish)upd();
+    reset();
     const notes=doses.filter(d=>d.note||d.n!==n).map(d=>d.n!==n?d.n:d.note);
     let msg=(spent?`Расход: ${spent}. `:'')+`В сумку Талиса: ${doses.length}${k.un?` + ${k.un} нестабильных`:''}${notes.length?` (${notes.join(', ')})`:''}.`;
     if(practice){if(atomic||await addPractice(action,M,grow,practiceNote))msg+=` В рост мастерства ${M} → ${M+1}: +${grow}.`;else if(!JDB)msg+=' Журнал ещё не загрузился.'}
@@ -2870,8 +3252,10 @@ function renderMat(){
 const PROBE_OUT=[[1,'успех +1'],[2,'на 5+ +2'],[3,'нат. 20 +3'],[0,'провал 1–4'],[0,'провал 5+'],[0,'нат. 1']];
 function costText(t){
   const c=t.cost;if(!c)return '';
-  if(c.type==='stage'){c.loss=c.loss||[0,0,0];}
-  if(c.type==='stage')return `Подход — 2 часа. Провалы увеличивают стоимость этапа: 1–4 +${c.loss[0]} зм, 5+ +${c.loss[1]} зм, нат. 1 +${c.loss[2]} зм; урон и прочее — в описании.`;
+  if(c.type==='stage'){
+    const loss=c.loss||[0,0,0];
+    return `Подход — 2 часа. Провалы увеличивают стоимость этапа: 1–4 +${loss[0]} зм, 5+ +${loss[1]} зм, нат. 1 +${loss[2]} зм; урон и прочее — в описании.`;
+  }
   if(c.type==='herbval')return `Попытка: ${KIND[c.k].toLowerCase()} травы на ${c.value} зм (нат. 20 — не тратятся, нат. 1 — вдвое).`;
   const p=[];if(c.herbs)p.push(`${fmtZ(c.herbs)} ${KIND[c.k].toLowerCase()} травы ур. ${c.l}`);if(c.hv)p.push(`${KIND[c.k].toLowerCase()} травы ур. ${c.l}+ на ${fmtZ(c.hv)} зм`);
   [c.ess,c.ess2].filter(Boolean).forEach(E=>p.push(`эссенция ${E.type} ${ROM[E.l]}`));if(c.gold)p.push(`реактивы ${c.gold} зм`);
@@ -2904,7 +3288,7 @@ function spendProbe(t,mult){ // внутри mutate; расчёт на теку�
   return out.join(', ');
 }
 const probeHours=t=>{const c=t.cost,l=c&&c.l||1;return c&&c.type==='probe'&&(c.ess||c.gold)?(l>=10?12:l>=8?6:2):2};
-function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSample=false,learnResearch=false}={}){
+function commitLocalProgress(id,d,apply,{fields={},extra=0,initial=null,requireUnusedSample=false,learnResearch=false}={}){
   const previous=ST, action={before:JSON.stringify(ST),journal:[],localTrack:true};
   const state=JSON.parse(action.before);
   let note;
@@ -2919,8 +3303,8 @@ function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSam
     const row=stored||initial;
     if(!row||(requireUnusedSample&&row.sampleUsed))throw Error('Запись журнала изменилась');
     const previousFields=Object.fromEntries(Object.keys(fields).map(key=>[key,row[key]??false]));
-    action.journal.push({id,d,extra:0,note,fields:previousFields});
-    const next={...row,...trackProgress(row,d,note,0,fields)};
+    action.journal.push({id,d,extra,note,fields:previousFields});
+    const next={...row,...trackProgress(row,d,note,extra,fields)};
     if(learnResearch)learnCompletedResearch(state,id,row,next);
     return next;
   });
@@ -2931,7 +3315,13 @@ function commitLocalProgress(id,d,apply,{fields={},initial=null,requireUnusedSam
   return true;
 }
 function localResearch(t,d,apply,options){
-  return queueJournal(()=>researchAllowed(t)&&commitLocalProgress(t.id,d,apply,{...options,learnResearch:true}),t.id);
+  return queueJournal(()=>researchAllowed(t)&&commitLocalProgress(t.id,d,apply,{learnResearch:true,...options}),t.id);
+}
+async function recordResearchAttempt(t,d,apply,{extra=0,onRecovered}={}){
+  if(DOC)return cloudResearch(t,d,apply,{extra,learnResearch:false,onRecovered});
+  if(JDB?.commitBeltAndTrack)return localResearch(t,d,apply,{extra,learnResearch:false});
+  // Не списываем ресурсы через раздельный запасной адаптер.
+  jstat('Не удалось открыть согласованное хранилище журнала.',true);return false;
 }
 function probe(t,d,label,mult=1){
   if(trackBusy(t.id)||!researchAllowed(t))return;
@@ -2943,6 +3333,7 @@ function probe(t,d,label,mult=1){
     return label+(spent?' · '+spent:'');
   };
   if(JDB?.commitBeltAndTrack&&!DOC)return localResearch(t,d,apply);
+  if(DOC)return cloudResearch(t,d,apply);
   let note;
   const action=mutate(()=>{note=apply()});
   return jAdd(t,d,note,action);
@@ -2959,20 +3350,22 @@ function n1Pick(card,t){
 }
 function sampleBtn(t){
   const s=t.cost&&t.cost.sample;if(!s||t.sampleUsed)return null;
-  const b=ST.bag.find(x=>x.who==='p1'&&x.n===s&&x.q>0);
+  const b=ST.bag.find(x=>x.who==='p1'&&x.n===s&&x.q>0&&!cardReferenceIssue(x));
   const btn=document.createElement('button');btn.type='button';btn.className='btn sm soft';
   btn.textContent=b?`Разобрать образец «${s}» (+1)`:`Образца «${s}» нет в сумке`;btn.disabled=!b||trackBusy(t.id)||!!researchBlock(t);
   btn.onclick=()=>{
     if(!b||trackBusy(t.id)||!researchAllowed(t))return;
+    const legacyIndex=ST.bag.indexOf(b);
     const apply=()=>{
-      const sample=ST.bag.find(x=>x.who==='p1'&&x.n===s&&x.q>0);
-      if(!sample)return null;
-      sample.q--;
+      const sample=resolveBagLot(b,legacyIndex);
+      if(!sample||cardReferenceIssue(sample))return null;
+      stampBagLot(sample);sample.q--;
       logx(`Разобран образец «${s}» для «${t.name}»`);
       return `образец «${s}» разобран`;
     };
     const fields={sampleUsed:true};
     if(JDB?.commitBeltAndTrack&&!DOC)return localResearch(t,1,apply,{fields,requireUnusedSample:true});
+    if(DOC)return cloudResearch(t,1,apply,{fields,requireUnusedSample:true});
     if(!ST.bag.includes(b)||b.q<=0)return;
     const action=mutate(apply);
     return jAdd(t,1,`образец «${s}» разобран`,action,{fields});
@@ -3085,13 +3478,15 @@ function inkForm(box){
       const essT=review.essType;
       spent=applySpecialExpense(review,box);
       if(INKQ[o]){const [q,mod]=INKQ[o];const nm=`${inkName(l)} — ${q} (${mod})`;const note=[essT?`эссенция: ${essT}`:'',sp?`для «${sp}»`:''].filter(Boolean).join(' · ');
-        const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===note);if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})});res=`В сумку: «${nm}».`}
+        putBagLot({n:nm,q:1,who:'p1',...(note?{note}:{})});res=`В сумку: «${nm}».`}
       else res=o==='n1'?'Осечка (таблица раздела 2), материалы испорчены.':'Набор не создан, материалы потеряны.';
       addHours(l<=2?2:4,`чернила ${l?ROM[l]:'заговора'}`);
       logx(`Варка чернил ${l?ROM[l]:'заговора'}: ${b.textContent}. ${res} Расход: ${spent}`)};
     const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
     const note=`${inkName(l)}: ${b.textContent}`;
-    const {action,atomic,error}=recordBrewResult(M,l===M?g:0,note,apply);
+    const {action,atomic,error}=await recordBrewResult(M,l===M?g:0,note,apply,()=>{
+      box.querySelector('.imsg').textContent='Варка восстановлена и записана. Не повторяй её.';upd();
+    });
     if(error){box.querySelector('.imsg').textContent=error;return}
     if(o==='n1')setTimeout(()=>mishapPicker(box,'чернила'),0);
     // рост мастерства: 2 набора своего уровня = 1 зелье, нат. 20 — сам по себе 1 (3.2)
@@ -3188,7 +3583,7 @@ function antiForm(box){
     let spent='',res='';
     const apply=()=>{
       spent=(save?'Экономия трав: половина матрицы. ':'')+applySpecialExpense(review,box);
-      const put=(nm,note)=>{const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===(note||''));if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})})};
+      const put=(nm,note)=>putBagLot({n:nm,q:1,who:'p1',...(note?{note}:{})});
       const bon0=box.querySelector('.abon')?.value||'', bon=o==='hi'&&['Ещё одно','Два бонуса'].includes(bon0)?'':bon0, two=bon==='Два бонуса'?[box.querySelector('.abon2').value,box.querySelector('.abon3').value]:[bon], def=box.querySelector('.adef')?.value||'';
       if(o==='ok'){put(antiName(a),'');res=`В сумку: «${antiName(a)}».`}
       else if(o==='hi'){put(antiName(a),bon==='Экономия трав'?'':bon);res=`В сумку: «${antiName(a)}»${bon?` (${bon})`:''}.`}
@@ -3199,7 +3594,9 @@ function antiForm(box){
       logx(`Варка противоядия (${a.t}): ${b.textContent}. ${res} Расход: ${spent}`)};
     const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
     const note=`${antiName(a)}: ${b.textContent}`;
-    const {action,atomic,error}=recordBrewResult(M,a.m===M?g:0,note,apply);
+    const {action,atomic,error}=await recordBrewResult(M,a.m===M?g:0,note,apply,()=>{
+      box.querySelector('.amsg').textContent='Варка восстановлена и записана. Не повторяй её.';upd();
+    });
     if(error){box.querySelector('.amsg').textContent=error;return}
     if(o==='n1')setTimeout(()=>mishapPicker(box,'противоядие'),0);
     let msg=res+' Расход: '+spent+'.';
@@ -3375,11 +3772,11 @@ function renderVol(){
         const status=document.createElement('p');status.className='note vmsg';fin.append(status);
         fin.querySelectorAll('.chip').forEach(b=>b.onclick=async()=>{const blocked=guard('finish');if(blocked){b.title=blocked;return}const o=b.dataset.o,M=Math.max(1,Math.min(10,+$('m').value||1));
           const apply=()=>{if(INKQ[o]){const [q,md]=INKQ[o];const nm=`${inkName(v.l)} — ${q} (${md})`;const note=[v.ess?`эссенция: ${v.ess}`:'',v.spell?`для «${v.spell}»`:''].filter(Boolean).join(' · ');
-              const bb=ST.bag.find(x=>x.who==='p1'&&x.n===nm&&(x.note||'')===note);if(bb)bb.q++;else ST.bag.push({n:nm,q:1,who:'p1',...(note?{note}:{})})}
+              putBagLot({n:nm,q:1,who:'p1',...(note?{note}:{})})}
             ST.vol=vols().filter(x=>x.id!==v.id);logx(`Долгая варка «${v.n}» завершена: ${b.textContent}${o==='n1'?'; осечка — мастер ещё не назначил':''}`)};
           const g=o==='n20'?1:(o==='hi'||o==='ok')?0.5:0;
           const note=`${inkName(v.l)}: ${b.textContent}`;
-          const {action,atomic,error}=recordBrewResult(M,v.l===M?g:0,note,apply);
+          const {action,atomic,error}=await recordBrewResult(M,v.l===M?g:0,note,apply);
           if(error){status.textContent=error;return}
           if(o==='n1')mishapPicker($('jvol'),`завершение «${v.n}»`);
           if(g&&v.l===M&&!atomic)await addPractice(action,M,g,note)})}
@@ -3399,14 +3796,15 @@ function spendGold(v,what){ST.mat.gold=+((ST.mat.gold||0)-v).toFixed(2);const e=
 function addHours(h,what){if(!h)return;const H=hrs();H.total=+(H.total+h).toFixed(2);const e=ldg(dayOf(ST.T));e.h=+(e.h+h).toFixed(2);H.log.unshift({T:ST.T,h,w:what});H.log=H.log.slice(0,300);if(H.clock)ST.T+=Math.round(h*60)}
 const fmtH=h=>`${fmtZ(+(+h).toFixed(1))} ч`;
 function renderHours(){
-  const box=$('jhrs');if(!box)return;const H=hrs();
+  const box=$('jhrs');if(!box)return;const H=ST.hrs||{total:0,log:[],clock:false};
   const wk=H.log.filter(l=>l.T>ST.T-WEEK).reduce((s,l)=>s+l.h,0), day=H.log.filter(l=>Math.floor(l.T/1440)===Math.floor(ST.T/1440)).reduce((s,l)=>s+l.h,0);
   box.innerHTML=`<div class="facts" style="margin-top:0"><div class="fact"><div class="k">Всего</div><div class="v">${fmtH(H.total)}</div></div><div class="fact"><div class="k">Сегодня в игре</div><div class="v">${fmtH(day)}</div></div><div class="fact"><div class="k">За 7 дней по отдельным записям</div><div class="v">${fmtH(wk)}</div></div></div>
    ${H.undated?.some(row=>row.h>0)?`<div class="note">Сводные часы уже в общем итоге. ${H.undated.filter(row=>row.h>0).map(row=>esc(row.w)+' · '+fmtH(row.h)).join(' · ')}</div>`:''}
    <label class="tg"><input type="checkbox" class="hclk" ${H.clock?'checked':''}><span>Двигать время в игре на эти часы<small>варка, пробы, подходы, переработка — время на «Поясе» сдвигается само</small></span></label>
    <div class="row" style="margin-top:6px"><div style="flex:0 0 90px"><input class="hn" type="number" step="0.5" placeholder="± часы" aria-label="Часы вручную"></div><div><input class="hw" type="search" placeholder="за что (учёба, разбор…)" aria-label="За что"></div><div style="flex:none"><button type="button" class="btn hadd">Учесть</button></div></div>
    <div class="log" style="margin-top:8px;max-height:160px">${H.log.slice(0,8).map(l=>`<div><span>${fmtT(l.T)}</span>${l.h>0?'+':''}${fmtZ(l.h)} ч — ${esc(l.w)}</div>`).join('')||'<div class="note">Пока пусто</div>'}</div>`;
-  const rows=Object.entries(ledger()).map(([d,row])=>({label:d,startDay:+d,...row}));
+  // Просмотр старого снимка не создаёт ledger и не меняет облачную ревизию.
+  const rows=Object.entries(ST.ledger||{}).map(([d,row])=>({label:d,startDay:+d,...row}));
   for(const row of H.undated||[]){
     const {startDay,endDay,h,g,w}=row;
     const label=startDay==null?(h===0?'Без даты — '+w:'Без даты'):startDay===endDay?String(startDay):`${startDay}–${endDay}`;
@@ -3419,7 +3817,7 @@ function renderHours(){
   box.insertAdjacentHTML('beforeend',`<div class="sect">По дням</div><div class="ref" style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;width:100%"><thead><tr><th style="text-align:left;padding:3px 8px 3px 0">День или период</th><th style="text-align:right;padding:3px 8px">Алхимия</th><th style="text-align:right;padding:3px 0">На материалы</th></tr></thead><tbody>${rows.map(row=>hoursRow(row.label,row.h,row.g)).join('')}</tbody><tfoot>${hoursRow('Всего учтено',H.total,materials,'th')}</tfoot></table></div>`);
   box.querySelector('.hday').onchange=e=>{const v=Math.max(1,+e.target.value||1);if(v===dayOf(ST.T))return;mutate(()=>{const was=dayOf(ST.T);ST.dayOff=(ST.dayOff||0)+(v-was);
     const L=ledger(),N={};Object.keys(L).forEach(k=>{N[+k+(v-was)]=L[k]});ST.ledger=N;
-    for(const row of H.undated||[]){if(row.startDay==null)continue;row.startDay+=v-was;row.endDay+=v-was}
+    for(const row of hrs().undated||[]){if(row.startDay==null)continue;row.startDay+=v-was;row.endDay+=v-was}
     logx(`День кампании: ${was} → ${v}`)})};
   box.querySelector('.hclk').onchange=e=>mutate(()=>{hrs().clock=e.target.checked});
   box.querySelector('.hadd').onclick=()=>{const v=+box.querySelector('.hn').value;if(!v)return;const w=box.querySelector('.hw').value.trim()||'вручную';mutate(()=>{const H=hrs(),c=H.clock;H.clock=c&&v>0;addHours(v,w);H.clock=c;logx(`Часы на алхимию: ${v>0?'+':''}${fmtZ(v)} — ${w}`)})};
@@ -3476,7 +3874,14 @@ function validateSnapshotContract(data, limits, brewingNeeds){
     if(!n(r.hp)||r.hp>limits.hp||!n(r.temp)||!n(r.sp)||r.sp>limits.sp||!n(r.meta)||r.meta>limits.meta||
       !r.slots||![1,2].every(l=>n(r.slots[l]))||Object.keys(r.slots).some(l=>!Object.hasOwn(limits.slots,l)||!n(r.slots[l]))||typeof r.concentration!=='string'||typeof r.reaction!=='boolean'||
       (r.dc!==null&&(!n(r.dc)||r.dc<10))||!n(r.lastDamage))fail();}
-  for(const b of s.bag)if(typeof b.n!=='string'||!ids.has(b.who)||!Number.isFinite(b.q)||b.q<0)fail();
+  const lotIds=new Set();
+  for(const b of s.bag){
+    if(typeof b.n!=='string'||!ids.has(b.who)||!Number.isFinite(b.q)||b.q<0)fail();
+    if(Object.hasOwn(b,'lot_id')){
+      if(typeof b.lot_id!=='string'||!/^lot-v1-[a-z0-9-]{1,80}$/.test(b.lot_id)||lotIds.has(b.lot_id))fail();
+      lotIds.add(b.lot_id);
+    }
+  }
   for(const h of s.mat.herbs)if(!['heal','poison'].includes(h.k)||!Number.isInteger(h.l)||h.l<1||h.l>10||!Number.isFinite(h.q)||h.q<0)fail();
   for(const e of s.mat.ess)if(typeof e.id!=='string'||typeof e.n!=='string'||!Array.isArray(e.types)||e.types.some(t=>typeof t!=='string')||!Number.isInteger(e.l)||e.l<1||e.l>10||!Number.isFinite(e.q)||e.q<0)fail();
   for(const c of s.mat.cat)if(typeof c.id!=='string'||!Number.isInteger(c.o)||c.o<1||c.o>4||!Number.isFinite(c.used)||c.used<0||
@@ -3492,6 +3897,9 @@ function validateSnapshotContract(data, limits, brewingNeeds){
     if(c.concentration!=null&&typeof c.concentration!=='string'||c.search!=null&&typeof c.search!=='string'||c.filter!=null&&!['','soft','alchemy','normal','none'].includes(c.filter))fail();
     for(const item of c.items){
       if(!item||typeof item.n!=='string'||!Number.isInteger(item.q)||item.q<1||item.q>5||item.variant!=null&&(!Number.isInteger(item.variant)||item.variant<0)||item.note!=null&&typeof item.note!=='string')fail();
+      if(Object.hasOwn(item,'lot_id')||Object.hasOwn(item,'lot_key')){
+        if(typeof item.lot_id!=='string'||!/^lot-v1-[a-z0-9-]{1,80}$/.test(item.lot_id)||typeof item.lot_key!=='string'||!item.lot_key)fail();
+      }
       if(item.mods!=null&&(typeof item.mods!=='object'||Array.isArray(item.mods)||Object.values(item.mods).some(v=>typeof v!=='boolean')))fail();
       if(item.other!=null&&(!Array.isArray(item.other)||item.other.some(v=>typeof v!=='string')))fail();
     }
@@ -3551,18 +3959,40 @@ function createRecipeDomain(){
       if((byKey.has(key)&&byKey.get(key)!==id)||(byId.has(id)&&byId.get(id)!==key))throw Error('Неоднозначная ссылка на рецепт: '+key);
       byKey.set(key,id);byId.set(id,key);
     }
-    function read(state){
-      if(Array.isArray(state.knownRecipes))return state.knownRecipes;
-      if(state.recipeReferences?.version===1&&Array.isArray(state.recipeReferences.ids))
-        return state.recipeReferences.ids.map(id=>byId.get(id)).filter(Boolean);
-      return knownRecipeKeys();
+    function inspect(state){
+      const legacy=Array.isArray(state.knownRecipes)?state.knownRecipes:null;
+      const present=Object.hasOwn(state,'recipeReferences');
+      const refs=state.recipeReferences,valid=refs?.version===1&&Array.isArray(refs.ids)&&refs.ids.every(id=>typeof id==='string');
+      if(!present)return {keys:legacy||knownRecipeKeys(),conflicts:[],unknownIds:[],unknownKeys:(legacy||[]).filter(key=>!byKey.has(key)),unsupported:false};
+      if(!valid)return {keys:[],conflicts:[],unknownIds:[],unknownKeys:legacy?.filter(key=>!byKey.has(key))||[],unsupported:true};
+      const ids=new Set(refs.ids),names=new Set(legacy||[]);
+      const unknownIds=[...ids].filter(id=>!byId.has(id)),unknownKeys=(legacy||[]).filter(key=>!byKey.has(key));
+      const conflicts=legacy?[...new Set([...legacy.filter(key=>byKey.has(key)&&!ids.has(byKey.get(key))),...refs.ids.filter(id=>byId.has(id)&&!names.has(byId.get(id))).map(id=>byId.get(id))])]:[];
+      // Согласованные известные ключи; неизвестные исторические названия
+      // сохраняются как данные, но не распознаются как каталог.
+      const keys=legacy?legacy.filter(key=>!byKey.has(key)||ids.has(byKey.get(key))):refs.ids.map(id=>byId.get(id)).filter(Boolean);
+      return {keys,conflicts,unknownIds,unknownKeys,unsupported:false};
     }
+    function read(state){return inspect(state).keys}
     function stamp(state){
-      if(!Array.isArray(state.knownRecipes)||state.recipeReferences&&state.recipeReferences.version!==1)return;
-      const unresolved=(state.recipeReferences?.ids||[]).filter(id=>!byId.has(id));
-      state.recipeReferences={version:1,ids:[...new Set([...state.knownRecipes.map(key=>byKey.get(key)).filter(Boolean),...unresolved])]};
+      // Только миграция старого формата. Существующую ссылку никогда
+      // не переписываем при импорте, даже если она конфликтует.
+      if(Object.hasOwn(state,'recipeReferences')||!Array.isArray(state.knownRecipes))return;
+      state.recipeReferences={version:1,ids:[...new Set(state.knownRecipes.map(key=>byKey.get(key)).filter(Boolean))]};
     }
-    return {read,stamp};
+    function setKnown(state,key,on){
+      const id=byKey.get(key),info=inspect(state);
+      if(!id)throw Error('Рецепт отсутствует в карте ID');
+      if(info.unsupported)throw Error('Нужна сверка версии ссылок на рецепты');
+      // Явная команда/завершённое исследование подтверждает только свой
+      // ключ. Не удаляем другие расхождения и неизвестные записи.
+      if(!Array.isArray(state.knownRecipes))state.knownRecipes=[...info.keys];
+      stamp(state);
+      const keys=state.knownRecipes.filter(k=>k!==key),ids=state.recipeReferences.ids.filter(x=>x!==id);
+      if(on){keys.push(key);ids.push(id)}
+      state.knownRecipes=keys;state.recipeReferences={...state.recipeReferences,ids};
+    }
+    return {read,stamp,inspect,setKnown};
   }
   function knownRecipeKeys(keys){return keys||['Зелье лечения 1.1']}
   function knows(c, keys, tracks){
@@ -3644,8 +4074,7 @@ function learnCompletedResearch(state,id,previous,next){
   if(!key)return;
   const known=recipeReferences.read(state);
   if(known.includes(key))return;
-  state.knownRecipes=[...known,key];
-  recipeReferences.stamp(state);
+  recipeReferences.setKnown(state,key,true);
 }
 function researchBlock(t){
   const current=TR.find(x=>x.id===t.id)||t;
@@ -3717,10 +4146,14 @@ function renderAvailability(){
   const box=$('availability');if(!box||!ST.mat||$('tab-brew').hidden)return;
   const filtered=RECIPES.filter(c=>AV.mode==='all'||AV.mode==='known'&&knows(c)||AV.mode==='ready'&&supply(c).ready);
   if(filtered.length&&!filtered.some(c=>c.n===AV.selected))AV.selected=filtered[0].n;
-  const c=RECIPES.find(c=>c.n===AV.selected)||RECIPES[0],check=supply(c,AV.q),ink=c.k==='ink';
+  const c=RECIPES.find(c=>c.n===AV.selected)||RECIPES[0],check=supply(c,AV.q),ink=c.k==='ink',knowledge=recipeReferences.inspect(ST);
+  const review=knowledge.unsupported?'Версия ссылок на рецепты не распознана; отметки заблокированы до сверки.':
+    knowledge.conflicts.length||knowledge.unknownIds.length||knowledge.unknownKeys.length?
+      'Нужна сверка рецептов: '+[...knowledge.conflicts,...knowledge.unknownIds,...knowledge.unknownKeys].join(' · ')+'. Спорные ссылки не подтверждают знание.':'';
   box.innerHTML=`<h2>Что могу сварить</h2><div class="row"><div><label class="f">Показать</label><select id="avMode"><option value="known">Известные рецепты</option><option value="ready">Есть материалы на одну попытку</option><option value="all">Все рецепты</option></select></div><div><label class="f">Рецепт</label><select id="avRecipe">${filtered.map(x=>`<option value="${esc(x.n)}">${esc(x.n)} · ${x.k==='ink'?'общая формула':ROM[x.l]}</option>`).join('')}</select></div><div><label class="f">Доз / попыток</label><input id="avQty" type="number" min="1" max="100" value="${AV.q}"></div></div>
   <p class="note">Отметь известные рецепты или ступени формул здесь — названия записей журнала могут быть произвольными. Материалы считаются на каждую попытку, без предполагаемой экономии на удачных бросках. Освоенные чернила берутся из завершённого исследования в журнале.</p>
   ${!filtered.length?'<p class="note">Подходящих рецептов нет. Можно вернуть отметку «Известно» у выбранного рецепта или показать все рецепты.</p><button id="avShowAll" type="button" class="btn soft">Показать все рецепты</button>':''}
+  ${review?`<p class="note" id="recipeReview" role="status">${esc(review)}</p>`:''}
   <label class="tg"><input id="avKnown" type="checkbox" ${knows(c)?'checked':''}><span>Известно: ${esc(recipeKey(c))}</span></label>
   <p id="avWarnings" class="note">${check.warnings.map(esc).join(' · ')||'Мастерство и оборудование подходят.'}</p>
   <div id="avShopping">${ink?'Расход материалов проверяется в форме варки после выбора уровня набора.':check.deficits.length?'<b>Докупить:</b><ul>'+check.deficits.map(d=>`<li>${esc(d.n)} — ${fmtZ(d.q)}${d.value?' зм сырья':' шт.'}; ${d.price==null?'цена у мастера':fmtZ(d.price)+' зм'}</li>`).join('')+'</ul>':'Материалов хватает; списаний не было.'}</div>
@@ -3730,12 +4163,12 @@ function renderAvailability(){
   $('avMode').value=AV.mode;
   if(!filtered.length){const option=document.createElement('option');option.value=c.n;option.textContent=c.n+' — не входит в фильтр';$('avRecipe').appendChild(option)}
   $('avRecipe').value=c.n;
-  $('avKnown').disabled=ink||(knows(c)&&!knownRecipes().includes(recipeKey(c)));$('avOpen').disabled=!filtered.length;
+  $('avKnown').disabled=ink||knowledge.unsupported||(knows(c)&&!knownRecipes().includes(recipeKey(c)));$('avOpen').disabled=!filtered.length;
   $('avMode').onchange=e=>{AV.mode=e.target.value;renderAvailability();if($('avRecipe').value)chooseAvailableRecipe(RECIPES.find(c=>c.n===$('avRecipe').value))};
   if($('avShowAll'))$('avShowAll').onclick=()=>{$('avMode').value='all';$('avMode').dispatchEvent(new Event('change'))};
   $('avRecipe').onchange=e=>chooseAvailableRecipe(RECIPES.find(c=>c.n===e.target.value));
   $('avQty').onchange=e=>{AV.q=Math.max(1,Math.min(100,+e.target.value||1));renderAvailability()};
-  $('avKnown').onchange=e=>{const on=e.target.checked;mutate(()=>{const keys=knownRecipes().filter(k=>k!==recipeKey(c));if(on)keys.push(recipeKey(c));ST.knownRecipes=keys;recipeReferences.stamp(ST);logx('Известные рецепты: '+recipeKey(c)+' — '+(on?'да':'нет'))})};
+  $('avKnown').onchange=e=>{if(ink||recipeReferences.inspect(ST).unsupported)return;const on=e.target.checked;mutate(()=>{recipeReferences.setKnown(ST,recipeKey(c),on);logx('Известные рецепты: '+recipeKey(c)+' — '+(on?'да':'нет'))})};
   $('avCopy').onclick=async()=>{try{await navigator.clipboard.writeText('Докупка для '+c.n+' ×'+AV.q+'\n'+check.deficits.map(d=>`${d.n}: ${fmtZ(d.q)}${d.price==null?' — цена у мастера':' — '+fmtZ(d.price)+' зм'}`).join('\n'));$('avCopy').textContent='Скопировано'}catch(e){$('avCopy').textContent='Не скопировалось'}};
   $('avOpen').onclick=()=>{if(ink){openInkRecipe();return}if(c.k==='basic'){tab('jour');const el=$('jrec');el.querySelector('.rn').value=c.n;el.querySelector('.rn').dispatchEvent(new Event('input'));el.scrollIntoView({block:'center'})}else{S.sel=D.indexOf(c);render();$('out').scrollIntoView({block:'center'})}};
 }
@@ -3781,61 +4214,190 @@ function validateSnapshot(data){
   return validateSnapshotContract(data, TALIS_LIMITS, LEGACY_BREWING_NEEDS);
 }
 let PENDING_SAVE=null;
-$('backupExport').onclick=async()=>{if(!JDB||JBUSY.size||journalWrites||undoing){$('backupStatus').textContent='Дождись загрузки и сохранения журнала.';return}try{$('backupStatus').textContent=await downloadSnapshot(snapshot())?'Сохранение скачано: сумки, материалы, журнал, кузня, свитки и настройки.':'Файл не сохранён.'}catch(err){$('backupStatus').textContent='Файл не сохранён: '+err.message}};
-$('backupImport').onclick=()=>{$('backupFile').value='';$('backupFile').click()};
+$('backupExport').onclick=async()=>{if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}if(!JDB||JBUSY.size||journalWrites||undoing){$('backupStatus').textContent='Дождись загрузки и сохранения журнала.';return}try{$('backupStatus').textContent=await downloadSnapshot(snapshot())?'Сохранение скачано: сумки, материалы, журнал, кузня, свитки и настройки.':'Файл не сохранён.'}catch(err){$('backupStatus').textContent='Файл не сохранён: '+err.message}};
+$('backupImport').onclick=()=>{if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}$('backupFile').value='';$('backupFile').click()};
 $('backupFile').onchange=async e=>{
+  if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   try{const file=e.target.files[0];if(!file)return;if(file.size>5*1024*1024)throw Error('Файл больше 5 МБ');PENDING_SAVE=validateSnapshot(JSON.parse(await file.text()));
-    const d=PENDING_SAVE;$('restoreSummary').textContent=`В файле: ${d.state.bag.length} позиций в сумках, ${d.tracks.length} записей журнала, ${fmtZ(d.state.mat.gold)} зм. ${d.crafts?'Кузня и свитки будут восстановлены из файла.':'В старом файле нет кузни и свитков — текущие записи останутся.'} ${DOC?'Обновится и общая база помощника.':'Восстановление в этом браузере.'}`;$('restoreDialog').showModal();
+    const d=PENDING_SAVE,issues=snapshotCardIssues(d),knowledge=recipeReferences.inspect(d.state),recipeIssues=knowledge.conflicts.length+knowledge.unknownIds.length+knowledge.unknownKeys.length+(knowledge.unsupported?1:0);$('restoreSummary').textContent=`В файле: ${d.state.bag.length} позиций в сумках, ${d.tracks.length} записей журнала, ${fmtZ(d.state.mat.gold)} зм. ${d.crafts?'Кузня и свитки будут восстановлены из файла.':'В старом файле нет кузни и свитков — текущие записи останутся.'} ${DOC?'Обновится и общая база помощника.':'Восстановление в этом браузере.'}${issues?' Требуют сверки ссылки на карточки: '+issues+'. Исходные поля сохранятся; спорные карточки не будут автоматически подставлены.':''}${recipeIssues?' Требуют сверки ссылки на рецепты: '+recipeIssues+'. Исходные значения сохранятся.':''}`;$('restoreDialog').showModal();
   }catch(err){PENDING_SAVE=null;$('backupStatus').textContent='Не восстановлено: '+err.message}
 };
 $('restoreCancel').onclick=()=>{PENDING_SAVE=null;$('restoreDialog').close()};
 $('restoreDialog').oncancel=e=>{if($('restoreApply').disabled)e.preventDefault();else PENDING_SAVE=null};
-$('restoreApply').onclick=async()=>{
-  if(!PENDING_SAVE||!JDB||JBUSY.size||journalWrites||undoing){$('restoreSummary').textContent='Дождись загрузки и сохранения журнала.';return}
-  const next=PENDING_SAVE,col=JDB.collection('tracks');let old,stored;
-  try{old=snapshot();stored=Object.fromEntries(['belt','combo','brewing-plan',...SAVE_SETTINGS,...Object.values(CRAFT_KEYS)].map(k=>[k,localStorage.getItem(k)]))}catch(err){$('restoreSummary').textContent='Не удалось прочитать текущее сохранение: '+err.message;return}
-  const undo=UNDO;$('restoreApply').disabled=true;$('restoreCancel').disabled=true;
-  if(!await downloadSnapshot(old,'alcemy-before-restore')){$('restoreSummary').textContent='Копия текущего состояния не сохранена — восстановление отменено.';$('restoreApply').disabled=false;$('restoreCancel').disabled=false;return}
-  cancelCloudSave();
-  if(DOC){
-    try{await cloudTail;await checkCloudBase(DOC)}
-    catch(err){
-      $('restoreSummary').textContent='Не восстановлено: '+err.message;
-      $('restoreApply').disabled=false;$('restoreCancel').disabled=false;
-      return;
-    }
+// Устойчивый откат импорта. Старый JSON остаётся обычным файлом сохранения;
+// служебное намерение хранится отдельно и никогда не импортируется как JSON игрока.
+const restoreKeys=['belt','combo','brewing-plan',...SAVE_SETTINGS,...Object.values(CRAFT_KEYS)];
+const restoreDialog=$('restoreRecovery');
+restoreDialog.oncancel=e=>e.preventDefault();
+let restoreBusy=false;
+function showRestoreRecovery(message){
+  $('restoreRecoveryStatus').textContent=message;
+  $('restoreRecoveryRetry').disabled=restoreBusy||!JDB||localTabBlocked;
+  document.body.inert=false;
+  if(!restoreDialog.open)restoreDialog.showModal();
+}
+function restoreIntent(){
+  const p=JSON.parse(restoreRaw()||'null');
+  const validRow=r=>r===null||r&&typeof r==='object'&&!Array.isArray(r);
+  if(!p||p.version!==1||!p.old?.state||!Array.isArray(p.old.tracks)||!p.stored||!p.target||
+    !Array.isArray(p.rows)||!p.after||!['local','cloud'].includes(p.mode)||
+    Object.keys(p.stored).length!==restoreKeys.length||Object.keys(p.target).length!==restoreKeys.length||
+    restoreKeys.some(k=>![p.stored[k],p.target[k]].every(v=>v===null||typeof v==='string'))||
+    new Set(p.rows.map(r=>r?.id)).size!==p.rows.length||
+    p.rows.some(r=>!r||typeof r.id!=='string'||!/^[\w-]+$/.test(r.id)||!validRow(r.before)||!validRow(r.after)))
+    throw Error('Данные отката не распознаны. Не изменяй сохранение.');
+  return p;
+}
+async function restoreReadRow(doc){
+  const sn=await doc.get();
+  if(sn.metadata?.fromCache||sn.metadata?.hasPendingWrites||typeof sn.exists!=='boolean')
+    throw Error('Подтверждённая версия журнала недоступна.');
+  return sn.exists?sn.data():null;
+}
+function restoreSetKey(key,value){
+  if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
+}
+async function restoreCheckRows(rows,col,allowTarget){
+  const actual=await Promise.all(rows.map(r=>restoreReadRow(col.doc(r.id))));
+  if(rows.some((r,i)=>!sameResearchRow(actual[i],r.before)&&!(allowTarget&&sameResearchRow(actual[i],r.after))))
+    throw Error('Журнал изменился независимо от восстановления; нужна ручная сверка.');
+  return actual;
+}
+async function restoreRollback(p){
+  if(localTabBlocked||!JDB||p.mode!==(DOC?'cloud':'local')||(p.mode==='cloud'&&(!cloudAccount||p.account!==cloudAccount)))
+    throw Error('Откат доступен только в исходном хранилище и аккаунте.');
+  const col=JDB.collection('tracks');
+  const readBelt=()=>researchRead(DOC);
+  const allowedBelt=x=>sameCloudState(x,p.cloudBefore)||sameCloudState(x,p.after);
+  // Сначала сверка всего известного набора. При неизвестных изменениях
+  // не начинаем компенсацию. Между чтением и записью серверной CAS нет.
+  await restoreCheckRows(p.rows,col,true);
+  for(const key of restoreKeys){
+    const v=localStorage.getItem(key);
+    if(v!==p.stored[key]&&v!==p.target[key])throw Error('Настройки или локальные данные изменились; нужна ручная сверка.');
   }
+  if(DOC&&!allowedBelt(await readBelt()))throw cloudConflict();
+  for(const r of p.rows){
+    const doc=col.doc(r.id),current=await restoreReadRow(doc);
+    if(sameResearchRow(current,r.before))continue;
+    if(!sameResearchRow(current,r.after))throw Error('Журнал изменился; нужна ручная сверка.');
+    if(r.before===null)await doc.delete();else await doc.set(r.before);
+    if(!sameResearchRow(await restoreReadRow(doc),r.before))throw Error('Откат журнала не подтверждён.');
+  }
+  for(const key of restoreKeys){
+    const v=localStorage.getItem(key);
+    if(v===p.stored[key])continue;
+    if(v!==p.target[key])throw Error('Локальные данные изменились; нужна ручная сверка.');
+    restoreSetKey(key,p.stored[key]);
+    if(localStorage.getItem(key)!==p.stored[key])throw Error('Откат браузера не подтверждён.');
+  }
+  if(DOC){
+    const remote=await readBelt();
+    if(!allowedBelt(remote))throw cloudConflict();
+    if(!sameCloudState(remote,p.cloudBefore))await DOC.set(p.cloudBefore);
+    if(!sameCloudState(await readBelt(),p.cloudBefore))throw Error('Откат ресурсов аккаунта не подтверждён.');
+    cloudBase=p.cloudBefore;cloudBootConflict=false;markCloudSaved();
+  }
+  await restoreCheckRows(p.rows,col,false);
+  if(restoreKeys.some(k=>localStorage.getItem(k)!==p.stored[k]))throw Error('Откат браузера не подтверждён.');
+}
+function applyRestoreView(old,undo=[]){
+  ST=old.state;TR=old.tracks;S.t={...old.situation};COMBO=old.plans.combo;legacyBrewingPlan=old.plans.brewing;UNDO=undo;
+  refreshRestoredUI(old.crafts);
+}
+$('restoreRecoveryRetry').onclick=async()=>{
+  if(restoreBusy||localTabBlocked||!JDB)return;
+  restoreBusy=true;$('restoreRecoveryRetry').disabled=true;
   try{
-    for(const t of next.tracks){const {id,...data}=t;await col.doc(id).set(data)}
-    for(const t of old.tracks)if(!next.tracks.some(n=>n.id===t.id))await col.doc(t.id).delete();
+    const p=restoreIntent();
+    await restoreRollback(p);
+    applyRestoreView(p.old);
+    localStorage.removeItem(RESTORE_PENDING);
+    restoreDialog.close();PENDING_SAVE=null;
+    $('backupStatus').textContent='Предыдущее состояние возвращено.';
+  }catch(err){showRestoreRecovery('Откат не завершён: '+err.message)}
+  finally{restoreBusy=false;$('restoreRecoveryRetry').disabled=!JDB||localTabBlocked;renderUndo()}
+};
+$('restoreRecoveryDownload').onclick=async()=>{
+  try{
+    const p=restoreIntent();
+    if(!await downloadSnapshot(p.old,'alcemy-before-restore'))throw Error('Файл не сохранён.');
+  }catch(err){$('restoreRecoveryStatus').textContent=err.message}
+};
+$('restoreApply').onclick=async()=>{
+  if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}
+  if(cloudResearchUnfinished()){$('restoreSummary').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
+  if(restoreBusy||!PENDING_SAVE||!JDB||JBUSY.size||journalWrites||undoing){$('restoreSummary').textContent='Дождись загрузки и сохранения журнала.';return}
+  const next=PENDING_SAVE,col=JDB.collection('tracks');let old,stored;
+  try{old=snapshot();stored=Object.fromEntries(restoreKeys.map(k=>[k,localStorage.getItem(k)]))}
+  catch(err){$('restoreSummary').textContent='Не удалось прочитать текущее сохранение: '+err.message;return}
+  const undo=UNDO;$('restoreApply').disabled=true;$('restoreCancel').disabled=true;restoreBusy=true;
+  let p=null;
+  try{
+    if(!await downloadSnapshot(old,'alcemy-before-restore'))throw Error('Копия текущего состояния не сохранена — восстановление отменено.');
+    if(DOC){
+      if(cloudDirty||cloudBootConflict||!cloudAccount||!cloudBase)throw Error('Сначала дождись подтверждения ресурсов аккаунта или разреши конфликт.');
+      await cloudTail;await checkCloudBase(DOC);
+    }
     const restored=JSON.parse(JSON.stringify(next.state));restored.u=Math.max(Date.now(),(ST.u||0)+1);
     recipeReferences.stamp(restored);
-    for(const records of [restored.bag,restored.ent,restored.plan?.items])records?.forEach(stampCardReference);
+    restored.bag.forEach(b=>stampBagLot(b,restored.bag));
+    for(const records of [restored.ent,restored.plan?.items])records?.forEach(stampCardReference);
     if(Array.isArray(restored.vol))restored.vol.filter(v=>v?.kind==='elixir'&&cardForRecord(v)?.l===v.l).forEach(stampCardReference);
     next.plans?.combo.items.forEach(stampCardReference);
     migrateWatchfulRestEssence(restored.mat);
     if(migrateHeldShadow(restored.mat))restored.log.unshift({T:restored.T,t:'Уточнение учёта: Эктоплазма полтергейста / Сгусток удержанной тени — одна непереработанная эссенция II'});
     if(restoreConfirmedSpark(restored.mat)===2)restored.log.unshift({T:restored.T,t:'Исправлен неполный старый снимок: восстановлена запись Искры заблудшей души; тип и число порций не назначены'});
-    // Сначала проверить запись браузера; только затем заменять общее состояние.
-    localStorage.setItem('belt',JSON.stringify(restored));
-    writeCrafts(next.crafts);
-    if(next.plans){localStorage.setItem('combo',JSON.stringify(next.plans.combo));localStorage.setItem('brewing-plan',JSON.stringify(next.plans.brewing))}
-    for(const key of SAVE_SETTINGS)if(Object.hasOwn(next.settings,key)){const value=next.settings[key];if(value==null)localStorage.removeItem(key);else localStorage.setItem(key,String(value))}
-    if(DOC){await writeCloudState(DOC,{s:JSON.stringify(restored),u:restored.u});markCloudSaved()}
+    const target={...stored,belt:JSON.stringify(restored)};
+    if(next.crafts)for(const [name,key] of Object.entries(CRAFT_KEYS))target[key]=next.crafts[name]===null?null:JSON.stringify(next.crafts[name]);
+    if(next.plans){target.combo=JSON.stringify(next.plans.combo);target['brewing-plan']=JSON.stringify(next.plans.brewing)}
+    for(const key of SAVE_SETTINGS)if(Object.hasOwn(next.settings,key))target[key]=next.settings[key]==null?null:String(next.settings[key]);
+    const beforeRows=new Map(old.tracks.map(t=>[t.id,researchRow(t)])),afterRows=new Map(next.tracks.map(t=>[t.id,researchRow(t)]));
+    const rows=[...new Set([...beforeRows.keys(),...afterRows.keys()])].map(id=>({id,before:beforeRows.get(id)??null,after:afterRows.get(id)??null}));
+    await restoreCheckRows(rows,col,false);
+    if(restoreKeys.some(k=>localStorage.getItem(k)!==stored[k]))throw Error('Локальное состояние изменилось перед восстановлением.');
+    p={version:1,mode:DOC?'cloud':'local',account:DOC?cloudAccount:null,old,stored,target,rows,
+      cloudBefore:DOC?cloudBase:null,after:researchPayload(restored)};
+    // До первой записи: отказ квоты здесь оставляет всё состояние прежним.
+    if(!ls.set(RESTORE_PENDING,JSON.stringify(p)))throw Error('Не удалось сохранить данные отката. Импорт не начат.');
+    for(const r of rows){
+      const doc=col.doc(r.id);
+      if(!sameResearchRow(await restoreReadRow(doc),r.before))throw Error('Журнал изменился перед записью.');
+      if(sameResearchRow(r.before,r.after))continue;
+      if(r.after===null)await doc.delete();else await doc.set(r.after);
+      if(!sameResearchRow(await restoreReadRow(doc),r.after))throw Error('Запись журнала не подтверждена.');
+    }
+    for(const key of restoreKeys){
+      if(localStorage.getItem(key)!==stored[key])throw Error('Локальное состояние изменилось перед записью.');
+      if(stored[key]!==target[key])restoreSetKey(key,target[key]);
+      if(localStorage.getItem(key)!==target[key])throw Error('Локальная запись не подтверждена.');
+    }
+    if(DOC){
+      await writeCloudState(DOC,p.after);
+      if(!sameCloudState(await researchRead(DOC),p.after))throw Error('Запись ресурсов аккаунта не подтверждена.');
+      markCloudSaved();
+    }
     ST=restored;TR=next.tracks;S.t={...(next.situation||{})};UNDO=[];
     if(next.plans){COMBO=JSON.parse(JSON.stringify(next.plans.combo));legacyBrewingPlan={...next.plans.brewing}}
     refreshRestoredUI(next.crafts);
+    localStorage.removeItem(RESTORE_PENDING);
     PENDING_SAVE=null;$('restoreDialog').close();$('backupStatus').textContent='Сохранение восстановлено.';
   }catch(err){
-    let rolled=true;
-    for(const t of old.tracks){try{const {id,...data}=t;await col.doc(id).set(data)}catch(e){rolled=false}}
-    for(const t of next.tracks)if(!old.tracks.some(o=>o.id===t.id)){try{await col.doc(t.id).delete()}catch(e){rolled=false}}
-    for(const [key,value] of Object.entries(stored)){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(e){rolled=false}}
-    ST=old.state;TR=old.tracks;S.t={...old.situation};COMBO=old.plans.combo;legacyBrewingPlan=old.plans.brewing;UNDO=undo;
-    if(DOC&&err.code!=='alcemy_cloud_conflict'){try{await writeCloudState(DOC,{s:JSON.stringify(ST),u:Date.now()});markCloudSaved()}catch(e){cloudDirty=true;rolled=false}}
-    try{refreshRestoredUI(old.crafts)}catch(e){rolled=false}
-    $('restoreSummary').textContent='Не восстановлено: '+err.message+(rolled?'. Предыдущее состояние возвращено.':'. Откат не завершён: восстанови скачанную копию после восстановления связи.');
-  }finally{$('restoreApply').disabled=false;$('restoreCancel').disabled=false}
+    if(p&&restoreRaw()){
+      try{
+        await restoreRollback(p);applyRestoreView(old,undo);
+        localStorage.removeItem(RESTORE_PENDING);
+        $('restoreSummary').textContent='Не восстановлено: '+err.message+'. Предыдущее состояние возвращено.';
+      }catch(rollbackError){
+        $('restoreSummary').textContent='Не восстановлено: '+err.message+'. Откат не завершён.';
+        $('restoreDialog').close();
+        showRestoreRecovery('Откат не завершён: '+rollbackError.message);
+      }
+    }else $('restoreSummary').textContent='Не восстановлено: '+err.message;
+  }finally{
+    restoreBusy=false;$('restoreApply').disabled=false;$('restoreCancel').disabled=false;
+    $('restoreRecoveryRetry').disabled=!JDB||localTabBlocked;renderUndo();
+  }
 };
 
 // ===== Блоки для листа LSS: текст для ручного переноса (лист в LSS правит игрок) =====
@@ -3871,6 +4433,7 @@ function lssBlocks(){
   return out;
 }
 $('lssOpen').onclick=()=>{
+  if(restoreRaw()){showRestoreRecovery('Сначала заверши откат восстановления.');return}if(cloudResearchUnfinished()){$('backupStatus').textContent='Сначала заверши незаписанную облачную операцию или скачай данные сверки.';return}
   if(!JDB||!ST.mat){$('backupStatus').textContent='Дождись загрузки сумки и журнала.';return}
   const box=$('lssBody');box.innerHTML='';
   lssBlocks().forEach(b=>{const d=document.createElement('div');d.className='lb';
@@ -3892,11 +4455,58 @@ const COMBO_KITS={
   'Урон и реакция':['Психическая плеть','Щит']
 };
 function comboMatches(c){return (!COMBO.search||c.n.toLocaleLowerCase('ru').includes(COMBO.search.toLocaleLowerCase('ru')))&&(!COMBO.filter||COMBO.filter==='soft'&&toxVars(c).some(v=>v.t===0)||COMBO.filter==='alchemy'&&c.a||COMBO.filter==='normal'&&c.cc||COMBO.filter==='none'&&!c.a&&!c.cc)}
-function checkCombo(items,context){return checkEffectCombo(items.map(item=>({...item,n:cardForRecord(item)?.n||item.n})),context,byName)}
+function checkCombo(items,context){
+  const unresolved=items.filter(item=>!cardForRecord(item));
+  const result=checkEffectCombo(items.filter(item=>cardForRecord(item)).map(item=>({...item,n:cardForRecord(item).n})),context,byName);
+  for(const item of unresolved)result.warnings.push(`«${item.n}»: не учтён в расчёте; ${cardReferenceIssue(item)||'карточка не найдена'}.`);
+  return result;
+}
 function comboStock(pid){
   const stock=new Map();
   for(const b of myBag(pid)){const c=cardForRecord(b);if(c&&DRINK(c)&&b.q>0)stock.set(c.n,(stock.get(c.n)||0)+b.q)}
   return stock;
+}
+// Ссылка на строку запасов и снимок её свойств. План не резервирует
+// и не списывает дозы; устаревшую ссылку не заменяем другой строкой.
+function comboLot(item,pid,bag=ST.bag){
+  if(!Object.hasOwn(item,'lot_id'))return null;
+  const row=bag.find(b=>b.lot_id===item.lot_id);
+  return row&&row.q>0&&row.who===pid&&cardForRecord(row)&&cardForRecord(row)===cardForRecord(item)&&
+    item.lot_key===bagLotKey(row)?row:null;
+}
+function clearComboLot(item){
+  delete item.lot_id;delete item.lot_key;delete item.note;
+}
+function comboStockWarnings(items,pid,bag=ST.bag){
+  const warnings=[],exact=new Map(),notes=new Map(),all=new Map();
+  const owned=bag.filter(b=>b.who===pid&&b.q>0&&cardForRecord(b));
+  for(const item of items){
+    const c=cardForRecord(item);if(!c)continue;
+    all.set(c.n,(all.get(c.n)||0)+item.q);
+    if(Object.hasOwn(item,'lot_id')){
+      const row=comboLot(item,pid,bag);
+      if(!row){warnings.push(`«${item.n}»: выбранная партия недоступна или её свойства изменились. Расчёт — только сценарий; выбери флакон заново.`);continue}
+      exact.set(row.lot_id,(exact.get(row.lot_id)||0)+item.q);
+    }else if(item.note!==undefined){
+      const key=JSON.stringify([c.n,item.note]);
+      notes.set(key,(notes.get(key)||0)+item.q);
+    }
+  }
+  for(const [id,q] of exact){
+    const row=owned.find(b=>b.lot_id===id);
+    if(q>row.q)warnings.push(`«${row.n}»: в выбранной партии не хватает ${q-row.q} доз.`);
+  }
+  for(const [key,q] of notes){
+    const [name,note]=JSON.parse(key);
+    const have=owned.filter(b=>cardForRecord(b).n===name&&(b.note||'')===note)
+      .reduce((s,b)=>s+Math.max(0,b.q-(exact.get(b.lot_id)||0)),0);
+    if(q>have)warnings.push(`«${name}» (${note||'обычный'}): не хватает ${q-have} доз с этой пометкой.`);
+  }
+  for(const [name,q] of all){
+    const have=owned.filter(b=>cardForRecord(b).n===name).reduce((s,b)=>s+b.q,0);
+    if(q>have)warnings.push(`«${name}»: не хватает ${q-have} доз в сумке.`);
+  }
+  return warnings;
 }
 function renderCombo(){
   if($('tab-combo').hidden)return;
@@ -3921,29 +4531,39 @@ function renderCombo(){
     if(!c)return;
     const extras=document.createElement('div');extras.className='card';extras.style.marginBottom='12px';
     const bottles=myBag(p.id).filter(b=>cardForRecord(b)===c&&b.q>0);
-    extras.innerHTML=`<label class="f">Флакон из сумки / сценарий</label><select class="combo-bottle"><option value="">Сценарий: бонусы задаются вручную</option>${bottles.map(b=>`<option value="${esc(b.note||'') || '__plain__'}">${esc(b.note||'Обычный')} · ${b.q} доз</option>`).join('')}</select><label class="f">Вариант токсичности</label><select class="combo-variant">${toxVars(c).map((v,i)=>`<option value="${i}">${esc(v.v)} · ${v.t}</option>`).join('')}</select><div class="toggles">${MODS[isChg(c)?'chg':'eff'].filter(m=>isChg(c)||durMin(c.d)>0||!['long','dbl','short'].includes(m[0])).map(([id,n,h])=>`<label class="tg"><input type="checkbox" data-mod="${id}" ${item.mods?.[id]?'checked':''}><span>${esc(n)}<small>${esc(h)}</small></span></label>`).join('')}</div><p class="note">5+: ${esc(c.b5)}. Нат. 20: ${esc(c.b20)}. Бонусы к СЛ, кубам и целям применяются по карточке; продление ограниченного ресурса не добавляет применений.</p>`;
+    const choices=bottles.filter((b,i)=>b.lot_id||bottles.findIndex(x=>!x.lot_id&&(x.note||'')===(b.note||''))===i)
+      .map(b=>({value:b.lot_id?'lot:'+b.lot_id:'note:'+(b.note||''),row:b}));
+    const selected=Object.hasOwn(item,'lot_id')?'lot:'+item.lot_id:item.note===undefined?'':'note:'+item.note;
+    const stale=Object.hasOwn(item,'lot_id')?!comboLot(item,p.id):selected&&!choices.some(x=>x.value===selected);
+    extras.innerHTML=`<label class="f">Флакон из сумки / сценарий</label><select class="combo-bottle"><option value="">Сценарий: бонусы задаются вручную</option>${stale?`<option value="__stale__" disabled>${Object.hasOwn(item,'lot_id')?'Партия недоступна — выбери заново':'Старая пометка — выбери заново'}</option>`:''}${choices.map(({value,row:b})=>`<option value="${esc(value)}">${esc(b.note||'Обычный')}${b.variant!=null?' · '+esc(b.variant):''} · ${b.lot_id?esc(b.lot_id.slice(-8)):'без ID (по пометке)'} · ${b.lot_id?b.q:bottles.filter(x=>!x.lot_id&&(x.note||'')===(b.note||'')).reduce((n,x)=>n+x.q,0)} доз</option>`).join('')}</select><label class="f">Вариант токсичности</label><select class="combo-variant">${toxVars(c).map((v,i)=>`<option value="${i}">${esc(v.v)} · ${v.t}</option>`).join('')}</select><div class="toggles">${MODS[isChg(c)?'chg':'eff'].filter(m=>isChg(c)||durMin(c.d)>0||!['long','dbl','short'].includes(m[0])).map(([id,n,h])=>`<label class="tg"><input type="checkbox" data-mod="${id}" ${item.mods?.[id]?'checked':''}><span>${esc(n)}<small>${esc(h)}</small></span></label>`).join('')}</div><p class="note">5+: ${esc(c.b5)}. Нат. 20: ${esc(c.b20)}. Бонусы к СЛ, кубам и целям применяются по карточке; продление ограниченного ресурса не добавляет применений.</p>`;
     const special=document.createElement('div');special.className='toggles';
     const basicNames=new Set(MODS[isChg(c)?'chg':'eff'].map(x=>x[1]));
     const qualities=bonusLists(c.n,c.l,c),other=[...qualities.L5,...qualities.L20].filter(n=>!KEEP_OFF.has(n)&&!basicNames.has(n));
     special.innerHTML=other.map(n=>`<label class="tg"><input type="checkbox" data-quality="${esc(n)}" ${(item.other||[]).includes(n)?'checked':''}><span>${esc(n)}</span></label>`).join('');
-    special.querySelectorAll('input').forEach(el=>el.onchange=()=>{item.other=(item.other||[]).filter(n=>n!==el.dataset.quality);if(el.checked)item.other.push(el.dataset.quality);delete item.note;saveCombo()});extras.appendChild(special);
-    extras.querySelector('.combo-bottle').value=item.note===undefined?'':item.note||'__plain__';
-    extras.querySelector('.combo-bottle').onchange=e=>{if(!e.target.value){delete item.note}else{item.note=e.target.value==='__plain__'?'':e.target.value;item.mods=flaskNote(item.note);item.other=item.note.split(' + ').filter(n=>other.includes(n));const variant=toxVars(c).findIndex(v=>v.v!=='основной'&&item.note.includes(v.v));item.variant=Math.max(0,variant)}saveCombo()};
+    special.querySelectorAll('input').forEach(el=>el.onchange=()=>{item.other=(item.other||[]).filter(n=>n!==el.dataset.quality);if(el.checked)item.other.push(el.dataset.quality);clearComboLot(item);saveCombo()});extras.appendChild(special);
+    extras.querySelector('.combo-bottle').value=stale?'__stale__':selected;
+    extras.querySelector('.combo-bottle').onchange=e=>{
+      const choice=choices.find(x=>x.value===e.target.value);
+      clearComboLot(item);
+      if(choice){
+        const b=choice.row;item.note=b.note||'';
+        if(b.lot_id){item.lot_id=b.lot_id;item.lot_key=bagLotKey(b)}
+        item.mods=flaskNote(item.note);item.other=item.note.split(' + ').filter(n=>other.includes(n));
+        const variant=toxVars(c).findIndex(v=>v.v!=='основной'&&item.note.includes(v.v));
+        // Не выводим неизвестный вариант из произвольной пометки партии.
+        item.variant=Math.max(0,variant);
+      }
+      saveCombo();
+    };
     extras.querySelector('.combo-variant').value=item.variant||0;
-    extras.querySelector('.combo-variant').onchange=e=>{item.variant=+e.target.value;saveCombo()};
-    extras.querySelectorAll('[data-mod]').forEach(el=>el.onchange=()=>{item.mods={...item.mods,[el.dataset.mod]:el.checked};delete item.note;if(el.checked&&el.dataset.mod==='long')item.mods.dbl=false;if(el.checked&&el.dataset.mod==='dbl')item.mods.long=false;saveCombo()});root.appendChild(extras);
+    extras.querySelector('.combo-variant').onchange=e=>{item.variant=+e.target.value;clearComboLot(item);saveCombo()};
+    extras.querySelectorAll('[data-mod]').forEach(el=>el.onchange=()=>{item.mods={...item.mods,[el.dataset.mod]:el.checked};clearComboLot(item);if(el.checked&&el.dataset.mod==='long')item.mods.dbl=false;if(el.checked&&el.dataset.mod==='dbl')item.mods.long=false;saveCombo()});root.appendChild(extras);
   });
   const result=checkCombo(COMBO.items,{tox:toxOfP(p.id),limit:p.limit,
     alchemy:ST.ent.filter(e=>e.who===p.id&&e.a&&isActive(e)).map(e=>e.n),
     names:ST.ent.filter(e=>e.who===p.id&&isActive(e)&&e.k==='eff').map(e=>e.n),
     concentration:$('comboConcentration').value});
-  const stockWarnings=[];
-  const requested=new Map();
-  for(const item of COMBO.items){const key=JSON.stringify([cardForRecord(item)?.n||item.n,item.note??null]);requested.set(key,(requested.get(key)||0)+item.q)}
-
-  for(const [key,q] of requested){const [name,note]=JSON.parse(key);if(note===null)continue;const have=myBag(p.id).filter(b=>cardForRecord(b)?.n===name&&(b.note||'')===note).reduce((s,b)=>s+b.q,0);if(q>have)stockWarnings.push(`«${name}» (${note||'обычный'}): не хватает ${q-have} доз с этой пометкой.`)}
-  const all=new Map();for(const item of COMBO.items){const name=cardForRecord(item)?.n||item.n;all.set(name,(all.get(name)||0)+item.q)}
-  for(const [name,q] of all){const lack=q-(stock.get(name)||0);if(lack>0)stockWarnings.push(`«${name}»: не хватает ${lack} доз в сумке.`)}
+  const stockWarnings=comboStockWarnings(COMBO.items,p.id);
   const warnings=[...result.warnings,...stockWarnings];
   $('comboResult').innerHTML=`<p><b>Токсичность: ${toxOfP(p.id)} + ${result.added} = ${result.total} из ${p.limit}</b>${result.excess?' · превышение '+result.excess:' · запас '+(p.limit-result.total)}</p>
     ${warnings.length?'<ul class="combo-warnings">'+warnings.map(w=>`<li>${esc(w)}</li>`).join('')+'</ul>':'<p>Конфликтов концентрации и превышения токсичности по выбранному плану нет.</p>'}
@@ -3970,7 +4590,7 @@ function renderActiveBrews(){
 
 
 
-(()=>{const h=document.getElementById('craft-scroll');if(!h||!h.attachShadow)return;const r=h.attachShadow({mode:'open'});r.innerHTML=unpackHtmlPayload(["alcemy-deflate",30100,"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"]);const th=()=>{const t=document.documentElement.getAttribute('data-theme');t?h.setAttribute('data-theme',t):h.removeAttribute('data-theme')};th();new MutationObserver(th).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});try{function initCraft(R){
+(()=>{const h=document.getElementById('craft-scroll');if(!h||!h.attachShadow)return;const r=h.attachShadow({mode:'open'});r.innerHTML=unpackHtmlPayload(["alcemy-deflate",30100,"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"]);const th=()=>{const t=document.documentElement.getAttribute('data-theme');t?h.setAttribute('data-theme',t):h.removeAttribute('data-theme')};th();new MutationObserver(th).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});try{function initCraft(R,canSave=()=>true){
   const MAT={0:15,1:30,2:120,3:300,4:1200,5:2500};
   const $=id=>R.getElementById(id);
   const ids=['lvl','when','nth','base','ink','place'];
@@ -3980,7 +4600,7 @@ function renderActiveBrews(){
     if(!s)return;
     for(const k in s){const el=$(k);if(!el)continue;if(el.type==='checkbox')el.checked=s[k];else el.value=s[k];}}catch(e){}}
   function snapshot(){const s={};fields.forEach(el=>{s[el.id]=el.type==='checkbox'?el.checked:el.value});return s;}
-  function save(){try{localStorage.setItem('scroll-calc-3',JSON.stringify(snapshot()));storageStatus.textContent=''}catch(e){storageStatus.textContent='Не удалось сохранить свитки в браузере. Не закрывай страницу до переноса записей.'}}
+  function save(){if(!canSave())return;try{localStorage.setItem('scroll-calc-3',JSON.stringify(snapshot()));storageStatus.textContent=''}catch(e){storageStatus.textContent='Не удалось сохранить свитки в браузере. Не закрывай страницу до переноса записей.'}}
   function pFace(k,dis){return dis?((21-k)**2-(20-k)**2)/400:1/20}
   function calc(){
     const lvl=+$('lvl').value, when=$('when').value;
@@ -4019,7 +4639,7 @@ function renderActiveBrews(){
   calc();
 }
 
-initCraft(r);}catch(e){console.error(e)}})();
+initCraft(r,()=>!(typeof restoreRaw==='function'&&restoreRaw())&&!(typeof cloudResearchUnfinished==='function'&&cloudResearchUnfinished()));}catch(e){console.error(e)}})();
 (()=>{const h=document.getElementById('craft-smith');if(!h||!h.attachShadow)return;const r=h.attachShadow({mode:'open'});r.innerHTML=unpackHtmlPayload(["alcemy-deflate",30141,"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"]);const th=()=>{const t=document.documentElement.getAttribute('data-theme');t?h.setAttribute('data-theme',t):h.removeAttribute('data-theme')};th();new MutationObserver(th).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});try{const forgeModifiers={"str": 5, "dex": 3, "int": 2, "wis": 1};
   function step(d,b,dc,sub){
     const t=d+b;
@@ -4034,7 +4654,7 @@ initCraft(r);}catch(e){console.error(e)}})();
     r.minus=0;return r;
   }
   function avg(b,dc){let s=0;for(let d=2;d<=20;d++)s+=step(d,b,dc).p;s-=10.5;return s/20;}
-function initCraft(R){
+function initCraft(R,canSave=()=>true){
   const JOBS=[['Заточка оружия',15,10],['Мелкий ремонт',20,10],['Ремонт брони после боя',30,12],['Восстановить ржавый кинжал или нож',20,11],
     ['Восстановить ржавый меч',35,12],['Восстановить воинское оружие',50,14],['Переплавка хлама в заготовки',25,12],['Создать простое оружие',60,12],
     ['Создать воинское оружие',100,14],['Вычурное / кастомное оружие',140,16],['Создать щит',60,12],['Создать лёгкую броню',120,13],
@@ -4050,7 +4670,7 @@ function initCraft(R){
   const storageStatus=document.createElement('p');storageStatus.className='muted';storageStatus.setAttribute('role','status');R.querySelector('.calc').appendChild(storageStatus);
   function load(value){try{const s=value===undefined?JSON.parse(localStorage.getItem('smith-log-5')||'null'):value;if(s){F.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});st.rolls=s.rolls||[];st.sample=s.sample===true;if(s.mods)st.mods=s.mods;}}catch(e){}}
   function snapshot(){const s={rolls:st.rolls,sample:st.sample,mods:st.mods};F.forEach(k=>s[k]=$(k).value);return s;}
-  function save(){try{localStorage.setItem('smith-log-5',JSON.stringify(snapshot()));storageStatus.textContent=''}catch(e){storageStatus.textContent='Не удалось сохранить кузню в браузере. Не закрывай страницу до переноса записей.'}}
+  function save(){if(!canSave())return;try{localStorage.setItem('smith-log-5',JSON.stringify(snapshot()));storageStatus.textContent=''}catch(e){storageStatus.textContent='Не удалось сохранить кузню в браузере. Не закрывай страницу до переноса записей.'}}
   const mlb=l=>l<=1?0:l<=3?1:l<=5?2:l<=7?3:l<=9?4:5;
   const bonus=()=>(+$('ab').value||0)+(+$('pb').value||0)+mlb(+$('ml').value||0)+(+$('ws').value||0);
   const fmt=x=>(Math.round(x*10)/10).toLocaleString('ru-RU');
@@ -4101,13 +4721,13 @@ function initCraft(R){
   render();
 }
 
-initCraft(r);}catch(e){console.error(e)}})();
+initCraft(r,()=>!(typeof restoreRaw==='function'&&restoreRaw())&&!(typeof cloudResearchUnfinished==='function'&&cloudResearchUnfinished()));}catch(e){console.error(e)}})();
 
 const saved=ls.get('sel'), si=D.findIndex(c=>c.n===saved);
 if(si>=0){S.sel=si;AV.selected=saved;AV.mode='all'}else{BASIC_SELECTED=RECIPES.find(c=>['basic','ink'].includes(c.k)&&c.n===saved)||BASIC[0];AV.selected=BASIC_SELECTED.n;if(saved)AV.mode='all'}
 list();render();tab(ls.get('tab'));
 renderBelt();
 </script>
-<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 11ae3388ade4</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
+<footer id="buildInfo" style="max-width:calc(100% - 32px);margin:24px auto;font-size:12px;overflow-wrap:anywhere"><details><summary>Сборка 2bc35fa42a06</summary><p>Идентификатор содержимого страницы. Для отзыва также укажите коммит репозитория.</p><p>Исходник: scripts/cards/helper_tpl.html; scripts/cards/html_payload.py; scripts/cards/table_storage.js; scripts/cards/table_combat.js; scripts/cards/table_materials.js; scripts/cards/table_tools.js; scripts/cards/snapshot_contract.js; scripts/cards/table_combinations.js; scripts/cards/brew_domain.js; scripts/cards/recipe_domain.js; scripts/cards/material_domain.js; scripts/cards/effect_domain.js; scripts/cards/combat_domain.js. Сборщик: scripts/cards/helper.py.</p></details></footer>
 </body>
 </html>
