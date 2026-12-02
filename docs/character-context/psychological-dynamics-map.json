@@ -2594,7 +2594,20 @@
         "i891-development",
         "i891-regrets",
         "i891-close",
-        "i891-competence"
+        "i891-competence",
+        "r008-feelings-value",
+        "r018-magic-gift",
+        "r020-dragon-dislike",
+        "r036-intellect",
+        "r050-desires-lab",
+        "r053-conversation",
+        "r102-experience-dismissed",
+        "r147-soldier-duty",
+        "r172-credit-memory-analysis",
+        "r154-integrated-soldier-skills",
+        "r168-duty-praise",
+        "r184-unrequited-kindness",
+        "r220-stubbornness-function"
       ],
       "records": [
         "pre-army-usefulness",
@@ -2625,7 +2638,10 @@
         "process",
         "i891-experience",
         "i891-learning-cost",
-        "i996-expert-preference"
+        "i996-expert-preference",
+        "r005-engagement",
+        "r036-attachment-origin",
+        "r220-stubbornness-function"
       ],
       "records": [
         "s5-reading",
@@ -2649,7 +2665,11 @@
         "process",
         "alchemy-choice",
         "i891-aesthetics",
-        "i993-training"
+        "i993-training",
+        "r005-engagement",
+        "r050-desires-lab",
+        "r133-cold",
+        "r139-spell-awakening"
       ],
       "records": [
         "post-loss-pleasure",
@@ -2679,7 +2699,24 @@
         "i891-expression",
         "i891-aesthetics",
         "i891-autonomy",
-        "i891-close"
+        "i891-close",
+        "r008-feelings-value",
+        "r008-chest",
+        "r020-dragon-dislike",
+        "r036-intellect",
+        "r036-attachment-origin",
+        "r045-mutual-attachment",
+        "r050-desires-lab",
+        "r053-conversation",
+        "r054-aelius-character",
+        "r098-fear",
+        "r103-rengamar",
+        "r128-disclosure",
+        "r162-aelius-comfort",
+        "r184-unrequited-kindness",
+        "r190-od3-recollection",
+        "r216-aelius-invariant",
+        "r228-nightmares"
       ],
       "records": [
         "army-aelius",
@@ -2710,7 +2747,8 @@
         "i891-practical",
         "i891-criteria",
         "i891-autonomy",
-        "i996-expert-preference"
+        "i996-expert-preference",
+        "r020-dragon-dislike"
       ],
       "records": [
         "cave-intervention",
@@ -2738,7 +2776,31 @@
         "i891-regrets",
         "i891-expression",
         "i891-affect",
-        "i995-scale"
+        "i995-scale",
+        "r008-feelings-value",
+        "r008-chest",
+        "r018-magic-gift",
+        "r020-dragon-dislike",
+        "r029-responsibility",
+        "r036-attachment-origin",
+        "r045-mutual-attachment",
+        "r053-conversation",
+        "r054-aelius-character",
+        "r081-assertion",
+        "r083-memory",
+        "r098-fear",
+        "r123-battle-frame",
+        "r128-disclosure",
+        "r133-cold",
+        "r139-spell-awakening",
+        "r145-owl-negotiation",
+        "r102-experience-dismissed",
+        "r147-soldier-duty",
+        "r162-aelius-comfort",
+        "r220-stubbornness-function",
+        "r216-aelius-invariant",
+        "r228-nightmares",
+        "r236-apology-errors"
       ],
       "records": [
         "i61-63-discipline",
@@ -2772,7 +2834,12 @@
       "correction_ids": [
         "asymmetry",
         "forgiveness",
-        "i891-affect"
+        "i891-affect",
+        "r008-feelings-value",
+        "r172-credit-memory-analysis",
+        "r154-integrated-soldier-skills",
+        "r168-duty-praise",
+        "r184-unrequited-kindness"
       ],
       "records": [
         "i9-symmetric-error",
@@ -2797,7 +2864,15 @@
         "magic-body",
         "alchemy-choice",
         "control",
-        "i995-scale"
+        "i995-scale",
+        "r018-magic-gift",
+        "r020-dragon-dislike",
+        "r022-library",
+        "r073-herbarium",
+        "r123-battle-frame",
+        "r133-cold",
+        "r139-spell-awakening",
+        "r228-nightmares"
       ],
       "records": [
         "body-adaptation",
@@ -2816,7 +2891,17 @@
       "correction_ids": [
         "i891-development",
         "i993-training",
-        "i994-teaching"
+        "i994-teaching",
+        "r005-engagement",
+        "r022-library",
+        "r045-mutual-attachment",
+        "r050-desires-lab",
+        "r073-herbarium",
+        "r083-memory",
+        "r123-battle-frame",
+        "r133-cold",
+        "r139-spell-awakening",
+        "r220-stubbornness-function"
       ],
       "records": [
         "i894-development",
@@ -2847,7 +2932,16 @@
         "i891-learning-cost",
         "i993-training",
         "i994-teaching",
-        "i996-expert-preference"
+        "i996-expert-preference",
+        "r008-chest",
+        "r073-herbarium",
+        "r103-rengamar",
+        "r128-disclosure",
+        "r145-owl-negotiation",
+        "r172-credit-memory-analysis",
+        "r154-integrated-soldier-skills",
+        "r184-unrequited-kindness",
+        "r236-apology-errors"
       ],
       "records": [
         "i911-organization",
@@ -2861,7 +2955,15 @@
     {
       "topic": "morality",
       "correction_ids": [
-        "i891-criteria"
+        "i891-criteria",
+        "r008-chest",
+        "r029-responsibility",
+        "r098-fear",
+        "r147-soldier-duty",
+        "r168-duty-praise",
+        "r184-unrequited-kindness",
+        "r216-aelius-invariant",
+        "r236-apology-errors"
       ],
       "records": [
         "i921-criteria",
@@ -2878,7 +2980,27 @@
         "i891-experience",
         "i993-training",
         "i994-teaching",
-        "i996-expert-preference"
+        "i996-expert-preference",
+        "r022-library",
+        "r029-responsibility",
+        "r036-intellect",
+        "r081-assertion",
+        "r083-memory",
+        "r098-fear",
+        "r103-rengamar",
+        "r123-battle-frame",
+        "r145-owl-negotiation",
+        "r102-experience-dismissed",
+        "r147-soldier-duty",
+        "r172-credit-memory-analysis",
+        "r154-integrated-soldier-skills",
+        "r162-aelius-comfort",
+        "r168-duty-praise",
+        "r190-od3-recollection",
+        "r220-stubbornness-function",
+        "r216-aelius-invariant",
+        "r228-nightmares",
+        "r236-apology-errors"
       ],
       "records": [
         "i951-experience",
@@ -2894,7 +3016,8 @@
       "correction_ids": [
         "i891-competence",
         "i891-learning-cost",
-        "i996-expert-preference"
+        "i996-expert-preference",
+        "r050-desires-lab"
       ],
       "records": [
         "i981-competence",
@@ -2910,7 +3033,9 @@
       "topic": "temperament",
       "correction_ids": [
         "i891-development",
-        "i891-expression"
+        "i891-expression",
+        "r123-battle-frame",
+        "r220-stubbornness-function"
       ],
       "records": [
         "i894-development",
@@ -2921,6 +3046,56 @@
         "army-competence"
       ],
       "boundary": "Приоритет: два прямо названных автором эпизода (караван и с7), дополнительные текстуально явные вспышки с6 и с16. Обычное раздражение, длительная ярость и жёсткость сами по себе не равны вспыльчивости. Не оценивать изменение частоты/интенсивности без сравнимых данных."
+    },
+    {
+      "topic": "fear",
+      "correction_ids": [
+        "r098-fear",
+        "r162-aelius-comfort"
+      ],
+      "records": [],
+      "boundary": "Естественный страх только за ограниченный круг других; отделять магически навязанное состояние, оценку риска и защитные действия."
+    },
+    {
+      "topic": "memory",
+      "correction_ids": [
+        "r083-memory",
+        "r172-credit-memory-analysis",
+        "r190-od3-recollection",
+        "r228-nightmares"
+      ],
+      "records": [],
+      "boundary": "Точность конкретной сцены и плохая память о бессмысленном периоде утраты не противоречат друг другу."
+    },
+    {
+      "topic": "chest",
+      "correction_ids": [
+        "r008-chest"
+      ],
+      "records": [],
+      "boundary": "Позднее авторское уточнение важнее старой ремарки об инициативе; риск ради денег без оценки обстановки."
+    },
+    {
+      "topic": "pact-interpretation",
+      "correction_ids": [
+        "pact",
+        "r020-dragon-dislike",
+        "r022-library",
+        "r123-battle-frame",
+        "r050-desires-lab"
+      ],
+      "records": [],
+      "boundary": "Различать условия, намерение автора игры и эмоционально обусловленную трактовку Талиса на данном этапе."
+    },
+    {
+      "topic": "disclosure",
+      "correction_ids": [
+        "r128-disclosure",
+        "r053-conversation",
+        "i891-close"
+      ],
+      "records": [],
+      "boundary": "В №128 знание не равно готовности раскрыть его живому незнакомому собеседнику. Сохранение либо снятие этого условия после №151 не подтверждено; проверять срез."
     }
   ],
   "audit": {
