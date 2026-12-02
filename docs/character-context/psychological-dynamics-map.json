@@ -156,6 +156,26 @@
       "revision": "de17b8dc73382fd481cffdd0f0880da1360f4457",
       "path": "Источники/Талис — предыстория.md",
       "blob_sha": "82ffd672fc61a98983d914ed7ccff368c695b4aa"
+    },
+    "reasoning_i15": {
+      "path": "docs/character-context/reasoning-review-001-050.md",
+      "revision": "7684cc32d1985520957c183c73f2fe814030c017",
+      "blob_sha": "29aa8eaa11f0da31725619a18a4c7b88ff56c056"
+    },
+    "reasoning_early": {
+      "path": "Источники/Талис — интервью 1–348 (исходник).md",
+      "revision": "4a3f800220f1f3ceb6bb51449e907e25195eacd2",
+      "blob_sha": "b16394d979f4f68c7d1a07e4abd58c8ef5f9b3a6"
+    },
+    "reasoning_s14": {
+      "revision": "f971149c69dd5ed9f928a8e87372c7d0b60ff581",
+      "path": "Источники/Сессия 14 — Вордт, баррикады и Ренгамар.md",
+      "blob_sha": "86e047590f31416fa5925ae9df30f0387b892186"
+    },
+    "reasoning_notes": {
+      "revision": "f971149c69dd5ed9f928a8e87372c7d0b60ff581",
+      "path": "Источники/Записки Талиса обо всём, что накопилось.md",
+      "blob_sha": "57456cf898ceff5692d03a88f0e7edd44ee905f4"
     }
   },
   "entries": [
@@ -1050,6 +1070,45 @@
           "source": "expert_potions",
           "start_line": 31,
           "end_line": 31
+        }
+      ]
+    },
+    {
+      "id": "i15-denied-attachment",
+      "session": 14,
+      "context": "№15 раннего интервью и поздняя прямая авторская поправка; поведение с14",
+      "axes": [
+        "attachment",
+        "emotion"
+      ],
+      "observed": "В №15 подчёркивает, что специально не ждёт сову; в с14 защищает, проверяет её состояние, в записках жалуется на потерю слушателя и радуется благополучию.",
+      "awareness": "Автор прямо устанавливает отрицание привязанности: для Талиса это «я привык». Различать чувство, осознание и признание.",
+      "limit": "Не считать, что Талис осознал привязанность или что известна реакция на исчезновение. №43 — аналогия по расхождению между поведением и сознательной оценкой, не равенство связей.",
+      "evidence": [
+        {
+          "source": "reasoning_i15",
+          "start_line": 82,
+          "end_line": 82
+        },
+        {
+          "source": "reasoning_early",
+          "start_line": 241,
+          "end_line": 255
+        },
+        {
+          "source": "reasoning_s14",
+          "start_line": 3,
+          "end_line": 3
+        },
+        {
+          "source": "reasoning_notes",
+          "start_line": 33,
+          "end_line": 33
+        },
+        {
+          "source": "reasoning_early",
+          "start_line": 707,
+          "end_line": 721
         }
       ]
     }
@@ -2679,7 +2738,8 @@
         "i891-expression",
         "i891-aesthetics",
         "i891-autonomy",
-        "i891-close"
+        "i891-close",
+        "i15-denied-attachment"
       ],
       "records": [
         "army-aelius",
@@ -2696,7 +2756,8 @@
         "i900-expression",
         "i904-aesthetics",
         "i971-autonomy",
-        "i974-close"
+        "i974-close",
+        "i15-denied-attachment"
       ],
       "boundary": "Доверие, ответственность, близость и жизненная опора различны; новая связь не замена Аэлиуса."
     },
@@ -2738,7 +2799,8 @@
         "i891-regrets",
         "i891-expression",
         "i891-affect",
-        "i995-scale"
+        "i995-scale",
+        "i15-denied-attachment"
       ],
       "records": [
         "i61-63-discipline",
@@ -2763,7 +2825,8 @@
         "s16-temper-ink",
         "pre-campaign-temper-mercenary",
         "s7-temper-phantom-fist",
-        "i995-scale"
+        "i995-scale",
+        "i15-denied-attachment"
       ],
       "boundary": "Различать осознание, выражение, регуляцию и признание значимости чувств."
     },
