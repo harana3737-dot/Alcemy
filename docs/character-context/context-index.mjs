@@ -167,17 +167,69 @@ const git=(args)=>execFileSync("git",["-C",root,...args],{encoding:"utf8",maxBuf
 const cache=new Map();
 function read(s){const key=sourceKey(s);if(cache.has(key))return cache.get(key);const object=s.revision+":"+s.path;const sha=git(["rev-parse",object]).trim();if(sha!==s.blob_sha)throw Error("Blob mismatch: "+s.path);const content=git(["show",object]);cache.set(key,content);return content}
 function freshness(){const out={};let current=null;try{current=git(["rev-parse","HEAD"]).trim()}catch{}for(const name of ["campaign","analysis"]){const pinned=data.baseline.source_revisions[name];out[name]={pinned,current,status:!current?"unknown_fetch_required":current===pinned?"matches_local_ref":"stale_review_required"}}return out}
+const analysisDir="Кампании/Талис/Талис — анализ персонажа/02 — Хронология сессий";
+const reasoningRanges=[[1,50],[51,100],[101,150]];
+const sessionRanges=[[1,6],[7,12],[13,18]];
+
+function workingRange(args,ranges,width,kind){
+ const count=kind==="session"?2:1;
+ if(args.length<1||args.length>count||!/^\d+$/.test(args[0]))throw Error("Expected a numbered section");
+ const number=Number(args[0]),range=ranges.find(([start,end])=>number>=start&&number<=end);
+ if(!range)throw Error("No working section for "+number+". See docs/character-context/README.md.");
+ const [start,end]=range.map(n=>String(n).padStart(width,"0"));
+ const prefix=kind==="session"?"session":"reasoning";
+ const base=prefix+"-"+String(number).padStart(width,"0");
+ const file=kind==="session"?analysisDir+"/Сессии "+start+"–"+end+".md":
+  "docs/character-context/reasoning-review-"+start+"-"+end+".md";
+ const fragment=args[1]??base;
+ if(fragment!==base&&!fragment.startsWith(base+"-"))throw Error("Section does not belong to "+base);
+ const lines=linesOf(fs.readFileSync(path.join(root,file),"utf8"));
+ const anchor='<a id="'+fragment+'"></a>';
+ const first=lines.indexOf(anchor);
+ if(first<0)throw Error("Unknown section "+fragment);
+ const headingLine=lines.findIndex((line,i)=>i>first&&/^#{2,5} /.test(line));
+ const level=lines[headingLine].match(/^#+/)[0].length;
+ let last=lines.findIndex((line,i)=>i>headingLine&&/^#{1,5} /.test(line)&&line.match(/^#+/)[0].length<=level);
+ if(last<0)last=lines.length;
+ while(last>headingLine+1&&(!lines[last-1].trim()||lines[last-1].startsWith("<a id=")))last--;
+ const section=lines.slice(first,last).join("\n");
+ const sections=kind==="session"&&fragment===base?lines.slice(first+1,last).flatMap((line,i,slice)=>{
+  const match=line.match(/^<a id="([^"]+)"><\/a>$/);
+  if(!match)return [];
+  return [{fragment:match[1],heading:slice[i+2]?.replace(/^#+ /,"")}];
+ }):undefined;
+ return {path:file,fragment,start_line:first+1,end_line:last,text_bytes:Buffer.byteLength(section),sections};
+}
+
+function workingRangeTests(){
+ const results=[];
+ for(const [kind,ranges,width,prefix] of [["reasoning",reasoningRanges,3,"reasoning"],["session",sessionRanges,2,"session"]]){
+  try{
+   for(const [first,last] of ranges)for(let n=first;n<=last;n++){
+    const item=workingRange([String(n)],ranges,width,kind);
+    if(item.fragment!==prefix+"-"+String(n).padStart(width,"0")||item.end_line<=item.start_line)throw Error("Missing range "+n);
+    for(const child of item.sections??[]){
+     const sub=workingRange([String(n),child.fragment],ranges,width,kind);
+     if(!child.heading||sub.start_line<=item.start_line||sub.end_line>item.end_line)throw Error("Invalid scene range "+child.fragment);
+    }
+   }
+   results.push({name:"Working "+kind+" sections have bounded addresses",pass:true});
+  }catch(e){results.push({name:"Working "+kind+" sections have bounded addresses",pass:false,error:e.message})}
+ }
+ return results;
+}
 const [cmd,...rawArgs]=process.argv.slice(2);
 const emit=(value)=>console.log(JSON.stringify({campaign:"talis",visibility:"player_only",coverage:"partial_selected_corpus",freshness:freshness(),...value},null,2));
 try{
  const {args,asOf,perspective}=parseOptions(rawArgs);enforceMode(cmd,asOf,perspective);
  if(cmd==="--question"){const results=questionRefs(data,args[0]);emit({results,warning:results.length?null:"No indexed candidate; not proof of absence."})}
+ else if(cmd==="--reasoning"||cmd==="--analysis-session"){const session=cmd==="--analysis-session";emit(workingRange(args,session?sessionRanges:reasoningRanges,session?2:3,session?"session":"reasoning"))}
  else if(cmd==="--topic"){const topic=resolveTopic(args.join(" "));let result=topicRefs(data,topic);if(asOf!==null)result=historicalTopic(data,topic,asOf,result);emit({...result,warning:"Player-only candidate routes; author corrections are retrospective. Check historical as_of and primary evidence before roleplay."})}
  else if(cmd==="--knowledge"){if(perspective==="talis"){console.log(JSON.stringify(characterKnowledge(data,args.join(" "),asOf),null,2))}else{const results=knowledgeCandidates(data,args.join(" "),asOf).map(x=>recordRefs(data.knowledge,x));emit({session:asOf,results,warning:"Historical snapshots, not proof of persistence; includes player-only details."})}}
  else if(cmd==="--session"){const results=sessionRefs(data,args[0]);emit({results,warning:results.length?null:"No indexed candidate; not proof of absence."})}
- else if(cmd==="--verify"){const audit=validateData(data,read);const tests=[...runMetadataTests(data),...temporalTests(data),...updateTests()];emit({audit,tests});if(audit.problems.length||tests.some(t=>!t.pass))process.exitCode=1}
+ else if(cmd==="--verify"){const audit=validateData(data,read);const tests=[...runMetadataTests(data),...temporalTests(data),...updateTests(),...workingRangeTests()];emit({audit,tests});if(audit.problems.length||tests.some(t=>!t.pass))process.exitCode=1}
  else if(cmd==="--plan-update"){if(args.length<2||args.length>3)throw Error("Usage: --plan-update campaign|analysis TARGET_REF [rename-map.json]");const renames=args[2]?JSON.parse(fs.readFileSync(args[2],"utf8")):{};emit(planUpdate(args[1],args[0],renames))}
  else if(cmd==="--build"){const sources=makeRegistry(data).map(s=>({...s,blocks:headingBlocks(read(s),s.roles.includes("interview")?"interview":"other")}));emit({sources,note:"Generated structural headings only; annotated interview addresses and thematic maps remain separate."})}
  else if(cmd==="--find"||cmd==="--entity"){const query=normalize(args.join(" ").trim());if(!query)throw Error("Query required");const results=[];let total=0;for(const s of makeRegistry(data)){const ls=linesOf(read(s));for(let i=0;i<ls.length;i++)if(cmd==="--entity"?matchesEntity(ls[i],entityVariants(query)):normalize(ls[i]).includes(query)){total++;if(results.length<40)results.push({path:s.path,revision:s.revision,blob_sha:s.blob_sha,start_line:i+1,end_line:i+1})}}emit({results,total,truncated:total>40,warning:"Literal search or curated entity inflections (ё/е normalized); no automatic identity merging or general stemming; no result is not proof of absence."})}
- else {console.error("Usage: node context-index.mjs --question N | --topic ID | --session N | --find TEXT | --entity TEXT | --knowledge TOPIC --as-of N [--perspective talis] | --plan-update campaign|analysis REF [rename-map.json] | --verify | --build");process.exitCode=2}
+ else {console.error("Usage: node context-index.mjs --question N | --reasoning N | --analysis-session N [ANCHOR] | --topic ID | --session N | --find TEXT | --entity TEXT | --knowledge TOPIC --as-of N [--perspective talis] | --plan-update campaign|analysis REF [rename-map.json] | --verify | --build");process.exitCode=2}
 }catch(e){console.error(e.message);process.exitCode=1}
