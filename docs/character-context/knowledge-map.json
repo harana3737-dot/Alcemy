@@ -91,6 +91,54 @@
       "path": "docs/character-context/interview-996-1095-author-responses.md",
       "revision": "8ec82864095c0a372126831a799edca8f31d76da",
       "blob_sha": "038b357abefe4eca50ce8f77c931a5df3ec8861c"
+    },
+    "rr841": {
+      "path": "docs/character-context/reasoning-review-841-890.md",
+      "revision": "43f2bee68889abd171f331d7b7a84e1cbeff4c98",
+      "blob_sha": "4cb53725a24b8e97e097a6f55471dd1973794e5d",
+      "kind": "editorial_record_of_direct_user_correction"
+    },
+    "rr891": {
+      "path": "docs/character-context/reasoning-review-891-940.md",
+      "revision": "43f2bee68889abd171f331d7b7a84e1cbeff4c98",
+      "blob_sha": "724e133b8fbb2d2a49274090b1c34ce5ce2176e0",
+      "kind": "editorial_record_of_direct_user_correction"
+    },
+    "rr941": {
+      "path": "docs/character-context/reasoning-review-941-990.md",
+      "revision": "43f2bee68889abd171f331d7b7a84e1cbeff4c98",
+      "blob_sha": "072efe4f2258957d07173f0a17ce492a66b52b44",
+      "kind": "editorial_record_of_direct_user_correction"
+    },
+    "rr996": {
+      "path": "docs/character-context/reasoning-review-996-1045.md",
+      "revision": "43f2bee68889abd171f331d7b7a84e1cbeff4c98",
+      "blob_sha": "c4638e52dbfc22f2cfea26d01a17034a01971b5d",
+      "kind": "editorial_record_of_direct_user_correction"
+    },
+    "rr1046": {
+      "path": "docs/character-context/reasoning-review-1046-1095.md",
+      "revision": "43f2bee68889abd171f331d7b7a84e1cbeff4c98",
+      "blob_sha": "196af6f322661fc567e78ba4c8777dac594d9852",
+      "kind": "editorial_record_of_direct_user_correction"
+    },
+    "test996": {
+      "path": "docs/character-context/interview-996-1095-author-responses.md",
+      "revision": "43f2bee68889abd171f331d7b7a84e1cbeff4c98",
+      "blob_sha": "329c018701eef8596ec4fb70d35e21fcee1b12da",
+      "kind": "author_response"
+    },
+    "rr991": {
+      "path": "docs/character-context/reasoning-review-991-995.md",
+      "revision": "43f2bee68889abd171f331d7b7a84e1cbeff4c98",
+      "blob_sha": "660b31e077be18150f5330bf1ebe9b03d9f6b04c",
+      "kind": "editorial_record_of_direct_user_correction"
+    },
+    "tale880": {
+      "path": "docs/character-context/childhood-tale-seven-bridges.md",
+      "revision": "43f2bee68889abd171f331d7b7a84e1cbeff4c98",
+      "blob_sha": "eb266eb1b8d9905f41c2a54c9f185fc5cca40db5",
+      "kind": "approved_tale_with_author_correction"
     }
   },
   "statuses": {
@@ -257,7 +305,7 @@
       "talis_status": "mixed",
       "talis_view": "Осознаёт желание сохранить свидетельство истории, не осознаёт начало сокровищницы.",
       "other_status": "Автор подтвердил первое сокровище.",
-      "limit": "Не приписывать сознательное собирание клада.",
+      "limit": "Не приписывать сознательное собирание клада; личная ценность и практическая польза совместимы. Позднее пояснение 920 не переносить как сформулированное самообъяснение в с12.",
       "evidence": [
         {
           "source": "logs",
@@ -1281,14 +1329,56 @@
       "topic": "Причинное объяснение распространения чешуи",
       "as_of": "конец с19",
       "talis_status": "hypothesis",
-      "talis_view": "Считает рост чешуи последствием вмешательства белого дракона, дополнительно стимулируемым собственными опытами с корнем; признаёт свой выбор дальнейших действий.",
+      "talis_view": "После обнаружения распространения чешуи в с19 связал дальнейший рост с вмешательством белого дракона и дополнительной стимуляцией опытами с корнем; признаёт свой выбор.",
       "other_status": "Дословный ответ 1052 фиксирует убеждение персонажа, не объективную механику.",
-      "limit": "Не считать знанием видовой трансформации, подтверждением причинного механизма или отсутствием беспокойства (995).",
+      "limit": "Не переносить вывод до наблюдения в с19; не считать объективно подтверждённой механикой, знанием видовой трансформации или отсутствием беспокойства (995).",
       "evidence": [
         {
           "source": "i996_author_vi",
           "start_line": 283,
           "end_line": 285
+        },
+        {
+          "source": "rr1046",
+          "start_line": 115,
+          "end_line": 115
+        }
+      ]
+    },
+    {
+      "id": "herbarium-use-s19",
+      "topic": "Гербарий Сарры в дороге",
+      "as_of": "конец с19",
+      "talis_status": "mixed",
+      "talis_view": "Берёт гербарий на сверку; содержит рисунки и текстовые варианты. Хочет сохранить как свидетельство истории.",
+      "other_status": "Автор: также сокровище, сверка служит логическим объяснением ношения.",
+      "limit": "Не приписывать осознанное собирание клада, дословное знание всех растений или ношение в каждой поездке.",
+      "evidence": [
+        {
+          "source": "rr891",
+          "start_line": 443,
+          "end_line": 443
+        },
+        {
+          "source": "rr1046",
+          "start_line": 221,
+          "end_line": 221
+        }
+      ]
+    },
+    {
+      "id": "memory-after-transformation",
+      "topic": "Память нынешнего Талиса",
+      "as_of": "конец с19",
+      "talis_status": "mixed",
+      "talis_view": "При запрете копирования книги рассчитывает записать прочитанное по памяти; старается запоминать как можно больше.",
+      "other_status": "Автор: практически всё запоминает после скачка при трансформации.",
+      "limit": "Не считать абсолютной памятью, восприятием непрочитанного или неуслышанного; не переносить на Томаса.",
+      "evidence": [
+        {
+          "source": "rr941",
+          "start_line": 107,
+          "end_line": 107
         }
       ]
     }
@@ -1304,7 +1394,8 @@
       "hoard",
       "aelius-belief-early",
       "scale-control-early",
-      "scale-growth-belief-s19"
+      "scale-growth-belief-s19",
+      "memory-after-transformation"
     ],
     "cathedral": [
       "cathedral-exit",
@@ -1361,7 +1452,9 @@
       "anariel-results",
       "lab-ownership",
       "lab-access-s18",
-      "lab-territory-s19"
+      "lab-territory-s19",
+      "herbarium-use-s19",
+      "memory-after-transformation"
     ],
     "party": [
       "guard-contact",
@@ -1380,6 +1473,7 @@
     "scope": "Проверены SHA источников, доступность максимальных адресов и наличие именованных разделов, уникальность ID, статусы и корректность диапазонов. Не полный содержательный аудит всех адресов."
   },
   "notes": [
-    "Прямое уточнение автора 30.11.2026: для Талиса Аэлиус был сильным магом. Исключена ошибочная связь силы с убеждением о гибели и выдуманная динамика этого убеждения. Первичная переписка отдельно не архивирована."
+    "Прямое уточнение автора 30.11.2026: для Талиса Аэлиус был сильным магом. Исключена ошибочная связь силы с убеждением о гибели и выдуманная динамика этого убеждения. Первичная переписка отдельно не архивирована.",
+    "03.12.2026: дополнительные авторские уточнения 920, 947, 1052 учтены с явной временной границей; характерологические и скрытые сведения не выводятся в безопасную перспективу персонажа."
   ]
 }

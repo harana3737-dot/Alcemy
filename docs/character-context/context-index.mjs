@@ -94,6 +94,9 @@ function runMetadataTests(d){
  test("s19 route",()=>sessionRefs(d,19).some(x=>x.path.includes("Сессия 19")));
  test("fenced headings ignored and duplicate headings retained",()=>{const h=headingBlocks("# A\n## B\n```\n## fake\n```\n## B\n","analysis");return h.length===3&&h[1].end_line===5&&h[2].occurrence===2});
  test("line shift preserves heading identity",()=>{const a=headingBlocks("# A\n## B\n","analysis"),b=headingBlocks("# A\ntext\n## B\n","analysis");return a[1].heading_id===b[1].heading_id&&b[1].start_line===3});
+ test("post-interview corrections reachable via thematic routes",()=>[["self-worth","post-interview-usefulness"],["curiosity","post-interview-records"],["practical","post-interview-memory"],["autonomy","post-interview-help"],["experience","post-interview-specificity"],["attachment","post-interview-family"],["identity","post-interview-owl"]].every(([topic,id])=>topicRefs(d,topic).corrections.some(x=>x.id===id&&x.evidence.length>0)));
+ test("latest correction resolves old regret uncertainty",()=>topicRefs(d,"attachment").corrections.some(x=>x.id==="i891-regrets"&&x.current.toLowerCase().includes("упущенная возможность")));
+ test("herbarium practical rationale preserves treasure",()=>topicRefs(d,"practical").corrections.some(x=>x.id==="i891-practical"&&x.current.includes("личное сокровище")));
  test("only Talis source registry",()=>makeRegistry(d).every(x=>x.campaign==="talis"&&x.visibility==="player_only"));
  return results;
 }
