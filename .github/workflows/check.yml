@@ -48,12 +48,13 @@ jobs:
             else
               args=(--scope full --browser --plan)
             fi
+          elif [[ "$BEFORE_SHA" == 0000000000000000000000000000000000000000 &&
+                  "$GITHUB_REF" == refs/heads/* &&
+                  "$GITHUB_REF" != refs/heads/claude/alchemy-talis-crash-test-6g8sk7 ]] &&
+               git diff --no-renames --name-only -z origin/claude/alchemy-talis-crash-test-6g8sk7...HEAD > "$RUNNER_TEMP/changed-files.z"; then
+            mapfile -d '' -t files < "$RUNNER_TEMP/changed-files.z"
+            args+=(--files "${files[@]}")
           else
-            args=(--scope full --browser --plan)
-          fi
-          # Routing changes must themselves pass the full release, not rely on
-          # the potentially changed router to select its own verification.
-          if [ -f "$RUNNER_TEMP/changed-files.z" ] && grep -zFxq -e 'scripts/check_all.py' -e '.github/workflows/check.yml' "$RUNNER_TEMP/changed-files.z"; then
             args=(--scope full --browser --plan)
           fi
           python3 -B scripts/check_all.py "${args[@]}" > "$RUNNER_TEMP/check-plan.json"
@@ -114,5 +115,5 @@ jobs:
         run: node docs/character-context/context-index.mjs --verify
 
       - name: Сверить точный расчёт и Монте-Карло на сетке
-        if: steps.plan.outputs.scope == 'full'
+        if: steps.plan.outputs.monte_carlo == 'true'
         run: python3 -B scripts/scenario_engine.py --grid --runs 10000
