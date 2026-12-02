@@ -243,9 +243,12 @@ MASTER_PANEL_PATHS = {'Пульт мастера.html', 'Кампании/Тал
                       'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}
 MASTER_PACK_CODE = {'scripts/master_pack.py', 'scripts/test_master_pack.py'}
 
+CHARACTER_CONTEXT_CHECK = ('docs/character-context/context-index.mjs', '--verify')
+CHARACTER_ANALYSIS_DIR = 'Кампании/Талис/Талис — анализ персонажа/'
+
 BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'master-text', 'master-panel',
                      'text', 'library', 'library-ui', 'session', 'shaerra', 'economy', 'master-pack',
-                     'book', 'card-registry', 'checks')
+                     'book', 'card-registry', 'character-context', 'checks')
 
 
 def scope_argument(value):
@@ -361,6 +364,9 @@ def select_scope(files):
             # The migration checks were already selected above. These paths are
             # documentation, not unknown shared Python/JS code.
             pass
+        elif (name.startswith('docs/character-context/') and name.endswith(('.md', '.json', '.mjs'))
+              or name.startswith(CHARACTER_ANALYSIS_DIR) and name.endswith('.md')):
+            areas.add('character-context')
         elif name.startswith('scripts/') and name not in {'scripts/README.md'}:
             return 'full'
         elif name in {FULL_RULES, 'Алхимия Талиса — полные правила v0.3.md', TABLE_RULES, 'Алхимия Талиса — правила за столом.md',
@@ -459,6 +465,8 @@ def single_scope_plan(scope, root, files):
         builders = [('scripts/player_book.py',)]
         checks = [('scripts/player_book.py', '--check')]
         browsers = ['scripts/test_player_book.cjs']
+    elif scope == 'character-context':
+        checks = [CHARACTER_CONTEXT_CHECK]
     elif scope == 'checks':
         checks = [('scripts/test_check_all.py',), ('scripts/test_build_handoff.py',), ('scripts/ci/check_build_handoff.cjs',), ('scripts/cards/check_transaction_baseline.cjs',), ('scripts/test_document_manifest.py',),
                   ('scripts/test_document_paths.py',), ('scripts/test_battle_archive.py',), ('scripts/test_master_html.py',),
@@ -527,8 +535,10 @@ def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONPATH=os.pathsep.join((str(copy/'scripts'),str(copy/'scripts/cards'))))
         py = [sys.executable, '-B']
         for args in builders + checks:
-            command = ['node', *args] if args[0].endswith('.cjs') else py + list(args)
-            if not run(command, copy, env, failures):
+            command = ['node', *args] if args[0].endswith(('.cjs', '.mjs')) else py + list(args)
+            # Pinned Git blobs are read from the checkout by the context index.
+            command_root = root if args == CHARACTER_CONTEXT_CHECK else copy
+            if not run(command, command_root, env, failures):
                 break
         if slow and not failures:
             run(py+['scripts/report.py'], copy, env, failures)
@@ -590,7 +600,7 @@ def main():
             print(f'ОШИБКА: граф сборки: {error}', file=sys.stderr)
             return 1
         plan = dict(scope=scope, automatic=scope == 'full' or bool(builders or checks or browsers),
-                    node=scope == 'full' or bool(browsers) or any(command[0].endswith('.cjs') for command in builders + checks),
+                    node=scope == 'full' or bool(browsers) or any(command[0].endswith(('.cjs', '.mjs')) for command in builders + checks),
                     browser=args.browser if scope == 'full' else bool(browsers),
                     python=scope == 'full' or any(p.endswith('.py') for p in files or ()),
                     files=sorted(files) if files is not None else None)

@@ -61,8 +61,13 @@ class MigratedPathsTests(unittest.TestCase):
             'Источники/Наработки сцен Талиса/Сцена Талис объясняет тело Ренгамару.md',
             'Источники/Наработки сцен Талиса/Сцена бой с верзилой.md',
             'Источники/Сессия 16 — отчёт Гильдии, алхимия и призраки Собора.md',
+            'Источники/Сессия 18 — Ворзех и тайны Пакта.md',
+            'Источники/Логи сессий 1–13 и записки Талиса.md',
+            'Источники/Записки Талиса о зельях, ч. 6.md',
+            'Источники/Талис — сверка добычи и запасов 22.11.2026.md',
         }
         self.assertEqual(resolved, expected)
+        self.assertTrue(all((ROOT / path).is_file() for path in resolved))
         fragments = {urlsplit(target).fragment for target in targets
                      if 'Карточки' in unquote(target)}
         self.assertEqual(fragments, {'e055', 'e050', 'e036'})
