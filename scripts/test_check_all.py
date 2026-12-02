@@ -19,6 +19,21 @@ class CheckAllTests(unittest.TestCase):
         # Ожидаемые ошибки искусственных сборщиков не засоряют итог прогона.
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
 
+    def test_private_character_context_routes_to_index_without_release(self):
+        from check_all import CHARACTER_CONTEXT_CHECK, CHARACTER_ANALYSIS_DIR
+        files = {
+            'docs/character-context/current-character-context.md',
+            'docs/character-context/psychological-dynamics-map.json',
+            'docs/character-context/context-index.mjs',
+            CHARACTER_ANALYSIS_DIR + 'Авторские уточнения.md',
+        }
+        self.assertEqual(select_scope(files), 'character-context')
+        self.assertEqual(scoped_plan('character-context', Path('.'), files),
+                         ([], [CHARACTER_CONTEXT_CHECK], [], set()))
+        self.assertEqual(select_scope(files | {'scripts/rules.json'}), 'full')
+        self.assertEqual(select_scope(files | {'scripts/cards/helper_tpl.html'}),
+                         'helper+character-context')
+
     def test_compare_detects_added_removed_and_changed(self):
         self.assertEqual(outdated({'same': b'x', 'old': b'a', 'gone': b'z'},
                                   {'same': b'x', 'old': b'b', 'new': b'z'}), ['gone', 'new', 'old'])
