@@ -168,7 +168,7 @@ const cache=new Map();
 function read(s){const key=sourceKey(s);if(cache.has(key))return cache.get(key);const object=s.revision+":"+s.path;const sha=git(["rev-parse",object]).trim();if(sha!==s.blob_sha)throw Error("Blob mismatch: "+s.path);const content=git(["show",object]);cache.set(key,content);return content}
 function freshness(){const out={};let current=null;try{current=git(["rev-parse","HEAD"]).trim()}catch{}for(const name of ["campaign","analysis"]){const pinned=data.baseline.source_revisions[name];out[name]={pinned,current,status:!current?"unknown_fetch_required":current===pinned?"matches_local_ref":"stale_review_required"}}return out}
 const analysisDir="Кампании/Талис/Талис — анализ персонажа/02 — Хронология сессий";
-const reasoningRanges=[[1,50],[51,100],[101,150],[151,200],[201,250],[251,300]];
+const reasoningRanges=[[1,50],[51,100],[101,150],[151,200],[201,250],[251,300],[301,348]];
 const sessionRanges=[[1,6],[7,12],[13,18]];
 
 function workingRange(args,ranges,width,kind){
