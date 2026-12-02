@@ -157,8 +157,8 @@ class CheckAllTests(unittest.TestCase):
                                 ({'Шаэрра/README.md'}, 'shaerra'),
                                 (None, 'full'), ({'x.json'}, 'full'),
                                 ({'scripts/report.py'}, 'full'),
-                                ({'scripts/check_all.py'}, 'checks'),
-                                ({'.github/workflows/check.yml'}, 'checks'),
+                                ({'scripts/check_all.py'}, 'routing'),
+                                ({'.github/workflows/check.yml'}, 'routing'),
                                 ({'scripts/campaign_library.py'}, 'library-ui'),
                                 ({'scripts/campaign_library_tpl.html'}, 'library-ui'),
                                 ({'Шаэрра/README.md', 'Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md'}, 'inventory+shaerra+checks')):
@@ -525,7 +525,7 @@ class CheckAllTests(unittest.TestCase):
             for name in INPUTS:
                 expected = 'checks' if name in FROZEN else 'library'
                 self.assertEqual(select_scope({name}), expected)
-            self.assertEqual(select_scope({'scripts/check_all.py'}), 'checks')
+            self.assertEqual(select_scope({'scripts/check_all.py'}), 'routing')
 
     def test_library_inputs_select_only_build_and_freshness_check(self):
         from campaign_library import records, NOTES, PAGE
@@ -561,7 +561,7 @@ class CheckAllTests(unittest.TestCase):
         for files, scope, automatic, browser, python in (([LOGS], 'library', True, False, False),
                                                         ([LOGS, 'Кампании/Талис/Аналитика/Талис — тактическая памятка.md'], 'text+library+checks', True, False, False),
                                                         ([], 'text', False, False, False),
-                                                        (['scripts/check_all.py'], 'checks', True, False, True),
+                                                        (['scripts/check_all.py'], 'routing', True, False, True),
                                                         (['scripts/report.py'], 'full', True, True, True)):
             output = io.StringIO()
             with patch('sys.argv', ['check_all', '--quick', '--browser', '--plan', '--files', *files]), \
@@ -569,8 +569,22 @@ class CheckAllTests(unittest.TestCase):
                 self.assertEqual(main(), 0)
                 run.assert_not_called()
             self.assertEqual(json.loads(output.getvalue()), dict(scope=scope, automatic=automatic,
-                                                               browser=browser, python=python,
+                                                               browser=browser, python=python, monte_carlo=False,
                                                                node=browser or 'checks' in scope.split('+'), files=files))
+
+    def test_monte_carlo_selected_by_grid_dependencies_or_explicit_release(self):
+        for args, expected in (
+            (['--quick', '--files', 'scripts/rules.json'], True),
+            (['--quick', '--files', 'scripts/sim_guidance.py'], True),
+            (['--quick', '--files', 'scripts/report.py'], False),
+            (['--quick', '--files', 'docs/character-context/author-correction-map.json'], False),
+            (['--quick', '--files', '.github/workflows/check.yml'], False),
+            (['--scope', 'full', '--files'], True),
+        ):
+            with self.subTest(args=args), contextlib.redirect_stdout(io.StringIO()) as output, \
+                    patch('sys.argv', ['check_all', '--plan', *args]):
+                self.assertEqual(main(), 0)
+                self.assertEqual(json.loads(output.getvalue())['monte_carlo'], expected)
 
     def test_detailed_plan_exposes_same_graph_as_selected_commands(self):
         output = io.StringIO()
