@@ -673,38 +673,6 @@
           "target": "docs/character-context/interview-891-990-comparison.md"
         },
         {
-          "source": "Кампании/Талис/Талис — анализ персонажа/12 — Актуальная модель Талиса.md",
-          "target": "docs/character-context/README.md"
-        },
-        {
-          "source": "Кампании/Талис/Талис — анализ персонажа/12 — Актуальная модель Талиса.md",
-          "target": "docs/character-context/current-character-context.md"
-        },
-        {
-          "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
-          "target": "docs/character-context/README.md"
-        },
-        {
-          "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
-          "target": "docs/architecture/chatgpt-work.md"
-        },
-        {
-          "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
-          "target": "docs/character-context/interview-891-990-comparison.md"
-        },
-        {
-          "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
-          "target": "docs/character-context/README.md"
-        },
-        {
-          "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
-          "target": "docs/character-context/README.md"
-        },
-        {
-          "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
-          "target": "docs/character-context/current-character-context.md"
-        },
-        {
           "source": "Кампании/Талис/Талис — анализ персонажа/README.md",
           "target": "docs/character-context/README.md"
         },
@@ -736,7 +704,46 @@
           "source": "docs/character-context/current-character-context.md",
           "target": "Кампании/Талис/Талис — анализ персонажа/03 — Анализ интервью/18 — Вопросы с 991.md"
         }
-      ]
+      ],
+      "historical_relative_links": {
+        "ref": "bc8ba7776f1b5d1e8365033a586f37bee41c0cec",
+        "retired_by": "d971f5cb8ff40964c5a05fa4a053a3604f47290b",
+        "reason": "Оба документа выведены из рабочего маршрута и сохранены в Git; ссылки проверяются как исторические на закреплённой ревизии, а не как существующие пути текущего дерева.",
+        "links": [
+          {
+            "source": "Кампании/Талис/Талис — анализ персонажа/12 — Актуальная модель Талиса.md",
+            "target": "docs/character-context/README.md"
+          },
+          {
+            "source": "Кампании/Талис/Талис — анализ персонажа/12 — Актуальная модель Талиса.md",
+            "target": "docs/character-context/current-character-context.md"
+          },
+          {
+            "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
+            "target": "docs/character-context/README.md"
+          },
+          {
+            "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
+            "target": "docs/architecture/chatgpt-work.md"
+          },
+          {
+            "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
+            "target": "docs/character-context/interview-891-990-comparison.md"
+          },
+          {
+            "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
+            "target": "docs/character-context/README.md"
+          },
+          {
+            "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
+            "target": "docs/character-context/README.md"
+          },
+          {
+            "source": "Кампании/Талис/Талис — анализ персонажа/13 — Переход в новый чат.md",
+            "target": "docs/character-context/current-character-context.md"
+          }
+        ]
+      }
     }
   ]
 }
