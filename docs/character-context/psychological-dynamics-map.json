@@ -225,6 +225,12 @@
       "revision": "43f2bee68889abd171f331d7b7a84e1cbeff4c98",
       "blob_sha": "eb266eb1b8d9905f41c2a54c9f185fc5cca40db5",
       "kind": "approved_tale_with_author_correction"
+    },
+    "rr991_closed": {
+      "path": "docs/character-context/reasoning-review-991-995.md",
+      "revision": "1f4411c7dfc89068bc1c362af99aafd84305a5c4",
+      "blob_sha": "284d002bbca84b8a60b305c7c73df7d7840caf0c",
+      "kind": "editorial_record_of_direct_user_correction"
     }
   },
   "entries": [
@@ -1158,6 +1164,41 @@
           "source": "reasoning_early",
           "start_line": 707,
           "end_line": 721
+        }
+      ]
+    },
+    {
+      "id": "i991-lab-anticipation",
+      "session": 19,
+      "axes": [
+        "laboratory",
+        "pleasure",
+        "emotion"
+      ],
+      "observed": "После восстановления лаборатории Талис остаётся, потому что ему хочется скорее её опробовать. Автор подтвердил эмоциональное нетерпение в этой сцене.",
+      "limit": "Сопоставить с эмоциональным желанием лаборатории с18 и прежним описанием ангедонии. Устойчивость и распространение предвкушения на другие занятия не установлены.",
+      "evidence": [
+        {
+          "source": "rr991_closed",
+          "start_line": 7,
+          "end_line": 19
+        }
+      ]
+    },
+    {
+      "id": "i992-lab-results",
+      "session": 19,
+      "axes": [
+        "laboratory",
+        "alchemy"
+      ],
+      "observed": "Сначала разочарован и озадачен результатами, особенно невозможностью разобраться сразу. Затем проявляются исследовательский азарт, интерес к Пауку и изумление при пространственном смещении.",
+      "limit": "Реакция относится к этому ходу опытов. Сопоставить результаты с исходной целью получить Левитацию.",
+      "evidence": [
+        {
+          "source": "rr991_closed",
+          "start_line": 23,
+          "end_line": 33
         }
       ]
     }
@@ -3141,6 +3182,8 @@
         "i872-881-lab-motive",
         "i885-887-priorities",
         "s19-lab-work",
+        "i991-lab-anticipation",
+        "i992-lab-results",
         "s18-magic",
         "s18-magic-embodiment",
         "i710-713-memory",
@@ -3152,7 +3195,7 @@
         "i1009-curiosity",
         "i920-herbarium-rationale"
       ],
-      "boundary": "Не предвкушает, а не слабо предвкушает; непосредственное удовольствие сохранено; восстановление предвкушения не установлено."
+      "boundary": "Различать историческое состояние после утраты, непосредственное удовольствие и предвкушение в отдельной сцене. Свидетельство одной сцены не устанавливает устойчивость или распространение на другие занятия."
     },
     {
       "topic": "attachment",
@@ -3446,6 +3489,8 @@
         "i988-learning-cost",
         "s18-lab",
         "s19-lab-work",
+        "i991-lab-anticipation",
+        "i992-lab-results",
         "i884-efficacy",
         "expert-seeking-s4-s19",
         "i1018-records",
@@ -3533,6 +3578,8 @@
       "records": [
         "s18-lab",
         "s19-lab-work",
+        "i991-lab-anticipation",
+        "i992-lab-results",
         "i872-881-lab-motive",
         "i1095-priorities"
       ],

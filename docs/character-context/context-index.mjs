@@ -72,7 +72,7 @@ function validateData(d,read){
  return {sources:registry.length,problems};
 }
 
-function runMetadataTests(d){
+function runMetadataTests(d,read){
  const results=[];function test(name,fn){try{if(!fn())throw Error("assertion failed");results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}}
  test("question 364 preserves both originals",()=>questionRefs(d,364).filter(x=>x.kind==="original_interview").length===2);
  test("question 791 distinguishes old pending and later editions",()=>{const r=questionRefs(d,791);return r.some(x=>x.status==="awaiting_answer")&&r.some(x=>x.kind==="reviewed")&&r.some(x=>x.kind==="author_review")&&r.some(x=>x.status==="assistant_reconstruction_not_author")});
@@ -81,7 +81,7 @@ function runMetadataTests(d){
  test("question 904 separates reconstruction, author response and comparison",()=>{const r=questionRefs(d,904);return r.length===3&&r.some(x=>x.status==="assistant_reconstruction_not_author")&&r.some(x=>x.status==="verbatim_author_response_or_review_note")&&r.some(x=>x.status==="separate_author_review")});
  test("experience route includes biography and avoids unsupported reflection inference",()=>topicRefs(d,"experience").corrections.some(x=>x.id==="i891-experience"&&x.evidence[0].revision));
  test("herbarium and competence accessible",()=>topicRefs(d,"practical").evidence.some(x=>x.id==="i911-organization")&&topicRefs(d,"alchemy").evidence.some(x=>x.id==="i981-competence"));
- test("open register distinguishes deferred and answered questions",()=>[991,992,993,994,995].every(n=>{const r=questionRefs(d,n);return r.length===1&&r[0].kind==="open_register"&&r[0].status===(n<993?"deferred_no_answer":"author_answer_with_separate_analysis")}));
+ test("open register exposes the author answers for 991–995",()=>[991,992,993,994,995].every(n=>{const r=questionRefs(d,n);return r.length===1&&r[0].kind==="open_register"&&r[0].status==="author_answer_with_separate_analysis"&&read(r[0]).split(/\r?\n/).slice(r[0].start_line-1,r[0].end_line).some(line=>line.startsWith("**Ответ игрока"))}));
  test("session 19 author clarifications reachable by topic",()=>[["development","i993-training"],["experience","i994-teaching"],["dragon-nature","i995-scale"]].every(([topic,id])=>{const r=topicRefs(d,topic);return r.corrections.some(x=>x.id===id)&&r.evidence.some(x=>x.id===id&&x.session===19)}));
  test("completed stress test preserves frozen source status and next free number",()=>Array.from({length:100},(_,i)=>996+i).every(n=>{const r=questionRefs(d,n);return r.length===4&&r.some(x=>x.kind==="stress_questions"&&x.status==="awaiting_author_review")&&r.some(x=>x.kind==="reconstruction"&&x.status==="assistant_reconstruction_not_author")})&&questionRefs(d,1096).length===0);
  test("reviewed stress test preserves all four editions",()=>Array.from({length:100},(_,i)=>996+i).every(n=>{const r=questionRefs(d,n);return r.length===4&&["stress_questions","reconstruction","author_response","author_review"].every(k=>r.some(x=>x.kind===k))})&&[997,1000,1002,1003,1005,1006,1011,1087,1088,1089,1093,1094,1095].every(n=>questionRefs(d,n).some(x=>x.kind==="author_review"&&x.editorial_label==="miss")));
@@ -89,7 +89,12 @@ function runMetadataTests(d){
  test("curiosity prioritizes correction",()=>topicRefs(d,"curiosity").corrections.some(x=>x.id==="curiosity"&&x.evidence[0].revision));
  test("pleasure retrieves stronger correction",()=>topicRefs(d,"pleasure").corrections.some(x=>x.id==="pleasure"&&x.current.includes("не предвкушает")));
  test("asymmetry includes question 9 counterexample",()=>topicRefs(d,"asymmetry").evidence.some(x=>x.id==="i9-symmetric-error"));
- test("laboratory links historical and current state",()=>topicRefs(d,"pleasure").evidence.some(x=>x.id==="s18-lab")&&topicRefs(d,"pleasure").evidence.some(x=>x.id==="s19-lab-work"));
+ test("laboratory and related routes pair earlier evidence with both author-confirmed reactions",()=>["laboratory","pleasure","alchemy"].every(topic=>{
+   const result=topicRefs(d,topic);
+   const ids=new Set(result.evidence.map(x=>x.id));
+   return ["s18-lab","s19-lab-work","i991-lab-anticipation","i992-lab-results"].every(id=>ids.has(id))
+     && historicalTopic(d,topic,18,result).evidence.every(x=>!["i991-lab-anticipation","i992-lab-results"].includes(x.id));
+ }));
  test("guard and city knowledge remain unknown",()=>["guard-contact","city-attack","city-garden","city-bath"].every(id=>topicRefs(d,"party").knowledge.some(x=>x.id===id&&x.talis_status==="confirmed_unknown")));
  test("s19 route",()=>sessionRefs(d,19).some(x=>x.path.includes("Сессия 19")));
  test("fenced headings ignored and duplicate headings retained",()=>{const h=headingBlocks("# A\n## B\n```\n## fake\n```\n## B\n","analysis");return h.length===3&&h[1].end_line===5&&h[2].occurrence===2});
@@ -230,7 +235,7 @@ try{
  else if(cmd==="--topic"){const topic=resolveTopic(args.join(" "));let result=topicRefs(data,topic);if(asOf!==null)result=historicalTopic(data,topic,asOf,result);emit({...result,warning:"Player-only candidate routes; author corrections are retrospective. Check historical as_of and primary evidence before roleplay."})}
  else if(cmd==="--knowledge"){if(perspective==="talis"){console.log(JSON.stringify(characterKnowledge(data,args.join(" "),asOf),null,2))}else{const results=knowledgeCandidates(data,args.join(" "),asOf).map(x=>recordRefs(data.knowledge,x));emit({session:asOf,results,warning:"Historical snapshots, not proof of persistence; includes player-only details."})}}
  else if(cmd==="--session"){const results=sessionRefs(data,args[0]);emit({results,warning:results.length?null:"No indexed candidate; not proof of absence."})}
- else if(cmd==="--verify"){const audit=validateData(data,read);const tests=[...runMetadataTests(data),...temporalTests(data),...updateTests(),...workingRangeTests()];emit({audit,tests});if(audit.problems.length||tests.some(t=>!t.pass))process.exitCode=1}
+ else if(cmd==="--verify"){const audit=validateData(data,read);const tests=[...runMetadataTests(data,read),...temporalTests(data),...updateTests(),...workingRangeTests()];emit({audit,tests});if(audit.problems.length||tests.some(t=>!t.pass))process.exitCode=1}
  else if(cmd==="--plan-update"){if(args.length<2||args.length>3)throw Error("Usage: --plan-update campaign|analysis TARGET_REF [rename-map.json]");const renames=args[2]?JSON.parse(fs.readFileSync(args[2],"utf8")):{};emit(planUpdate(args[1],args[0],renames))}
  else if(cmd==="--build"){const sources=makeRegistry(data).map(s=>({...s,blocks:headingBlocks(read(s),s.roles.includes("interview")?"interview":"other")}));emit({sources,note:"Generated structural headings only; annotated interview addresses and thematic maps remain separate."})}
  else if(cmd==="--find"||cmd==="--entity"){const query=normalize(args.join(" ").trim());if(!query)throw Error("Query required");const results=[];let total=0;for(const s of makeRegistry(data)){const ls=linesOf(read(s));for(let i=0;i<ls.length;i++)if(cmd==="--entity"?matchesEntity(ls[i],entityVariants(query)):normalize(ls[i]).includes(query)){total++;if(results.length<40)results.push({path:s.path,revision:s.revision,blob_sha:s.blob_sha,start_line:i+1,end_line:i+1})}}emit({results,total,truncated:total>40,warning:"Literal search or curated entity inflections (ё/е normalized); no automatic identity merging or general stemming; no result is not proof of absence."})}
