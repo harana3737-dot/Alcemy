@@ -44,7 +44,7 @@ class MigratedPathsTests(unittest.TestCase):
         self.assertIsNone(local_target(source, 'https://example.org/WRITING.md'))
         self.assertIsNone(local_target(source, '#anchor'))
 
-    def test_future_notes_links_match_original_targets(self):
+    def test_future_notes_links_match_expected_targets(self):
         # Compare actual destinations, not merely whether a target happens to exist.
         from document_paths import FUTURE_NOTES
         source = ROOT / FUTURE_NOTES
@@ -64,6 +64,7 @@ class MigratedPathsTests(unittest.TestCase):
             'Источники/Сессия 18 — Ворзех и тайны Пакта.md',
             'Источники/Логи сессий 1–13 и записки Талиса.md',
             'Источники/Записки Талиса о зельях, ч. 6.md',
+            'Источники/Записки Талиса о зельях, ч. 7.md',
             'Источники/Талис — сверка добычи и запасов 22.11.2026.md',
         }
         self.assertEqual(resolved, expected)
