@@ -86,6 +86,14 @@ function runMetadataTests(d,read){
  test("completed stress test preserves frozen source status and next free number",()=>Array.from({length:100},(_,i)=>996+i).every(n=>{const r=questionRefs(d,n);return r.length===4&&r.some(x=>x.kind==="stress_questions"&&x.status==="awaiting_author_review")&&r.some(x=>x.kind==="reconstruction"&&x.status==="assistant_reconstruction_not_author")})&&questionRefs(d,1096).length===0);
  test("reviewed stress test preserves all four editions",()=>Array.from({length:100},(_,i)=>996+i).every(n=>{const r=questionRefs(d,n);return r.length===4&&["stress_questions","reconstruction","author_response","author_review"].every(k=>r.some(x=>x.kind===k))})&&[997,1000,1002,1003,1005,1006,1011,1087,1088,1089,1093,1094,1095].every(n=>questionRefs(d,n).some(x=>x.kind==="author_review"&&x.editorial_label==="miss")));
  test("unknown question returns no candidates",()=>questionRefs(d,99999).length===0);
+ test("intellect route covers early competence, qualification and compensation",()=>{
+   const ids=new Set(topicRefs(d,resolveTopic("интеллект")).evidence.map(x=>x.id));
+   return ["army-competence","i820-intellect","i981-competence","i1033-usefulness"].every(id=>ids.has(id));
+ });
+ test("dragon nickname resolves to the player-level correction",()=>{
+   const route=topicRefs(d,resolveTopic("белая ящерица"));
+   return route.corrections.some(x=>x.id==="dragon-nickname"&&x.evidence.some(e=>e.source==="fifth_dialogue"));
+ });
  test("curiosity prioritizes correction",()=>topicRefs(d,"curiosity").corrections.some(x=>x.id==="curiosity"&&x.evidence[0].revision));
  test("pleasure retrieves stronger correction",()=>topicRefs(d,"pleasure").corrections.some(x=>x.id==="pleasure"&&x.current.includes("не предвкушает")));
  test("asymmetry includes question 9 counterexample",()=>topicRefs(d,"asymmetry").evidence.some(x=>x.id==="i9-symmetric-error"));
