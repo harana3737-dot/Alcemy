@@ -228,8 +228,8 @@
     },
     "rr991_closed": {
       "path": "docs/character-context/reasoning-review-991-995.md",
-      "revision": "1f4411c7dfc89068bc1c362af99aafd84305a5c4",
-      "blob_sha": "284d002bbca84b8a60b305c7c73df7d7840caf0c",
+      "revision": "958c19043c44084541baf100b7f60550c94e30cd",
+      "blob_sha": "03414f32786c7ab6410585081b17aa0d3571662e",
       "kind": "editorial_record_of_direct_user_correction"
     }
   },
@@ -1175,8 +1175,8 @@
         "pleasure",
         "emotion"
       ],
-      "observed": "После восстановления лаборатории Талис остаётся, потому что ему хочется скорее её опробовать. Автор подтвердил эмоциональное нетерпение в этой сцене.",
-      "limit": "Сопоставить с эмоциональным желанием лаборатории с18 и прежним описанием ангедонии. Устойчивость и распространение предвкушения на другие занятия не установлены.",
+      "observed": "После восстановления лаборатории Талис остаётся, потому что ему хочется скорее её опробовать. Автор подтвердил первое после утраты предвкушение: оно было коротким и пока не закрепилось. Это первый небольшой шаг к изменению.",
+      "limit": "Сопоставить с эмоциональным желанием лаборатории с18 и прежним описанием ангедонии. Распространение предвкушения на другие занятия не установлено.",
       "evidence": [
         {
           "source": "rr991_closed",
@@ -3213,7 +3213,8 @@
         "post-interview-family",
         "post-interview-owl",
         "post-interview-help",
-        "hoard"
+        "hoard",
+        "aelius-lab-imagined-argument"
       ],
       "records": [
         "army-aelius",
@@ -3559,7 +3560,8 @@
         "post-interview-owl",
         "i15-denied-attachment",
         "i891-regrets",
-        "post-interview-family"
+        "post-interview-family",
+        "aelius-lab-imagined-argument"
       ],
       "records": [
         "i1015-owl",

@@ -188,6 +188,12 @@
       "revision": "a5160f981645e827436007aa943b0b0de3d493c2",
       "blob_sha": "650b3f681bbc04c0a5d551359df71517dd08f5d2",
       "kind": "player_notes"
+    },
+    "current_lab_followup": {
+      "path": "docs/character-context/current-character-context.md",
+      "kind": "editorial_record_of_direct_user_correction",
+      "revision": "958c19043c44084541baf100b7f60550c94e30cd",
+      "blob_sha": "6bf452c039c9a0f34e8ee0f060dffcea7a02529a"
     }
   },
   "entries": [
@@ -1723,6 +1729,23 @@
           "source": "dragon_player_notes",
           "start_line": 129,
           "end_line": 131
+        }
+      ],
+      "model": [],
+      "older": [],
+      "status": "incorporated"
+    },
+    {
+      "id": "aelius-lab-imagined-argument",
+      "topic": "Воображаемый спор с Аэлиусом в лаборатории",
+      "scope": "прямое авторское уточнение к части 7",
+      "current": "Воображаемый спор об обустройстве лаборатории передаёт их прежнюю манеру общения.",
+      "avoid": "Не трактовать этот эпизод как свидетельство изменения характера их интеллектуального общения.",
+      "evidence": [
+        {
+          "source": "current_lab_followup",
+          "start_line": 42,
+          "end_line": 42
         }
       ],
       "model": [],
