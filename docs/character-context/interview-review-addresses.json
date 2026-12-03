@@ -3209,38 +3209,38 @@
     },
     {
       "path": "Кампании/Талис/Талис — анализ персонажа/03 — Анализ интервью/18 — Вопросы с 991.md",
-      "revision": "e30a3977047ef16118ea11ab503eca263bb9c241",
-      "blob_sha": "38a38c99aa25a2436d07c2dbd3dd526bc8b74a6f",
+      "revision": "1f4411c7dfc89068bc1c362af99aafd84305a5c4",
+      "blob_sha": "86df881717a4ea6645f944f895253dee4416ad8e",
       "kind": "open_register",
       "blocks": [
         {
           "question": "991",
           "start_line": 7,
-          "end_line": 12,
-          "status": "deferred_no_answer"
+          "end_line": 17,
+          "status": "author_answer_with_separate_analysis"
         },
         {
           "question": "992",
-          "start_line": 13,
-          "end_line": 18,
-          "status": "deferred_no_answer"
+          "start_line": 19,
+          "end_line": 27,
+          "status": "author_answer_with_separate_analysis"
         },
         {
           "question": "993",
-          "start_line": 19,
-          "end_line": 26,
+          "start_line": 29,
+          "end_line": 35,
           "status": "author_answer_with_separate_analysis"
         },
         {
           "question": "994",
-          "start_line": 27,
-          "end_line": 34,
+          "start_line": 37,
+          "end_line": 43,
           "status": "author_answer_with_separate_analysis"
         },
         {
           "question": "995",
-          "start_line": 35,
-          "end_line": 41,
+          "start_line": 45,
+          "end_line": 51,
           "status": "author_answer_with_separate_analysis"
         }
       ]
