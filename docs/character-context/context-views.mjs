@@ -1,5 +1,6 @@
 const aliases={
   "самооценка": "self-worth",
+  "интеллект": "intellect",
   "эстетика": "aesthetics",
   "эстетическое восприятие": "aesthetics",
   "опыт": "experience",
@@ -30,6 +31,7 @@ const aliases={
   "знания товарищей": "party",
   "аэлиус": "identity",
   "аэлитриакс": "identity",
+  "белая ящерица": "identity",
   "паразит": "identity",
   "сова": "identity",
   "личность": "identity",
@@ -110,7 +112,8 @@ const charEntities={
   "Аэлитриакс": [
     "scale-control-early",
     "magic-direction-choice",
-    "scale-control"
+    "scale-control",
+    "scale-growth-belief-s19"
   ],
   "Паразит": [],
   "сова": []
