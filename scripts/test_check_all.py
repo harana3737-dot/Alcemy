@@ -505,6 +505,11 @@ class CheckAllTests(unittest.TestCase):
                         builders.index(('scripts/master_pack.py',)))
         self.assertIn(ARCHIVE, outputs)
 
+    def test_inventory_text_use_same_sheet_builder(self):
+        from document_paths import TALIS_SHEET, TALIS_SHEET_HTML
+        builders, _, _, _ = scoped_plan('inventory+text', Path('.'), {TALIS_SHEET, TALIS_SHEET_HTML})
+        self.assertEqual(builders.count(('scripts/master_html.py', TALIS_SHEET.removesuffix('.md'))), 1)
+
     def test_sheet_changes_rebuild_master_panel(self):
         builders, _, browsers, outputs = scoped_plan(
             'inventory', Path('.'), {'Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md'})

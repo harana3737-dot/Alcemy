@@ -426,7 +426,7 @@ def single_scope_plan(scope, root, files):
     if scope in {'inventory', 'helper'}:
         if scope == 'inventory':
             builders.append(('scripts/current_inventory.py', '--write'))
-            html('Талис — лист персонажа')
+            html(TALIS_SHEET.removesuffix('.md'))
             checks += [('scripts/current_inventory.py', '--check'), ('scripts/test_current_inventory.py',)]
         builders.append(('scripts/cards/helper.py',))
         checks += [('scripts/cards/test_seed_inventory.py',), ('scripts/cards/test_combat_limits.py',), ('scripts/cards/test_catalog_identity.py',),

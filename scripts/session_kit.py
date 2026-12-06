@@ -152,7 +152,7 @@ def talis(root):
                   f'На обычном рабочем месте **{alchemy["ordinary_bonus"]:+d}**', work)
     return dict(campaign='talis', source=path.as_posix(), created=snapshot['created'],
                 blocks=[*quick_reference(root, sheet, snapshot, profile),
-                        block('party', 'После отдыха', current[0]),
+                        block('party', 'Текущее положение', current[0], aliases=('после отдыха',)),
                         block('work', 'Рабочие места и практика', work),
                         block('forge', 'Кузня Фаэнона', forge),
                         block('materials', 'Кошелёк и материалы', f"Кошелёк — {number(mat['gold'])} зм.\n\n{materials}"),

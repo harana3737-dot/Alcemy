@@ -30,7 +30,7 @@ class CampaignLibraryTest(unittest.TestCase):
         self.assertEqual({item['source'] for item in items} | {NOTES}, INPUTS)
         self.assertEqual(len({item['id'] for item in items}), len(items))
         self.assertEqual([item['title'] for item in items if item['category'] == 'Логи'],
-                         [f'Сессия {i}' for i in range(1, 20)])
+                         [f'Сессия {i}' for i in range(1, 21)])
         self.assertEqual(sum(item['category'] == 'Опорные диалоги' for item in items), 6)
         for item in items:
             source = (ROOT/item['source']).read_text(encoding='utf-8')
@@ -49,7 +49,7 @@ class CampaignLibraryTest(unittest.TestCase):
         labels = [item['label'] for item in items]
         self.assertEqual(len(set(labels)), len(labels))
         self.assertEqual([item['label'] for item in items if item['category'] == 'Логи'],
-                         [f'S{i:02d}' for i in range(1, 20)])
+                         [f'S{i:02d}' for i in range(1, 21)])
         self.assertTrue(all(item['summary'] for item in items if item['category'] == 'Логи'))
         parts = [item for item in items if item['title'].startswith('Расширенный рассказ')]
         self.assertEqual([item['label'] for item in parts], ['КВ2', 'КВ3', 'КВ4'])
@@ -74,6 +74,16 @@ class CampaignLibraryTest(unittest.TestCase):
             self.assertIn(item['text'], (ROOT/item['source']).read_text(encoding='utf-8'))
         page = render(items)
         self.assertEqual(page.count('class="copy-original"'), len(changed))
+
+    def test_session20_report_is_separate(self):
+        items = records()
+        story = next(item for item in items if item['label'] == 'S20')
+        journal = next(item for item in items if item['label'] == 'РС8')
+        self.assertEqual(story['category'], 'Логи')
+        self.assertEqual(journal['category'], 'Разборы сессий')
+        self.assertNotIn('Предварительный итог', story['text'])
+        self.assertIn('Предварительный итог', journal['text'])
+        self.assertIn('href="#РС8"', render(items).split(f'id="material-{story["id"]}"', 1)[1].split('</article>', 1)[0])
 
     def test_fences_do_not_split_text(self):
         _, heads = sections('## Лог\n```md\n### Не раздел\n```\n### Записка\n')

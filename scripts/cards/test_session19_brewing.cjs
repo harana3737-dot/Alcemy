@@ -463,6 +463,32 @@ async function main() {
     console.log('PASS recipe conflict import: original fields, no automatic learning, targeted confirmation, reload');
     assert.deepEqual(errors, []);
     console.log('PASS: session 19 brewing results, resource use, mastery and undo');
+    // Отдельный чистый контекст: проверяем импорт частичного снимка сессии 20.
+    const session20 = await browser.newContext({acceptDownloads:true});
+    try {
+      const current = await session20.newPage();
+      await current.goto(base+'/'+encodeURIComponent('Помощник варки.html'));
+      await current.waitForFunction(()=>JDB&&ST.mat);
+      await current.locator('#backupFile').setInputFiles(path.resolve(__dirname, '../../Источники/Сохранения/alcemy-save-2026-12-06-session20-partial.json'));
+      await current.locator('#restoreDialog').waitFor({state:'visible'});
+      const download = current.waitForEvent('download');
+      await current.locator('#restoreApply').click();await download;
+      await current.locator('#restoreDialog').waitFor({state:'hidden'});
+      const resources = await current.evaluate(()=>({
+        gold:ST.mat.gold, poison:ST.mat.herbs.find(h=>h.k==='poison'&&h.l===3).q,
+        sacs:ST.mat.ess.filter(e=>e.id.startsWith('session20-')).reduce((n,e)=>n+e.q,0),
+        raw:ST.mat.ess.filter(e=>e.id.startsWith('session20-')).every(e=>e.st==='fresh'),
+        talis:ST.bag.filter(b=>b.n==='Кинетический рывок'&&b.who==='p1').reduce((n,b)=>n+b.q,0),
+        faenon:ST.bag.filter(b=>b.n==='Кинетический рывок'&&b.who==='pF').reduce((n,b)=>n+b.q,0),
+        sp:ST.talis.sp+ST.talis.meta,
+        kit:ST.mat.other.find(o=>o.n==='Набор для консервации влажных трофеев').q,
+        tubes:ST.mat.other.find(o=>o.n==='Пустая пробирка').q,
+        time:ST.T
+      }));
+      assert.deepEqual(resources,{gold:172.28,poison:10,sacs:4,raw:true,talis:1,faenon:1,sp:6,kit:1,tubes:3,time:9000});
+      console.log('PASS: session 20 partial snapshot import, resources, raw trophies and transfer');
+    } finally {await session20.close();}
+
   } finally {
     await browser.close();
   }
