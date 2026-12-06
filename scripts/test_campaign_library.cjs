@@ -27,7 +27,19 @@ await vordtPage.locator(`[data-id="${vordt.id}"]`).getByRole('link',{name:'Се�
 await vordtPage.locator(`[data-label="S14"].target .text`).waitFor();
 assert.equal(new URL(vordtPage.url()).hash,'#S14');
 await vordtPage.close();
-for(const item of items){await page.locator(`[data-id="${item.id}"] .copy`).click();assert.equal(await page.evaluate(()=>window.copied.at(-1)),item.text,'Копируется только выбранный исходный текст');}
+assert.equal(await page.locator('[data-label="КВ5"]').isVisible(),false);
+assert.equal(await page.locator('[data-label="РС7"]').isVisible(),false);
+await page.locator('#category').selectOption('*');
+for(const item of items){await page.locator(`[data-id="${item.id}"] .copy`).click();assert.equal(await page.evaluate(()=>window.copied.at(-1)),item.reader_text??item.text,'Копируется выбранный читательский текст');}
+for(const item of items.filter(i=>i.reader_text)){
+ const card=page.locator(`[data-id="${item.id}"]`);
+ await card.locator('.technical summary').click();
+ await card.locator('.copy-original').click();
+ assert.equal(await page.evaluate(()=>window.copied.at(-1)),item.text);
+ await card.locator('.copy-technical').click();
+ assert.equal(await page.evaluate(()=>window.copied.at(-1)),item.technical_text);
+ await card.locator('.technical summary').click();
+}
 await page.locator('#category').selectOption({label:'Опорные диалоги'});assert.equal(await page.locator('.material:visible').count(),6);
 await page.locator('#search').fill('ФРАЗА-КОТОРОЙ-НЕТ-7193');assert.equal(await page.locator('.material:visible').count(),0);
 await page.locator('#search').fill('');await page.locator('#category').selectOption('');
@@ -55,15 +67,15 @@ async function checkSearch(target){
 }
 await checkSearch(page);
 await page.locator('#category').selectOption({label:'— Дело связки Маррена Вельда'});const velds=items.filter(item=>item.context==='Дело связки Маррена Вельда');assert.equal(await page.locator('.material:visible').count(),velds.length);
-await page.locator('#copyAll').click();assert.equal(await page.evaluate(()=>window.copied.at(-1)),velds.map(item=>item.text.replace(/\s+$/,'')).join('\n\n')+'\n');await page.locator('#category').selectOption('');
+await page.locator('#copyAll').click();assert.equal(await page.evaluate(()=>window.copied.at(-1)),velds.map(item=>(item.reader_text??item.text).replace(/\s+$/,'')).join('\n\n')+'\n');await page.locator('#category').selectOption('');
 const s13=items.find(item=>item.label==='S13');await page.locator(`[data-id="${s13.id}"] .link`).click();assert.match(await page.evaluate(()=>window.copied.at(-1)),/#S13$/);
 const first=page.locator(`[data-id="${items[0].id}"] .copy`);await first.click();assert.equal(await first.innerText(),'Скопировано');await page.waitForTimeout(2300);assert.equal(await first.innerText(),'Скопировать');
 const linked=await context.newPage();await linked.route('https://**/*',route=>route.abort());await linked.goto(base+'/'+encodeURIComponent('Для игрока — логи, записки и предыстория.html')+'#'+encodeURIComponent('ДМ8'));const target=items.find(item=>item.label==='ДМ8');
 assert.equal(await linked.locator(`[data-id="${target.id}"] details`).evaluate(element=>element.open),true);assert.equal(await linked.locator(`[data-id="${target.id}"]`).evaluate(element=>element.classList.contains('target')),true);
 assert.equal(await linked.locator(`[data-id="${target.id}"]`).evaluate(element=>{const rect=element.getBoundingClientRect();return rect.top<innerHeight&&rect.bottom>0;}),true,'ссылка прокручивает к нужной карточке');await linked.close();
 await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied');}}});document.execCommand=()=>false;});
-await page.locator('.copy').first().click();assert.equal(await page.locator('#manual').inputValue(),items[0].text);assert.equal(await page.locator('#fallback').isVisible(),true);
-assert.equal(await page.locator('#manual').evaluate(element=>element.selectionEnd-element.selectionStart),items[0].text.length);
+await page.locator('.copy').first().click();assert.equal(await page.locator('#manual').inputValue(),(items[0].reader_text??items[0].text));assert.equal(await page.locator('#fallback').isVisible(),true);
+assert.equal(await page.locator('#manual').evaluate(element=>element.selectionEnd-element.selectionStart),(items[0].reader_text??items[0].text).length);
 await page.locator('#close').click();
 await page.evaluate(()=>{document.execCommand=()=>true;});await page.locator('.copy').first().click();assert.match(await page.locator('#status').innerText(),/Скопировано/);
 for(const width of [360,1280]){await page.setViewportSize({width,height:900});if(width===360){const [field,select]=await Promise.all(['#search','#category'].map(selector=>page.locator(selector).evaluate(element=>element.getBoundingClientRect().width)));assert.equal(Math.round(field),Math.round(select),'на телефоне список во всю ширину');}await page.locator('.material details').first().locator('summary').click();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.locator('.material details').first().locator('summary').click();}

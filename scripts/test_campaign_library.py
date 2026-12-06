@@ -59,6 +59,22 @@ class CampaignLibraryTest(unittest.TestCase):
         self.assertTrue(whole.rstrip().endswith(parts[-1]['text'].rstrip()))
         self.assertIn('S09', next(item['note'] for item in items if item['title'] == 'Записки Талиса о зельях, ч. 5'))
 
+    def test_reader_projection_preserves_original(self):
+        items = records()
+        changed = {item['label']: item for item in items if 'reader_text' in item}
+        self.assertEqual(set(changed), {'S01', 'S03', 'S05', 'S09', 'S16', 'S17', 'S18', 'S19'})
+        self.assertNotIn('Сверка с Long Story Short', changed['S17']['reader_text'])
+        self.assertIn('Сверка с Long Story Short', changed['S17']['technical_text'])
+        self.assertIn('Награда опытом', changed['S18']['reader_text'])
+        self.assertNotIn('Итог опыта |', changed['S18']['reader_text'])
+        self.assertIn('ненадолго потерял сознание', changed['S19']['reader_text'])
+        self.assertNotIn('Уточнение игрока 03.12.2026:', changed['S19']['reader_text'])
+        self.assertEqual(next(i for i in items if i['label'] == 'КВ5')['category'], 'Авторские уточнения')
+        for item in changed.values():
+            self.assertIn(item['text'], (ROOT/item['source']).read_text(encoding='utf-8'))
+        page = render(items)
+        self.assertEqual(page.count('class="copy-original"'), len(changed))
+
     def test_fences_do_not_split_text(self):
         _, heads = sections('## Лог\n```md\n### Не раздел\n```\n### Записка\n')
         self.assertEqual([head[2] for head in heads], ['Лог', 'Записка'])
