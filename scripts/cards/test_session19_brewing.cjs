@@ -469,7 +469,7 @@ async function main() {
       const current = await session20.newPage();
       await current.goto(base+'/'+encodeURIComponent('Помощник варки.html'));
       await current.waitForFunction(()=>JDB&&ST.mat);
-      await current.locator('#backupFile').setInputFiles(path.resolve(__dirname, '../../Источники/Сохранения/alcemy-save-2026-12-06-session20-long-rest.json'));
+      await current.locator('#backupFile').setInputFiles(path.resolve(__dirname, '../../Источники/Сохранения/alcemy-save-2026-12-06-session20-day21.json'));
       await current.locator('#restoreDialog').waitFor({state:'visible'});
       const download = current.waitForEvent('download');
       await current.locator('#restoreApply').click();await download;
@@ -485,7 +485,7 @@ async function main() {
         tubes:ST.mat.other.find(o=>o.n==='Пустая пробирка').q,
         time:ST.T
       }));
-      assert.deepEqual(resources,{gold:172.28,poison:10,sacs:4,raw:true,talis:1,faenon:1,sp:7,kit:1,tubes:3,time:9000});
+      assert.deepEqual(resources,{gold:172.28,poison:10,sacs:4,raw:true,talis:1,faenon:1,sp:7,kit:1,tubes:3,time:10320});
       console.log('PASS: session 20 after-rest snapshot import, resources, raw trophies and transfer');
     } finally {await session20.close();}
 
