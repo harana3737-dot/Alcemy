@@ -160,6 +160,18 @@ def annotate(items, root=ROOT):
             counters[prefix] = counters.get(prefix, 0) + 1
             item['label'] = f'{prefix}{counters[prefix]}'
         item['note'] = extra['notes'].get(item['title'], '')
+        if item['label'] == 'КВ5':
+            item['category'] = 'Авторские уточнения'
+        edits = extra.get('reading', {}).get(item['label'], [])
+        if edits:
+            reader = item['text']
+            for original, replacement in edits:
+                if not original or reader.count(original) != 1:
+                    raise ValueError(f"Уточнить границы читательского текста {item['label']}: {original[:80]}")
+                reader = reader.replace(original, replacement, 1)
+            item['reader_text'] = reader
+            item['technical_text'] = '\n\n'.join(original for original, _ in edits)
+    assert not set(extra.get('reading', {})) - {item['label'] for item in items}
     unknown = set(extra['notes']) - {item['title'] for item in items}
     assert not unknown, unknown
     return items
@@ -170,7 +182,7 @@ def render(items, root=ROOT):
     cards = []
     for item in items:
         title = (item['context']+' — ' if item['context'] else '')+item['title']
-        text = item['text']
+        text = item.get('reader_text', item['text'])
         # Встроенные протоколы открываются внутри HTML; копирование хранит исходник.
         for linked in items:
             if (linked['category'] == 'Разборы сессий'
@@ -195,13 +207,21 @@ def render(items, root=ROOT):
         body = Renderer('material-'+item['id']).render(text.splitlines())
         meta = [item['category'], Path(item['source']).name] + ([item['day']] if item.get('day') else [])
         extra = ''.join(f'<p class="{name}">{escape(item[name])}</p>' for name in ('summary', 'note') if item.get(name))
+        appendix = ''
+        if item.get('technical_text'):
+            appendix = ('<details class="technical"><summary>Служебное приложение</summary>'
+                        '<p class="muted">Фрагменты исходника, вынесенные из читательского текста. '
+                        'Смешанные абзацы сохранены здесь целиком.</p><div class="actions">'
+                        '<button type="button" class="copy-technical">Скопировать приложение</button>'
+                        '<button type="button" class="copy-original">Скопировать полный исходник</button>'
+                        f'</div><pre>{escape(item["technical_text"])}</pre></details>')
         cards.append(f'<article class="material" id="material-{item["id"]}" data-id="{item["id"]}" data-label="{escape(item["label"])}">'
                      f'<header><div><h2><span class="label">{escape(item["label"])}</span> {escape(title)}</h2>'
                      f'<p class="meta">{escape(" · ".join(meta))}</p></div>'
                      '<div class="actions"><button type="button" class="copy">Скопировать</button>'
                      '<button type="button" class="link" aria-label="Скопировать ссылку на материал">Ссылка</button></div></header>'
                      f'{extra}<p class="hits" hidden></p>'
-                     f'<details><summary>Прочитать текст</summary><div class="text">{body}</div></details></article>')
+                     f'<details><summary>Прочитать текст</summary><div class="text">{body}</div></details>{appendix}</article>')
     options = ''
     for category in dict.fromkeys(item['category'] for item in items):
         options += f'<option value="{escape(category)}">{escape(category)}</option>'
