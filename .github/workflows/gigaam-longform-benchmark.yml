@@ -1,0 +1,50 @@
+name: GigaAM-v4 — longform benchmark
+
+on:
+  push:
+    branches:
+      - codex/gigaam-longform-benchmark-20261209
+
+permissions:
+  contents: write
+
+jobs:
+  longform:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Установить зависимости GigaAM
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libsndfile1 libasound2-dev
+          git clone --depth 1 https://github.com/salute-developers/GigaAM.git /tmp/GigaAM
+          python -m pip install --no-cache-dir -e "/tmp/GigaAM[torch]"
+          git -C /tmp/GigaAM rev-parse HEAD
+      - name: Сверить длинную запись С18 с прежним пилотом
+        env:
+          HF_HOME: ${{ runner.temp }}/hf_cache
+          OMP_NUM_THREADS: "2"
+          OPENBLAS_NUM_THREADS: "2"
+        run: |
+          python3 -B scripts/gigaam_longform.py \
+            --input "Источники/Тесты GigaAM/С18 R2 part_00.mp3" \
+            --limit-seconds 350 \
+            --batch-size 2
+      - name: Сохранить черновики как артефакты
+        uses: actions/upload-artifact@v4
+        with:
+          name: s18-r2-longform-drafts
+          path: Источники/Тесты GigaAM/longform/
+          retention-days: 30
+      - name: Зафиксировать черновики в отдельной ветке
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "Источники/Тесты GigaAM/longform/"
+          git diff --cached --quiet || git commit -m "[skip ci] GigaAM-v4: длинная запись С18, черновики"
+          git push origin HEAD:refs/heads/codex/gigaam-longform-benchmark-20261209
