@@ -1,0 +1,34 @@
+name: GigaAM-v4 — проба аудио С18
+on:
+  push:
+    branches: [codex/gigaam-pilot-s18-20261209]
+permissions:
+  contents: write
+jobs:
+  pilot:
+    if: "!contains(github.event.head_commit.message, 'результат GigaAM-v4')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Установить зависимости GigaAM
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libsndfile1 libasound2-dev
+          git clone --depth 1 https://github.com/salute-developers/GigaAM.git /tmp/GigaAM
+          python -m pip install --no-cache-dir -e "/tmp/GigaAM[torch]"
+      - name: Тестировать 120 секунд русской речи
+        env:
+          HF_HOME: ${{ runner.temp }}/hf_cache
+          OMP_NUM_THREADS: "2"
+        run: python3 -B scripts/gigaam_pilot.py
+      - name: Зафиксировать автоматическую расшифровку
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "Источники/Тесты GigaAM/С18 R2 part_00 — GigaAM-v4.md"
+          git diff --cached --quiet || git commit -m "результат GigaAM-v4: тест С18"
+          git push origin HEAD:refs/heads/codex/gigaam-pilot-s18-20261209
