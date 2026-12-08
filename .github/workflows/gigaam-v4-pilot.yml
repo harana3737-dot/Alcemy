@@ -1,0 +1,45 @@
+name: GigaAM v4 — тест на открытой записи
+on:
+  push:
+    branches:
+      - codex/gigaam-v4-pilot
+permissions:
+  contents: read
+jobs:
+  asr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Установить GigaAM v4 для CPU
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          git clone -q --depth=1 https://github.com/salute-developers/GigaAM.git /tmp/gigaam
+          python -m pip install -q -e '/tmp/gigaam[torch]'
+      - name: Распознать открытый демонстрационный аудиофрагмент
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import torch, gigaam
+          print("Torch CPU:",torch.__version__, "threads:",torch.get_num_threads(),flush=True)
+          src=gigaam.utils.download_short_audio()
+          print("Demo file:",src,flush=True)
+          model=gigaam.load_model("v4_rnnt",device="cpu")
+          output=model.transcribe(src)
+          fields={name:r.text for name,r in output.items()}
+          Path("gigaam-demo.json").write_text(json.dumps(fields,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("DEMO_TRANSCRIPT_START",flush=True)
+          print(json.dumps(fields,ensure_ascii=False),flush=True)
+          print("DEMO_TRANSCRIPT_END",flush=True)
+          PY
+      - name: Сохранить результат
+        uses: actions/upload-artifact@v4
+        with:
+          name: gigaam-demo-transcript
+          path: gigaam-demo.json
+          retention-days: 7
