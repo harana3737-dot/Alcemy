@@ -2,7 +2,6 @@
 """One-off benchmark for GigaAM v4 on a known campaign recording."""
 from pathlib import Path
 import subprocess
-import json
 import os
 import time
 
