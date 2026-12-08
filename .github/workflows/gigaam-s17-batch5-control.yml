@@ -1,0 +1,57 @@
+name: GigaAM S17 R1 — five-file completeness control
+
+on:
+  push:
+    branches:
+      - codex/gigaam-drive-ingest-20261209
+    paths:
+      - .github/workflows/gigaam-s17-batch5-control.yml
+
+permissions:
+  contents: write
+
+jobs:
+  batch5-control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install audio and ASR dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libsndfile1 libasound2-dev
+          python -m pip install --no-cache-dir gdown
+          git clone --depth 1 https://github.com/salute-developers/GigaAM.git /tmp/GigaAM
+          python -m pip install --no-cache-dir -e "/tmp/GigaAM[torch]"
+      - name: Download five files from original S17 Drive folder
+        run: |
+          python -B scripts/gigaam_drive_ingest.py \
+            --manifest data/gigaam_s17_r1_first5_drive_manifest.json \
+            --temp-dir /tmp/alcemy_s17_r1 \
+            --output-manifest /tmp/s17_local_files.json
+      - name: Independently transcribe the five full recordings
+        env:
+          HF_HOME: /tmp/hf_cache
+          OMP_NUM_THREADS: "2"
+          OPENBLAS_NUM_THREADS: "2"
+        run: |
+          python -B scripts/gigaam_longform.py \
+            --manifest /tmp/s17_local_files.json \
+            --output-dir "Источники/Тесты GigaAM/S17_R1_batch5" \
+            --batch-size 2
+      - name: Publish transcript artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: s17-r1-five-part-control-asr
+          path: Источники/Тесты GigaAM/S17_R1_batch5/
+          retention-days: 30
+      - name: Commit transcription drafts on experiment branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "Источники/Тесты GigaAM/S17_R1_batch5/"
+          git diff --cached --quiet || git commit -m "[skip ci] S17 R1: five-part control ASR drafts"
+          git push origin HEAD:refs/heads/codex/gigaam-drive-ingest-20261209
