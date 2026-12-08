@@ -62,12 +62,14 @@ class CampaignLibraryTest(unittest.TestCase):
     def test_reader_projection_preserves_original(self):
         items = records()
         changed = {item['label']: item for item in items if 'reader_text' in item}
-        self.assertEqual(set(changed), {'S01', 'S03', 'S05', 'S09', 'S16', 'S17', 'S19'})
+        self.assertEqual(set(changed), {'S01', 'S03', 'S05', 'S09', 'S16', 'S17'})
         self.assertNotIn('Сверка с Long Story Short', changed['S17']['reader_text'])
         self.assertIn('Сверка с Long Story Short', changed['S17']['technical_text'])
         self.assertNotIn('reader_text', next(item for item in items if item['label'] == 'S18'))
-        self.assertIn('ненадолго потерял сознание', changed['S19']['reader_text'])
-        self.assertNotIn('Уточнение игрока 03.12.2026:', changed['S19']['reader_text'])
+        story19 = next(item for item in items if item['label'] == 'S19')
+        self.assertNotIn('reader_text', story19)
+        self.assertIn('ненадолго потерял сознание', story19['text'])
+        self.assertNotIn('Уточнение игрока 03.12.2026:', story19['text'])
         self.assertEqual(next(i for i in items if i['label'] == 'КВ5')['category'], 'Авторские уточнения')
         for item in changed.values():
             self.assertIn(item['text'], (ROOT/item['source']).read_text(encoding='utf-8'))
