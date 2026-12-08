@@ -1,0 +1,28 @@
+name: Временная сборка библиотеки
+on:
+  push:
+    branches: [codex/library-rebuild-2026-12-09]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Собрать и проверить библиотеку
+        run: |
+          python3 -B scripts/campaign_library.py
+          python3 -B scripts/test_campaign_library.py
+          python3 -B scripts/campaign_library.py --check
+      - name: Сохранить только проверенный HTML в рабочей ветке
+        run: |
+          test "$GITHUB_REF" = "refs/heads/codex/library-rebuild-2026-12-09"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "Для игрока — логи, записки и предыстория.html"
+          git diff --cached --quiet || git commit -m "Пересобрать библиотеку кампании"
+          git push origin HEAD:refs/heads/codex/library-rebuild-2026-12-09
