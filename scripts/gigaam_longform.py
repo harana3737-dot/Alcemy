@@ -7,7 +7,6 @@ native VAD handles speech-based segmentation and preserves timeline offsets.
 """
 import argparse
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
