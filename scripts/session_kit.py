@@ -125,6 +125,38 @@ def quick_reference(root, sheet, snapshot, profile):
 
 
 
+def research_reference(snapshot):
+    """Текущая практика и исследования — только из подтверждённого снимка."""
+    tracks = snapshot.get('tracks', [])
+    rows = []
+    for group in ('mastery', 'recipe', 'research'):
+        for track in tracks:
+            if track.get('group') != group:
+                continue
+            # Цели и описания после тире могут относиться к старой сессии.
+            name = track['name'].split(' — ', 1)[0]
+            current, target = track.get('current'), track.get('target')
+            has_progress = current is not None and target is not None
+            progress = (f'**{number(current)}/{number(target)}**'
+                        if has_progress else 'прогресс не указан')
+            if track.get('done') is True:
+                result = f'{progress} — завершено'
+            elif group == 'mastery' and has_progress and track.get('done') is False:
+                result = f'практика {progress}, осталось **{number(max(0, target - current))}**'
+            elif track.get('done') is False:
+                result = f'{progress} — не завершено'
+            else:
+                result = f'{progress} — статус завершения не указан'
+            rows.append(f'• {name}: {result}.')
+    body = '\n'.join(rows) if rows else 'В снимке нет треков исследований и мастерства.'
+    return (body + '\n\nТекущие деньги, материалы, дозы и время — в блоках '
+            '«Кошелёк и материалы», «Сумка Талиса» и «Текущее положение». '
+            'Известные рецепты и отдельные варианты — в соответствующих блоках справки. '
+            'Порядок дальнейших исследований выбирает игрок. '
+            f'[План исследований](<{PLAN}>) — исторические срезы и варианты развития, '
+            'не источник текущих остатков.')
+
+
 def talis(root):
     from cards.party_profile import alchemy_values, load_profile, render_faenon_craft_reference
     from rules_data import MB
@@ -141,8 +173,6 @@ def talis(root):
     bag = sheet.split('<!-- current-bag:start -->')[1].split('<!-- current-bag:end -->')[0].strip()
     forge = next(line for line in sheet.splitlines()
                  if line.startswith('Для кузнечного дела соответствующие бонусы'))
-    plan = (root / PLAN).read_text()
-    latest = next(line for line in plan.splitlines() if line.startswith('## '))
     current = section(state,'## Текущее положение').split('\n\n')
     alchemy = alchemy_values(profile, MB)
     work = re.sub(r'её [+-]\d+ дают общий бонус алхимии \*\*[+-]\d+\*\*',
@@ -157,7 +187,7 @@ def talis(root):
                         block('forge', 'Кузня Фаэнона', forge),
                         block('materials', 'Кошелёк и материалы', f"Кошелёк — {number(mat['gold'])} зм.\n\n{materials}"),
                         block('bag', 'Сумка Талиса', bag),
-                        block('research', 'Исследования и освоенные рецепты', rebase_links(section(plan, latest), Path(PLAN).parent))])
+                        block('research', 'Исследования и освоенные рецепты', research_reference(snapshot))])
 
 
 def shaerra(root):
