@@ -1,0 +1,37 @@
+name: Alcemy S17 — R2 review audio fast fallback
+on:
+  push:
+    branches:
+      - codex/s17-dual-asr-pipeline-20261209
+    paths:
+      - .github/workflows/alcemy-s17-review-r2-fast.yml
+permissions:
+  contents: read
+jobs:
+  r2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Use preinstalled ffmpeg and install lightweight gdown only
+        run: |
+          ffmpeg -version | head -n 1
+          python -m pip install --quiet gdown
+      - name: Build verified R2 review audio (all flagged windows)
+        run: |
+          python -B scripts/alcemy_s17_pack_review_audio.py \
+            --recording R2 \
+            --index 'Источники/Тесты ASR/С17 — полная двойная расшифровка/INDEX.json' \
+            --source-manifest data/s17_dual_asr_drive_manifest.json \
+            --review-dir 'Источники/Тесты ASR/С17 — полная двойная расшифровка/review' \
+            --output-dir /tmp/s17_r2_review_audio
+      - uses: actions/upload-artifact@v4
+        with:
+          name: S17-R2-spornye-mp3-do-350s-fast
+          path: /tmp/s17_r2_review_audio/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
