@@ -1,0 +1,86 @@
+name: Alcemy S17 — dual ASR pilot R1/R2
+
+on:
+  push:
+    branches:
+      - codex/s17-dual-asr-pipeline-20261209
+    paths:
+      - .github/workflows/alcemy-s17-dual-asr-pilot.yml
+
+permissions:
+  contents: write
+
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 15]
+    env:
+      BASE: Источники/Тесты ASR/С17 — пробный двойной прогон
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      HF_HOME: /tmp/alcemy_huggingface
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install ASR and Drive clients (no paid APIs)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libsndfile1 libasound2-dev
+          git clone --depth 1 https://github.com/salute-developers/GigaAM.git /tmp/GigaAM
+          python -m pip install --no-cache-dir -e '/tmp/GigaAM[torch]' faster-whisper gdown
+      - name: Validate S17 source manifest and download one verified MP3
+        run: |
+          python -B scripts/alcemy_s17_prepare.py --manifest data/s17_dual_asr_drive_manifest.json --validate-only --temp-dir /tmp/alcemy_s17 --local-manifest /tmp/alcemy_local.json --ledger /tmp/alcemy_source.json
+          python -B scripts/alcemy_s17_prepare.py \
+            --manifest data/s17_dual_asr_drive_manifest.json \
+            --shard-index '${{ matrix.shard }}' --shard-count 38 \
+            --temp-dir /tmp/alcemy_s17 \
+            --local-manifest /tmp/alcemy_local.json \
+            --ledger "$BASE/sources/shard_${{ matrix.shard }}.json"
+      - name: GigaAM-v4 full, raw + punctuated
+        run: |
+          python -B scripts/gigaam_longform.py --manifest /tmp/alcemy_local.json \
+            --output-dir "$BASE/gigaam" --batch-size 2
+      - name: Whisper turbo full, original model segments
+        run: |
+          python -B scripts/alcemy_free_whisper.py --manifest /tmp/alcemy_local.json \
+            --output-dir "$BASE/whisper" --model turbo --cpu-threads 4
+      - name: Flag disagreements without altering model transcripts
+        run: |
+          python -B scripts/alcemy_s17_compare.py \
+            --ledger "$BASE/sources/shard_${{ matrix.shard }}.json" \
+            --giga-dir "$BASE/gigaam" \
+            --whisper-dir "$BASE/whisper" \
+            --output-dir "$BASE/review"
+      - name: Upload text-only artifact (MP3 remains in temporary directory)
+        uses: actions/upload-artifact@v4
+        with:
+          name: s17-dual-pilot-${{ matrix.shard }}
+          path: Источники/Тесты ASR/С17 — пробный двойной прогон/
+          retention-days: 30
+
+  publish:
+    needs: pilot
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: s17-dual-pilot-*
+          path: /tmp/s17_dual_pilot
+          merge-multiple: true
+      - name: Publish pilot machine text only to experimental branch
+        run: |
+          mkdir -p 'Источники/Тесты ASR/С17 — пробный двойной прогон'
+          cp -a /tmp/s17_dual_pilot/. 'Источники/Тесты ASR/С17 — пробный двойной прогон/'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'Источники/Тесты ASR/С17 — пробный двойной прогон/'
+          git diff --cached --quiet || git commit -m '[skip ci] S17 R1/R2: pilot dual-ASR transcripts and review windows'
+          git push origin HEAD:refs/heads/codex/s17-dual-asr-pipeline-20261209
