@@ -1,0 +1,60 @@
+name: Alcemy S17 R1 part08 — Gemini 3.5 Transcribe FREE-tier pilot
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/gemini35-s17-pilot-20261209
+    paths:
+      - .github/workflows/alcemy-gemini35-s17-pilot.yml
+
+permissions:
+  contents: read
+
+jobs:
+  gemini-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GEMINI_FREE_TIER_API_KEY: ${{ secrets.GEMINI_FREE_TIER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate pilot script
+        run: python -m py_compile scripts/alcemy_gemini35_transcribe_pilot.py
+      - name: Require explicit free-tier credential before downloading or sending audio
+        run: |
+          if [ -z "$GEMINI_FREE_TIER_API_KEY" ]; then
+            echo 'Missing GitHub secret GEMINI_FREE_TIER_API_KEY. No audio sent to Gemini; no charge.'
+            exit 1
+          fi
+      - name: Install public Drive and official Gemini SDK
+        run: python -m pip install --no-cache-dir --quiet 'google-genai>=2.0.0' gdown
+      - name: Download original S17 R1 part08 from Drive
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import gdown
+          path=Path('/tmp/S17_R1_part_08.mp3')
+          gdown.download(id='1lVNtJmxOpI7gqAMy7sWxL-mUY81r-Xf1',output=str(path),quiet=False)
+          assert path.is_file() and path.stat().st_size==2800858, 'Wrong audio size'
+          assert hashlib.sha256(path.read_bytes()).hexdigest()=='5980495dcefb0a9ef1a2fa224b2f66400a157560c87d31d0cd9be1a0a15fdb10'
+          print('Verified source audio (not committed)')
+          PY
+      - name: Transcribe and preserve raw Gemini response
+        run: |
+          python -B scripts/alcemy_gemini35_transcribe_pilot.py \
+            --input /tmp/S17_R1_part_08.mp3 \
+            --out /tmp/alcemy_s17_gemini_pilot \
+            --gigaam 'Источники/Тесты ASR/С17 — полная двойная расшифровка/gigaam/S17_R1_part_08 — GigaAM-v4-longform.json' \
+            --whisper 'Источники/Тесты ASR/С17 — полная двойная расшифровка/whisper/S17_R1_part_08.whisper-turbo.json'
+      - name: Upload text-only pilot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: s17-r1-part08-gemini35-original-transcript
+          path: /tmp/alcemy_s17_gemini_pilot/
+          if-no-files-found: error
+          retention-days: 7
