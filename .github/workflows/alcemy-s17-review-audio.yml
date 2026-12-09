@@ -1,0 +1,57 @@
+name: Alcemy S17 — pack disputed audio into 350s MP3
+
+on:
+  push:
+    branches:
+      - codex/s17-dual-asr-pipeline-20261209
+    paths:
+      - .github/workflows/alcemy-s17-review-audio.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        recording: [R1, R2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install ffmpeg and public Drive download utility
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check --quiet gdown
+      - name: Validate review manifest and estimate number of reels
+        run: |
+          python -m py_compile scripts/alcemy_s17_pack_review_audio.py
+          python -B scripts/alcemy_s17_pack_review_audio.py \
+            --recording '${{ matrix.recording }}' \
+            --index 'Источники/Тесты ASR/С17 — полная двойная расшифровка/INDEX.json' \
+            --source-manifest data/s17_dual_asr_drive_manifest.json \
+            --review-dir 'Источники/Тесты ASR/С17 — полная двойная расшифровка/review' \
+            --output-dir '/tmp/alcemy_s17_review_${{ matrix.recording }}' \
+            --dry-run
+      - name: Download verified MP3 and compile flagged windows with context
+        run: |
+          python -B scripts/alcemy_s17_pack_review_audio.py \
+            --recording '${{ matrix.recording }}' \
+            --index 'Источники/Тесты ASR/С17 — полная двойная расшифровка/INDEX.json' \
+            --source-manifest data/s17_dual_asr_drive_manifest.json \
+            --review-dir 'Источники/Тесты ASR/С17 — полная двойная расшифровка/review' \
+            --output-dir '/tmp/alcemy_s17_review_${{ matrix.recording }}'
+      - name: Publish review MP3, INDEX and original-time manifest as ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: S17-${{ matrix.recording }}-spornye-mp3-do-350s
+          path: /tmp/alcemy_s17_review_${{ matrix.recording }}/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
