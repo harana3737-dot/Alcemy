@@ -1,0 +1,90 @@
+name: S17 R1 part08 — separation pilot (CPU)
+on:
+  push:
+    branches: [codex/s17-voice-separation-pilot-20261209]
+    paths: [.github/workflows/alcemy-s17-separation-pilot.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  separation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install public CPU-only model runtimes
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libsndfile1
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0 torchaudio==2.8.0
+          python -m pip install 'speechbrain==1.0.3' 'huggingface_hub<1' 'numpy<2' 'faster-whisper==1.2.1' gdown
+          mkdir -p /tmp/separation-output
+          python -m pip freeze > /tmp/separation-output/environment.txt
+      - name: Download and verify same recording
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          import gdown
+          p=Path('/tmp/S17_R1_part_08.mp3')
+          gdown.download(id='1lVNtJmxOpI7gqAMy7sWxL-mUY81r-Xf1',output=str(p),quiet=False)
+          assert p.is_file() and p.stat().st_size==2800858
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='5980495dcefb0a9ef1a2fa224b2f66400a157560c87d31d0cd9be1a0a15fdb10'
+          PY
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,channels,channel_layout,sample_rate -of json /tmp/S17_R1_part_08.mp3 > /tmp/separation-output/source-format.json
+          ffmpeg -hide_banner -loglevel error -i /tmp/S17_R1_part_08.mp3 -ac 1 -ar 16000 /tmp/separation-source.wav
+      - name: Compare identical raw and separated windows without VAD
+        run: |
+          python -u - <<'PY'
+          import json, time
+          from pathlib import Path
+          import numpy as np
+          import torch
+          import soundfile as sf
+          from speechbrain.inference.separation import SepformerSeparation
+          from faster_whisper import WhisperModel
+          from huggingface_hub import HfApi, snapshot_download
+          out=Path('/tmp/separation-output')
+          torch.set_num_threads(4)
+          source,sr=sf.read('/tmp/separation-source.wav',dtype='float32')
+          assert sr==16000 and source.ndim==1
+          repo='speechbrain/sepformer-whamr16k'
+          revision=HfApi().model_info(repo).sha
+          local=snapshot_download(repo_id=repo,revision=revision)
+          sep=SepformerSeparation.from_hparams(source=local,savedir='/tmp/sepformer',run_opts={'device':'cpu'})
+          whisper_repo='mobiuslabsgmbh/faster-whisper-large-v3-turbo'
+          whisper_revision=HfApi().model_info(whisper_repo).sha
+          whisper_local=snapshot_download(repo_id=whisper_repo,revision=whisper_revision)
+          asr=WhisperModel(whisper_local,device='cpu',compute_type='int8',cpu_threads=4)
+          prompt='Талис, Лаэль, Фаэнон, Эйлин, Вии Джас, ДНД, саркофаг, призрак, ритуал, молитва.'
+          def transcribe(a,start):
+              segs,_=asr.transcribe(np.ascontiguousarray(a,dtype=np.float32),language='ru',beam_size=5,vad_filter=False,condition_on_previous_text=False,initial_prompt=prompt)
+              return [dict(start=round(s.start+start,3),end=round(s.end+start,3),text=s.text,avg_logprob=s.avg_logprob,no_speech_prob=s.no_speech_prob) for s in segs]
+          meta=dict(source='S17_R1_part_08',source_sha256='5980495dcefb0a9ef1a2fa224b2f66400a157560c87d31d0cd9be1a0a15fdb10',separation_model=repo,separation_revision=revision,asr_model=whisper_repo,asr_revision=whisper_revision,human_verified=False,warning='Two local channels per window; channel identity is NOT consistent across windows. Noise or hallucinated speech may be introduced. Overlapping duplicate text is not additional speech.',windows=[])
+          for start,end in [(30,40),(38,48),(46,56),(54,60)]:
+              t=time.monotonic()
+              x=source[start*sr:end*sr]
+              with torch.inference_mode():
+                  y=sep.separate_batch(torch.from_numpy(x.copy()).unsqueeze(0)).detach().cpu().numpy()[0]
+              assert y.ndim==2 and y.shape[1]==2
+              tracks=[transcribe(y[:,i].copy(),start) for i in range(2)]
+              raw=transcribe(x,start)
+              meta['windows'].append(dict(start=start,end=end,raw=raw,local_tracks=tracks,seconds=round(time.monotonic()-t,2)))
+              (out/'comparison.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf-8')
+              print('window',start,end,'raw_segments',len(raw),'tracks',[len(z) for z in tracks],flush=True)
+          PY
+      - name: Upload text-only results, never audio
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s17-r1-part08-separation-cpu
+          path: /tmp/separation-output/
+          if-no-files-found: warn
+          retention-days: 7
