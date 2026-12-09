@@ -19,27 +19,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Установить закреплённый браузер
-        shell: bash
-        run: |
-          browser_env="$RUNNER_TEMP/alcemy-playwright"
-          mkdir -p "$browser_env"
-          cp scripts/ci/package.json scripts/ci/package-lock.json "$browser_env/"
-          npm ci --prefix "$browser_env"
-          "$browser_env/node_modules/.bin/playwright" install chromium
-          echo "NODE_PATH=$browser_env/node_modules" >> "$GITHUB_ENV"
-          browser_path=$(NODE_PATH="$browser_env/node_modules" node -e "process.stdout.write(require('playwright').chromium.executablePath())")
-          echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$browser_path" >> "$GITHUB_ENV"
       - name: Собрать HTML и повторить адресные проверки
         shell: bash
         run: |
-          python3 -B scripts/check_all.py --scope library-ui --build --files scripts/campaign_library.py scripts/campaign_library_notes.json scripts/test_campaign_library.py
-          python3 -B scripts/check_all.py --scope text --build --files "Источники/Сессия 17 — упокоение призраков и два якоря.md"
-          python3 -B scripts/check_all.py --scope library-ui --files scripts/campaign_library.py scripts/campaign_library_notes.json scripts/test_campaign_library.py
-          python3 -B scripts/check_all.py --scope text --files "Источники/Сессия 17 — упокоение призраков и два якоря.md"
+          python3 -B scripts/check_all.py --scope library --build --files scripts/campaign_library.py scripts/campaign_library_notes.json scripts/test_campaign_library.py
+          python3 -B scripts/master_html.py "Источники/Сессия 17 — упокоение призраков и два якоря"
+          python3 -B scripts/test_campaign_library.py
+          python3 -B scripts/check_all.py --scope library --files scripts/campaign_library.py scripts/campaign_library_notes.json scripts/test_campaign_library.py
+          sha256sum "Источники/Сессия 17 — упокоение призраков и два якоря.html" > "$RUNNER_TEMP/s17-html.sha256"
+          python3 -B scripts/master_html.py "Источники/Сессия 17 — упокоение призраков и два якоря"
+          sha256sum -c "$RUNNER_TEMP/s17-html.sha256"
+          grep -F "грамматический ад" "Источники/Сессия 17 — упокоение призраков и два якоря.html" >/dev/null
+          grep -F "Мы что, из Собора вышли?" "Источники/Сессия 17 — упокоение призраков и два якоря.html" >/dev/null
       - name: Проверить границы изменений и сохранить только два HTML
         shell: bash
         run: |
