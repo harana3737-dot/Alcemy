@@ -1,0 +1,59 @@
+{
+  "items": [
+    {
+      "label": "S17_R1_part_02",
+      "recording": "R1",
+      "part_number": 2,
+      "offset_seconds": 700,
+      "drive_id": "1QXMUTaFCCRPGtmeKFDmUTf6_g3_sQpS7",
+      "drive_url": "https://drive.google.com/file/d/1QXMUTaFCCRPGtmeKFDmUTf6_g3_sQpS7/view?usp=drivesdk",
+      "size_bytes": 2800858,
+      "sha256": "7cb0220a9c5fa69b711d8d84929dccdeaf916a958bd85c945d70353f4a3b05c8",
+      "duration_seconds": 350.0
+    },
+    {
+      "label": "S17_R1_part_10",
+      "recording": "R1",
+      "part_number": 10,
+      "offset_seconds": 3500,
+      "drive_id": "1FRt5ZT6fRCJZIF9ZPy5CdzwHhvp6qlgi",
+      "drive_url": "https://drive.google.com/file/d/1FRt5ZT6fRCJZIF9ZPy5CdzwHhvp6qlgi/view?usp=drivesdk",
+      "size_bytes": 2800858,
+      "sha256": "5e683e9920ee2e11d496c9f23cfb02c43b6300f65753b66991ee8f231d3e5045",
+      "duration_seconds": 350.0
+    },
+    {
+      "label": "S17_R2_part_03",
+      "recording": "R2",
+      "part_number": 3,
+      "offset_seconds": 1050,
+      "drive_id": "1SOaRABIlfL-5gfv6vX2TZTpN0bYtQEhW",
+      "drive_url": "https://drive.google.com/file/d/1SOaRABIlfL-5gfv6vX2TZTpN0bYtQEhW/view?usp=drivesdk",
+      "size_bytes": 2800858,
+      "sha256": "6c479a6d04a12ad06c75a7c9310fc7f1a0eacd3439d259ea13f5e844b080f958",
+      "duration_seconds": 350.0
+    },
+    {
+      "label": "S17_R2_part_11",
+      "recording": "R2",
+      "part_number": 11,
+      "offset_seconds": 3850,
+      "drive_id": "1vDnpZBWNy09uMxnSVt2C3pqIRZDZpiWL",
+      "drive_url": "https://drive.google.com/file/d/1vDnpZBWNy09uMxnSVt2C3pqIRZDZpiWL/view?usp=drivesdk",
+      "size_bytes": 2800858,
+      "sha256": "a652a397164ccd155588057041f5b827d0a6c6ca46b7e21de56cfed367f71be3",
+      "duration_seconds": 350.0
+    },
+    {
+      "label": "S17_R2_part_19",
+      "recording": "R2",
+      "part_number": 19,
+      "offset_seconds": 6650,
+      "drive_id": "1_VyIrXzIDlGr-APfKt4SFzUmpt1LAmF_",
+      "drive_url": "https://drive.google.com/file/d/1_VyIrXzIDlGr-APfKt4SFzUmpt1LAmF_/view?usp=drivesdk",
+      "size_bytes": 2800858,
+      "sha256": "a753cccbb1022f03d24b3e9a26471cfc9392d642b64cbf6acb29295589c2d7a8",
+      "duration_seconds": 350.0
+    }
+  ]
+}

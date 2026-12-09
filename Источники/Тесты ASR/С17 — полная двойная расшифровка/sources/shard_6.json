@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "label": "S17_R1_part_06",
+      "recording": "R1",
+      "part_number": 6,
+      "offset_seconds": 2100,
+      "drive_id": "1CEqE8neRDsfq1J-LbcbWFyjPjFgjVLkO",
+      "drive_url": "https://drive.google.com/file/d/1CEqE8neRDsfq1J-LbcbWFyjPjFgjVLkO/view?usp=drivesdk",
+      "size_bytes": 2800858,
+      "sha256": "9e0939603a79df3e6803692b57e9b07d712e9b11ddcbb864c282f1884d252fb0",
+      "duration_seconds": 350.0
+    },
+    {
+      "label": "S17_R1_part_14",
+      "recording": "R1",
+      "part_number": 14,
+      "offset_seconds": 4900,
+      "drive_id": "1aZeidmzjF4ZqK5dbNHwgBv-lnuwbYh7I",
+      "drive_url": "https://drive.google.com/file/d/1aZeidmzjF4ZqK5dbNHwgBv-lnuwbYh7I/view?usp=drivesdk",
+      "size_bytes": 1475482,
+      "sha256": "03f61dd8cd364ad10e89bbf9a817d73c8d22a24b7c0cb3cc5c7cd2ba9b8d4dfd",
+      "duration_seconds": 184.331
+    },
+    {
+      "label": "S17_R2_part_07",
+      "recording": "R2",
+      "part_number": 7,
+      "offset_seconds": 2450,
+      "drive_id": "1VCISggSupI-6RWz0f7ZfB93JkhoF_svG",
+      "drive_url": "https://drive.google.com/file/d/1VCISggSupI-6RWz0f7ZfB93JkhoF_svG/view?usp=drivesdk",
+      "size_bytes": 2800858,
+      "sha256": "de30163aedf797e74fd6acc00580da6faeb1118a381fc5945350b48d3a2e0cdc",
+      "duration_seconds": 350.0
+    },
+    {
+      "label": "S17_R2_part_15",
+      "recording": "R2",
+      "part_number": 15,
+      "offset_seconds": 5250,
+      "drive_id": "1LXhWVs9M6FSAfS4HFN7oDGoik8Ql4DZH",
+      "drive_url": "https://drive.google.com/file/d/1LXhWVs9M6FSAfS4HFN7oDGoik8Ql4DZH/view?usp=drivesdk",
+      "size_bytes": 2800858,
+      "sha256": "bb8c3892fb5e15ddba3dcfd8117c25552fd7148a334064c9a40e7abb59edd23a",
+      "duration_seconds": 350.0
+    }
+  ]
+}
