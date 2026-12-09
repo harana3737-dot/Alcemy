@@ -21,6 +21,9 @@ jobs:
           python-version: '3.12'
       - name: Install documented MOSS CPU runtime (no API keys)
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libsndfile1
+          ffmpeg -version | head -n 1
           python -m pip install uv
           git clone --depth 1 https://github.com/OpenMOSS/MOSS-Transcribe-Diarize.git /tmp/moss
           uv venv --python 3.12 /tmp/moss-venv
