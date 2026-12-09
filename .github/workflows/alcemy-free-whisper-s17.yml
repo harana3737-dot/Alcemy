@@ -1,0 +1,57 @@
+name: Alcemy — free Whisper turbo S17 pilot
+on:
+  push:
+    branches:
+      - codex/free-asr-s17-comparison-20261209
+    paths:
+      - .github/workflows/alcemy-free-whisper-s17.yml
+permissions:
+  contents: write
+jobs:
+  whisper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install free audio models
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --no-cache-dir faster-whisper gdown
+      - name: Download the identical S17 R1 part_00 file from Drive
+        run: |
+          python -B scripts/gigaam_drive_ingest.py \
+            --manifest data/gigaam_s17_r1_first5_drive_manifest.json \
+            --temp-dir /tmp/alcemy_s17_r1 \
+            --output-manifest /tmp/s17_all_five.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path('/tmp/s17_all_five.json').read_text())
+          Path('/tmp/s17_one_file.json').write_text(json.dumps({'items':data['items'][:1]}, ensure_ascii=False))
+          PY
+      - name: Transcribe for accuracy comparison
+        env:
+          HF_HOME: /tmp/hf_cache
+          OMP_NUM_THREADS: '4'
+          OPENBLAS_NUM_THREADS: '4'
+        run: |
+          python -B scripts/alcemy_free_whisper.py \
+            --manifest /tmp/s17_one_file.json \
+            --model turbo --cpu-threads 4 \
+            --output-dir 'Источники/Тесты GigaAM/S17_R1_free_whisper'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s17-r1-part00-free-whisper
+          path: Источники/Тесты GigaAM/S17_R1_free_whisper/
+          retention-days: 30
+      - name: Commit text only on experiment branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'Источники/Тесты GigaAM/S17_R1_free_whisper/'
+          git diff --cached --quiet || git commit -m '[skip ci] С17 R1: бесплатный Whisper turbo, пробный полный текст'
+          git push origin HEAD:refs/heads/codex/free-asr-s17-comparison-20261209
