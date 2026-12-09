@@ -1,0 +1,58 @@
+name: OpenAI gpt-transcribe — С17 R1 part_00 (pilot)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/openai-transcribe-s17-pilot-20261209
+    paths:
+      - .github/workflows/alcemy-openai-transcribe-pilot.yml
+
+permissions:
+  contents: read
+
+jobs:
+  transcribe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check for OpenAI API credential
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "OPENAI_API_KEY GitHub Actions secret is not configured. No transcription request was sent."
+            exit 1
+          fi
+      - name: Install API and Drive clients
+        run: |
+          python -m pip install --disable-pip-version-check --quiet openai gdown
+      - name: Fetch S17 R1 part_00 from Google Drive
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import gdown
+          output = '/tmp/alcemy_s17_part_00.mp3'
+          result = gdown.download(id='1RvhV0RBUSYhStoOxOwtrkFAMOT_X3Z2T', output=output, quiet=False)
+          if not result or not Path(output).is_file():
+              raise SystemExit('Google Drive audio download failed')
+          PY
+      - name: Transcribe full audio and preserve raw text
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python -B scripts/alcemy_openai_transcribe_pilot.py \
+            --input /tmp/alcemy_s17_part_00.mp3 \
+            --output-dir /tmp/alcemy_openai_pilot \
+            --expected-sha256 164029eb0d6bd8e078438c790d8f5509af58390833af47e24c1c8d87dbdc523a \
+            --reference 'Источники/Сессия 17 — накопление расшифровок R1/part_00 — текст из чата.md'
+      - name: Publish text-only pilot results (no audio)
+        uses: actions/upload-artifact@v4
+        with:
+          name: s17-r1-part00-openai-transcribe
+          path: /tmp/alcemy_openai_pilot/
+          retention-days: 7
