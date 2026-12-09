@@ -73,7 +73,7 @@ def write_drafts(out_dir, label, source, duration, elapsed, asr):
     md_path = out_dir / f"{safe_label} — GigaAM-multilingual-v2-longform.md"
     json_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     text = [
-        f"# GigaAM-v4 · длинная запись · {label}",
+        f"# GigaAM Multilingual-v2 · длинная запись · {label}",
         "",
         f"**Источник:** {source}",
         f"**Продолжительность обработанного звука:** {fmt(duration)}",
