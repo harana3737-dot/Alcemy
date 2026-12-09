@@ -62,9 +62,8 @@ class CampaignLibraryTest(unittest.TestCase):
     def test_reader_projection_preserves_original(self):
         items = records()
         changed = {item['label']: item for item in items if 'reader_text' in item}
-        self.assertEqual(set(changed), {'S01', 'S03', 'S05', 'S09', 'S16', 'S17'})
-        self.assertNotIn('Сверка с Long Story Short', changed['S17']['reader_text'])
-        self.assertIn('Сверка с Long Story Short', changed['S17']['technical_text'])
+        self.assertEqual(set(changed), {'S01', 'S03', 'S05', 'S09', 'S16'})
+        self.assertNotIn('reader_text', next(item for item in items if item['label'] == 'S17'))
         self.assertNotIn('reader_text', next(item for item in items if item['label'] == 'S18'))
         story19 = next(item for item in items if item['label'] == 'S19')
         self.assertNotIn('reader_text', story19)
@@ -75,6 +74,24 @@ class CampaignLibraryTest(unittest.TestCase):
             self.assertIn(item['text'], (ROOT/item['source']).read_text(encoding='utf-8'))
         page = render(items)
         self.assertEqual(page.count('class="copy-original"'), len(changed))
+
+    def test_session17_story_and_reports_are_separate(self):
+        items = records()
+        story = next(item for item in items if item['label'] == 'S17')
+        report = next(item for item in items if item['label'] == 'РС10')
+        original = next(item for item in items if item['label'] == 'РС11')
+        self.assertEqual(report['category'], 'Разборы сессий')
+        self.assertEqual(original['category'], 'Разборы сессий')
+        self.assertNotIn('## Сверка с Long Story Short', story['text'])
+        self.assertNotIn('## Опыт союзников', story['text'])
+        self.assertIn('Лиру, мою дочь', story['text'])
+        self.assertIn('Мы что, из Собора вышли?', story['text'])
+        self.assertIn('Сверка с Long Story Short', original['text'])
+        self.assertIn('Лаборатория в руинах — ответы мастера', original['text'])
+        self.assertIn('Исторический баланс Талиса', report['text'])
+        story_html = render(items).split(f'id="material-{story["id"]}"', 1)[1].split('</article>', 1)[0]
+        self.assertIn('href="#РС10"', story_html)
+        self.assertIn('href="#РС11"', story_html)
 
     def test_session18_story_and_technical_report_are_separate(self):
         items = records()
