@@ -16,10 +16,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Use preinstalled ffmpeg and install lightweight gdown only
+      - name: Install bundled ffmpeg, MP3 metadata and Drive client without apt
         run: |
-          ffmpeg -version | head -n 1
-          python -m pip install --quiet gdown
+          python -m pip install --quiet gdown imageio-ffmpeg mutagen
+          python - <<'PY'
+          from pathlib import Path
+          import imageio_ffmpeg
+          path = Path('/tmp/alcemy_ffmpeg_bin')
+          path.mkdir(exist_ok=True)
+          (path / 'ffmpeg').symlink_to(imageio_ffmpeg.get_ffmpeg_exe())
+          print('ffmpeg bundled at:', path / 'ffmpeg')
+          PY
+          echo '/tmp/alcemy_ffmpeg_bin' >> "$GITHUB_PATH"
       - name: Build verified R2 review audio (all flagged windows)
         run: |
           python -B scripts/alcemy_s17_pack_review_audio.py \
