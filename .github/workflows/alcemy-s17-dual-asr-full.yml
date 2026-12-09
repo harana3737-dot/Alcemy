@@ -1,0 +1,132 @@
+name: Alcemy S17 — dual ASR full 38 parts
+
+on:
+  push:
+    branches:
+      - codex/s17-dual-asr-pipeline-20261209
+    paths:
+      - .github/workflows/alcemy-s17-dual-asr-full.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alcemy-s17-dual-asr-full
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check all scripts compile and both sessions have complete manifests
+        run: |
+          python -m py_compile \
+            scripts/alcemy_s17_prepare.py \
+            scripts/alcemy_s17_compare.py \
+            scripts/alcemy_s17_index.py \
+            scripts/gigaam_longform.py \
+            scripts/alcemy_free_whisper.py
+          python -B scripts/alcemy_s17_prepare.py \
+            --manifest data/s17_dual_asr_drive_manifest.json \
+            --temp-dir /tmp/alcemy_test \
+            --local-manifest /tmp/alcemy_test_local.json \
+            --ledger /tmp/alcemy_test_ledger.json --validate-only
+
+  shards:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      BASE: Источники/Тесты ASR/С17 — полная двойная расшифровка
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      HF_HOME: /tmp/alcemy_hf_cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install free GigaAM, Whisper and Drive dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libsndfile1 libasound2-dev
+          git clone --depth 1 https://github.com/salute-developers/GigaAM.git /tmp/GigaAM
+          python -m pip install --no-cache-dir -e '/tmp/GigaAM[torch]' faster-whisper gdown
+      - name: Download assigned MP3 files and verify sources
+        run: |
+          python -B scripts/alcemy_s17_prepare.py \
+            --manifest data/s17_dual_asr_drive_manifest.json \
+            --shard-index '${{ matrix.shard }}' --shard-count 8 \
+            --temp-dir /tmp/alcemy_s17_files \
+            --local-manifest /tmp/s17_local_manifest.json \
+            --ledger "$BASE/sources/shard_${{ matrix.shard }}.json"
+      - name: GigaAM-v4 — full transcript in both model formats
+        run: |
+          python -B scripts/gigaam_longform.py \
+            --manifest /tmp/s17_local_manifest.json \
+            --output-dir "$BASE/gigaam" --batch-size 2
+      - name: Whisper turbo — full transcript and timestamps
+        run: |
+          python -B scripts/alcemy_free_whisper.py \
+            --manifest /tmp/s17_local_manifest.json \
+            --output-dir "$BASE/whisper" --model turbo --cpu-threads 4
+      - name: Compare transcripts and save review timestamps
+        run: |
+          python -B scripts/alcemy_s17_compare.py \
+            --ledger "$BASE/sources/shard_${{ matrix.shard }}.json" \
+            --giga-dir "$BASE/gigaam" \
+            --whisper-dir "$BASE/whisper" \
+            --output-dir "$BASE/review"
+      - name: Archive complete text outputs; never upload MP3
+        uses: actions/upload-artifact@v4
+        with:
+          name: s17-dual-full-shard-${{ matrix.shard }}
+          path: Источники/Тесты ASR/С17 — полная двойная расшифровка/
+          retention-days: 30
+          overwrite: true
+
+  publish:
+    needs: shards
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE: Источники/Тесты ASR/С17 — полная двойная расшифровка
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: s17-dual-full-shard-*
+          path: /tmp/alcemy_s17_merged
+          merge-multiple: true
+      - name: Assemble, verify 38/38 and build source index
+        run: |
+          mkdir -p "$BASE"
+          cp -a /tmp/alcemy_s17_merged/. "$BASE/"
+          python -B scripts/alcemy_s17_index.py \
+            --manifest data/s17_dual_asr_drive_manifest.json \
+            --result-dir "$BASE"
+      - name: Commit results ONCE, rebasing if the branch changed during processing
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$BASE"
+          if ! git diff --cached --quiet; then
+            git commit -m '[skip ci] С17: все 38 MP3, полные GigaAM и Whisper, проверенные таймкоды'
+            git fetch origin codex/s17-dual-asr-pipeline-20261209
+            git rebase origin/codex/s17-dual-asr-pipeline-20261209
+            git push origin HEAD:refs/heads/codex/s17-dual-asr-pipeline-20261209
+          fi
