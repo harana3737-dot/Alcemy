@@ -1,0 +1,58 @@
+name: Alcemy — GigaAM Multilingual-v2 S17 pilot
+on:
+  push:
+    branches:
+      - codex/free-gigaam-multilingual-s17-20261209
+    paths:
+      - .github/workflows/alcemy-gigaam-multilingual-s17.yml
+permissions:
+  contents: write
+jobs:
+  multilingual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install GigaAM dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libsndfile1 libasound2-dev
+          git clone --depth 1 https://github.com/salute-developers/GigaAM.git /tmp/GigaAM
+          python -m pip install --no-cache-dir -e '/tmp/GigaAM[torch]' gdown
+      - name: Download S17 R1 part_00
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          import gdown
+          name = Path('/tmp/s17_r1_part_00.mp3')
+          result = gdown.download(id='1RvhV0RBUSYhStoOxOwtrkFAMOT_X3Z2T', output=str(name), quiet=False)
+          if not result or not name.is_file():
+              raise SystemExit('Google Drive fetch failed')
+          assert hashlib.sha256(name.read_bytes()).hexdigest() == '164029eb0d6bd8e078438c790d8f5509af58390833af47e24c1c8d87dbdc523a'
+          PY
+      - name: Full 5m50s longform recognition
+        env:
+          HF_HOME: /tmp/hf_cache
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          python -B scripts/gigaam_multilingual_v2_pilot.py \
+            --input /tmp/s17_r1_part_00.mp3 \
+            --output-dir 'Источники/Тесты GigaAM/S17_R1_multilingual_v2' \
+            --batch-size 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s17-r1-part00-multilingual-v2
+          path: Источники/Тесты GigaAM/S17_R1_multilingual_v2/
+          retention-days: 30
+      - name: Commit machine transcript on experiment branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'Источники/Тесты GigaAM/S17_R1_multilingual_v2/'
+          git diff --cached --quiet || git commit -m '[skip ci] S17 R1: Multilingual-v2 machine transcript'
+          git push origin HEAD:refs/heads/codex/free-gigaam-multilingual-s17-20261209
