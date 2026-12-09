@@ -1,0 +1,86 @@
+name: S17 R1 part08 — MOSS offline pilot
+on:
+  push:
+    branches: [codex/moss-s17-pilot-20261209]
+    paths: [.github/workflows/alcemy-s17-moss-pilot.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  moss:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install documented MOSS CPU runtime (no API keys)
+        run: |
+          python -m pip install uv
+          git clone --depth 1 https://github.com/OpenMOSS/MOSS-Transcribe-Diarize.git /tmp/moss
+          uv venv --python 3.12 /tmp/moss-venv
+          source /tmp/moss-venv/bin/activate
+          uv pip install -e '/tmp/moss[torch-runtime]' --torch-backend=cpu
+          uv pip install gdown
+          mkdir -p /tmp/moss-output
+          git -C /tmp/moss rev-parse HEAD > /tmp/moss-output/upstream-commit.txt
+      - name: Download identical source and verify checksum
+        run: |
+          source /tmp/moss-venv/bin/activate
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          import gdown
+          p=Path('/tmp/S17_R1_part_08.mp3')
+          gdown.download(id='1lVNtJmxOpI7gqAMy7sWxL-mUY81r-Xf1', output=str(p), quiet=False)
+          assert p.is_file() and p.stat().st_size==2800858
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='5980495dcefb0a9ef1a2fa224b2f66400a157560c87d31d0cd9be1a0a15fdb10'
+          PY
+          ffmpeg -hide_banner -loglevel error -i /tmp/S17_R1_part_08.mp3 -t 90 -ac 1 -ar 16000 /tmp/moss-short.wav
+          ffmpeg -hide_banner -loglevel error -i /tmp/S17_R1_part_08.mp3 -ac 1 -ar 16000 /tmp/moss-full.wav
+      - name: Run MOSS on 90-second stress sample, then full original
+        run: |
+          source /tmp/moss-venv/bin/activate
+          python -u - <<'PY'
+          import json, time
+          from pathlib import Path
+          import torch
+          from huggingface_hub import HfApi
+          from transformers import AutoModelForCausalLM, AutoProcessor
+          from moss_transcribe_diarize import parse_transcript
+          from moss_transcribe_diarize.inference_utils import build_transcription_messages, generate_transcription
+          out=Path('/tmp/moss-output')
+          model_id='OpenMOSS-Team/MOSS-Transcribe-Diarize'
+          rev=HfApi().model_info(model_id).sha
+          device=torch.device('cpu')
+          dtype=torch.float32
+          torch.set_num_threads(4)
+          model=AutoModelForCausalLM.from_pretrained(model_id, revision=rev, trust_remote_code=True, dtype='auto').to(dtype=dtype).to(device).eval()
+          processor=AutoProcessor.from_pretrained(model_id, revision=rev, trust_remote_code=True)
+          for label,path,duration,budget in [('first90','/tmp/moss-short.wav',90,2048),('full','/tmp/moss-full.wav',350.064,8192)]:
+              t=time.monotonic()
+              with torch.inference_mode():
+                  result=generate_transcription(model, processor, build_transcription_messages(path), max_new_tokens=budget, do_sample=False, device=device, dtype=dtype)
+              elapsed=time.monotonic()-t
+              raw=result['text']
+              (out/f'{label}.raw.txt').write_text(raw,encoding='utf-8')
+              segments=[dict(start=s.start,end=s.end,speaker=s.speaker,text=s.text) for s in parse_transcript(raw)]
+              meta=dict(model=model_id,revision=rev,source='S17_R1_part_08',source_sha256='5980495dcefb0a9ef1a2fa224b2f66400a157560c87d31d0cd9be1a0a15fdb10',duration_seconds=duration,elapsed_seconds=elapsed,max_new_tokens=budget,device='cpu',human_verified=False,segments=segments)
+              (out/f'{label}.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf-8')
+              print(label, 'segments',len(segments),'seconds',round(elapsed,2),flush=True)
+              if not raw.strip() or not segments:
+                  raise RuntimeError('Empty or unparseable result; raw output preserved')
+          PY
+      - name: Preserve text-only output even if full run fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s17-r1-part08-moss-cpu
+          path: /tmp/moss-output/
+          if-no-files-found: warn
+          retention-days: 7
