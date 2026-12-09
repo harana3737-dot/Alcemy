@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import time
@@ -31,12 +32,16 @@ def run_ffmpeg(*args):
 
 
 def duration(path):
-    p = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
-        check=True, capture_output=True, text=True,
-    )
-    return float(p.stdout.strip())
+    if shutil.which("ffprobe"):
+        p = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+            check=True, capture_output=True, text=True,
+        )
+        return float(p.stdout.strip())
+    # A pip-only fallback for a GitHub runner without system ffmpeg/ffprobe.
+    from mutagen.mp3 import MP3
+    return float(MP3(str(path)).info.length)
 
 
 def source_plan(index_file, drive_manifest, review_dir, recording):
