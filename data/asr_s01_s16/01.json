@@ -1,0 +1,523 @@
+[
+  {
+    "prefix": "S01_R1",
+    "source_name": "01_2026-06-21_21-08-59",
+    "source_folder": "1QC5OV5k0MpM4JaDzJHghZMqEJCs4lLpE",
+    "source_manifest_id": "1lOkzVTn_HFTfSQnXGPCi_Ja3BixcS1U6",
+    "session": 1,
+    "probable_session": 1,
+    "count": 13,
+    "limitations": null,
+    "items": [
+      {
+        "drive_id": "1trVYKSulluZ5D_aXZ9PluyKr_kas3mvD",
+        "expected_size": 2800858,
+        "part_number": 0,
+        "source_url": "https://drive.google.com/file/d/1trVYKSulluZ5D_aXZ9PluyKr_kas3mvD/view?usp=drivesdk",
+        "label": "S01_R1_part_00",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 0
+      },
+      {
+        "drive_id": "1Xc7lRFMqsrqVjCHvcCYAWgX2Tu5QTiRQ",
+        "expected_size": 2800858,
+        "part_number": 1,
+        "source_url": "https://drive.google.com/file/d/1Xc7lRFMqsrqVjCHvcCYAWgX2Tu5QTiRQ/view?usp=drivesdk",
+        "label": "S01_R1_part_01",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 350
+      },
+      {
+        "drive_id": "1DLX75EBWWM3TEGPFOmruU6n3SKnVWj9f",
+        "expected_size": 2800858,
+        "part_number": 2,
+        "source_url": "https://drive.google.com/file/d/1DLX75EBWWM3TEGPFOmruU6n3SKnVWj9f/view?usp=drivesdk",
+        "label": "S01_R1_part_02",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 700
+      },
+      {
+        "drive_id": "1yQuMLKE2LKOV5ufiuoLy9DKzeRA6iLzi",
+        "expected_size": 2800858,
+        "part_number": 3,
+        "source_url": "https://drive.google.com/file/d/1yQuMLKE2LKOV5ufiuoLy9DKzeRA6iLzi/view?usp=drivesdk",
+        "label": "S01_R1_part_03",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 1050
+      },
+      {
+        "drive_id": "1AU2GMGOV6eSS6-i-qPGY1PqL6v8cvAO-",
+        "expected_size": 2800858,
+        "part_number": 4,
+        "source_url": "https://drive.google.com/file/d/1AU2GMGOV6eSS6-i-qPGY1PqL6v8cvAO-/view?usp=drivesdk",
+        "label": "S01_R1_part_04",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 1400
+      },
+      {
+        "drive_id": "1ZCDGPUgoN2EW8-GJbw63T5QckCYfFYtU",
+        "expected_size": 2800858,
+        "part_number": 5,
+        "source_url": "https://drive.google.com/file/d/1ZCDGPUgoN2EW8-GJbw63T5QckCYfFYtU/view?usp=drivesdk",
+        "label": "S01_R1_part_05",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 1750
+      },
+      {
+        "drive_id": "1dcwJdsxrQ15ilvDe_WQDG9XGlhJVkSLM",
+        "expected_size": 2800858,
+        "part_number": 6,
+        "source_url": "https://drive.google.com/file/d/1dcwJdsxrQ15ilvDe_WQDG9XGlhJVkSLM/view?usp=drivesdk",
+        "label": "S01_R1_part_06",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 2100
+      },
+      {
+        "drive_id": "1RPBweP8MVwxvbC2KC66OqRFLtPyIDtYl",
+        "expected_size": 2800858,
+        "part_number": 7,
+        "source_url": "https://drive.google.com/file/d/1RPBweP8MVwxvbC2KC66OqRFLtPyIDtYl/view?usp=drivesdk",
+        "label": "S01_R1_part_07",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 2450
+      },
+      {
+        "drive_id": "1-HsDc41U_Zo_ObKz24WtIOaatoEmN3G5",
+        "expected_size": 2800858,
+        "part_number": 8,
+        "source_url": "https://drive.google.com/file/d/1-HsDc41U_Zo_ObKz24WtIOaatoEmN3G5/view?usp=drivesdk",
+        "label": "S01_R1_part_08",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 2800
+      },
+      {
+        "drive_id": "1_GNkO-EXuz2v74UfsfiboFdLCpht2INL",
+        "expected_size": 2800858,
+        "part_number": 9,
+        "source_url": "https://drive.google.com/file/d/1_GNkO-EXuz2v74UfsfiboFdLCpht2INL/view?usp=drivesdk",
+        "label": "S01_R1_part_09",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 3150
+      },
+      {
+        "drive_id": "1CWgFcwdkdOsCU0McvbRqdsBrvSCYepFf",
+        "expected_size": 2800858,
+        "part_number": 10,
+        "source_url": "https://drive.google.com/file/d/1CWgFcwdkdOsCU0McvbRqdsBrvSCYepFf/view?usp=drivesdk",
+        "label": "S01_R1_part_10",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 3500
+      },
+      {
+        "drive_id": "1d_HItv2-FyghYMJreips07pJlLMVV0Bn",
+        "expected_size": 2800858,
+        "part_number": 11,
+        "source_url": "https://drive.google.com/file/d/1d_HItv2-FyghYMJreips07pJlLMVV0Bn/view?usp=drivesdk",
+        "label": "S01_R1_part_11",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 3850
+      },
+      {
+        "drive_id": "1qxiwmty56C25jxWnfcU3UQPnk9EhvClN",
+        "expected_size": 229402,
+        "part_number": 12,
+        "source_url": "https://drive.google.com/file/d/1qxiwmty56C25jxWnfcU3UQPnk9EhvClN/view?usp=drivesdk",
+        "label": "S01_R1_part_12",
+        "recording": "S01_R1",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 4200
+      }
+    ]
+  },
+  {
+    "prefix": "S01_R2",
+    "source_name": "02_2026-06-21_23-06-44",
+    "source_folder": "17i0vIJ1lCggyMudA61JUQrHaDFhq9fjl",
+    "source_manifest_id": "1crKEL0M6RkltNrj05d2_iUyfUEnXocsY",
+    "session": 1,
+    "probable_session": 1,
+    "count": 11,
+    "limitations": null,
+    "items": [
+      {
+        "drive_id": "1pVmnugbAd2RVdBfVy34byOxg3rq7yp58",
+        "expected_size": 2800858,
+        "part_number": 0,
+        "source_url": "https://drive.google.com/file/d/1pVmnugbAd2RVdBfVy34byOxg3rq7yp58/view?usp=drivesdk",
+        "label": "S01_R2_part_00",
+        "recording": "S01_R2",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 0
+      },
+      {
+        "drive_id": "1p79apBgDl9vGjpxkPLCq_xLq0IqWGmjF",
+        "expected_size": 2800858,
+        "part_number": 1,
+        "source_url": "https://drive.google.com/file/d/1p79apBgDl9vGjpxkPLCq_xLq0IqWGmjF/view?usp=drivesdk",
+        "label": "S01_R2_part_01",
+        "recording": "S01_R2",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 350
+      },
+      {
+        "drive_id": "12S11QFHnC95RtipmYqXHNLPFiOstpYya",
+        "expected_size": 2800858,
+        "part_number": 2,
+        "source_url": "https://drive.google.com/file/d/12S11QFHnC95RtipmYqXHNLPFiOstpYya/view?usp=drivesdk",
+        "label": "S01_R2_part_02",
+        "recording": "S01_R2",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 700
+      },
+      {
+        "drive_id": "1vxdyI6yDFB2lAU_9fAS85B6UKGKyAFbP",
+        "expected_size": 2800858,
+        "part_number": 3,
+        "source_url": "https://drive.google.com/file/d/1vxdyI6yDFB2lAU_9fAS85B6UKGKyAFbP/view?usp=drivesdk",
+        "label": "S01_R2_part_03",
+        "recording": "S01_R2",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 1050
+      },
+      {
+        "drive_id": "153bm2Yb2atmwCwH72UE7cdW3SYWqum_0",
+        "expected_size": 2800858,
+        "part_number": 4,
+        "source_url": "https://drive.google.com/file/d/153bm2Yb2atmwCwH72UE7cdW3SYWqum_0/view?usp=drivesdk",
+        "label": "S01_R2_part_04",
+        "recording": "S01_R2",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 1400
+      },
+      {
+        "drive_id": "19lQbxqY4yAEc7na3WWN3BBtDvcyTe-wn",
+        "expected_size": 2800858,
+        "part_number": 5,
+        "source_url": "https://drive.google.com/file/d/19lQbxqY4yAEc7na3WWN3BBtDvcyTe-wn/view?usp=drivesdk",
+        "label": "S01_R2_part_05",
+        "recording": "S01_R2",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 1750
+      },
+      {
+        "drive_id": "1DoFepzHUaZmzhSc1ndfHrtq7RYmW-4QB",
+        "expected_size": 2800858,
+        "part_number": 6,
+        "source_url": "https://drive.google.com/file/d/1DoFepzHUaZmzhSc1ndfHrtq7RYmW-4QB/view?usp=drivesdk",
+        "label": "S01_R2_part_06",
+        "recording": "S01_R2",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 2100
+      },
+      {
+        "drive_id": "1h74VGy4duNkQDt5f82anL61P2h6ta2WZ",
+        "expected_size": 2800858,
+        "part_number": 7,
+        "source_url": "https://drive.google.com/file/d/1h74VGy4duNkQDt5f82anL61P2h6ta2WZ/view?usp=drivesdk",
+        "label": "S01_R2_part_07",
+        "recording": "S01_R2",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 2450
+      },
+      {
+        "drive_id": "1Pra7mqe-t_8weENKZl0NZlJ4xkQsHHG2",
+        "expected_size": 2800858,
+        "part_number": 8,
+        "source_url": "https://drive.google.com/file/d/1Pra7mqe-t_8weENKZl0NZlJ4xkQsHHG2/view?usp=drivesdk",
+        "label": "S01_R2_part_08",
+        "recording": "S01_R2",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 2800
+      },
+      {
+        "drive_id": "1KJ8BTF8QEKaDg_zfTRgey6tUn5gUaVsD",
+        "expected_size": 2800858,
+        "part_number": 9,
+        "source_url": "https://drive.google.com/file/d/1KJ8BTF8QEKaDg_zfTRgey6tUn5gUaVsD/view?usp=drivesdk",
+        "label": "S01_R2_part_09",
+        "recording": "S01_R2",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 3150
+      },
+      {
+        "drive_id": "1Dan0EgGF8nHZAMuVBimxx6BCyRPUF3xP",
+        "expected_size": 1541914,
+        "part_number": 10,
+        "source_url": "https://drive.google.com/file/d/1Dan0EgGF8nHZAMuVBimxx6BCyRPUF3xP/view?usp=drivesdk",
+        "label": "S01_R2_part_10",
+        "recording": "S01_R2",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 3500
+      }
+    ]
+  },
+  {
+    "prefix": "S01_R3",
+    "source_name": "03_2026-06-22_00-08-41",
+    "source_folder": "1cEmBh3exbJFQVP5LC-3ZE1WNiQaa7ALq",
+    "source_manifest_id": "1bOBGh_JnT14m6drwaUbhBEbBGb7JSHUY",
+    "session": 1,
+    "probable_session": 1,
+    "count": 11,
+    "limitations": null,
+    "items": [
+      {
+        "drive_id": "1Thnh4W8k_YrWj8sEvcVWsgM0gLQdnn7l",
+        "expected_size": 2800858,
+        "part_number": 0,
+        "source_url": "https://drive.google.com/file/d/1Thnh4W8k_YrWj8sEvcVWsgM0gLQdnn7l/view?usp=drivesdk",
+        "label": "S01_R3_part_00",
+        "recording": "S01_R3",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 0
+      },
+      {
+        "drive_id": "1PklvUcvSlHygB0Z_VCyp2Uq3fXqr_TrG",
+        "expected_size": 2800858,
+        "part_number": 1,
+        "source_url": "https://drive.google.com/file/d/1PklvUcvSlHygB0Z_VCyp2Uq3fXqr_TrG/view?usp=drivesdk",
+        "label": "S01_R3_part_01",
+        "recording": "S01_R3",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 350
+      },
+      {
+        "drive_id": "1X4XgpdIbCm1XtBaLgYak7sr9E9W5bZtZ",
+        "expected_size": 2800858,
+        "part_number": 2,
+        "source_url": "https://drive.google.com/file/d/1X4XgpdIbCm1XtBaLgYak7sr9E9W5bZtZ/view?usp=drivesdk",
+        "label": "S01_R3_part_02",
+        "recording": "S01_R3",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 700
+      },
+      {
+        "drive_id": "1dseP8E3cwVq3WTtMnV30C1QCdA617v0M",
+        "expected_size": 2800858,
+        "part_number": 3,
+        "source_url": "https://drive.google.com/file/d/1dseP8E3cwVq3WTtMnV30C1QCdA617v0M/view?usp=drivesdk",
+        "label": "S01_R3_part_03",
+        "recording": "S01_R3",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 1050
+      },
+      {
+        "drive_id": "1DlujgqF9ZCzg5VR4r1WY-DarIaruFhRp",
+        "expected_size": 2800858,
+        "part_number": 4,
+        "source_url": "https://drive.google.com/file/d/1DlujgqF9ZCzg5VR4r1WY-DarIaruFhRp/view?usp=drivesdk",
+        "label": "S01_R3_part_04",
+        "recording": "S01_R3",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 1400
+      },
+      {
+        "drive_id": "1fQcGqWv26zKi2HAv0clyytMhrttInLMV",
+        "expected_size": 2800858,
+        "part_number": 5,
+        "source_url": "https://drive.google.com/file/d/1fQcGqWv26zKi2HAv0clyytMhrttInLMV/view?usp=drivesdk",
+        "label": "S01_R3_part_05",
+        "recording": "S01_R3",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 1750
+      },
+      {
+        "drive_id": "19SsFzZCpqUv5Dugn15qxqSM-_29aKBXM",
+        "expected_size": 2800858,
+        "part_number": 6,
+        "source_url": "https://drive.google.com/file/d/19SsFzZCpqUv5Dugn15qxqSM-_29aKBXM/view?usp=drivesdk",
+        "label": "S01_R3_part_06",
+        "recording": "S01_R3",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 2100
+      },
+      {
+        "drive_id": "1B0uTysKZlZTQdBIkqm0v9K3KbWZSLNFB",
+        "expected_size": 2800858,
+        "part_number": 7,
+        "source_url": "https://drive.google.com/file/d/1B0uTysKZlZTQdBIkqm0v9K3KbWZSLNFB/view?usp=drivesdk",
+        "label": "S01_R3_part_07",
+        "recording": "S01_R3",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 2450
+      },
+      {
+        "drive_id": "1iNJrdSiKq95qde5Chm6ZrkEvuIEuHXcD",
+        "expected_size": 2800858,
+        "part_number": 8,
+        "source_url": "https://drive.google.com/file/d/1iNJrdSiKq95qde5Chm6ZrkEvuIEuHXcD/view?usp=drivesdk",
+        "label": "S01_R3_part_08",
+        "recording": "S01_R3",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 2800
+      },
+      {
+        "drive_id": "1ZivihCdk6mfLunzIfU-7O213JpuHJg3W",
+        "expected_size": 2800858,
+        "part_number": 9,
+        "source_url": "https://drive.google.com/file/d/1ZivihCdk6mfLunzIfU-7O213JpuHJg3W/view?usp=drivesdk",
+        "label": "S01_R3_part_09",
+        "recording": "S01_R3",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 3150
+      },
+      {
+        "drive_id": "1IxYYrdGSvohKTVn8KKrrBclyoSRmfqdG",
+        "expected_size": 2465242,
+        "part_number": 10,
+        "source_url": "https://drive.google.com/file/d/1IxYYrdGSvohKTVn8KKrrBclyoSRmfqdG/view?usp=drivesdk",
+        "label": "S01_R3_part_10",
+        "recording": "S01_R3",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 3500
+      }
+    ]
+  },
+  {
+    "prefix": "S01_R4",
+    "source_name": "04_2026-06-21_22-20-15_(1)",
+    "source_folder": "1FGSyVJVGknAWwNb5lQ8COS9L8G3sZjh6",
+    "source_manifest_id": "1vfsiD7wOiSBYOBX5QCqUAhiqzpV8wEsn",
+    "session": 1,
+    "probable_session": 1,
+    "count": 8,
+    "limitations": "Potential overlap; retain separately",
+    "items": [
+      {
+        "drive_id": "1E64CQgdqrFDO3Js-RwQb12j3mcOiHlPh",
+        "expected_size": 2800858,
+        "part_number": 0,
+        "source_url": "https://drive.google.com/file/d/1E64CQgdqrFDO3Js-RwQb12j3mcOiHlPh/view?usp=drivesdk",
+        "label": "S01_R4_part_00",
+        "recording": "S01_R4",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 0
+      },
+      {
+        "drive_id": "1K4Ow929KAVvfT70rGvwg1h0UqHkrxGwJ",
+        "expected_size": 2800858,
+        "part_number": 1,
+        "source_url": "https://drive.google.com/file/d/1K4Ow929KAVvfT70rGvwg1h0UqHkrxGwJ/view?usp=drivesdk",
+        "label": "S01_R4_part_01",
+        "recording": "S01_R4",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 350
+      },
+      {
+        "drive_id": "1tWkfNeUksIWMV28LBkXKlbzmIlQs12gR",
+        "expected_size": 2800858,
+        "part_number": 2,
+        "source_url": "https://drive.google.com/file/d/1tWkfNeUksIWMV28LBkXKlbzmIlQs12gR/view?usp=drivesdk",
+        "label": "S01_R4_part_02",
+        "recording": "S01_R4",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 700
+      },
+      {
+        "drive_id": "1xpKwvQwCGgZwAt1ySX2OGgIEA-voVKsT",
+        "expected_size": 2800858,
+        "part_number": 3,
+        "source_url": "https://drive.google.com/file/d/1xpKwvQwCGgZwAt1ySX2OGgIEA-voVKsT/view?usp=drivesdk",
+        "label": "S01_R4_part_03",
+        "recording": "S01_R4",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 1050
+      },
+      {
+        "drive_id": "1a5UpU5dRWqqPDxVqTpily-DEwTBCuzZ2",
+        "expected_size": 2800858,
+        "part_number": 4,
+        "source_url": "https://drive.google.com/file/d/1a5UpU5dRWqqPDxVqTpily-DEwTBCuzZ2/view?usp=drivesdk",
+        "label": "S01_R4_part_04",
+        "recording": "S01_R4",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 1400
+      },
+      {
+        "drive_id": "10oIjXav3PRMcYXtuNnBVrEb2dW7yTxGh",
+        "expected_size": 2800858,
+        "part_number": 5,
+        "source_url": "https://drive.google.com/file/d/10oIjXav3PRMcYXtuNnBVrEb2dW7yTxGh/view?usp=drivesdk",
+        "label": "S01_R4_part_05",
+        "recording": "S01_R4",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 1750
+      },
+      {
+        "drive_id": "1zG7GCKbThrE9aWOtAYZ5Utyd429HfPK6",
+        "expected_size": 2800858,
+        "part_number": 6,
+        "source_url": "https://drive.google.com/file/d/1zG7GCKbThrE9aWOtAYZ5Utyd429HfPK6/view?usp=drivesdk",
+        "label": "S01_R4_part_06",
+        "recording": "S01_R4",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 2100
+      },
+      {
+        "drive_id": "1FKyUx-tne4LC-Pcx7-y7CNJaQD5N8Pef",
+        "expected_size": 2573914,
+        "part_number": 7,
+        "source_url": "https://drive.google.com/file/d/1FKyUx-tne4LC-Pcx7-y7CNJaQD5N8Pef/view?usp=drivesdk",
+        "label": "S01_R4_part_07",
+        "recording": "S01_R4",
+        "session": 1,
+        "probable_session": 1,
+        "offset_seconds": 2450
+      }
+    ]
+  }
+]
