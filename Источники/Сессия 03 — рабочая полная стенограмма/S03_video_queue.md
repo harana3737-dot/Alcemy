@@ -22,7 +22,7 @@
 - R1 [part_13_b.mp4](https://drive.google.com/file/d/1N5fYEu-aT0Cl7UfPbBDrjqB9p_qoQxrT/view) · источник ≈01:18:46–01:21:41
 
 ## V04 · P0 · ≈01:53:40–02:10:15
-Тренировка с Ренгамаром: инициатива, КД/HP, удары, урон, реакция, щит; отличить натуральные 20 от итогов.
+Тренировка с Рергомаром (Талис произносит «Ренгамар»): инициатива, КД/HP, удары, урон, реакция, щит; отличить натуральные 20 от итогов.
 
 - R2 [part_00.mp4](https://drive.google.com/file/d/1Nw8TPc-_Pu84jkQKzEqOCMjNLcB62kq2/view) · источник ≈00:00:00–00:05:53
 - R2 [part_01.mp4](https://drive.google.com/file/d/171_YDBAwUiJkvWcFmJa9HUAES3mDxy8x/view) · источник ≈00:05:49–00:11:43
