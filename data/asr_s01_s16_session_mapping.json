@@ -1,0 +1,76 @@
+{
+  "scope": "Подтверждённая привязка U01–U10 к С3–7. Не изменять идентификаторы аудио и выполняющийся запуск.",
+  "source_run": 48477088310,
+  "recordings": [
+    {
+      "source_prefix": "U01",
+      "session": 3,
+      "source_name": "2026-07-05_21-03-03-Обрезка_02_-XKf6jz3",
+      "mp3_count": 19,
+      "assignment_basis": "Дата записи и подтверждение игрока 2026-12-10"
+    },
+    {
+      "source_prefix": "U02",
+      "session": 3,
+      "source_name": "2026-07-05_21-03-03-Обрезка_03_yQyPCboT",
+      "mp3_count": 17,
+      "assignment_basis": "Дата записи и подтверждение игрока 2026-12-10"
+    },
+    {
+      "source_prefix": "U03",
+      "session": 4,
+      "source_name": "2026-07-20_00-20-27_-EAdxa8W",
+      "mp3_count": 14,
+      "assignment_basis": "Дата записи и подтверждение игрока 2026-12-10"
+    },
+    {
+      "source_prefix": "U04",
+      "session": 5,
+      "source_name": "2026-07-26_23-48-51_iyZdQlCF",
+      "mp3_count": 19,
+      "assignment_basis": "Дата записи и подтверждение игрока 2026-12-10"
+    },
+    {
+      "source_prefix": "U05",
+      "session": 6,
+      "source_name": "2026-08-09_21-55-17-Обрезка_01_QoazftnW",
+      "mp3_count": 11,
+      "assignment_basis": "Дата записи и подтверждение игрока 2026-12-10"
+    },
+    {
+      "source_prefix": "U06",
+      "session": 6,
+      "source_name": "2026-08-09_21-55-17-Обрезка_02_pDqV_fb1",
+      "mp3_count": 11,
+      "assignment_basis": "Дата записи и подтверждение игрока 2026-12-10"
+    },
+    {
+      "source_prefix": "U07",
+      "session": 6,
+      "source_name": "2026-08-09_21-55-17-Обрезка_03_UPMhfg4L",
+      "mp3_count": 22,
+      "assignment_basis": "Дата записи и подтверждение игрока 2026-12-10"
+    },
+    {
+      "source_prefix": "U08",
+      "session": 7,
+      "source_name": "2026-08-23_21-04-10_3DfYUtnB",
+      "mp3_count": 10,
+      "assignment_basis": "Дата записи и подтверждение игрока 2026-12-10"
+    },
+    {
+      "source_prefix": "U09",
+      "session": 7,
+      "source_name": "2026-08-23_23-12-56_HSSz5urf",
+      "mp3_count": 18,
+      "assignment_basis": "Дата записи и подтверждение игрока 2026-12-10"
+    },
+    {
+      "source_prefix": "U10",
+      "session": 7,
+      "source_name": "2026-08-24_00-54-46_sOvtafa2",
+      "mp3_count": 7,
+      "assignment_basis": "Дата записи и подтверждение игрока 2026-12-10"
+    }
+  ]
+}
