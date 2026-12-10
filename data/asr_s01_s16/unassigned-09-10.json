@@ -1,0 +1,301 @@
+[
+  {
+    "prefix": "U09",
+    "source_name": "2026-08-23_23-12-56_HSSz5urf",
+    "source_folder": "1cf7y3xQJe7KW75YnjORLwz9eIExx3-QD",
+    "source_manifest_id": "1z65nyPdFSSJlrTBHyhxk99EwO50L0Wee",
+    "session": null,
+    "probable_session": 7,
+    "count": 18,
+    "limitations": "Provisional assignment based on recording date, not verified by speech",
+    "items": [
+      {
+        "drive_id": "1d94jtUKWAmfE767FqNCWwqXlqKB_HlIS",
+        "expected_size": 2800858,
+        "part_number": 0,
+        "source_url": "https://drive.google.com/file/d/1d94jtUKWAmfE767FqNCWwqXlqKB_HlIS/view?usp=drivesdk",
+        "label": "U09_part_00",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 0
+      },
+      {
+        "drive_id": "1XFcH9vfrdg8aDBlVwegPXeztTMOvfhME",
+        "expected_size": 2800858,
+        "part_number": 1,
+        "source_url": "https://drive.google.com/file/d/1XFcH9vfrdg8aDBlVwegPXeztTMOvfhME/view?usp=drivesdk",
+        "label": "U09_part_01",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 350
+      },
+      {
+        "drive_id": "19C8fCn_K34Zk6HG6piSVZOI4FqaE4tXO",
+        "expected_size": 2800858,
+        "part_number": 2,
+        "source_url": "https://drive.google.com/file/d/19C8fCn_K34Zk6HG6piSVZOI4FqaE4tXO/view?usp=drivesdk",
+        "label": "U09_part_02",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 700
+      },
+      {
+        "drive_id": "1OXk8mdepSmUKwPA5pU9Ytg_gE7UmsUKY",
+        "expected_size": 2800858,
+        "part_number": 3,
+        "source_url": "https://drive.google.com/file/d/1OXk8mdepSmUKwPA5pU9Ytg_gE7UmsUKY/view?usp=drivesdk",
+        "label": "U09_part_03",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 1050
+      },
+      {
+        "drive_id": "10bo6eXflbSLSGP52iu5qp2c3u5fiADmh",
+        "expected_size": 2800858,
+        "part_number": 4,
+        "source_url": "https://drive.google.com/file/d/10bo6eXflbSLSGP52iu5qp2c3u5fiADmh/view?usp=drivesdk",
+        "label": "U09_part_04",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 1400
+      },
+      {
+        "drive_id": "1xujog73U_yxDew7JYpNpnqJKr6m9Nd4E",
+        "expected_size": 2800858,
+        "part_number": 5,
+        "source_url": "https://drive.google.com/file/d/1xujog73U_yxDew7JYpNpnqJKr6m9Nd4E/view?usp=drivesdk",
+        "label": "U09_part_05",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 1750
+      },
+      {
+        "drive_id": "1cdDpiAmzxSrU9udaT9xng04JKWpskbIW",
+        "expected_size": 2800858,
+        "part_number": 6,
+        "source_url": "https://drive.google.com/file/d/1cdDpiAmzxSrU9udaT9xng04JKWpskbIW/view?usp=drivesdk",
+        "label": "U09_part_06",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 2100
+      },
+      {
+        "drive_id": "1YWXjuv1Uv9g81oFl5Cepc-JvhZrxOdPc",
+        "expected_size": 2800858,
+        "part_number": 7,
+        "source_url": "https://drive.google.com/file/d/1YWXjuv1Uv9g81oFl5Cepc-JvhZrxOdPc/view?usp=drivesdk",
+        "label": "U09_part_07",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 2450
+      },
+      {
+        "drive_id": "1L2eovP20FvuDdb7GrL1znwBiVvIMeUUi",
+        "expected_size": 2800858,
+        "part_number": 8,
+        "source_url": "https://drive.google.com/file/d/1L2eovP20FvuDdb7GrL1znwBiVvIMeUUi/view?usp=drivesdk",
+        "label": "U09_part_08",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 2800
+      },
+      {
+        "drive_id": "10-CqoDk2jL8plGkw5cMe8sW5LczSV8YO",
+        "expected_size": 2800858,
+        "part_number": 9,
+        "source_url": "https://drive.google.com/file/d/10-CqoDk2jL8plGkw5cMe8sW5LczSV8YO/view?usp=drivesdk",
+        "label": "U09_part_09",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 3150
+      },
+      {
+        "drive_id": "1x16F9RyKeG9cLaMtCwsNqH9LGtxjVHg1",
+        "expected_size": 2800858,
+        "part_number": 10,
+        "source_url": "https://drive.google.com/file/d/1x16F9RyKeG9cLaMtCwsNqH9LGtxjVHg1/view?usp=drivesdk",
+        "label": "U09_part_10",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 3500
+      },
+      {
+        "drive_id": "1ebrksq-P9vpM397EHBegGtzW3kRtB4Aj",
+        "expected_size": 2800858,
+        "part_number": 11,
+        "source_url": "https://drive.google.com/file/d/1ebrksq-P9vpM397EHBegGtzW3kRtB4Aj/view?usp=drivesdk",
+        "label": "U09_part_11",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 3850
+      },
+      {
+        "drive_id": "15yM2QYSRfZZdwpxlvltpZCAbXIlyEC7c",
+        "expected_size": 2800858,
+        "part_number": 12,
+        "source_url": "https://drive.google.com/file/d/15yM2QYSRfZZdwpxlvltpZCAbXIlyEC7c/view?usp=drivesdk",
+        "label": "U09_part_12",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 4200
+      },
+      {
+        "drive_id": "1JDu5EOmSnjWehq3JE_J_IT0qg4Cgn7tI",
+        "expected_size": 2800858,
+        "part_number": 13,
+        "source_url": "https://drive.google.com/file/d/1JDu5EOmSnjWehq3JE_J_IT0qg4Cgn7tI/view?usp=drivesdk",
+        "label": "U09_part_13",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 4550
+      },
+      {
+        "drive_id": "1yN0Fm-BxgDh4daYnX8_mV6ZBB54p0MTs",
+        "expected_size": 2800858,
+        "part_number": 14,
+        "source_url": "https://drive.google.com/file/d/1yN0Fm-BxgDh4daYnX8_mV6ZBB54p0MTs/view?usp=drivesdk",
+        "label": "U09_part_14",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 4900
+      },
+      {
+        "drive_id": "1XbaaHH8geD5UmsW0JdYLg-uUk_pXaMOY",
+        "expected_size": 2800858,
+        "part_number": 15,
+        "source_url": "https://drive.google.com/file/d/1XbaaHH8geD5UmsW0JdYLg-uUk_pXaMOY/view?usp=drivesdk",
+        "label": "U09_part_15",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 5250
+      },
+      {
+        "drive_id": "1K73ABS8XFozGmYi6Aqc2xhY1in45hzT9",
+        "expected_size": 2800858,
+        "part_number": 16,
+        "source_url": "https://drive.google.com/file/d/1K73ABS8XFozGmYi6Aqc2xhY1in45hzT9/view?usp=drivesdk",
+        "label": "U09_part_16",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 5600
+      },
+      {
+        "drive_id": "1v7Bg5-hZLVyaVlRo94tmM23UHXJ64Ep6",
+        "expected_size": 1266970,
+        "part_number": 17,
+        "source_url": "https://drive.google.com/file/d/1v7Bg5-hZLVyaVlRo94tmM23UHXJ64Ep6/view?usp=drivesdk",
+        "label": "U09_part_17",
+        "recording": "U09",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 5950
+      }
+    ]
+  },
+  {
+    "prefix": "U10",
+    "source_name": "2026-08-24_00-54-46_sOvtafa2",
+    "source_folder": "1FXbrm0XfP6-tAGVS778OqH3e1f13joqf",
+    "source_manifest_id": "1ltG3egBWJqJDeXHW_LyrH3gO45-JqLId",
+    "session": null,
+    "probable_session": 7,
+    "count": 7,
+    "limitations": "Provisional assignment based on recording date, not verified by speech",
+    "items": [
+      {
+        "drive_id": "1-tax4N9-TBaJ_SraPz8qBpG7mHLJ-1lB",
+        "expected_size": 2800858,
+        "part_number": 0,
+        "source_url": "https://drive.google.com/file/d/1-tax4N9-TBaJ_SraPz8qBpG7mHLJ-1lB/view?usp=drivesdk",
+        "label": "U10_part_00",
+        "recording": "U10",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 0
+      },
+      {
+        "drive_id": "1PIR7EGWwfqB612t9H7DyiN-9LmntyEMy",
+        "expected_size": 2800858,
+        "part_number": 1,
+        "source_url": "https://drive.google.com/file/d/1PIR7EGWwfqB612t9H7DyiN-9LmntyEMy/view?usp=drivesdk",
+        "label": "U10_part_01",
+        "recording": "U10",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 350
+      },
+      {
+        "drive_id": "1deTf9BXEa4-8zmgro4FE0XFiyCqPEkGO",
+        "expected_size": 2800858,
+        "part_number": 2,
+        "source_url": "https://drive.google.com/file/d/1deTf9BXEa4-8zmgro4FE0XFiyCqPEkGO/view?usp=drivesdk",
+        "label": "U10_part_02",
+        "recording": "U10",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 700
+      },
+      {
+        "drive_id": "1gA67mxZIB06bYUAakK0EUEnKKJuhTrbj",
+        "expected_size": 2800858,
+        "part_number": 3,
+        "source_url": "https://drive.google.com/file/d/1gA67mxZIB06bYUAakK0EUEnKKJuhTrbj/view?usp=drivesdk",
+        "label": "U10_part_03",
+        "recording": "U10",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 1050
+      },
+      {
+        "drive_id": "17-yqJ3uIzFCdJwfNGUaiAoqT7_yxo6Kk",
+        "expected_size": 2800858,
+        "part_number": 4,
+        "source_url": "https://drive.google.com/file/d/17-yqJ3uIzFCdJwfNGUaiAoqT7_yxo6Kk/view?usp=drivesdk",
+        "label": "U10_part_04",
+        "recording": "U10",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 1400
+      },
+      {
+        "drive_id": "1JJI-2HgAvRGctYI-Wlzud-a6aU0l3Htc",
+        "expected_size": 2800858,
+        "part_number": 5,
+        "source_url": "https://drive.google.com/file/d/1JJI-2HgAvRGctYI-Wlzud-a6aU0l3Htc/view?usp=drivesdk",
+        "label": "U10_part_05",
+        "recording": "U10",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 1750
+      },
+      {
+        "drive_id": "1n2I6LXo7CYfbM18WhoOWN3xN5aPqi_MY",
+        "expected_size": 1025434,
+        "part_number": 6,
+        "source_url": "https://drive.google.com/file/d/1n2I6LXo7CYfbM18WhoOWN3xN5aPqi_MY/view?usp=drivesdk",
+        "label": "U10_part_06",
+        "recording": "U10",
+        "session": null,
+        "probable_session": 7,
+        "offset_seconds": 2100
+      }
+    ]
+  }
+]
