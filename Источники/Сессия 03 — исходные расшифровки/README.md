@@ -33,3 +33,14 @@ ZIP S03_Gemini_MP3.zip (152058961 байт, SHA256 00ec19b284d3caaba1499432835b5
 ## Приём Gemini
 
 0/11 оригиналов Gemini принято. Следующий шаг: передать S03_01.mp3 в Gemini по промпту [регламента](../../docs/architecture/session-transcription.md), принимать каждый MD/TXT отдельно, проверять начало/конец по ASR и сохранять неизменённым. Не утверждать отсутствие голосов игроков: начало GigaAM содержит разные реплики, говорящие ещё не установлены. Сохранять реплики всех слышимых участников, не угадывать атрибуцию. Сюжет С03 и записки Талиса пока не редактировались.
+
+## Постоянные копии нарезки на Drive
+
+10.12.2026: по просьбе игрока загружены шесть ZIP с 11 MP3 в корень «Мой диск» (цельный ZIP превышает лимит передачи 100 МиБ, каталог проекта недоступен для записи). Размеры и SHA256 всех шести совпадают с локальными файлами; права не изменялись.
+
+- [S03_audio_01-02.zip](https://drive.google.com/file/d/1OGJ5NERE9_X2V9fSXnUp7Kqh4cGbOnYR/view)
+- [S03_audio_03-04.zip](https://drive.google.com/file/d/1RdpcJicFcLnRHlKYzfG9QkvtJPpWtAIX/view)
+- [S03_audio_05-06.zip](https://drive.google.com/file/d/1FY1TY215hpaL39iLW02coPAJSZ-FyYJC/view)
+- [S03_audio_07-08.zip](https://drive.google.com/file/d/10DGB3pQxlLEvCs1GHZrb7fKfgmYX9hyV/view)
+- [S03_audio_09-10.zip](https://drive.google.com/file/d/1nsHd2nLnvpZMxiLFLMN6S4TZCW3NoOOr/view)
+- [S03_audio_11-11.zip](https://drive.google.com/file/d/1DnAcGHrkX6mu3PUtux8m54f-k0UPqHki/view)
