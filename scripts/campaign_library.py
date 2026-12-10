@@ -128,6 +128,15 @@ def records(root=ROOT):
             continue
         add(STORY, category, title, lines, start, end, context if level == 3 else '')
 
+    # Для читателя порядок двух первых диалогов в личинах — хронологический:
+    # Йахно (ранняя адаптация Талиса) предшествует разговору в библиотеке.
+    # Авторский исходник и стабильные ID карточек остаются неизменными.
+    disguised = [i for i, item in enumerate(result)
+                 if item['source'] == STORY and item['category'] == 'Опорные диалоги'
+                 and item['context'] == 'Разговоры Талиса и Аэлитриакса в личине других людей']
+    assert [result[i]['title'] for i in disguised] == ['Разговор 1', 'Разговор 2', 'Разговор 3']
+    result[disguised[0]], result[disguised[1]] = result[disguised[1]], result[disguised[0]]
+
     lines, heads = sections((root/HANDOUTS).read_text(encoding='utf-8'))
     selected = [h for h in heads if h[1] in (2, 3)]
     context = ''
