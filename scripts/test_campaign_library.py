@@ -58,6 +58,15 @@ class CampaignLibraryTest(unittest.TestCase):
         self.assertIn(whole, (ROOT/STORY).read_text(encoding='utf-8'))
         self.assertTrue(whole.rstrip().endswith(parts[-1]['text'].rstrip()))
         self.assertIn('S09', next(item['note'] for item in items if item['title'] == 'Записки Талиса о зельях, ч. 5'))
+        # Источник содержит сначала библиотеку, потом Йахно, но
+        # читательские ОД4/ОД5 идут по времени — без изменения текста и ID.
+        disguised = [i for i in items if i['category'] == 'Опорные диалоги'
+                     and i['context'] == 'Разговоры Талиса и Аэлитриакса в личине других людей']
+        self.assertEqual([(i['label'], i['title']) for i in disguised],
+                         [('ОД4', 'Разговор 2'), ('ОД5', 'Разговор 1'), ('ОД6', 'Разговор 3')])
+        self.assertIn('Йахно', disguised[0]['text'])
+        self.assertIn('Шум библиотеки', disguised[1]['text'])
+        self.assertEqual([i['line'] for i in disguised], [857, 741, 989])
 
     def test_reader_projection_preserves_original(self):
         items = records()
