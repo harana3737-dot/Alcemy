@@ -23,6 +23,17 @@ TALIS_NOTES = [('Источники/Записки Талиса о зельях,
 STORY = 'Источники/Талис — предыстория.md'
 HANDOUTS = 'Источники/Материалы мастера.md'
 NOTES = 'scripts/campaign_library_notes.json'
+# Утверждённые игроком литературные версии, отдельно от исторического лога.
+# Старый источник и стабильный ID S04–S09 не меняются: читательская проекция
+# берётся из этих файлов, а исходный рассказ доступен в приложении.
+APPROVED_STORIES = {
+    'S04': 'Источники/Сессии 04–06 — расширенный сюжетный конспект/Сессия 04.md',
+    'S05': 'Источники/Сессии 04–06 — расширенный сюжетный конспект/Сессия 05.md',
+    'S06': 'Источники/Сессии 04–06 — расширенный сюжетный конспект/Сессия 06.md',
+    'S07': 'Источники/Сессия 07 — расширенный сюжетный конспект.md',
+    'S08': 'Источники/Сессия 08 — расширенный сюжетный конспект.md',
+    'S09': 'Источники/Сессия 09 — расширенный сюжетный конспект.md',
+}
 SESSIONS = [('Источники/Сессия 14 — Вордт, баррикады и Ренгамар.md', 'Сессия 14'),
                             ('Источники/Сессия 15 — туман, Гильдия и статуя богини.md', 'Сессия 15'),
                             ('Источники/Сессия 16 — отчёт Гильдии, алхимия и призраки Собора.md', 'Сессия 16'),
@@ -43,6 +54,7 @@ REPORTS = [('Источники/Сессия 9 — бой с гоблинами 
                             ('Источники/Сессия 17 — первоначальный пересказ и послесессионные уточнения.md', 'Сессия 17 — первоначальный пересказ и послесессионные уточнения')]
 PACT = 'Источники/Пакт Покорителя Звенящего Собора (текст).txt'
 INPUTS = {LOGS, STORY, HANDOUTS, PACT, NOTES,
+          *APPROVED_STORIES.values(),
           *(name for name, _ in SESSIONS), *(name for name, _ in TALIS_NOTES),
           *(name for name, _ in REPORTS)}
 
@@ -176,6 +188,14 @@ def annotate(items, root=ROOT):
         item['note'] = extra['notes'].get(item['title'], '')
         if item['label'] == 'КВ5':
             item['category'] = 'Авторские уточнения'
+        approved = APPROVED_STORIES.get(item['label'])
+        if approved:
+            # Копирование и поиск используют утверждённый конспект, а
+            # оригинальная карточка SNN и её исторический текст сохраняются.
+            item['reader_source'] = approved
+            item['reader_text'] = (root/approved).read_text(encoding='utf-8')
+            item['technical_text'] = item['text']
+            continue
         edits = extra.get('reading', {}).get(item['label'], [])
         if edits:
             reader = item['text']
@@ -197,6 +217,9 @@ def render(items, root=ROOT):
     for item in items:
         title = (item['context']+' — ' if item['context'] else '')+item['title']
         text = item.get('reader_text', item['text'])
+        if item.get('reader_source'):
+            # Ссылки в новых конспектах относительны к их папкам в «Источниках».
+            text = rebase_links(text, Path(item['reader_source']).parent)
         # Встроенные протоколы открываются внутри HTML; копирование хранит исходник.
         for linked in items:
             if (linked['category'] == 'Разборы сессий'
@@ -219,10 +242,18 @@ def render(items, root=ROOT):
 
             text = replace_links(text, internal_link)
         body = Renderer('material-'+item['id']).render(text.splitlines())
-        meta = [item['category'], Path(item['source']).name] + ([item['day']] if item.get('day') else [])
+        visible_source = item.get('reader_source', item['source'])
+        meta = [item['category'], Path(visible_source).name] + ([item['day']] if item.get('day') else [])
         extra = ''.join(f'<p class="{name}">{escape(item[name])}</p>' for name in ('summary', 'note') if item.get(name))
         appendix = ''
-        if item.get('technical_text'):
+        if item.get('reader_source'):
+            appendix = ('<details class="technical"><summary>Исторический авторский лог</summary>'
+                        '<p class="muted">Исходный текст прежнего общего журнала '
+                        'сохранён без изменений. Основная карточка показывает '
+                        'утверждённую литературную редакцию.</p><div class="actions">'
+                        '<button type="button" class="copy-original">Скопировать полный исходник</button>'
+                        f'</div><pre>{escape(item["text"])}</pre></details>')
+        elif item.get('technical_text'):
             appendix = ('<details class="technical"><summary>Служебное приложение</summary>'
                         '<p class="muted">Фрагменты исходника, вынесенные из читательского текста. '
                         'Смешанные абзацы сохранены здесь целиком.</p><div class="actions">'
