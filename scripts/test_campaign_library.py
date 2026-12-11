@@ -27,7 +27,9 @@ class CampaignLibraryTest(unittest.TestCase):
 
     def test_original_text_and_boundaries(self):
         items = records()
-        self.assertEqual({item['source'] for item in items} | {NOTES}, INPUTS)
+        self.assertEqual({item['source'] for item in items} |
+                         {item['reader_source'] for item in items if 'reader_source' in item} |
+                         {NOTES}, INPUTS)
         self.assertEqual(len({item['id'] for item in items}), len(items))
         self.assertEqual([item['title'] for item in items if item['category'] == 'Логи'],
                          [f'Сессия {i}' for i in range(1, 21)])
