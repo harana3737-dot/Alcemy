@@ -1,0 +1,710 @@
+ID	Сессия	Приоритет	Запись	Окно в записи, с	Механика по ASR	Совпавшие категории двух ASR	MP4 и локальные окна, с
+U08_part_00-V001	С07	P1	U08	0.0–14.6	проверка	проверка	part_00_a.mp4 0.0–14.6 https://drive.google.com/file/d/1Q9l7aghu8iPmWFI7BVc7xBgypQE4Y-Md/view
+U08_part_00-V002	С07	P1	U08	80.7–118.6	проверка	проверка	part_00_a.mp4 80.7–118.6 https://drive.google.com/file/d/1Q9l7aghu8iPmWFI7BVc7xBgypQE4Y-Md/view
+U08_part_00-V003	С07	P1	U08	141.2–180.5	проверка	проверка	part_00_a.mp4 141.2–175.2 https://drive.google.com/file/d/1Q9l7aghu8iPmWFI7BVc7xBgypQE4Y-Md/view | part_00_b.mp4 0.0–5.5 https://drive.google.com/file/d/1ZCIkSqNx_QOBCHVGkjECp_qLTFOlRvHJ/view
+U08_part_01-V001	С07	P1	U08	505.6–532.0	проверка	проверка	part_01_a.mp4 155.6–175.2 https://drive.google.com/file/d/1B0MU8odNczH_Gn38BB8yGmPqGFOEU6o4/view | part_01_b.mp4 0.0–7.0 https://drive.google.com/file/d/1u9mzknfxVBGScLVeSFwr83I7G5zv5gt3/view
+U08_part_01-V002	С07	P1	U08	531.5–560.5	проверка	проверка	part_01_b.mp4 6.5–35.5 https://drive.google.com/file/d/1u9mzknfxVBGScLVeSFwr83I7G5zv5gt3/view
+U08_part_02-V001	С07	P1	U08	982.2–1010.7	проверка		part_02_b.mp4 104.0–132.4 https://drive.google.com/file/d/13yr8_s5TAloBrqx06F_PuHmROp5AoNaf/view
+U08_part_03-V001	С07	P0	U08	1164.8–1192.6	крит	крит	part_03_a_b.mp4 24.1–51.8 https://drive.google.com/file/d/1bsFe4lBWYXMMclzs4ILkDfEvoglntp-b/view
+U08_part_04-V001	С07	P1	U08	1584.3–1619.0	проверка	проверка	part_04_b.mp4 6.0–40.7 https://drive.google.com/file/d/1YTTjZLzM46rlsweFv23zwNO-5JgdFAiP/view
+U08_part_04-V002	С07	P1	U08	1662.4–1697.8	проверка	проверка	part_04_b.mp4 84.1–119.5 https://drive.google.com/file/d/1YTTjZLzM46rlsweFv23zwNO-5JgdFAiP/view
+U08_part_04-V003	С07	P1	U08	1725.7–1750.0	проверка	проверка	part_04_b.mp4 147.4–171.7 https://drive.google.com/file/d/1YTTjZLzM46rlsweFv23zwNO-5JgdFAiP/view
+U08_part_05-V001	С07	P1	U08	1857.3–1883.4	проверка	проверка	part_05_a.mp4 108.2–134.3 https://drive.google.com/file/d/1IO1dhTBT0P1OacknFyErgJi5_DylZHyL/view
+U08_part_05-V002	С07	P1	U08	1981.8–2018.7	проверка	проверка	part_05_b.mp4 55.2–92.2 https://drive.google.com/file/d/1jBknX2d60fSsKqd8pxbe0I-Qff2gkMrZ/view
+U08_part_05-V003	С07	P1	U08	2059.3–2093.7	проверка	проверка	part_05_b.mp4 132.8–167.2 https://drive.google.com/file/d/1jBknX2d60fSsKqd8pxbe0I-Qff2gkMrZ/view
+U08_part_06-V001	С07	P0	U08	2100.0–2128.6	крит, проверка	проверка	part_06_a.mp4 2.7–31.3 https://drive.google.com/file/d/1Pc7HGCDPAU-xK1zXXlXzj340_ORglRT_/view
+U08_part_06-V002	С07	P0	U08	2105.9–2138.1	крит, проверка	крит, проверка	part_06_a.mp4 8.5–40.8 https://drive.google.com/file/d/1Pc7HGCDPAU-xK1zXXlXzj340_ORglRT_/view
+U08_part_07-V001	С07	P1	U08	2521.3–2547.4	проверка	проверка	part_07_a.mp4 73.9–100.0 https://drive.google.com/file/d/1IV47ESadGKyioW1PBhMYeSiy2LSX93rZ/view
+U08_part_07-V002	С07	P1	U08	2631.9–2659.6	проверка	проверка	part_07_b.mp4 5.4–33.1 https://drive.google.com/file/d/1HtjL8swML2_KoqeqQQqNfaWQf--gmHqp/view
+U08_part_07-V003	С07	P1	U08	2780.4–2800.0	проверка	проверка	part_07_b.mp4 153.9–173.5 https://drive.google.com/file/d/1HtjL8swML2_KoqeqQQqNfaWQf--gmHqp/view
+U08_part_08-V001	С07	P0	U08	2928.8–2957.1	ХП/лечение	ХП/лечение	part_08_a.mp4 131.4–159.7 https://drive.google.com/file/d/1Eu6sspNWWR4vZ2HtuF3wuDYIlQP5d8qJ/view
+U08_part_08-V002	С07	P1	U08	2993.6–3023.3	проверка	проверка	part_08_b.mp4 21.2–51.0 https://drive.google.com/file/d/1ASNdTCm1HxmlnnK7SFWx5eZzX52PeW4T/view
+U08_part_09-V001	С07	P1	U08	3352.8–3378.8	проверка	проверка	part_09_b.mp4 56.5–82.5 https://drive.google.com/file/d/1StiGVxssKoNr_s1sqeqUcbv_V3YzBiaB/view
+U09_part_00-V001	С07	P1	U09	44.8–84.6	урон/атака	урон/атака	part_00_a.mp4 44.8–84.6 https://drive.google.com/file/d/1ZFmiRFKR7TSsVwMfmKxkQYey-akWCdXZ/view
+U09_part_00-V002	С07	P1	U09	98.1–124.3	урон/атака	урон/атака	part_00_a.mp4 98.1–124.3 https://drive.google.com/file/d/1ZFmiRFKR7TSsVwMfmKxkQYey-akWCdXZ/view
+U09_part_00-V003	С07	P1	U09	124.5–151.3	урон/атака	урон/атака	part_00_a.mp4 124.5–151.3 https://drive.google.com/file/d/1ZFmiRFKR7TSsVwMfmKxkQYey-akWCdXZ/view
+U09_part_00-V004	С07	P1	U09	192.9–227.2	проверка	проверка	part_00_b.mp4 17.9–52.2 https://drive.google.com/file/d/1hK3wyg9NedmiBy9W7HR5I_Fb3VMYaTAk/view
+U09_part_00-V005	С07	P1	U09	329.3–350.0	урон/атака	урон/атака	part_00_b.mp4 154.3–175.0 https://drive.google.com/file/d/1hK3wyg9NedmiBy9W7HR5I_Fb3VMYaTAk/view
+U09_part_01-V001	С07	P0	U09	472.3–504.6	концентрация/ресурсы	концентрация/ресурсы	part_01_a.mp4 122.3–154.6 https://drive.google.com/file/d/1rm9w52rhgaVRw6G83FUeJ_lSTJqiM2SV/view
+U09_part_01-V002	С07	P1	U09	548.4–588.1	спасбросок, урон/атака	урон/атака	part_01_b.mp4 23.4–63.1 https://drive.google.com/file/d/1iQr4WJmLgha33HzY47MlXBYts5Xd8gbU/view
+U09_part_04-V001	С07	P1	U09	1576.5–1603.8	проверка		part_04_b.mp4 3.1–30.4 https://drive.google.com/file/d/1z42yW-3JAUI4AWrelV_fMv3tInSKZCun/view
+U09_part_05-V001	С07	P1	U09	1933.4–1959.6	проверка	проверка	part_05_b.mp4 9.3–35.6 https://drive.google.com/file/d/1Jt04szEds83_pD6pFsv99rNZPqqcsGXE/view
+U09_part_05-V002	С07	P1	U09	1951.4–1977.7	проверка	проверка	part_05_b.mp4 27.3–53.6 https://drive.google.com/file/d/1Jt04szEds83_pD6pFsv99rNZPqqcsGXE/view
+U09_part_08-V001	С07	P1	U09	2876.4–2911.8	проверка	проверка	part_08_a.mp4 78.9–114.4 https://drive.google.com/file/d/1Um4oSKvrK1KP4KpZxNVqfGnkw0Ghq0XY/view
+U09_part_08-V002	С07	P1	U09	2983.9–3009.9	крит		part_08_b.mp4 11.3–37.3 https://drive.google.com/file/d/1qJ7k7gM6fbYtI-gElJtGSk86MYoZfiiy/view
+U09_part_08-V003	С07	P1	U09	3008.8–3034.8	проверка		part_08_b.mp4 36.2–62.2 https://drive.google.com/file/d/1qJ7k7gM6fbYtI-gElJtGSk86MYoZfiiy/view
+U09_part_09-V001	С07	P0	U09	3150.0–3177.5	крит, проверка	крит, проверка	part_09_a.mp4 4.1–31.6 https://drive.google.com/file/d/14sZZtezu2eTS4y4a33hg3nk7UtElQaKy/view
+U09_part_10-V001	С07	P1	U09	3683.3–3709.3	инициатива		part_10_b.mp4 8.1–34.1 https://drive.google.com/file/d/1fxptX6XdNe8yaGTRsz_fqyVBFWlh32fS/view
+U09_part_10-V002	С07	P0	U09	3745.9–3773.3	инициатива	инициатива	part_10_b.mp4 70.7–98.1 https://drive.google.com/file/d/1fxptX6XdNe8yaGTRsz_fqyVBFWlh32fS/view
+U09_part_11-V001	С07	P1	U09	3850.0–3868.7	урон/атака	урон/атака	part_11_a.mp4 3.9–22.7 https://drive.google.com/file/d/1KzT6X8-Ol6TZBLNxOaCb1v7N6u-sOKYZ/view
+U09_part_11-V002	С07	P1	U09	3930.5–3956.8	урон/атака	урон/атака	part_11_a.mp4 84.5–110.8 https://drive.google.com/file/d/1KzT6X8-Ol6TZBLNxOaCb1v7N6u-sOKYZ/view
+U09_part_11-V003	С07	P1	U09	3949.0–3975.0	концентрация/ресурсы		part_11_a.mp4 102.9–128.9 https://drive.google.com/file/d/1KzT6X8-Ol6TZBLNxOaCb1v7N6u-sOKYZ/view
+U09_part_11-V004	С07	P1	U09	4011.0–4048.7	урон/атака	урон/атака	part_11_a.mp4 164.9–178.4 https://drive.google.com/file/d/1KzT6X8-Ol6TZBLNxOaCb1v7N6u-sOKYZ/view | part_11_b.mp4 0.0–24.5 https://drive.google.com/file/d/1fFl0pdAz0Dj9YBYeUaWK_ISR3v6HQhpy/view
+U09_part_11-V005	С07	P1	U09	4059.0–4085.0	урон/атака		part_11_b.mp4 34.8–60.8 https://drive.google.com/file/d/1fFl0pdAz0Dj9YBYeUaWK_ISR3v6HQhpy/view
+U09_part_11-V006	С07	P1	U09	4107.6–4133.7	урон/атака	урон/атака	part_11_b.mp4 83.3–109.4 https://drive.google.com/file/d/1fFl0pdAz0Dj9YBYeUaWK_ISR3v6HQhpy/view
+U09_part_12-V001	С07	P0	U09	4200.0–4225.5	крит, урон/атака	крит, урон/атака	part_12_a.mp4 3.7–29.2 https://drive.google.com/file/d/15GhBi9pFvRpWIkUI7f8LmL-HPrFbBlHR/view
+U09_part_12-V002	С07	P1	U09	4242.1–4269.3	урон/атака	урон/атака	part_12_a.mp4 45.8–73.0 https://drive.google.com/file/d/15GhBi9pFvRpWIkUI7f8LmL-HPrFbBlHR/view
+U09_part_13-V001	С07	P0	U09	4639.1–4678.5	крит	крит	part_13.mp4 92.9–132.3 https://drive.google.com/file/d/1HVuUWNzs7vIZkBlL4cP7jt7ILSX7AQM6/view
+U09_part_13-V002	С07	P0	U09	4653.2–4681.5	крит	крит	part_13.mp4 106.9–135.3 https://drive.google.com/file/d/1HVuUWNzs7vIZkBlL4cP7jt7ILSX7AQM6/view
+U09_part_13-V003	С07	P0	U09	4693.5–4730.2	крит	крит	part_13.mp4 147.3–184.0 https://drive.google.com/file/d/1HVuUWNzs7vIZkBlL4cP7jt7ILSX7AQM6/view
+U09_part_16-V001	С07	P1	U09	5702.7–5731.0	урон/атака	урон/атака	part_16_a.mp4 104.2–132.5 https://drive.google.com/file/d/1T7gCBHHMO3qbcjZbs26CDtQm4wB72NAS/view
+U09_part_16-V002	С07	P1	U09	5726.7–5758.0	урон/атака	урон/атака	part_16_a.mp4 128.2–159.5 https://drive.google.com/file/d/1T7gCBHHMO3qbcjZbs26CDtQm4wB72NAS/view
+U09_part_16-V003	С07	P0	U09	5760.1–5799.3	ХП/лечение, урон/атака	урон/атака	part_16_a.mp4 161.6–179.4 https://drive.google.com/file/d/1T7gCBHHMO3qbcjZbs26CDtQm4wB72NAS/view | part_16_b.mp4 0.0–21.7 https://drive.google.com/file/d/1Rdq0njs_Auon6XQRJw9UuywMiDOOxGqH/view
+U09_part_16-V004	С07	P1	U09	5792.8–5820.4	урон/атака	урон/атака	part_16_b.mp4 15.2–42.8 https://drive.google.com/file/d/1Rdq0njs_Auon6XQRJw9UuywMiDOOxGqH/view
+U09_part_16-V005	С07	P1	U09	5864.5–5890.5	проверка		part_16_b.mp4 86.9–112.9 https://drive.google.com/file/d/1Rdq0njs_Auon6XQRJw9UuywMiDOOxGqH/view
+U09_part_17-V001	С07	P1	U09	6002.7–6028.7	ХП/лечение		part_17.mp4 54.2–80.2 https://drive.google.com/file/d/1FDSuQMhbvxIxjMFM3Gjemn8P8HU4KF_Q/view
+U09_part_17-V002	С07	P0	U09	6087.9–6108.3	ХП/лечение	ХП/лечение	part_17.mp4 139.4–159.8 https://drive.google.com/file/d/1FDSuQMhbvxIxjMFM3Gjemn8P8HU4KF_Q/view
+U10_part_00-V001	С07	P1	U10	0.0–25.3	урон/атака	урон/атака	part_00_a.mp4 0.0–25.3 https://drive.google.com/file/d/1GuL9WWjPF7_jJxfO1pooJQQ7oAkUhy7W/view
+U10_part_02-V001	С07	P1	U10	779.0–805.8	ремесло	ремесло	part_02.mp4 82.0–108.8 https://drive.google.com/file/d/168n7bZYDZq-pnke6NRPDWls3emyRmL2H/view
+U10_part_02-V002	С07	P0	U10	809.2–847.7	концентрация/ресурсы	концентрация/ресурсы	part_02.mp4 112.1–150.6 https://drive.google.com/file/d/168n7bZYDZq-pnke6NRPDWls3emyRmL2H/view
+U10_part_02-V003	С07	P1	U10	865.1–903.1	урон/атака	урон/атака	part_02.mp4 168.1–206.1 https://drive.google.com/file/d/168n7bZYDZq-pnke6NRPDWls3emyRmL2H/view
+U10_part_02-V004	С07	P1	U10	1015.0–1042.6	ремесло	ремесло	part_02.mp4 318.0–345.6 https://drive.google.com/file/d/168n7bZYDZq-pnke6NRPDWls3emyRmL2H/view
+U10_part_03-V001	С07	P1	U10	1112.8–1141.0	ремесло	ремесло	part_03.mp4 62.8–91.0 https://drive.google.com/file/d/1WR-c1NRE28LK-cnqSbkUQCBFsMmENYQ4/view
+U10_part_03-V002	С07	P0	U10	1158.0–1184.1	концентрация/ресурсы	концентрация/ресурсы	part_03.mp4 108.0–134.1 https://drive.google.com/file/d/1WR-c1NRE28LK-cnqSbkUQCBFsMmENYQ4/view
+U10_part_03-V003	С07	P0	U10	1267.3–1305.8	ХП/лечение	ХП/лечение	part_03.mp4 217.3–255.8 https://drive.google.com/file/d/1WR-c1NRE28LK-cnqSbkUQCBFsMmENYQ4/view
+U10_part_03-V004	С07	P1	U10	1287.7–1314.4	урон/атака	урон/атака	part_03.mp4 237.7–264.4 https://drive.google.com/file/d/1WR-c1NRE28LK-cnqSbkUQCBFsMmENYQ4/view
+U10_part_03-V005	С07	P1	U10	1306.2–1332.2	кубики		part_03.mp4 256.2–282.2 https://drive.google.com/file/d/1WR-c1NRE28LK-cnqSbkUQCBFsMmENYQ4/view
+U10_part_03-V006	С07	P0	U10	1338.0–1365.0	концентрация/ресурсы	концентрация/ресурсы	part_03.mp4 288.0–315.0 https://drive.google.com/file/d/1WR-c1NRE28LK-cnqSbkUQCBFsMmENYQ4/view
+U10_part_06-V001	С07	P1	U10	2192.1–2223.2	ремесло	ремесло	part_06.mp4 93.6–124.7 https://drive.google.com/file/d/1cXmnvZOWhgU_3CJTDB3mfbFGARbfXYFX/view
+S08_R1_part_00-V001	С08	P1	S08_R1	38.0–66.2	ХП/лечение		part_00_a.mp4 38.0–66.2 https://drive.google.com/file/d/1h4xA-0FOx188KyCfSXu4Qv5fKfVV_OWu/view
+S08_R1_part_01-V001	С08	P1	S08_R1	522.4–555.6	ремесло	ремесло	part_01.mp4 172.4–205.6 https://drive.google.com/file/d/1mcQnvPV7TnOnV-04hMa6mzG2QD0zduoL/view
+S08_R1_part_01-V002	С08	P0	S08_R1	589.0–628.6	крит, ремесло	крит, ремесло	part_01.mp4 239.0–278.6 https://drive.google.com/file/d/1mcQnvPV7TnOnV-04hMa6mzG2QD0zduoL/view
+S08_R1_part_03-V001	С08	P1	S08_R1	1318.4–1344.6	проверка	проверка	part_03_b.mp4 93.4–119.6 https://drive.google.com/file/d/1yCtX4CGYIbSVP95nf7TivTotvl8Gks8v/view
+S08_R2_part_00-V001	С08	P1	S08_R2	149.5–186.1	проверка	проверка	part_00_a.mp4 149.5–175.2 https://drive.google.com/file/d/1LnGBfanZ_OuiAI8Mg6NbE2hGVuyl6yg3/view | part_00_b.mp4 0.0–11.1 https://drive.google.com/file/d/1m9irUdmBU7ZY-Z0QzubugWiDEXMDxOVu/view
+S08_R2_part_00-V002	С08	P1	S08_R2	177.6–211.0	проверка	проверка	part_00_b.mp4 2.6–36.0 https://drive.google.com/file/d/1m9irUdmBU7ZY-Z0QzubugWiDEXMDxOVu/view
+S08_R2_part_00-V003	С08	P1	S08_R2	192.9–218.9	проверка		part_00_b.mp4 17.9–43.9 https://drive.google.com/file/d/1m9irUdmBU7ZY-Z0QzubugWiDEXMDxOVu/view
+S08_R2_part_00-V004	С08	P1	S08_R2	224.2–250.6	проверка	проверка	part_00_b.mp4 49.2–75.6 https://drive.google.com/file/d/1m9irUdmBU7ZY-Z0QzubugWiDEXMDxOVu/view
+S08_R2_part_01-V001	С08	P1	S08_R2	634.0–662.2	проверка	проверка	part_01_b.mp4 109.0–137.2 https://drive.google.com/file/d/1-CtALQnW0YaL3p_hD6MjWzseNQF3A6lD/view
+S08_R2_part_02-V001	С08	P1	S08_R2	927.1–954.7	проверка	проверка	part_02_b.mp4 52.1–79.7 https://drive.google.com/file/d/1vZ5gQ663oMKd-jUATJ0zlUg5AiGcZCZS/view
+S08_R2_part_02-V002	С08	P1	S08_R2	943.4–971.3	проверка	проверка	part_02_b.mp4 68.4–96.3 https://drive.google.com/file/d/1vZ5gQ663oMKd-jUATJ0zlUg5AiGcZCZS/view
+S08_R2_part_02-V003	С08	P1	S08_R2	966.9–1003.9	проверка	проверка	part_02_b.mp4 91.9–128.9 https://drive.google.com/file/d/1vZ5gQ663oMKd-jUATJ0zlUg5AiGcZCZS/view
+S08_R2_part_03-V001	С08	P1	S08_R2	1238.7–1269.6	урон/атака	урон/атака	part_03_b.mp4 9.9–40.8 https://drive.google.com/file/d/1E3Dd-pw2dr36Esjb2_uOCG3oxknpKrSc/view
+S08_R2_part_03-V002	С08	P1	S08_R2	1257.7–1284.0	урон/атака	урон/атака	part_03_b.mp4 28.9–55.2 https://drive.google.com/file/d/1E3Dd-pw2dr36Esjb2_uOCG3oxknpKrSc/view
+S08_R2_part_05-V001	С08	P1	S08_R2	1760.0–1788.2	проверка	проверка	part_05_a.mp4 14.1–42.3 https://drive.google.com/file/d/1yW_DrYUYz0dUBvH8bEg_HRao6MnqUJSw/view
+S08_R2_part_05-V002	С08	P1	S08_R2	1882.7–1922.0	проверка	проверка	part_05_a.mp4 136.8–176.0 https://drive.google.com/file/d/1yW_DrYUYz0dUBvH8bEg_HRao6MnqUJSw/view
+S08_R2_part_05-V003	С08	P1	S08_R2	1897.6–1923.6	проверка		part_05_a.mp4 151.6–177.6 https://drive.google.com/file/d/1yW_DrYUYz0dUBvH8bEg_HRao6MnqUJSw/view
+S08_R2_part_05-V004	С08	P1	S08_R2	2038.5–2064.7	проверка	проверка	part_05_b.mp4 113.4–139.6 https://drive.google.com/file/d/1jkrv5SpuDozf_y2HxK8LhiF9h6UnKdes/view
+S08_R2_part_05-V005	С08	P1	S08_R2	2085.4–2100.0	проверка	проверка	part_05_b.mp4 160.3–174.9 https://drive.google.com/file/d/1jkrv5SpuDozf_y2HxK8LhiF9h6UnKdes/view
+S08_R2_part_06-V001	С08	P1	S08_R2	2100.0–2115.2	проверка		part_06_a.mp4 4.1–19.2 https://drive.google.com/file/d/111_GlpSysKxqEZFesbMy3mX4uycWZWuo/view
+S08_R2_part_06-V002	С08	P0	S08_R2	2119.6–2150.4	крит	крит	part_06_a.mp4 23.7–54.4 https://drive.google.com/file/d/111_GlpSysKxqEZFesbMy3mX4uycWZWuo/view
+S08_R2_part_06-V003	С08	P0	S08_R2	2215.2–2250.6	инициатива, проверка	инициатива, проверка	part_06_a.mp4 119.2–154.7 https://drive.google.com/file/d/111_GlpSysKxqEZFesbMy3mX4uycWZWuo/view
+S08_R2_part_06-V004	С08	P0	S08_R2	2229.4–2262.4	крит, проверка		part_06_a.mp4 133.5–166.5 https://drive.google.com/file/d/111_GlpSysKxqEZFesbMy3mX4uycWZWuo/view
+S08_R2_part_06-V005	С08	P0	S08_R2	2244.4–2281.9	крит	крит	part_06_a.mp4 148.4–179.4 https://drive.google.com/file/d/111_GlpSysKxqEZFesbMy3mX4uycWZWuo/view | part_06_b.mp4 0.0–6.8 https://drive.google.com/file/d/1U6x8VbwpBAaAJ15fEUPGMLlZ13Pr3AY4/view
+S08_R2_part_06-V006	С08	P0	S08_R2	2260.1–2286.1	крит		part_06_a.mp4 164.2–179.4 https://drive.google.com/file/d/111_GlpSysKxqEZFesbMy3mX4uycWZWuo/view | part_06_b.mp4 0.0–11.0 https://drive.google.com/file/d/1U6x8VbwpBAaAJ15fEUPGMLlZ13Pr3AY4/view
+S08_R2_part_06-V007	С08	P1	S08_R2	2323.0–2349.4	урон/атака	урон/атака	part_06_b.mp4 47.9–74.3 https://drive.google.com/file/d/1U6x8VbwpBAaAJ15fEUPGMLlZ13Pr3AY4/view
+S08_R2_part_06-V008	С08	P0	S08_R2	2341.2–2372.9	инициатива	инициатива	part_06_b.mp4 66.0–97.8 https://drive.google.com/file/d/1U6x8VbwpBAaAJ15fEUPGMLlZ13Pr3AY4/view
+S08_R2_part_06-V009	С08	P1	S08_R2	2357.7–2393.8	инициатива, крит		part_06_b.mp4 82.6–118.7 https://drive.google.com/file/d/1U6x8VbwpBAaAJ15fEUPGMLlZ13Pr3AY4/view
+S08_R2_part_07-V001	С08	P1	S08_R2	2473.9–2500.7	урон/атака	урон/атака	part_07.mp4 28.0–54.8 https://drive.google.com/file/d/1mzi-PhVCG1T08SqMdyeNhs_Tik7qMXkD/view
+S08_R2_part_07-V002	С08	P1	S08_R2	2594.9–2620.9	урон/атака		part_07.mp4 148.9–174.9 https://drive.google.com/file/d/1mzi-PhVCG1T08SqMdyeNhs_Tik7qMXkD/view
+S08_R2_part_07-V003	С08	P1	S08_R2	2612.7–2643.7	ремесло	ремесло	part_07.mp4 166.7–197.8 https://drive.google.com/file/d/1mzi-PhVCG1T08SqMdyeNhs_Tik7qMXkD/view
+S08_R2_part_07-V004	С08	P1	S08_R2	2674.4–2709.9	урон/атака	урон/атака	part_07.mp4 228.5–264.0 https://drive.google.com/file/d/1mzi-PhVCG1T08SqMdyeNhs_Tik7qMXkD/view
+S08_R2_part_07-V005	С08	P1	S08_R2	2724.8–2758.6	урон/атака	урон/атака	part_07.mp4 278.9–312.7 https://drive.google.com/file/d/1mzi-PhVCG1T08SqMdyeNhs_Tik7qMXkD/view
+S08_R2_part_07-V006	С08	P1	S08_R2	2742.9–2769.5	кубики, урон/атака	кубики, урон/атака	part_07.mp4 296.9–323.6 https://drive.google.com/file/d/1mzi-PhVCG1T08SqMdyeNhs_Tik7qMXkD/view
+S08_R2_part_08-V001	С08	P1	S08_R2	2812.6–2844.6	проверка	проверка	part_08_a.mp4 16.6–48.6 https://drive.google.com/file/d/1jFr-H1uLIy6a1fI_CH0KAjGSTmSzuAXI/view
+S08_R2_part_08-V002	С08	P1	S08_R2	2894.8–2923.2	проверка	проверка	part_08_a.mp4 98.8–127.2 https://drive.google.com/file/d/1jFr-H1uLIy6a1fI_CH0KAjGSTmSzuAXI/view
+S08_R2_part_08-V003	С08	P1	S08_R2	2918.9–2957.4	проверка	проверка	part_08_a.mp4 122.9–161.5 https://drive.google.com/file/d/1jFr-H1uLIy6a1fI_CH0KAjGSTmSzuAXI/view
+S08_R2_part_08-V004	С08	P1	S08_R2	2946.7–2973.1	урон/атака	урон/атака	part_08_a.mp4 150.7–177.1 https://drive.google.com/file/d/1jFr-H1uLIy6a1fI_CH0KAjGSTmSzuAXI/view
+S08_R2_part_08-V005	С08	P0	S08_R2	3057.5–3094.8	ХП/лечение, концентрация/ресурсы	ХП/лечение, концентрация/ресурсы	part_08_b.mp4 82.4–119.7 https://drive.google.com/file/d/1nj74LEssIq0d5QEzp3-1yQr6lbcanRDa/view
+S08_R2_part_09-V001	С08	P0	S08_R2	3150.0–3174.4	ХП/лечение	ХП/лечение	part_09_a.mp4 4.1–28.5 https://drive.google.com/file/d/1OPWK891u2ejMyvwOpJptA9BaNSX1uEKN/view
+S08_R2_part_09-V002	С08	P1	S08_R2	3250.6–3276.9	кубики	кубики	part_09_a.mp4 104.6–131.0 https://drive.google.com/file/d/1OPWK891u2ejMyvwOpJptA9BaNSX1uEKN/view
+S08_R2_part_09-V003	С08	P1	S08_R2	3270.3–3296.4	проверка	проверка	part_09_a.mp4 124.4–150.5 https://drive.google.com/file/d/1OPWK891u2ejMyvwOpJptA9BaNSX1uEKN/view
+S08_R2_part_09-V004	С08	P1	S08_R2	3411.9–3446.9	проверка	проверка	part_09_b.mp4 86.8–121.8 https://drive.google.com/file/d/1aPppnk_RUIG_AJ_VFtydCd10eTQ_Hd_o/view
+S08_R2_part_10-V001	С08	P1	S08_R2	3577.5–3614.9	проверка	проверка	part_10_a.mp4 81.5–119.0 https://drive.google.com/file/d/1fuUAOoZGDqFURIiUruEhlcyiebPsAwwo/view
+S08_R2_part_10-V002	С08	P1	S08_R2	3815.1–3843.8	проверка	проверка	part_10_b.mp4 140.0–168.6 https://drive.google.com/file/d/174GJwPbCyWsLJ8oaLolMUEwgq5H3rIAA/view
+S08_R2_part_11-V001	С08	P1	S08_R2	3981.2–4010.9	проверка	проверка	part_11_a.mp4 135.3–164.9 https://drive.google.com/file/d/1WEr-4ALx1MCx9a2D6_OMCdyUCCfX7UvO/view
+S08_R2_part_11-V002	С08	P1	S08_R2	4079.4–4105.4	проверка		part_11_b.mp4 54.2–80.2 https://drive.google.com/file/d/1Q8WnTMnYMqpvR0HKLAb5hTEzXHoXscBO/view
+S08_R2_part_12-V001	С08	P1	S08_R2	4200.0–4217.3	проверка	проверка	part_12_a.mp4 4.1–21.3 https://drive.google.com/file/d/1Dq9OQd4gqIEV9PfHF53EkC6nWYjvKhhT/view
+S08_R2_part_12-V002	С08	P1	S08_R2	4296.5–4326.3	проверка	проверка	part_12_a.mp4 100.5–130.4 https://drive.google.com/file/d/1Dq9OQd4gqIEV9PfHF53EkC6nWYjvKhhT/view
+S08_R2_part_12-V003	С08	P1	S08_R2	4336.7–4362.7	проверка		part_12_a.mp4 140.8–166.8 https://drive.google.com/file/d/1Dq9OQd4gqIEV9PfHF53EkC6nWYjvKhhT/view
+S08_R2_part_12-V004	С08	P1	S08_R2	4529.5–4550.0	проверка	проверка	part_12_b.mp4 154.4–174.9 https://drive.google.com/file/d/15kYro6gN1TQRKCLC-BzC0BZpmGTUa18E/view
+S08_R2_part_14-V001	С08	P1	S08_R2	5112.5–5147.8	проверка	проверка	part_14_b.mp4 37.4–72.7 https://drive.google.com/file/d/1WWDwj1jcGEdaimHctWfW5_ODzcFgUFio/view
+S08_R2_part_15-V001	С08	P1	S08_R2	5380.1–5416.3	проверка	проверка	part_15_a.mp4 130.9–167.1 https://drive.google.com/file/d/1UDYZj72OzPbYr2pRhoUGxirHV2hzLDgj/view
+S08_R2_part_16-V001	С08	P1	S08_R2	5722.3–5753.2	проверка	проверка	part_16_a.mp4 123.2–154.0 https://drive.google.com/file/d/1XfIxBlVjdQFeIBO5HG9kXFDPqfnHtx34/view
+S08_R2_part_16-V002	С08	P1	S08_R2	5808.7–5837.9	проверка	проверка	part_16_b.mp4 34.5–63.7 https://drive.google.com/file/d/1YYRyz28-Q0AoTGkVP2xVdTIt15vOxuYp/view
+S08_R2_part_16-V003	С08	P1	S08_R2	5895.5–5922.0	проверка	проверка	part_16_b.mp4 121.4–147.9 https://drive.google.com/file/d/1YYRyz28-Q0AoTGkVP2xVdTIt15vOxuYp/view
+S08_R2_part_17-V001	С08	P1	S08_R2	6230.1–6256.6	проверка, ремесло	проверка, ремесло	part_17_b.mp4 104.0–130.4 https://drive.google.com/file/d/1yb1sUvTRb75Xob5-DNoC3ZEqAH0Tzhjd/view
+S08_R2_part_17-V002	С08	P1	S08_R2	6252.4–6278.6	ремесло	ремесло	part_17_b.mp4 126.2–152.5 https://drive.google.com/file/d/1yb1sUvTRb75Xob5-DNoC3ZEqAH0Tzhjd/view
+S08_R2_part_18-V001	С08	P1	S08_R2	6449.0–6475.7	проверка	проверка	part_18.mp4 152.0–178.7 https://drive.google.com/file/d/1_IZJv1s28bH_8XOKNnL-k6g485vU1nnp/view
+S08_R2_part_18-V002	С08	P1	S08_R2	6540.8–6566.8	спасбросок		part_18.mp4 243.8–269.8 https://drive.google.com/file/d/1_IZJv1s28bH_8XOKNnL-k6g485vU1nnp/view
+S08_R2_part_19-V001	С08	P1	S08_R2	6664.3–6692.1	проверка	проверка	part_19.mp4 17.3–45.1 https://drive.google.com/file/d/131qtoycd2C2Ud78z-KEY3d0ScGqbqNpM/view
+S08_R2_part_19-V002	С08	P1	S08_R2	6746.1–6783.7	урон/атака	урон/атака	part_19.mp4 99.1–136.7 https://drive.google.com/file/d/131qtoycd2C2Ud78z-KEY3d0ScGqbqNpM/view
+S08_R2_part_19-V003	С08	P1	S08_R2	6818.1–6844.4	урон/атака	урон/атака	part_19.mp4 171.1–197.4 https://drive.google.com/file/d/131qtoycd2C2Ud78z-KEY3d0ScGqbqNpM/view
+S08_R2_part_19-V004	С08	P1	S08_R2	6843.1–6869.1	крит		part_19.mp4 196.1–222.1 https://drive.google.com/file/d/131qtoycd2C2Ud78z-KEY3d0ScGqbqNpM/view
+S08_R2_part_19-V005	С08	P1	S08_R2	6969.6–7000.0	проверка, ремесло	проверка, ремесло	part_19.mp4 322.6–353.0 https://drive.google.com/file/d/131qtoycd2C2Ud78z-KEY3d0ScGqbqNpM/view
+S08_R2_part_20-V001	С08	P1	S08_R2	7019.0–7047.1	проверка	проверка	part_20.mp4 20.9–49.0 https://drive.google.com/file/d/1L4UBvfq54crkNGIqDhdpEnzAzrTC3upR/view
+S08_R2_part_20-V002	С08	P1	S08_R2	7127.6–7154.2	проверка	проверка	part_20.mp4 129.5–156.1 https://drive.google.com/file/d/1L4UBvfq54crkNGIqDhdpEnzAzrTC3upR/view
+S08_R2_part_20-V003	С08	P1	S08_R2	7202.8–7228.9	проверка	проверка	part_20.mp4 204.7–230.8 https://drive.google.com/file/d/1L4UBvfq54crkNGIqDhdpEnzAzrTC3upR/view
+S08_R2_part_21-V001	С08	P1	S08_R2	7487.4–7513.4	спасбросок		part_21.mp4 137.7–163.7 https://drive.google.com/file/d/1BtEGQDF7CtjsbQ0hUMXs4ZcVJxgV1Qj_/view
+S08_R2_part_21-V002	С08	P1	S08_R2	7637.2–7671.4	урон/атака	урон/атака	part_21.mp4 287.5–321.7 https://drive.google.com/file/d/1BtEGQDF7CtjsbQ0hUMXs4ZcVJxgV1Qj_/view
+S08_R2_part_21-V003	С08	P1	S08_R2	7656.3–7682.3	урон/атака		part_21.mp4 306.6–332.6 https://drive.google.com/file/d/1BtEGQDF7CtjsbQ0hUMXs4ZcVJxgV1Qj_/view
+S08_R2_part_22-V001	С08	P1	S08_R2	7772.9–7807.3	проверка	проверка	part_22.mp4 73.2–107.5 https://drive.google.com/file/d/1LwBbQneFo4ft0lz8HPAfIis1DIfX9wXo/view
+S08_R2_part_22-V002	С08	P1	S08_R2	7849.0–7875.4	проверка	проверка	part_22.mp4 149.3–175.7 https://drive.google.com/file/d/1LwBbQneFo4ft0lz8HPAfIis1DIfX9wXo/view
+S09_R1_part_00-V001	С09	P0	S09_R1	102.0–141.2	концентрация/ресурсы, кубики	концентрация/ресурсы, кубики	part_00.mp4 102.0–141.2 https://drive.google.com/file/d/1RT06TnXlYKGwmEmwWF1g6zlMmnNOUPP6/view
+S09_R1_part_01-V001	С09	P0	S09_R1	404.8–431.1	ХП/лечение	ХП/лечение	part_01.mp4 54.8–81.1 https://drive.google.com/file/d/1UlEgZzbyLNKzAwffhEj-zRH0QABTaUf7/view
+S09_R1_part_03-V001	С09	P1	S09_R1	1131.9–1158.4	урон/атака	урон/атака	part_03_a.mp4 81.9–108.4 https://drive.google.com/file/d/144kq2kliY6mC0aiEKqsLFV6Bmyftreks/view
+S09_R1_part_04-V001	С09	P0	S09_R1	1497.2–1535.5	ХП/лечение, кубики	ХП/лечение, кубики	part_04.mp4 97.2–135.5 https://drive.google.com/file/d/14gGBhDauInv1HprT8vuD_kf1PG4slmi-/view
+S09_R1_part_04-V002	С09	P0	S09_R1	1512.0–1549.8	ХП/лечение, кубики	ХП/лечение	part_04.mp4 112.0–149.8 https://drive.google.com/file/d/14gGBhDauInv1HprT8vuD_kf1PG4slmi-/view
+S09_R1_part_08-V001	С09	P1	S09_R1	2923.2–2949.2	кубики		part_08_a.mp4 123.2–149.2 https://drive.google.com/file/d/113I2yXwJBWcS-lbUUzhEZ13gc3Ko2GuM/view
+S09_R1_part_10-V001	С09	P1	S09_R1	3805.5–3835.2	урон/атака	урон/атака	part_10.mp4 305.5–335.2 https://drive.google.com/file/d/1U3tFl69kqg88Bo5KlHFUmwCT3-wmeWFj/view
+S09_R1_part_11-V001	С09	P1	S09_R1	4029.0–4059.6	урон/атака	урон/атака	part_11.mp4 179.0–209.6 https://drive.google.com/file/d/1RWNqqc-uEqibyj7mrGOSBqkwHV29cGEy/view
+S09_R1_part_12-V001	С09	P1	S09_R1	4379.8–4418.8	урон/атака	урон/атака	part_12_b.mp4 4.8–43.8 https://drive.google.com/file/d/177De5vHCMKbGCxX-Y6bN3SOxmENB1j3K/view
+S09_R1_part_12-V002	С09	P0	S09_R1	4409.4–4441.8	ХП/лечение, урон/атака	ХП/лечение	part_12_b.mp4 34.4–66.8 https://drive.google.com/file/d/177De5vHCMKbGCxX-Y6bN3SOxmENB1j3K/view
+S09_R1_part_12-V003	С09	P1	S09_R1	4526.2–4550.0	урон/атака	урон/атака	part_12_b.mp4 151.2–175.0 https://drive.google.com/file/d/177De5vHCMKbGCxX-Y6bN3SOxmENB1j3K/view
+S09_R1_part_13-V001	С09	P0	S09_R1	4656.3–4688.3	ХП/лечение, урон/атака	урон/атака	part_13.mp4 106.3–138.3 https://drive.google.com/file/d/1BUdu35XBBzB7JZUMQte71dd2Ro8YzOBw/view
+S09_R1_part_13-V002	С09	P1	S09_R1	4703.5–4735.2	урон/атака	урон/атака	part_13.mp4 153.5–185.2 https://drive.google.com/file/d/1BUdu35XBBzB7JZUMQte71dd2Ro8YzOBw/view
+S09_R1_part_13-V003	С09	P0	S09_R1	4731.9–4760.6	крит	крит	part_13.mp4 181.9–210.6 https://drive.google.com/file/d/1BUdu35XBBzB7JZUMQte71dd2Ro8YzOBw/view
+S09_R1_part_13-V004	С09	P1	S09_R1	4772.7–4802.7	урон/атака	урон/атака	part_13.mp4 222.7–252.7 https://drive.google.com/file/d/1BUdu35XBBzB7JZUMQte71dd2Ro8YzOBw/view
+S09_R1_part_13-V005	С09	P1	S09_R1	4860.2–4886.2	крит		part_13.mp4 310.2–336.2 https://drive.google.com/file/d/1BUdu35XBBzB7JZUMQte71dd2Ro8YzOBw/view
+S09_R1_part_14-V001	С09	P1	S09_R1	5182.4–5216.7	проверка	проверка	part_14.mp4 282.4–316.7 https://drive.google.com/file/d/1-EQa1z2vqVUxmP1gVcUJtTytlNx3lFDu/view
+S09_R1_part_15-V001	С09	P1	S09_R1	5269.0–5296.3	урон/атака	урон/атака	part_15.mp4 19.0–46.3 https://drive.google.com/file/d/1gocs9hv9_BNdJPbde-TjUCW6F7aTDxW8/view
+S09_R1_part_15-V002	С09	P1	S09_R1	5286.5–5317.3	урон/атака	урон/атака	part_15.mp4 36.5–67.3 https://drive.google.com/file/d/1gocs9hv9_BNdJPbde-TjUCW6F7aTDxW8/view
+S09_R1_part_15-V003	С09	P1	S09_R1	5304.1–5341.5	урон/атака	урон/атака	part_15.mp4 54.1–91.5 https://drive.google.com/file/d/1gocs9hv9_BNdJPbde-TjUCW6F7aTDxW8/view
+S09_R1_part_15-V004	С09	P1	S09_R1	5357.1–5394.4	проверка, спасбросок, урон/атака	проверка	part_15.mp4 107.1–144.4 https://drive.google.com/file/d/1gocs9hv9_BNdJPbde-TjUCW6F7aTDxW8/view
+S09_R1_part_15-V005	С09	P1	S09_R1	5392.1–5430.8	проверка	проверка	part_15.mp4 142.1–180.8 https://drive.google.com/file/d/1gocs9hv9_BNdJPbde-TjUCW6F7aTDxW8/view
+S09_R1_part_15-V006	С09	P0	S09_R1	5456.0–5483.0	концентрация/ресурсы	концентрация/ресурсы	part_15.mp4 206.0–233.0 https://drive.google.com/file/d/1gocs9hv9_BNdJPbde-TjUCW6F7aTDxW8/view
+S09_R1_part_15-V007	С09	P0	S09_R1	5509.5–5549.4	ХП/лечение, урон/атака	урон/атака	part_15.mp4 259.5–299.4 https://drive.google.com/file/d/1gocs9hv9_BNdJPbde-TjUCW6F7aTDxW8/view
+S09_R1_part_15-V008	С09	P1	S09_R1	5524.2–5551.6	урон/атака	урон/атака	part_15.mp4 274.2–301.6 https://drive.google.com/file/d/1gocs9hv9_BNdJPbde-TjUCW6F7aTDxW8/view
+S09_R1_part_16-V001	С09	P0	S09_R1	5612.3–5648.1	концентрация/ресурсы, урон/атака	концентрация/ресурсы	part_16.mp4 16.4–52.2 https://drive.google.com/file/d/1bX1lcnrzXz1FC0EJEREEoMKufwNyoh_i/view
+S09_R1_part_16-V002	С09	P1	S09_R1	5628.3–5654.8	урон/атака	урон/атака	part_16.mp4 32.4–58.9 https://drive.google.com/file/d/1bX1lcnrzXz1FC0EJEREEoMKufwNyoh_i/view
+S09_R1_part_16-V003	С09	P1	S09_R1	5684.9–5714.3	концентрация/ресурсы		part_16.mp4 89.0–118.4 https://drive.google.com/file/d/1bX1lcnrzXz1FC0EJEREEoMKufwNyoh_i/view
+S09_R1_part_16-V004	С09	P1	S09_R1	5768.5–5794.5	концентрация/ресурсы		part_16.mp4 172.6–198.6 https://drive.google.com/file/d/1bX1lcnrzXz1FC0EJEREEoMKufwNyoh_i/view
+S09_R1_part_16-V005	С09	P1	S09_R1	5806.1–5832.1	урон/атака		part_16.mp4 210.2–236.2 https://drive.google.com/file/d/1bX1lcnrzXz1FC0EJEREEoMKufwNyoh_i/view
+S09_R1_part_16-V006	С09	P1	S09_R1	5820.5–5846.5	спасбросок		part_16.mp4 224.6–250.6 https://drive.google.com/file/d/1bX1lcnrzXz1FC0EJEREEoMKufwNyoh_i/view
+S09_R1_part_16-V007	С09	P1	S09_R1	5858.3–5884.3	урон/атака		part_16.mp4 262.4–288.4 https://drive.google.com/file/d/1bX1lcnrzXz1FC0EJEREEoMKufwNyoh_i/view
+S09_R1_part_16-V008	С09	P1	S09_R1	5882.4–5912.8	концентрация/ресурсы, спасбросок		part_16.mp4 286.5–316.9 https://drive.google.com/file/d/1bX1lcnrzXz1FC0EJEREEoMKufwNyoh_i/view
+S09_R1_part_17-V001	С09	P0	S09_R1	5950.0–5976.0	концентрация/ресурсы, урон/атака	концентрация/ресурсы, урон/атака	part_17.mp4 4.1–30.1 https://drive.google.com/file/d/1w_UlfBnHA2RANlThyzH0JVP1v87WFixR/view
+S09_R2_part_00-V001	С09	P1	S09_R2	92.4–118.4	спасбросок		part_00.mp4 92.4–118.4 https://drive.google.com/file/d/1Tj4Fsv4Y4RaroiBtGLq1Bge_vlEm5MX_/view
+S09_R2_part_00-V002	С09	P1	S09_R2	131.3–158.6	концентрация/ресурсы, спасбросок		part_00.mp4 131.3–158.6 https://drive.google.com/file/d/1Tj4Fsv4Y4RaroiBtGLq1Bge_vlEm5MX_/view
+S09_R2_part_00-V003	С09	P1	S09_R2	163.8–189.8	урон/атака		part_00.mp4 163.8–189.8 https://drive.google.com/file/d/1Tj4Fsv4Y4RaroiBtGLq1Bge_vlEm5MX_/view
+S09_R2_part_00-V004	С09	P0	S09_R2	189.8–224.4	инициатива, урон/атака	инициатива, урон/атака	part_00.mp4 189.8–224.4 https://drive.google.com/file/d/1Tj4Fsv4Y4RaroiBtGLq1Bge_vlEm5MX_/view
+S09_R2_part_00-V005	С09	P0	S09_R2	223.8–260.2	инициатива	инициатива	part_00.mp4 223.8–260.2 https://drive.google.com/file/d/1Tj4Fsv4Y4RaroiBtGLq1Bge_vlEm5MX_/view
+S09_R2_part_00-V006	С09	P1	S09_R2	300.2–330.7	проверка, спасбросок	проверка	part_00.mp4 300.2–330.7 https://drive.google.com/file/d/1Tj4Fsv4Y4RaroiBtGLq1Bge_vlEm5MX_/view
+S09_R2_part_01-V001	С09	P0	S09_R2	350.0–375.4	крит, урон/атака	урон/атака	part_01.mp4 2.5–27.9 https://drive.google.com/file/d/1OMXA3JJ6pWiYViP4YFgBtyioY2asfCX7/view
+S09_R2_part_01-V002	С09	P0	S09_R2	352.5–385.7	крит, урон/атака	крит, урон/атака	part_01.mp4 5.0–38.2 https://drive.google.com/file/d/1OMXA3JJ6pWiYViP4YFgBtyioY2asfCX7/view
+S09_R2_part_01-V003	С09	P1	S09_R2	372.1–398.1	урон/атака		part_01.mp4 24.6–50.6 https://drive.google.com/file/d/1OMXA3JJ6pWiYViP4YFgBtyioY2asfCX7/view
+S09_R2_part_01-V004	С09	P0	S09_R2	393.3–423.9	ХП/лечение	ХП/лечение	part_01.mp4 45.8–76.4 https://drive.google.com/file/d/1OMXA3JJ6pWiYViP4YFgBtyioY2asfCX7/view
+S09_R2_part_01-V005	С09	P1	S09_R2	494.5–525.1	урон/атака	урон/атака	part_01.mp4 147.1–177.6 https://drive.google.com/file/d/1OMXA3JJ6pWiYViP4YFgBtyioY2asfCX7/view
+S09_R2_part_01-V006	С09	P0	S09_R2	538.8–564.8	ХП/лечение		part_01.mp4 191.3–217.3 https://drive.google.com/file/d/1OMXA3JJ6pWiYViP4YFgBtyioY2asfCX7/view
+S09_R2_part_01-V007	С09	P0	S09_R2	604.8–631.5	инициатива	инициатива	part_01.mp4 257.4–284.0 https://drive.google.com/file/d/1OMXA3JJ6pWiYViP4YFgBtyioY2asfCX7/view
+S09_R2_part_01-V008	С09	P1	S09_R2	623.3–649.3	спасбросок		part_01.mp4 275.8–301.8 https://drive.google.com/file/d/1OMXA3JJ6pWiYViP4YFgBtyioY2asfCX7/view
+S09_R2_part_01-V009	С09	P0	S09_R2	672.7–700.0	концентрация/ресурсы	концентрация/ресурсы	part_01.mp4 325.2–352.5 https://drive.google.com/file/d/1OMXA3JJ6pWiYViP4YFgBtyioY2asfCX7/view
+S09_R2_part_02-V001	С09	P1	S09_R2	734.0–760.0	крит		part_02_a.mp4 34.9–60.9 https://drive.google.com/file/d/1JpnjTV9mmXFqwewbWTngubFlMsbegFm5/view
+S09_R2_part_02-V002	С09	P1	S09_R2	755.8–782.3	урон/атака	урон/атака	part_02_a.mp4 56.7–83.2 https://drive.google.com/file/d/1JpnjTV9mmXFqwewbWTngubFlMsbegFm5/view
+S09_R2_part_02-V003	С09	P0	S09_R2	811.1–845.0	концентрация/ресурсы, спасбросок	концентрация/ресурсы	part_02_a.mp4 112.0–145.9 https://drive.google.com/file/d/1JpnjTV9mmXFqwewbWTngubFlMsbegFm5/view
+S09_R2_part_03-V001	С09	P1	S09_R2	1203.5–1229.5	концентрация/ресурсы		part_03_a.mp4 154.1–179.4 https://drive.google.com/file/d/1bwClDVtaRMhhuFKXXLbIPpMtSi7-xj-B/view | part_03_b.mp4 0.0–1.0 https://drive.google.com/file/d/19vHa470gQDosyi5kh1nADXFQI00K2CKG/view
+S09_R2_part_04-V001	С09	P1	S09_R2	1441.7–1476.6	проверка	проверка	part_04_a.mp4 42.4–77.2 https://drive.google.com/file/d/19xyMuCbdnM72KqCpYmkfG44uTGVlbAM6/view
+S09_R2_part_04-V002	С09	P1	S09_R2	1507.5–1534.0	урон/атака	урон/атака	part_04_a.mp4 108.1–134.7 https://drive.google.com/file/d/19xyMuCbdnM72KqCpYmkfG44uTGVlbAM6/view
+S09_R2_part_05-V001	С09	P1	S09_R2	1765.6–1791.6	урон/атака		part_05_a.mp4 15.9–41.9 https://drive.google.com/file/d/1IbQfx4_ITWimr5iJvnoUEiDY7S2f4_S-/view
+S09_R2_part_05-V002	С09	P0	S09_R2	1806.1–1841.9	концентрация/ресурсы	концентрация/ресурсы	part_05_a.mp4 56.4–92.2 https://drive.google.com/file/d/1IbQfx4_ITWimr5iJvnoUEiDY7S2f4_S-/view
+S09_R2_part_05-V003	С09	P0	S09_R2	1824.2–1851.5	концентрация/ресурсы	концентрация/ресурсы	part_05_a.mp4 74.5–101.8 https://drive.google.com/file/d/1IbQfx4_ITWimr5iJvnoUEiDY7S2f4_S-/view
+S09_R2_part_05-V004	С09	P0	S09_R2	1961.8–1993.0	ХП/лечение	ХП/лечение	part_05_b.mp4 32.9–64.1 https://drive.google.com/file/d/17ONO95o6xih2mNJQ-2cnf_OZfGQzy5Kq/view
+S09_R2_part_05-V005	С09	P0	S09_R2	2022.7–2059.5	ХП/лечение	ХП/лечение	part_05_b.mp4 93.8–130.6 https://drive.google.com/file/d/17ONO95o6xih2mNJQ-2cnf_OZfGQzy5Kq/view
+S09_R2_part_05-V006	С09	P0	S09_R2	2040.3–2066.3	ХП/лечение		part_05_b.mp4 111.4–137.4 https://drive.google.com/file/d/17ONO95o6xih2mNJQ-2cnf_OZfGQzy5Kq/view
+S09_R2_part_05-V007	С09	P1	S09_R2	2069.1–2097.0	проверка	проверка	part_05_b.mp4 140.3–168.1 https://drive.google.com/file/d/17ONO95o6xih2mNJQ-2cnf_OZfGQzy5Kq/view
+S09_R2_part_06-V001	С09	P0	S09_R2	2113.8–2141.0	крит	крит	part_06.mp4 14.1–41.3 https://drive.google.com/file/d/1VjM56U25wsF3g2r6UTmPakimNSKvZuPo/view
+S09_R2_part_06-V002	С09	P1	S09_R2	2283.6–2309.6	кубики		part_06.mp4 183.9–209.9 https://drive.google.com/file/d/1VjM56U25wsF3g2r6UTmPakimNSKvZuPo/view
+S09_R2_part_06-V003	С09	P1	S09_R2	2329.3–2355.8	кубики	кубики	part_06.mp4 229.6–256.0 https://drive.google.com/file/d/1VjM56U25wsF3g2r6UTmPakimNSKvZuPo/view
+S09_R2_part_07-V001	С09	P1	S09_R2	2538.1–2564.7	проверка	проверка	part_07_a.mp4 88.4–115.0 https://drive.google.com/file/d/1o9RhqASVIZYYT320ULivJtK-uGwh0MH7/view
+S09_R2_part_09-V001	С09	P1	S09_R2	3160.0–3187.8	проверка	проверка	part_09.mp4 10.2–38.1 https://drive.google.com/file/d/1Ml-6p7ReEtfg-FBAuy-KWoDWBFlDcij2/view
+S09_R2_part_09-V002	С09	P1	S09_R2	3245.7–3272.0	ремесло	ремесло	part_09.mp4 96.0–122.3 https://drive.google.com/file/d/1Ml-6p7ReEtfg-FBAuy-KWoDWBFlDcij2/view
+S09_R2_part_11-V001	С09	P1	S09_R2	3892.7–3919.6	кубики	кубики	part_11_a.mp4 43.6–70.5 https://drive.google.com/file/d/182_-isf5tF9tP3Z-J1wh164ls3CPr67A/view
+S09_R2_part_13-V001	С09	P0	S09_R2	4593.7–4627.9	ХП/лечение	ХП/лечение	part_13_a.mp4 45.2–79.3 https://drive.google.com/file/d/1BJXzr7_VWm36kGrSb3XuJsa3oK-A6e2K/view
+S09_R2_part_13-V002	С09	P0	S09_R2	4608.1–4647.8	ХП/лечение		part_13_a.mp4 59.5–99.2 https://drive.google.com/file/d/1BJXzr7_VWm36kGrSb3XuJsa3oK-A6e2K/view
+S09_R2_part_13-V003	С09	P0	S09_R2	4623.8–4649.8	ХП/лечение		part_13_a.mp4 75.2–101.2 https://drive.google.com/file/d/1BJXzr7_VWm36kGrSb3XuJsa3oK-A6e2K/view
+S09_R2_part_13-V004	С09	P1	S09_R2	4786.8–4812.8	проверка		part_13_b.mp4 59.1–85.1 https://drive.google.com/file/d/10i9OfyqHHdKMN7s9jdxVLWuqdRbnKGTB/view
+S09_R2_part_13-V005	С09	P1	S09_R2	4808.2–4837.5	проверка	проверка	part_13_b.mp4 80.5–109.7 https://drive.google.com/file/d/10i9OfyqHHdKMN7s9jdxVLWuqdRbnKGTB/view
+S09_R2_part_13-V006	С09	P1	S09_R2	4824.7–4851.1	проверка	проверка	part_13_b.mp4 96.9–123.4 https://drive.google.com/file/d/10i9OfyqHHdKMN7s9jdxVLWuqdRbnKGTB/view
+S09_R2_part_14-V001	С09	P1	S09_R2	4902.1–4930.9	проверка	проверка	part_14_a.mp4 3.5–32.3 https://drive.google.com/file/d/1jOyZAFpJV9CFnTZSuSrV8FyGDsSSy0nd/view
+S09_R2_part_14-V002	С09	P1	S09_R2	4919.1–4945.3	проверка	проверка	part_14_a.mp4 20.5–46.7 https://drive.google.com/file/d/1jOyZAFpJV9CFnTZSuSrV8FyGDsSSy0nd/view
+S09_R2_part_14-V003	С09	P1	S09_R2	5027.9–5054.4	проверка	проверка	part_14_a.mp4 129.3–155.8 https://drive.google.com/file/d/1jOyZAFpJV9CFnTZSuSrV8FyGDsSSy0nd/view
+S09_R2_part_14-V004	С09	P1	S09_R2	5097.6–5125.7	проверка	проверка	part_14_b.mp4 19.9–47.9 https://drive.google.com/file/d/1uhGXK6STdOwQskVD4UEd2k_692qqUDCB/view
+S09_R2_part_14-V005	С09	P0	S09_R2	5171.9–5200.1	инициатива	инициатива	part_14_b.mp4 94.2–122.4 https://drive.google.com/file/d/1uhGXK6STdOwQskVD4UEd2k_692qqUDCB/view
+S09_R2_part_15-V001	С09	P1	S09_R2	5551.2–5577.2	урон/атака		part_15_b.mp4 123.4–149.4 https://drive.google.com/file/d/1tHBx3PCTTZHrakYlZknxOiwLbnLxnqoJ/view
+S09_R2_part_16-V001	С09	P1	S09_R2	5753.2–5792.2	урон/атака	урон/атака	part_16_a.mp4 154.6–179.4 https://drive.google.com/file/d/1oz-OB-YMdUN9h7vFXVVEoAV7g_3m80_6/view | part_16_b.mp4 0.0–14.5 https://drive.google.com/file/d/1ZtkcMLng2cECvV7vjCd9DqRxhpgtrPae/view
+S09_R2_part_16-V002	С09	P1	S09_R2	5770.4–5809.4	урон/атака	урон/атака	part_16_a.mp4 171.8–179.4 https://drive.google.com/file/d/1oz-OB-YMdUN9h7vFXVVEoAV7g_3m80_6/view | part_16_b.mp4 0.0–31.7 https://drive.google.com/file/d/1ZtkcMLng2cECvV7vjCd9DqRxhpgtrPae/view
+S09_R2_part_16-V003	С09	P1	S09_R2	5907.9–5934.3	урон/атака	урон/атака	part_16_b.mp4 130.2–156.5 https://drive.google.com/file/d/1ZtkcMLng2cECvV7vjCd9DqRxhpgtrPae/view
+S09_R2_part_17-V001	С09	P1	S09_R2	6028.8–6060.3	урон/атака	урон/атака	part_17_a.mp4 80.2–111.8 https://drive.google.com/file/d/1sOM7xfCXoxfbR3fpfKhJZA89k3Qwvh93/view
+S09_R2_part_17-V002	С09	P1	S09_R2	6203.4–6236.9	урон/атака	урон/атака	part_17_b.mp4 88.1–121.6 https://drive.google.com/file/d/1OeZDJsnr7qWu1XCV4jhgmMHlbMcSKWA4/view
+S09_R3_part_00-V001	С09	P1	S09_R3	8.9–47.2	кубики, урон/атака	кубики, урон/атака	part_00_a.mp4 8.9–47.2 https://drive.google.com/file/d/1ezS0PuVHkNp94xgWouSfqRu2crQx67tP/view
+S09_R3_part_00-V002	С09	P1	S09_R3	25.2–57.3	кубики, урон/атака	урон/атака	part_00_a.mp4 25.2–57.3 https://drive.google.com/file/d/1ezS0PuVHkNp94xgWouSfqRu2crQx67tP/view
+S09_R3_part_00-V003	С09	P0	S09_R3	109.0–135.0	ХП/лечение		part_00_a.mp4 109.0–135.0 https://drive.google.com/file/d/1ezS0PuVHkNp94xgWouSfqRu2crQx67tP/view
+S09_R3_part_00-V004	С09	P1	S09_R3	131.5–166.6	кубики		part_00_a.mp4 131.5–166.6 https://drive.google.com/file/d/1ezS0PuVHkNp94xgWouSfqRu2crQx67tP/view
+S09_R3_part_00-V005	С09	P1	S09_R3	152.4–182.3	кубики	кубики	part_00_a.mp4 152.4–175.2 https://drive.google.com/file/d/1ezS0PuVHkNp94xgWouSfqRu2crQx67tP/view | part_00_b.mp4 0.0–7.3 https://drive.google.com/file/d/1VNB3WhBhGofw_InFwHFwGjUzOWJdD0jU/view
+S09_R3_part_00-V006	С09	P1	S09_R3	208.1–243.5	кубики	кубики	part_00_b.mp4 33.1–68.5 https://drive.google.com/file/d/1VNB3WhBhGofw_InFwHFwGjUzOWJdD0jU/view
+S09_R3_part_01-V001	С09	P1	S09_R3	451.9–477.9	урон/атака		part_01_a.mp4 101.9–127.9 https://drive.google.com/file/d/1CkJVIvRP71-N1DBRLiwarKcu-dBiUdFO/view
+S09_R3_part_01-V002	С09	P0	S09_R3	666.9–696.3	инициатива	инициатива	part_01_b.mp4 141.9–171.3 https://drive.google.com/file/d/10MvtAVp-2ecMjVZjZjqgg4DhgNu9s0h4/view
+S09_R3_part_02-V001	С09	P1	S09_R3	878.4–904.4	урон/атака	урон/атака	part_02_b.mp4 2.9–28.9 https://drive.google.com/file/d/1N5_DtHAmJYjKLckR-MwypYh2ODj7mOTZ/view
+S09_R3_part_02-V002	С09	P1	S09_R3	894.5–928.6	урон/атака	урон/атака	part_02_b.mp4 18.9–53.0 https://drive.google.com/file/d/1N5_DtHAmJYjKLckR-MwypYh2ODj7mOTZ/view
+S09_R3_part_02-V003	С09	P1	S09_R3	912.1–938.5	кубики	кубики	part_02_b.mp4 36.5–63.0 https://drive.google.com/file/d/1N5_DtHAmJYjKLckR-MwypYh2ODj7mOTZ/view
+S09_R3_part_03-V001	С09	P0	S09_R3	1072.4–1098.4	концентрация/ресурсы		part_03_a.mp4 26.0–52.0 https://drive.google.com/file/d/1xWdwRgDDoh_21uC-tROuI4qBjSO2FHmh/view
+S09_R3_part_03-V002	С09	P0	S09_R3	1124.4–1154.2	крит		part_03_a.mp4 78.0–107.8 https://drive.google.com/file/d/1xWdwRgDDoh_21uC-tROuI4qBjSO2FHmh/view
+S09_R3_part_03-V003	С09	P1	S09_R3	1151.6–1178.8	урон/атака	урон/атака	part_03_a.mp4 105.2–132.5 https://drive.google.com/file/d/1xWdwRgDDoh_21uC-tROuI4qBjSO2FHmh/view
+S09_R3_part_03-V004	С09	P0	S09_R3	1176.0–1213.6	концентрация/ресурсы, урон/атака	концентрация/ресурсы, урон/атака	part_03_a.mp4 129.6–167.2 https://drive.google.com/file/d/1xWdwRgDDoh_21uC-tROuI4qBjSO2FHmh/view
+S09_R3_part_03-V005	С09	P0	S09_R3	1318.0–1346.3	концентрация/ресурсы	концентрация/ресурсы	part_03_b.mp4 92.5–120.8 https://drive.google.com/file/d/1qScX4LuYSK95ab6hR6_Yd-X9owkQZmlM/view
+S09_R3_part_03-V006	С09	P1	S09_R3	1361.5–1387.5	ХП/лечение		part_03_b.mp4 135.9–161.9 https://drive.google.com/file/d/1qScX4LuYSK95ab6hR6_Yd-X9owkQZmlM/view
+S09_R3_part_04-V001	С09	P1	S09_R3	1424.7–1450.9	урон/атака	урон/атака	part_04_a.mp4 28.3–54.5 https://drive.google.com/file/d/1-D5_Te04BbVOqblQQoM8IoKwFbJdrgts/view
+S09_R3_part_04-V002	С09	P1	S09_R3	1491.4–1517.4	кубики		part_04_a.mp4 95.1–121.1 https://drive.google.com/file/d/1-D5_Te04BbVOqblQQoM8IoKwFbJdrgts/view
+S09_R3_part_04-V003	С09	P0	S09_R3	1540.6–1574.4	ХП/лечение		part_04_a.mp4 144.3–178.0 https://drive.google.com/file/d/1-D5_Te04BbVOqblQQoM8IoKwFbJdrgts/view
+S09_R3_part_04-V004	С09	P0	S09_R3	1597.5–1623.7	ХП/лечение	ХП/лечение	part_04_b.mp4 22.3–48.6 https://drive.google.com/file/d/15cbWXqFBs2Dg3GOlqN32Uc1-lGA_KX-T/view
+S09_R3_part_04-V005	С09	P1	S09_R3	1687.2–1715.6	урон/атака	урон/атака	part_04_b.mp4 112.0–140.5 https://drive.google.com/file/d/15cbWXqFBs2Dg3GOlqN32Uc1-lGA_KX-T/view
+S09_R3_part_05-V001	С09	P1	S09_R3	1759.8–1785.9	урон/атака	урон/атака	part_05_a.mp4 11.5–37.7 https://drive.google.com/file/d/1RSouAlcDeIHq3PcfXPolxlSz9TiuBzZ1/view
+S09_R3_part_05-V002	С09	P0	S09_R3	1807.4–1833.5	концентрация/ресурсы	концентрация/ресурсы	part_05_a.mp4 59.2–85.3 https://drive.google.com/file/d/1RSouAlcDeIHq3PcfXPolxlSz9TiuBzZ1/view
+S09_R3_part_06-V001	С09	P1	S09_R3	2117.2–2146.3	проверка	проверка	part_06_a.mp4 19.0–48.1 https://drive.google.com/file/d/1fcSbwcZAQeCFypcwQtcvZV2l3UhjAukH/view
+S09_R3_part_06-V002	С09	P1	S09_R3	2164.7–2200.2	урон/атака	урон/атака	part_06_a.mp4 66.5–102.0 https://drive.google.com/file/d/1fcSbwcZAQeCFypcwQtcvZV2l3UhjAukH/view
+S09_R3_part_06-V003	С09	P1	S09_R3	2250.6–2281.5	урон/атака	урон/атака	part_06_a.mp4 152.4–179.4 https://drive.google.com/file/d/1fcSbwcZAQeCFypcwQtcvZV2l3UhjAukH/view | part_06_b.mp4 0.0–4.1 https://drive.google.com/file/d/1v1UKM8AaH4vVSR4KBMoxDEmcFXVVewTE/view
+S09_R3_part_06-V004	С09	P0	S09_R3	2279.5–2305.5	концентрация/ресурсы		part_06_b.mp4 2.1–28.1 https://drive.google.com/file/d/1v1UKM8AaH4vVSR4KBMoxDEmcFXVVewTE/view
+S09_R3_part_07-V001	С09	P1	S09_R3	2576.7–2616.2	кубики, урон/атака	кубики, урон/атака	part_07_a.mp4 128.4–167.9 https://drive.google.com/file/d/1PLVetJw9YKUv9pJ_a7evCzt9M6FsU96-/view
+S09_R3_part_07-V002	С09	P1	S09_R3	2592.7–2618.7	урон/атака		part_07_a.mp4 144.4–170.4 https://drive.google.com/file/d/1PLVetJw9YKUv9pJ_a7evCzt9M6FsU96-/view
+S09_R3_part_07-V003	С09	P1	S09_R3	2724.9–2750.9	спасбросок		part_07_b.mp4 97.5–123.5 https://drive.google.com/file/d/1_IbGRaSJyLKriPQR_TE0zzvfzxKRw87k/view
+S09_R3_part_07-V004	С09	P1	S09_R3	2740.1–2772.0	урон/атака	урон/атака	part_07_b.mp4 112.7–144.6 https://drive.google.com/file/d/1_IbGRaSJyLKriPQR_TE0zzvfzxKRw87k/view
+S09_R3_part_08-V001	С09	P1	S09_R3	2971.0–3003.7	урон/атака	урон/атака	part_08_a.mp4 172.8–179.4 https://drive.google.com/file/d/1YRI9uwwElaFhvBTQe3kM0beqpnQl4_6C/view | part_08_b.mp4 0.0–26.3 https://drive.google.com/file/d/12NgIRU7WEIc3641qzQmxFjxycrRHPIul/view
+S09_R3_part_09-V001	С09	P1	S09_R3	3191.8–3217.8	урон/атака		part_09_a.mp4 43.6–69.6 https://drive.google.com/file/d/1KjjCplyaA9RzaNDAynZrdxrxUrWADUj_/view
+S09_R3_part_09-V002	С09	P1	S09_R3	3317.6–3347.3	проверка	проверка	part_09_a.mp4 169.4–179.4 https://drive.google.com/file/d/1KjjCplyaA9RzaNDAynZrdxrxUrWADUj_/view | part_09_b.mp4 0.0–19.9 https://drive.google.com/file/d/1op1rStadli8NlUeFzX-L5WLY16W6BmRO/view
+S09_R3_part_09-V003	С09	P1	S09_R3	3423.4–3452.5	ремесло	ремесло	part_09_b.mp4 96.0–125.1 https://drive.google.com/file/d/1op1rStadli8NlUeFzX-L5WLY16W6BmRO/view
+S09_R3_part_10-V001	С09	P1	S09_R3	3547.5–3574.0	урон/атака	урон/атака	part_10_a.mp4 49.3–75.7 https://drive.google.com/file/d/1YvKVZOprUOx7qGfp2c2E95q408PS0NF6/view
+S09_R3_part_10-V002	С09	P0	S09_R3	3596.8–3627.0	концентрация/ресурсы	концентрация/ресурсы	part_10_a.mp4 98.5–128.7 https://drive.google.com/file/d/1YvKVZOprUOx7qGfp2c2E95q408PS0NF6/view
+S09_R3_part_10-V003	С09	P0	S09_R3	3620.1–3647.2	ХП/лечение	ХП/лечение	part_10_a.mp4 121.8–148.9 https://drive.google.com/file/d/1YvKVZOprUOx7qGfp2c2E95q408PS0NF6/view
+S09_R3_part_10-V004	С09	P1	S09_R3	3695.1–3721.1	спасбросок		part_10_b.mp4 17.7–43.7 https://drive.google.com/file/d/1SvFDKn8PMxos_DyANIyV0qOhqvemIPkk/view
+S09_R3_part_11-V001	С09	P1	S09_R3	3894.3–3924.1	проверка, спасбросок	проверка	part_11_a.mp4 46.1–75.8 https://drive.google.com/file/d/1TDDMOqYdYJ2rRnsEHP0RmCLHIPGmkPsu/view
+S09_R3_part_11-V002	С09	P1	S09_R3	3930.4–3957.0	проверка	проверка	part_11_a.mp4 82.2–108.8 https://drive.google.com/file/d/1TDDMOqYdYJ2rRnsEHP0RmCLHIPGmkPsu/view
+S09_R3_part_12-V001	С09	P1	S09_R3	4466.4–4492.4	урон/атака		part_12_b.mp4 89.0–115.0 https://drive.google.com/file/d/142kHVMO0ZPfwo7J5TyDMixz88aFzn3JJ/view
+S09_R3_part_13-V001	С09	P0	S09_R3	4710.1–4738.5	крит	крит	part_13_a.mp4 161.9–177.1 https://drive.google.com/file/d/1bgdZ4jd_HIXp0i7h4kUMZFIA3JHWPM6H/view | part_13_b.mp4 0.0–13.4 https://drive.google.com/file/d/1iC0Re0qX0a0olLs7wXoNI_v3w-23h3Pl/view
+S09_R3_part_13-V002	С09	P1	S09_R3	4757.3–4786.5	урон/атака	урон/атака	part_13_b.mp4 32.2–61.3 https://drive.google.com/file/d/1iC0Re0qX0a0olLs7wXoNI_v3w-23h3Pl/view
+S09_R3_part_13-V003	С09	P0	S09_R3	4786.6–4825.2	ХП/лечение, кубики	кубики	part_13_b.mp4 61.4–100.0 https://drive.google.com/file/d/1iC0Re0qX0a0olLs7wXoNI_v3w-23h3Pl/view
+S09_R3_part_14-V001	С09	P0	S09_R3	4966.1–4992.1	ХП/лечение		part_14_a.mp4 70.1–96.1 https://drive.google.com/file/d/13eR7J179BkYPxL3A6uV-jgClovaXvkOH/view
+S09_R3_part_14-V002	С09	P0	S09_R3	4985.7–5014.3	крит	крит	part_14_a.mp4 89.7–118.3 https://drive.google.com/file/d/13eR7J179BkYPxL3A6uV-jgClovaXvkOH/view
+S09_R3_part_14-V003	С09	P1	S09_R3	5081.0–5108.6	спасбросок		part_14_b.mp4 5.9–33.4 https://drive.google.com/file/d/1ZcCbsPEyW2N_OgEDgqwJ6gB5-mC2ziwy/view
+S09_R3_part_14-V004	С09	P1	S09_R3	5166.2–5192.4	урон/атака	урон/атака	part_14_b.mp4 91.0–117.3 https://drive.google.com/file/d/1ZcCbsPEyW2N_OgEDgqwJ6gB5-mC2ziwy/view
+S09_R3_part_14-V005	С09	P1	S09_R3	5182.9–5222.7	концентрация/ресурсы, урон/атака		part_14_b.mp4 107.7–147.6 https://drive.google.com/file/d/1ZcCbsPEyW2N_OgEDgqwJ6gB5-mC2ziwy/view
+S09_R3_part_14-V006	С09	P1	S09_R3	5196.9–5222.9	концентрация/ресурсы		part_14_b.mp4 121.7–147.7 https://drive.google.com/file/d/1ZcCbsPEyW2N_OgEDgqwJ6gB5-mC2ziwy/view
+S09_R3_part_15-V001	С09	P1	S09_R3	5334.7–5361.8	урон/атака	урон/атака	part_15_a.mp4 88.7–115.8 https://drive.google.com/file/d/1foqRKFXvuiiVDjRXkLGCX7ezlmMimZhw/view
+S09_R3_part_15-V002	С09	P1	S09_R3	5475.7–5501.7	концентрация/ресурсы		part_15_b.mp4 50.6–76.6 https://drive.google.com/file/d/1e2xY3h2KD8xcdP6CfheqCBQf43qKdJwm/view
+S09_R3_part_15-V003	С09	P1	S09_R3	5582.1–5600.0	проверка, спасбросок	проверка	part_15_b.mp4 156.9–174.9 https://drive.google.com/file/d/1e2xY3h2KD8xcdP6CfheqCBQf43qKdJwm/view
+S09_R3_part_16-V001	С09	P1	S09_R3	5648.2–5674.9	урон/атака	урон/атака	part_16_a.mp4 52.2–78.9 https://drive.google.com/file/d/1AqkelsiBxJ3u6g5Grav9_g1IjEDO6Ee3/view
+S09_R3_part_16-V002	С09	P1	S09_R3	5667.4–5706.3	спасбросок, урон/атака	урон/атака	part_16_a.mp4 71.4–110.3 https://drive.google.com/file/d/1AqkelsiBxJ3u6g5Grav9_g1IjEDO6Ee3/view
+S09_R3_part_16-V003	С09	P0	S09_R3	5744.8–5779.3	ХП/лечение, урон/атака	урон/атака	part_16_a.mp4 148.8–179.4 https://drive.google.com/file/d/1AqkelsiBxJ3u6g5Grav9_g1IjEDO6Ee3/view | part_16_b.mp4 0.0–4.1 https://drive.google.com/file/d/160ZddkWiH5jXAipPCeIhIP0MAhe7gmK8/view
+S09_R3_part_19-V001	С09	P1	S09_R3	6845.6–6871.6	спасбросок		part_19_b.mp4 20.4–46.4 https://drive.google.com/file/d/1AxXnpXi2WSHuMdzWwNgQk_XbojD1HlvF/view
+S09_R3_part_19-V002	С09	P1	S09_R3	6861.2–6896.6	урон/атака	урон/атака	part_19_b.mp4 36.0–71.3 https://drive.google.com/file/d/1AxXnpXi2WSHuMdzWwNgQk_XbojD1HlvF/view
+S09_R3_part_20-V001	С09	P0	S09_R3	7006.0–7039.3	концентрация/ресурсы, спасбросок, урон/атака	концентрация/ресурсы, урон/атака	part_20_a.mp4 9.9–43.2 https://drive.google.com/file/d/1hk0_Z6J1r4NNpX-6KfnwyWx1HlCAIqED/view
+S09_R3_part_20-V002	С09	P1	S09_R3	7092.5–7127.8	проверка	проверка	part_20_a.mp4 96.4–131.6 https://drive.google.com/file/d/1hk0_Z6J1r4NNpX-6KfnwyWx1HlCAIqED/view
+S09_R3_part_20-V003	С09	P0	S09_R3	7197.0–7224.1	концентрация/ресурсы	концентрация/ресурсы	part_20_b.mp4 21.7–48.8 https://drive.google.com/file/d/1akXeirIK-HCissnZoGWILATiuAsjZcCd/view
+S09_R3_part_20-V004	С09	P0	S09_R3	7317.8–7344.5	концентрация/ресурсы	концентрация/ресурсы	part_20_b.mp4 142.5–169.2 https://drive.google.com/file/d/1akXeirIK-HCissnZoGWILATiuAsjZcCd/view
+S09_R3_part_21-V001	С09	P1	S09_R3	7350.0–7362.2	урон/атака	урон/атака	part_21_a.mp4 3.9–16.1 https://drive.google.com/file/d/1rA044eMXJgfsFPJpTF6umJgJzZg5pLCE/view
+S09_R3_part_21-V002	С09	P0	S09_R3	7386.2–7419.0	концентрация/ресурсы, урон/атака	урон/атака	part_21_a.mp4 40.1–72.8 https://drive.google.com/file/d/1rA044eMXJgfsFPJpTF6umJgJzZg5pLCE/view
+S09_R3_part_21-V003	С09	P1	S09_R3	7415.3–7453.9	урон/атака	урон/атака	part_21_a.mp4 69.2–107.8 https://drive.google.com/file/d/1rA044eMXJgfsFPJpTF6umJgJzZg5pLCE/view
+S09_R3_part_21-V004	С09	P1	S09_R3	7432.4–7461.7	урон/атака	урон/атака	part_21_a.mp4 86.3–115.6 https://drive.google.com/file/d/1rA044eMXJgfsFPJpTF6umJgJzZg5pLCE/view
+S09_R3_part_21-V005	С09	P0	S09_R3	7554.8–7580.8	ХП/лечение		part_21_b.mp4 29.6–55.6 https://drive.google.com/file/d/1CxUwwLci_BtQddaa2VDityhOtA4mtdwG/view
+S11_R1_part_00-V001	С11	P0	S11_R1	326.3–350.0	концентрация/ресурсы	концентрация/ресурсы	part_00.mp4 326.3–350.0 https://drive.google.com/file/d/12-RbMGPOnU69v54CWrD39Lkf2U-MFpuD/view
+S11_R1_part_03-V001	С11	P1	S11_R1	1106.4–1132.6	проверка	проверка	part_03.mp4 56.4–82.6 https://drive.google.com/file/d/1dzQaxpzBVuNj6I9jjMmXI9Hl4bjyF9aV/view
+S11_R1_part_04-V001	С11	P1	S11_R1	1542.0–1568.7	проверка	проверка	part_04_a.mp4 142.0–168.7 https://drive.google.com/file/d/17QOUCA6f1MJKQv6deSjds56R2xAh4ZV-/view
+S11_R1_part_07-V001	С11	P1	S11_R1	2456.5–2482.5	проверка		part_07_a.mp4 6.5–32.5 https://drive.google.com/file/d/1-L0HIQ6GRemHboqDz2aAnA3OnXdlHnDh/view
+S11_R1_part_07-V002	С11	P1	S11_R1	2555.9–2583.5	проверка	проверка	part_07_a.mp4 105.9–133.5 https://drive.google.com/file/d/1-L0HIQ6GRemHboqDz2aAnA3OnXdlHnDh/view
+S11_R1_part_11-V001	С11	P1	S11_R1	4154.7–4186.3	проверка	проверка	part_11.mp4 304.7–336.3 https://drive.google.com/file/d/1jGmU1CVD6OGq-I9QaoxGPFqpFS7ek-53/view
+S11_R1_part_12-V001	С11	P1	S11_R1	4327.9–4354.6	проверка	проверка	part_12_a.mp4 127.9–154.6 https://drive.google.com/file/d/1S-YwBBPPgHD6PrzCX4Xe2a3mDsexQ-j4/view
+S11_R1_part_12-V002	С11	P1	S11_R1	4427.9–4454.6	проверка	проверка	part_12_b.mp4 52.9–79.6 https://drive.google.com/file/d/12bJn7JBSew8vr7TSC_xJh8155RK3Wt01/view
+S11_R1_part_19-V001	С11	P1	S11_R1	6938.2–6964.3	проверка	проверка	part_19.mp4 288.2–314.3 https://drive.google.com/file/d/1EgxSF8lURE4rvapiy4lUUQN6tKAI2-3X/view
+S11_R2_part_04-V001	С11	P1	S11_R2	1582.1–1608.1	концентрация/ресурсы		part_04.mp4 182.1–208.1 https://drive.google.com/file/d/1TRgohWkANbxbRFqa_LBquokmBCM01Gia/view
+S11_R2_part_05-V001	С11	P0	S11_R2	1837.8–1872.7	крит, проверка	проверка	part_05.mp4 87.8–122.7 https://drive.google.com/file/d/1KGqygy4YeWMO1l5RkByEiMkbtNGf-oT4/view
+S11_R2_part_05-V002	С11	P0	S11_R2	1865.1–1891.1	крит		part_05.mp4 115.1–141.1 https://drive.google.com/file/d/1KGqygy4YeWMO1l5RkByEiMkbtNGf-oT4/view
+S11_R2_part_06-V001	С11	P1	S11_R2	2284.4–2314.5	проверка	проверка	part_06.mp4 184.4–214.5 https://drive.google.com/file/d/1Ga8GsfTqAiSTqozR-YsKxwelOBhBTmYo/view
+S11_R2_part_06-V002	С11	P1	S11_R2	2335.4–2362.1	проверка	проверка	part_06.mp4 235.4–262.1 https://drive.google.com/file/d/1Ga8GsfTqAiSTqozR-YsKxwelOBhBTmYo/view
+S11_R2_part_09-V001	С11	P1	S11_R2	3453.6–3479.6	концентрация/ресурсы		part_09_b.mp4 128.6–154.6 https://drive.google.com/file/d/1uurU7N2UxljVMvBWkmbpxeR0CSJBg25G/view
+S11_R2_part_10-V001	С11	P0	S11_R2	3564.3–3590.5	ХП/лечение	ХП/лечение	part_10_a.mp4 64.3–90.5 https://drive.google.com/file/d/1NNp1K0bv3NpQkqsGVt3VHoPxDgrGMacM/view
+S11_R2_part_14-V001	С11	P1	S11_R2	4900.0–4919.2	проверка		part_14_a.mp4 0.0–19.2 https://drive.google.com/file/d/1SIEFfCN1Jw7ophqRz0lF6XOIKwwoP4QU/view
+S11_R2_part_16-V001	С11	P1	S11_R2	5839.3–5865.3	проверка		part_16_b.mp4 64.3–90.3 https://drive.google.com/file/d/131qokkMxx-vr0k_fw1jOXi7AnOa9FUaC/view
+S12_R1_part_01-V001	С12	P1	S12_R1	659.4–688.7	проверка	проверка	part_01_b.mp4 134.4–163.7 https://drive.google.com/file/d/1OD78nMZlv5N2EBP-DzpvE1ys9hWLaLrY/view
+S12_R1_part_02-V001	С12	P1	S12_R1	756.7–784.7	проверка	проверка	part_02_a.mp4 56.7–84.7 https://drive.google.com/file/d/1mUccg0MRx439PiIvqLfYUPDu82eEEMLs/view
+S12_R1_part_02-V002	С12	P1	S12_R1	1026.6–1050.0	проверка	проверка	part_02_b.mp4 151.6–175.0 https://drive.google.com/file/d/1Unl9xFSqdB3u5W-Q2yU-AtjWc_nkFxMb/view
+S12_R1_part_03-V001	С12	P1	S12_R1	1050.0–1074.0	проверка	проверка	part_03_a.mp4 0.0–24.0 https://drive.google.com/file/d/1I5dX-rVnoAIBBMu8WYU7okpkb625ek6O/view
+S12_R1_part_03-V002	С12	P1	S12_R1	1067.9–1096.1	проверка	проверка	part_03_a.mp4 17.9–46.1 https://drive.google.com/file/d/1I5dX-rVnoAIBBMu8WYU7okpkb625ek6O/view
+S12_R1_part_03-V003	С12	P1	S12_R1	1084.4–1114.5	проверка	проверка	part_03_a.mp4 34.4–64.5 https://drive.google.com/file/d/1I5dX-rVnoAIBBMu8WYU7okpkb625ek6O/view
+S12_R1_part_05-V001	С12	P1	S12_R1	1919.1–1957.4	урон/атака	урон/атака	part_05_a.mp4 169.1–175.2 https://drive.google.com/file/d/1jfHVBTp-ooxi-F_kLy84V4yxqVIZ4-rv/view | part_05_b.mp4 0.0–32.4 https://drive.google.com/file/d/1FeaFJP8idhQM8e3M0m8JfdwlwOUgZhRG/view
+S12_R1_part_05-V002	С12	P1	S12_R1	1933.5–1961.7	урон/атака	урон/атака	part_05_b.mp4 8.5–36.7 https://drive.google.com/file/d/1FeaFJP8idhQM8e3M0m8JfdwlwOUgZhRG/view
+S12_R1_part_06-V001	С12	P0	S12_R1	2103.4–2129.4	концентрация/ресурсы	концентрация/ресурсы	part_06_a.mp4 3.4–29.4 https://drive.google.com/file/d/1nYCkOkhiRIf84h4LUiBFIyfMgu4wlVdW/view
+S12_R1_part_06-V002	С12	P1	S12_R1	2169.8–2197.1	проверка	проверка	part_06_a.mp4 69.8–97.1 https://drive.google.com/file/d/1nYCkOkhiRIf84h4LUiBFIyfMgu4wlVdW/view
+S12_R1_part_06-V003	С12	P1	S12_R1	2331.1–2359.3	проверка	проверка	part_06_b.mp4 56.1–84.3 https://drive.google.com/file/d/1rHI7wTpEQFyakzPlfXvRJy1Gqn32lUQ-/view
+S12_R1_part_07-V001	С12	P1	S12_R1	2640.8–2667.5	проверка	проверка	part_07_b.mp4 15.8–42.5 https://drive.google.com/file/d/1N0J9qirzETYRiR0b211PNSZXEa6WTMIx/view
+S12_R1_part_07-V002	С12	P1	S12_R1	2784.8–2800.0	проверка	проверка	part_07_b.mp4 159.8–175.0 https://drive.google.com/file/d/1N0J9qirzETYRiR0b211PNSZXEa6WTMIx/view
+S12_R1_part_09-V001	С12	P1	S12_R1	3366.0–3392.1	проверка	проверка	part_09_b.mp4 41.0–67.1 https://drive.google.com/file/d/1YPX_NEZmpkRO9VvQVsSkklNQU3_w2OEY/view
+S12_R1_part_09-V002	С12	P1	S12_R1	3423.0–3449.4	проверка	проверка	part_09_b.mp4 98.0–124.4 https://drive.google.com/file/d/1YPX_NEZmpkRO9VvQVsSkklNQU3_w2OEY/view
+S12_R1_part_10-V001	С12	P0	S12_R1	3681.0–3707.0	ХП/лечение		part_10_b.mp4 6.0–32.0 https://drive.google.com/file/d/1EAX91ObsmPPNEtmESgTW-ylRY1aKkA3R/view
+S12_R1_part_11-V001	С12	P1	S12_R1	4066.1–4099.1	проверка	проверка	part_11_b.mp4 41.1–74.1 https://drive.google.com/file/d/138LnoRSugFGHr1ZX3jojoXWkeEKXup5y/view
+S12_R1_part_11-V002	С12	P1	S12_R1	4123.8–4153.7	проверка	проверка	part_11_b.mp4 98.8–128.7 https://drive.google.com/file/d/138LnoRSugFGHr1ZX3jojoXWkeEKXup5y/view
+S12_R1_part_12-V001	С12	P1	S12_R1	4352.0–4378.0	проверка	проверка	part_12_a.mp4 152.0–175.2 https://drive.google.com/file/d/1whMcTZY0LmSrNnXOiSvPsLaf6G27kdsi/view | part_12_b.mp4 0.0–3.0 https://drive.google.com/file/d/1Y2G-8Rex7_jPGkk2V0B5HdLd3P5zhhJX/view
+S12_R1_part_12-V002	С12	P1	S12_R1	4422.3–4448.3	урон/атака		part_12_b.mp4 47.3–73.3 https://drive.google.com/file/d/1Y2G-8Rex7_jPGkk2V0B5HdLd3P5zhhJX/view
+S12_R1_part_13-V001	С12	P1	S12_R1	4612.0–4645.7	ХП/лечение		part_13_a.mp4 62.0–95.7 https://drive.google.com/file/d/1tCjYE7xTiN938UqTx4r3fY79QQ31k3fT/view
+S12_R1_part_15-V001	С12	P1	S12_R1	5429.3–5458.9	проверка	проверка	part_15.mp4 179.3–208.9 https://drive.google.com/file/d/1aBziCk-1n-p7SboutBg9vTX1Dw66Ydhg/view
+S12_R1_part_15-V002	С12	P1	S12_R1	5475.8–5514.8	проверка	проверка	part_15.mp4 225.8–264.8 https://drive.google.com/file/d/1aBziCk-1n-p7SboutBg9vTX1Dw66Ydhg/view
+S12_R2_part_00-V001	С12	P0	S12_R2	316.1–344.4	концентрация/ресурсы	концентрация/ресурсы	part_00.mp4 316.1–344.4 https://drive.google.com/file/d/1xV2h7BrFDkc20qbcjkd1XNho9XWOQ80F/view
+S12_R2_part_02-V001	С12	P1	S12_R2	830.1–858.8	проверка	проверка	part_02.mp4 130.1–158.8 https://drive.google.com/file/d/12oiyjohbI8ayZMIIQdrGfXooERbriUgP/view
+S12_R2_part_03-V001	С12	P1	S12_R2	1126.2–1156.9	проверка	проверка	part_03.mp4 76.2–106.9 https://drive.google.com/file/d/1T0CEj4qZVwGrmqpzKpsjwn6JSqQeMI3P/view
+S12_R2_part_03-V002	С12	P0	S12_R2	1158.4–1184.8	ХП/лечение	ХП/лечение	part_03.mp4 108.4–134.8 https://drive.google.com/file/d/1T0CEj4qZVwGrmqpzKpsjwn6JSqQeMI3P/view
+S12_R2_part_03-V003	С12	P0	S12_R2	1202.0–1228.2	ХП/лечение	ХП/лечение	part_03.mp4 152.0–178.2 https://drive.google.com/file/d/1T0CEj4qZVwGrmqpzKpsjwn6JSqQeMI3P/view
+S12_R2_part_06-V001	С12	P1	S12_R2	2161.0–2187.0	кубики		part_06_a.mp4 61.0–87.0 https://drive.google.com/file/d/1la7B7WBxk_x3NJ3L31w6mgLVONB1NlDJ/view
+S12_R2_part_06-V002	С12	P1	S12_R2	2396.9–2430.6	проверка	проверка	part_06_b.mp4 121.9–155.6 https://drive.google.com/file/d/1RrJr_xZ0ETGf2b9WV-Fjcvu0Et1-tyHm/view
+S12_R2_part_07-V001	С12	P1	S12_R2	2542.4–2576.9	проверка	проверка	part_07_a.mp4 92.4–126.9 https://drive.google.com/file/d/1xXDbRPAf0O5sfpy-z-9Vau8AGz9ewsaa/view
+S12_R2_part_07-V002	С12	P1	S12_R2	2638.8–2675.0	проверка	проверка	part_07_b.mp4 13.8–50.0 https://drive.google.com/file/d/1BxrCQGMtuzgtGABNkR9f2HlN3NsBbQte/view
+S12_R2_part_07-V003	С12	P1	S12_R2	2666.5–2696.6	урон/атака	урон/атака	part_07_b.mp4 41.5–71.6 https://drive.google.com/file/d/1BxrCQGMtuzgtGABNkR9f2HlN3NsBbQte/view
+S12_R2_part_08-V001	С12	P0	S12_R2	2943.1–2980.7	инициатива	инициатива	part_08_a.mp4 143.1–175.2 https://drive.google.com/file/d/1X4856EV1pNiI1fVlf-AUJ4zg6i5o57ay/view | part_08_b.mp4 0.0–5.7 https://drive.google.com/file/d/1CyLF9ZoxdlI7mqPkZqeYsPUfQI1mtOUp/view
+S12_R2_part_08-V002	С12	P0	S12_R2	2972.6–3000.0	инициатива	инициатива	part_08_a.mp4 172.6–175.2 https://drive.google.com/file/d/1X4856EV1pNiI1fVlf-AUJ4zg6i5o57ay/view | part_08_b.mp4 0.0–25.0 https://drive.google.com/file/d/1CyLF9ZoxdlI7mqPkZqeYsPUfQI1mtOUp/view
+S12_R2_part_08-V003	С12	P0	S12_R2	2995.5–3026.0	инициатива, крит		part_08_b.mp4 20.5–51.0 https://drive.google.com/file/d/1CyLF9ZoxdlI7mqPkZqeYsPUfQI1mtOUp/view
+S12_R2_part_08-V004	С12	P0	S12_R2	3066.2–3092.5	концентрация/ресурсы	концентрация/ресурсы	part_08_b.mp4 91.2–117.5 https://drive.google.com/file/d/1CyLF9ZoxdlI7mqPkZqeYsPUfQI1mtOUp/view
+S12_R2_part_08-V005	С12	P0	S12_R2	3108.2–3136.6	концентрация/ресурсы	концентрация/ресурсы	part_08_b.mp4 133.2–161.6 https://drive.google.com/file/d/1CyLF9ZoxdlI7mqPkZqeYsPUfQI1mtOUp/view
+S12_R2_part_09-V001	С12	P1	S12_R2	3387.7–3420.8	урон/атака	урон/атака	part_09_b.mp4 62.7–95.8 https://drive.google.com/file/d/1OHmGXflI9H8sKrl9-_-u3qgKuPIJ_cTS/view
+S12_R2_part_09-V002	С12	P1	S12_R2	3463.3–3492.6	урон/атака	урон/атака	part_09_b.mp4 138.3–167.6 https://drive.google.com/file/d/1OHmGXflI9H8sKrl9-_-u3qgKuPIJ_cTS/view
+S12_R2_part_10-V001	С12	P1	S12_R2	3524.5–3551.0	урон/атака	урон/атака	part_10_a.mp4 24.5–51.0 https://drive.google.com/file/d/18nETldeslva-ZOyK3GqVoIZJ4TX-hWDI/view
+S12_R2_part_10-V002	С12	P0	S12_R2	3582.6–3621.5	концентрация/ресурсы, урон/атака	концентрация/ресурсы	part_10_a.mp4 82.6–121.5 https://drive.google.com/file/d/18nETldeslva-ZOyK3GqVoIZJ4TX-hWDI/view
+S12_R2_part_10-V003	С12	P1	S12_R2	3596.7–3622.7	урон/атака		part_10_a.mp4 96.7–122.7 https://drive.google.com/file/d/18nETldeslva-ZOyK3GqVoIZJ4TX-hWDI/view
+S12_R2_part_10-V004	С12	P0	S12_R2	3735.8–3768.4	концентрация/ресурсы, урон/атака	концентрация/ресурсы, урон/атака	part_10_b.mp4 60.8–93.4 https://drive.google.com/file/d/1-0g6lmJpHJ7TYhLkvjqGkxnWKntePQ24/view
+S12_R2_part_10-V005	С12	P1	S12_R2	3752.6–3788.6	урон/атака	урон/атака	part_10_b.mp4 77.6–113.6 https://drive.google.com/file/d/1-0g6lmJpHJ7TYhLkvjqGkxnWKntePQ24/view
+S12_R2_part_10-V006	С12	P0	S12_R2	3767.7–3806.4	ХП/лечение, урон/атака	ХП/лечение, урон/атака	part_10_b.mp4 92.7–131.4 https://drive.google.com/file/d/1-0g6lmJpHJ7TYhLkvjqGkxnWKntePQ24/view
+S12_R2_part_10-V007	С12	P0	S12_R2	3803.3–3829.3	ХП/лечение	ХП/лечение	part_10_b.mp4 128.3–154.3 https://drive.google.com/file/d/1-0g6lmJpHJ7TYhLkvjqGkxnWKntePQ24/view
+S12_R2_part_11-V001	С12	P1	S12_R2	3861.6–3894.1	проверка, спасбросок	проверка	part_11_a.mp4 11.6–44.1 https://drive.google.com/file/d/1xqvbpXzF0q-yGTttjbDj1p-1hYt7GDTp/view
+S12_R2_part_11-V002	С12	P1	S12_R2	3876.4–3915.6	кубики, урон/атака	кубики	part_11_a.mp4 26.4–65.6 https://drive.google.com/file/d/1xqvbpXzF0q-yGTttjbDj1p-1hYt7GDTp/view
+S12_R2_part_11-V003	С12	P1	S12_R2	3891.7–3922.8	урон/атака	урон/атака	part_11_a.mp4 41.7–72.8 https://drive.google.com/file/d/1xqvbpXzF0q-yGTttjbDj1p-1hYt7GDTp/view
+S12_R2_part_11-V004	С12	P1	S12_R2	3957.2–3983.2	концентрация/ресурсы		part_11_a.mp4 107.2–133.2 https://drive.google.com/file/d/1xqvbpXzF0q-yGTttjbDj1p-1hYt7GDTp/view
+S12_R2_part_11-V005	С12	P1	S12_R2	3977.9–4003.9	спасбросок		part_11_a.mp4 127.9–153.9 https://drive.google.com/file/d/1xqvbpXzF0q-yGTttjbDj1p-1hYt7GDTp/view
+S12_R2_part_11-V006	С12	P1	S12_R2	4013.8–4041.8	урон/атака	урон/атака	part_11_a.mp4 163.8–175.3 https://drive.google.com/file/d/1xqvbpXzF0q-yGTttjbDj1p-1hYt7GDTp/view | part_11_b.mp4 0.0–16.8 https://drive.google.com/file/d/1VslS2Oe_DlQQ1zcSp48vvu1MwWrw1hBm/view
+S12_R2_part_11-V007	С12	P0	S12_R2	4165.6–4199.4	концентрация/ресурсы, проверка, урон/атака	концентрация/ресурсы, проверка, урон/атака	part_11_b.mp4 140.6–174.4 https://drive.google.com/file/d/1VslS2Oe_DlQQ1zcSp48vvu1MwWrw1hBm/view
+S12_R2_part_12-V001	С12	P0	S12_R2	4200.0–4234.9	концентрация/ресурсы	концентрация/ресурсы	part_12_a.mp4 0.0–34.9 https://drive.google.com/file/d/1Du3-jUrll-7FcZze8MqSmo1T239LbOp6/view
+S12_R2_part_12-V002	С12	P1	S12_R2	4214.2–4240.2	концентрация/ресурсы		part_12_a.mp4 14.2–40.2 https://drive.google.com/file/d/1Du3-jUrll-7FcZze8MqSmo1T239LbOp6/view
+S12_R2_part_12-V003	С12	P1	S12_R2	4343.1–4374.8	урон/атака	урон/атака	part_12_a.mp4 143.1–174.8 https://drive.google.com/file/d/1Du3-jUrll-7FcZze8MqSmo1T239LbOp6/view
+S12_R2_part_12-V004	С12	P0	S12_R2	4377.4–4414.8	ХП/лечение, урон/атака	урон/атака	part_12_b.mp4 2.4–39.8 https://drive.google.com/file/d/1AAQiy6Az3PdyhBER5-6squjuv6mN6m83/view
+S12_R2_part_12-V005	С12	P0	S12_R2	4472.4–4508.7	концентрация/ресурсы	концентрация/ресурсы	part_12_b.mp4 97.4–133.7 https://drive.google.com/file/d/1AAQiy6Az3PdyhBER5-6squjuv6mN6m83/view
+S12_R2_part_12-V006	С12	P0	S12_R2	4487.3–4526.3	концентрация/ресурсы	концентрация/ресурсы	part_12_b.mp4 112.3–151.3 https://drive.google.com/file/d/1AAQiy6Az3PdyhBER5-6squjuv6mN6m83/view
+S12_R2_part_13-V001	С12	P0	S12_R2	4550.0–4564.9	концентрация/ресурсы	концентрация/ресурсы	part_13_a.mp4 0.0–14.9 https://drive.google.com/file/d/1OgInWc2gpVzfkTilqx6MqkvnnI-61U39/view
+S12_R2_part_13-V002	С12	P0	S12_R2	4566.5–4594.7	концентрация/ресурсы	концентрация/ресурсы	part_13_a.mp4 16.5–44.7 https://drive.google.com/file/d/1OgInWc2gpVzfkTilqx6MqkvnnI-61U39/view
+S12_R2_part_13-V003	С12	P1	S12_R2	4710.3–4736.3	спасбросок		part_13_a.mp4 160.3–175.2 https://drive.google.com/file/d/1OgInWc2gpVzfkTilqx6MqkvnnI-61U39/view | part_13_b.mp4 0.0–11.3 https://drive.google.com/file/d/1FDOTzlSn2vsquVkecz_LQOpBbr8sHSZP/view
+S12_R2_part_13-V004	С12	P1	S12_R2	4851.3–4877.3	концентрация/ресурсы		part_13_b.mp4 126.3–152.3 https://drive.google.com/file/d/1FDOTzlSn2vsquVkecz_LQOpBbr8sHSZP/view
+S12_R2_part_13-V005	С12	P1	S12_R2	4869.7–4900.0	урон/атака	урон/атака	part_13_b.mp4 144.7–175.0 https://drive.google.com/file/d/1FDOTzlSn2vsquVkecz_LQOpBbr8sHSZP/view
+S12_R2_part_14-V001	С12	P1	S12_R2	4900.0–4919.0	урон/атака	урон/атака	part_14_a.mp4 0.0–19.0 https://drive.google.com/file/d/1xlKIvzBMjQoQz2wPx2n93qAlwCiSxCv6/view
+S12_R2_part_14-V002	С12	P1	S12_R2	5031.9–5067.2	проверка, урон/атака	урон/атака	part_14_a.mp4 131.9–167.2 https://drive.google.com/file/d/1xlKIvzBMjQoQz2wPx2n93qAlwCiSxCv6/view
+S12_R2_part_14-V003	С12	P1	S12_R2	5046.0–5072.0	проверка		part_14_a.mp4 146.0–172.0 https://drive.google.com/file/d/1xlKIvzBMjQoQz2wPx2n93qAlwCiSxCv6/view
+S12_R2_part_14-V004	С12	P1	S12_R2	5098.9–5137.1	урон/атака	урон/атака	part_14_b.mp4 23.9–62.1 https://drive.google.com/file/d/1VVn_B51-Yyk2HssEtxNyMVeXdZP3DnvG/view
+S12_R2_part_14-V005	С12	P1	S12_R2	5112.9–5138.9	урон/атака		part_14_b.mp4 37.9–63.9 https://drive.google.com/file/d/1VVn_B51-Yyk2HssEtxNyMVeXdZP3DnvG/view
+S12_R2_part_14-V006	С12	P1	S12_R2	5138.6–5164.6	ХП/лечение		part_14_b.mp4 63.6–89.6 https://drive.google.com/file/d/1VVn_B51-Yyk2HssEtxNyMVeXdZP3DnvG/view
+S12_R2_part_14-V007	С12	P0	S12_R2	5187.0–5222.1	концентрация/ресурсы, крит	крит	part_14_b.mp4 112.0–147.1 https://drive.google.com/file/d/1VVn_B51-Yyk2HssEtxNyMVeXdZP3DnvG/view
+S12_R2_part_14-V008	С12	P0	S12_R2	5203.1–5235.2	крит, урон/атака	крит, урон/атака	part_14_b.mp4 128.1–160.2 https://drive.google.com/file/d/1VVn_B51-Yyk2HssEtxNyMVeXdZP3DnvG/view
+S12_R2_part_14-V009	С12	P1	S12_R2	5225.6–5250.0	урон/атака	урон/атака	part_14_b.mp4 150.6–175.0 https://drive.google.com/file/d/1VVn_B51-Yyk2HssEtxNyMVeXdZP3DnvG/view
+S12_R2_part_15-V001	С12	P1	S12_R2	5291.5–5317.5	урон/атака		part_15_a.mp4 41.5–67.5 https://drive.google.com/file/d/1PQkrU-XlDEnX7jMCnbXtrtWSJtIm9buW/view
+S12_R2_part_15-V002	С12	P1	S12_R2	5310.1–5336.1	урон/атака		part_15_a.mp4 60.1–86.1 https://drive.google.com/file/d/1PQkrU-XlDEnX7jMCnbXtrtWSJtIm9buW/view
+S12_R2_part_15-V003	С12	P0	S12_R2	5374.3–5413.2	концентрация/ресурсы, спасбросок	концентрация/ресурсы	part_15_a.mp4 124.3–163.2 https://drive.google.com/file/d/1PQkrU-XlDEnX7jMCnbXtrtWSJtIm9buW/view
+S12_R2_part_15-V004	С12	P0	S12_R2	5402.8–5440.6	ХП/лечение, урон/атака	ХП/лечение, урон/атака	part_15_a.mp4 152.8–175.2 https://drive.google.com/file/d/1PQkrU-XlDEnX7jMCnbXtrtWSJtIm9buW/view | part_15_b.mp4 0.0–15.6 https://drive.google.com/file/d/1ardGPU1MMU07mQemiYxGH4-_hU4Zwyzm/view
+S12_R2_part_15-V005	С12	P0	S12_R2	5426.7–5465.9	крит, урон/атака	крит, урон/атака	part_15_b.mp4 1.7–40.9 https://drive.google.com/file/d/1ardGPU1MMU07mQemiYxGH4-_hU4Zwyzm/view
+S12_R2_part_15-V006	С12	P0	S12_R2	5444.3–5470.3	крит		part_15_b.mp4 19.3–45.3 https://drive.google.com/file/d/1ardGPU1MMU07mQemiYxGH4-_hU4Zwyzm/view
+S12_R2_part_16-V001	С12	P0	S12_R2	5733.4–5761.8	ХП/лечение, концентрация/ресурсы	концентрация/ресурсы	part_16.mp4 133.4–161.8 https://drive.google.com/file/d/1Z3TXBWZNXIhIHfJSh8QiCZFohV4gkK5a/view
+S12_R2_part_16-V002	С12	P1	S12_R2	5825.3–5851.3	концентрация/ресурсы		part_16.mp4 225.3–251.3 https://drive.google.com/file/d/1Z3TXBWZNXIhIHfJSh8QiCZFohV4gkK5a/view
+S12_R2_part_16-V003	С12	P1	S12_R2	5839.6–5865.6	концентрация/ресурсы		part_16.mp4 239.6–265.6 https://drive.google.com/file/d/1Z3TXBWZNXIhIHfJSh8QiCZFohV4gkK5a/view
+S12_R2_part_16-V004	С12	P0	S12_R2	5860.2–5891.9	концентрация/ресурсы	концентрация/ресурсы	part_16.mp4 260.2–291.9 https://drive.google.com/file/d/1Z3TXBWZNXIhIHfJSh8QiCZFohV4gkK5a/view
+S12_R2_part_16-V005	С12	P0	S12_R2	5912.4–5940.4	ХП/лечение, концентрация/ресурсы	ХП/лечение, концентрация/ресурсы	part_16.mp4 312.4–340.4 https://drive.google.com/file/d/1Z3TXBWZNXIhIHfJSh8QiCZFohV4gkK5a/view
+S12_R2_part_17-V001	С12	P0	S12_R2	5950.0–5972.7	концентрация/ресурсы	концентрация/ресурсы	part_17.mp4 0.0–22.7 https://drive.google.com/file/d/1XmTjiypREXwPcMN_tIHO2IQ13WONtZTr/view
+S13_R1_part_07-V001	С13	P1	S13_R1	2715.1–2753.3	спасбросок, урон/атака		part_07.mp4 265.1–303.3 https://drive.google.com/file/d/17mXlMArIpkBgXfyKOnRv9C3qnP3Wa9Dq/view
+S13_R1_part_07-V002	С13	P1	S13_R1	2729.2–2755.2	урон/атака		part_07.mp4 279.2–305.2 https://drive.google.com/file/d/17mXlMArIpkBgXfyKOnRv9C3qnP3Wa9Dq/view
+S13_R1_part_07-V003	С13	P1	S13_R1	2756.5–2782.5	урон/атака		part_07.mp4 306.5–332.5 https://drive.google.com/file/d/17mXlMArIpkBgXfyKOnRv9C3qnP3Wa9Dq/view
+S13_R1_part_09-V001	С13	P1	S13_R1	3205.5–3240.4	проверка	проверка	part_09.mp4 55.5–90.4 https://drive.google.com/file/d/1wKAmrdqqyccNzD79wWFeuzWD8ROwGf-_/view
+S13_R1_part_09-V002	С13	P1	S13_R1	3261.1–3287.8	проверка	проверка	part_09.mp4 111.1–137.8 https://drive.google.com/file/d/1wKAmrdqqyccNzD79wWFeuzWD8ROwGf-_/view
+S13_R1_part_09-V003	С13	P1	S13_R1	3293.4–3320.0	проверка	проверка	part_09.mp4 143.4–170.0 https://drive.google.com/file/d/1wKAmrdqqyccNzD79wWFeuzWD8ROwGf-_/view
+S13_R1_part_09-V004	С13	P1	S13_R1	3348.4–3387.5	проверка	проверка	part_09.mp4 198.4–237.5 https://drive.google.com/file/d/1wKAmrdqqyccNzD79wWFeuzWD8ROwGf-_/view
+S13_R1_part_09-V005	С13	P1	S13_R1	3362.4–3388.4	проверка		part_09.mp4 212.4–238.4 https://drive.google.com/file/d/1wKAmrdqqyccNzD79wWFeuzWD8ROwGf-_/view
+S13_R1_part_09-V006	С13	P1	S13_R1	3451.7–3481.9	проверка	проверка	part_09.mp4 301.7–331.9 https://drive.google.com/file/d/1wKAmrdqqyccNzD79wWFeuzWD8ROwGf-_/view
+S13_R1_part_10-V001	С13	P1	S13_R1	3500.0–3513.1	проверка	проверка	part_10.mp4 0.0–13.1 https://drive.google.com/file/d/1GKqakxYzSpxA3lca1e8EsnDwCmkHYHc2/view
+S13_R1_part_10-V002	С13	P1	S13_R1	3517.2–3543.2	проверка	проверка	part_10.mp4 17.2–43.2 https://drive.google.com/file/d/1GKqakxYzSpxA3lca1e8EsnDwCmkHYHc2/view
+S13_R1_part_10-V003	С13	P1	S13_R1	3655.1–3683.2	проверка	проверка	part_10.mp4 155.1–183.2 https://drive.google.com/file/d/1GKqakxYzSpxA3lca1e8EsnDwCmkHYHc2/view
+S13_R1_part_10-V004	С13	P1	S13_R1	3741.6–3767.9	проверка	проверка	part_10.mp4 241.6–267.9 https://drive.google.com/file/d/1GKqakxYzSpxA3lca1e8EsnDwCmkHYHc2/view
+S13_R1_part_10-V005	С13	P1	S13_R1	3765.6–3793.3	проверка	проверка	part_10.mp4 265.6–293.3 https://drive.google.com/file/d/1GKqakxYzSpxA3lca1e8EsnDwCmkHYHc2/view
+S13_R1_part_11-V001	С13	P1	S13_R1	3894.9–3920.9	проверка	проверка	part_11.mp4 44.9–70.9 https://drive.google.com/file/d/16Hk8OboTjpFH0zm44r34KcleOfhc0FiE/view
+S13_R1_part_11-V002	С13	P1	S13_R1	3984.2–4010.2	проверка		part_11.mp4 134.2–160.2 https://drive.google.com/file/d/16Hk8OboTjpFH0zm44r34KcleOfhc0FiE/view
+S13_R1_part_11-V003	С13	P1	S13_R1	4019.0–4046.3	проверка	проверка	part_11.mp4 169.0–196.3 https://drive.google.com/file/d/16Hk8OboTjpFH0zm44r34KcleOfhc0FiE/view
+S13_R1_part_12-V001	С13	P0	S13_R1	4372.5–4401.1	крит	крит	part_12_a.mp4 172.5–175.2 https://drive.google.com/file/d/1AiPqHG8r5IXBscR2djOKfADTWcwynl2l/view | part_12_b.mp4 0.0–26.1 https://drive.google.com/file/d/1iBcS2ov-CmQKpOh6jec06lT_3UgGXD-w/view
+S13_R1_part_12-V002	С13	P0	S13_R1	4436.3–4462.3	ХП/лечение		part_12_b.mp4 61.3–87.3 https://drive.google.com/file/d/1iBcS2ov-CmQKpOh6jec06lT_3UgGXD-w/view
+S13_R2_part_04-V001	С13	P1	S13_R2	1400.0–1422.3	проверка	проверка	part_04_a.mp4 0.0–22.3 https://drive.google.com/file/d/1cMZANXQqhmUSyJhOrdqdoq9E3NNiEIHa/view
+S13_R2_part_17-V001	С13	P1	S13_R2	5957.3–5984.4	проверка	проверка	part_17_a.mp4 7.3–34.4 https://drive.google.com/file/d/1JZztDRd0RbwO4pCz3NHDeqvTW22drMhO/view
+S13_R2_part_17-V002	С13	P1	S13_R2	6101.2–6127.9	проверка	проверка	part_17_a.mp4 151.2–175.2 https://drive.google.com/file/d/1JZztDRd0RbwO4pCz3NHDeqvTW22drMhO/view | part_17_b.mp4 0.0–2.9 https://drive.google.com/file/d/1mkUm-z8UxtF0-PMVUz4OpLCOMJ55Au9C/view
+S13_R2_part_17-V003	С13	P1	S13_R2	6277.4–6300.0	проверка	проверка	part_17_b.mp4 152.4–175.0 https://drive.google.com/file/d/1mkUm-z8UxtF0-PMVUz4OpLCOMJ55Au9C/view
+S13_R2_part_18-V001	С13	P1	S13_R2	6361.8–6391.5	проверка	проверка	part_18_a.mp4 61.8–91.5 https://drive.google.com/file/d/17RqIRLqjMxjtF20BYchMuSSdFzVv_XwZ/view
+S13_R2_part_19-V001	С13	P1	S13_R2	6650.0–6682.2	проверка	проверка	part_19.mp4 0.0–32.2 https://drive.google.com/file/d/10QRVCXLrVMD0JxDDYtHEnB0jPZZ5wi0w/view
+S13_R2_part_19-V002	С13	P1	S13_R2	6675.3–6707.2	проверка	проверка	part_19.mp4 25.3–57.2 https://drive.google.com/file/d/10QRVCXLrVMD0JxDDYtHEnB0jPZZ5wi0w/view
+S13_R2_part_20-V001	С13	P1	S13_R2	7262.6–7290.0	проверка	проверка	part_20.mp4 262.6–290.0 https://drive.google.com/file/d/1570Y-XGSB9aCpGNEMs9emflgxnQdk439/view
+S14_R1_part_00-V001	С14	P0	S14_R1	100.6–126.8	инициатива	инициатива	part_00.mp4 100.6–126.8 https://drive.google.com/file/d/1_q1PAbELsaor84Zmp22BVktOA2WcbuGL/view
+S14_R1_part_00-V002	С14	P1	S14_R1	247.7–273.7	урон/атака		part_00.mp4 247.7–273.7 https://drive.google.com/file/d/1_q1PAbELsaor84Zmp22BVktOA2WcbuGL/view
+S14_R1_part_00-V003	С14	P1	S14_R1	266.8–293.4	урон/атака	урон/атака	part_00.mp4 266.8–293.4 https://drive.google.com/file/d/1_q1PAbELsaor84Zmp22BVktOA2WcbuGL/view
+S14_R1_part_01-V001	С14	P1	S14_R1	479.6–516.2	проверка, спасбросок	проверка	part_01_a.mp4 133.7–170.3 https://drive.google.com/file/d/1EvuhEU8gokaB0jDLTOwtyLr0F02f96o3/view
+S14_R1_part_01-V002	С14	P1	S14_R1	498.7–525.0	проверка	проверка	part_01_a.mp4 152.8–179.1 https://drive.google.com/file/d/1EvuhEU8gokaB0jDLTOwtyLr0F02f96o3/view
+S14_R1_part_01-V003	С14	P1	S14_R1	533.9–573.6	кубики, урон/атака	урон/атака	part_01_b.mp4 8.9–48.6 https://drive.google.com/file/d/18U4qP7q_krkP1j_2dvuo53cpuwZTB_lz/view
+S14_R1_part_01-V004	С14	P1	S14_R1	550.6–584.8	урон/атака	урон/атака	part_01_b.mp4 25.6–59.7 https://drive.google.com/file/d/18U4qP7q_krkP1j_2dvuo53cpuwZTB_lz/view
+S14_R1_part_01-V005	С14	P0	S14_R1	651.3–690.1	ХП/лечение	ХП/лечение	part_01_b.mp4 126.3–165.0 https://drive.google.com/file/d/18U4qP7q_krkP1j_2dvuo53cpuwZTB_lz/view
+S14_R1_part_01-V006	С14	P1	S14_R1	667.2–693.2	ХП/лечение		part_01_b.mp4 142.2–168.2 https://drive.google.com/file/d/18U4qP7q_krkP1j_2dvuo53cpuwZTB_lz/view
+S14_R1_part_02-V001	С14	P0	S14_R1	831.7–860.1	ХП/лечение	ХП/лечение	part_02_a.mp4 135.8–164.2 https://drive.google.com/file/d/1ssSBFAn-IpDiEZjtjPoH_12y4V33-RPT/view
+S14_R1_part_02-V002	С14	P0	S14_R1	883.3–909.3	ХП/лечение		part_02_b.mp4 8.3–34.3 https://drive.google.com/file/d/1KV9dQYaNTeX4PaC2Le9E6FPfoVFcXNQQ/view
+S14_R1_part_03-V001	С14	P0	S14_R1	1099.7–1127.2	концентрация/ресурсы	концентрация/ресурсы	part_03_a.mp4 53.9–81.3 https://drive.google.com/file/d/1-XKC1gYg3GLrnUrXVVuPeFQ1YC34UI0W/view
+S14_R1_part_03-V002	С14	P1	S14_R1	1321.7–1357.1	урон/атака	урон/атака	part_03_b.mp4 96.7–132.1 https://drive.google.com/file/d/1CtSPRFvSriTqO7d44j8klz5-l3B0yre3/view
+S14_R1_part_04-V001	С14	P0	S14_R1	1412.0–1439.1	ХП/лечение, кубики	ХП/лечение, кубики	part_04_a.mp4 16.2–43.3 https://drive.google.com/file/d/1D4BpPWJudBV4c2xOQSgUzc-DX7sYXdg2/view
+S14_R1_part_04-V002	С14	P1	S14_R1	1428.0–1454.0	кубики		part_04_a.mp4 32.1–58.1 https://drive.google.com/file/d/1D4BpPWJudBV4c2xOQSgUzc-DX7sYXdg2/view
+S14_R1_part_04-V003	С14	P1	S14_R1	1446.2–1483.4	кубики		part_04_a.mp4 50.3–87.6 https://drive.google.com/file/d/1D4BpPWJudBV4c2xOQSgUzc-DX7sYXdg2/view
+S14_R1_part_04-V004	С14	P1	S14_R1	1536.7–1570.5	спасбросок, урон/атака		part_04_a.mp4 140.8–174.7 https://drive.google.com/file/d/1D4BpPWJudBV4c2xOQSgUzc-DX7sYXdg2/view
+S14_R1_part_04-V005	С14	P1	S14_R1	1552.1–1578.1	спасбросок		part_04_a.mp4 156.3–179.4 https://drive.google.com/file/d/1D4BpPWJudBV4c2xOQSgUzc-DX7sYXdg2/view | part_04_b.mp4 0.0–3.1 https://drive.google.com/file/d/1gYkiNSE3xBGQfUsBXehxQQY0zT1bCsEz/view
+S14_R1_part_04-V006	С14	P0	S14_R1	1589.6–1620.5	ХП/лечение, кубики	ХП/лечение, кубики	part_04_b.mp4 14.6–45.5 https://drive.google.com/file/d/1gYkiNSE3xBGQfUsBXehxQQY0zT1bCsEz/view
+S14_R1_part_04-V007	С14	P1	S14_R1	1671.3–1697.3	урон/атака		part_04_b.mp4 96.3–122.3 https://drive.google.com/file/d/1gYkiNSE3xBGQfUsBXehxQQY0zT1bCsEz/view
+S14_R1_part_04-V008	С14	P1	S14_R1	1715.3–1741.3	урон/атака		part_04_b.mp4 140.2–166.2 https://drive.google.com/file/d/1gYkiNSE3xBGQfUsBXehxQQY0zT1bCsEz/view
+S14_R1_part_05-V001	С14	P1	S14_R1	1877.5–1903.5	спасбросок		part_05_a.mp4 131.6–157.6 https://drive.google.com/file/d/1KLlcRF0YG1m_zDyVCDXd3JO7e2ONtvrb/view
+S14_R1_part_05-V002	С14	P1	S14_R1	1896.1–1925.9	кубики	кубики	part_05_a.mp4 150.2–179.4 https://drive.google.com/file/d/1KLlcRF0YG1m_zDyVCDXd3JO7e2ONtvrb/view | part_05_b.mp4 0.0–0.9 https://drive.google.com/file/d/1hCk2bXSeM6ggEvp6buxbuwZS1CLLz2Ce/view
+S14_R1_part_05-V003	С14	P1	S14_R1	1912.4–1946.6	урон/атака	урон/атака	part_05_a.mp4 166.6–179.4 https://drive.google.com/file/d/1KLlcRF0YG1m_zDyVCDXd3JO7e2ONtvrb/view | part_05_b.mp4 0.0–21.5 https://drive.google.com/file/d/1hCk2bXSeM6ggEvp6buxbuwZS1CLLz2Ce/view
+S14_R1_part_05-V004	С14	P0	S14_R1	1968.0–1994.0	ХП/лечение		part_05_b.mp4 42.9–68.9 https://drive.google.com/file/d/1hCk2bXSeM6ggEvp6buxbuwZS1CLLz2Ce/view
+S14_R1_part_05-V005	С14	P0	S14_R1	1996.5–2026.9	ХП/лечение	ХП/лечение	part_05_b.mp4 71.5–101.9 https://drive.google.com/file/d/1hCk2bXSeM6ggEvp6buxbuwZS1CLLz2Ce/view
+S14_R1_part_05-V006	С14	P1	S14_R1	2062.3–2088.3	спасбросок		part_05_b.mp4 137.3–163.3 https://drive.google.com/file/d/1hCk2bXSeM6ggEvp6buxbuwZS1CLLz2Ce/view
+S14_R1_part_06-V001	С14	P1	S14_R1	2100.0–2126.7	урон/атака	урон/атака	part_06_a.mp4 4.1–30.9 https://drive.google.com/file/d/1CGZwAESzpUrLu3z1lmLaRmk4BPGvDN_1/view
+S14_R1_part_06-V002	С14	P1	S14_R1	2203.5–2235.3	урон/атака	урон/атака	part_06_a.mp4 107.6–139.4 https://drive.google.com/file/d/1CGZwAESzpUrLu3z1lmLaRmk4BPGvDN_1/view
+S14_R1_part_06-V003	С14	P0	S14_R1	2275.3–2309.6	крит, урон/атака	урон/атака	part_06_b.mp4 0.3–34.5 https://drive.google.com/file/d/1nj72k1gzP27XO7s08dR3ArECt1TqXZon/view
+S14_R1_part_06-V004	С14	P1	S14_R1	2304.2–2330.2	спасбросок		part_06_b.mp4 29.2–55.2 https://drive.google.com/file/d/1nj72k1gzP27XO7s08dR3ArECt1TqXZon/view
+S14_R1_part_06-V005	С14	P0	S14_R1	2354.0–2383.4	ХП/лечение		part_06_b.mp4 79.0–108.4 https://drive.google.com/file/d/1nj72k1gzP27XO7s08dR3ArECt1TqXZon/view
+S14_R1_part_07-V001	С14	P1	S14_R1	2450.0–2478.2	урон/атака	урон/атака	part_07_a.mp4 4.1–32.4 https://drive.google.com/file/d/14nV7atGcriGIQiwAoPMvv33ElJxfsG1N/view
+S14_R1_part_07-V002	С14	P1	S14_R1	2512.4–2546.4	кубики, урон/атака	урон/атака	part_07_a.mp4 66.5–100.6 https://drive.google.com/file/d/14nV7atGcriGIQiwAoPMvv33ElJxfsG1N/view
+S14_R1_part_07-V003	С14	P1	S14_R1	2607.5–2637.5	урон/атака		part_07_a.mp4 161.6–179.4 https://drive.google.com/file/d/14nV7atGcriGIQiwAoPMvv33ElJxfsG1N/view | part_07_b.mp4 0.0–12.5 https://drive.google.com/file/d/18Oxh056FcFWxCYo1QSANgz_6k_fTD3cW/view
+S14_R1_part_07-V004	С14	P1	S14_R1	2629.8–2659.3	урон/атака	урон/атака	part_07_b.mp4 4.8–34.2 https://drive.google.com/file/d/18Oxh056FcFWxCYo1QSANgz_6k_fTD3cW/view
+S14_R1_part_07-V005	С14	P0	S14_R1	2692.9–2724.9	ХП/лечение	ХП/лечение	part_07_b.mp4 67.9–99.9 https://drive.google.com/file/d/18Oxh056FcFWxCYo1QSANgz_6k_fTD3cW/view
+S14_R1_part_08-V001	С14	P0	S14_R1	2938.1–2973.8	концентрация/ресурсы, спасбросок	концентрация/ресурсы	part_08_a.mp4 142.3–177.9 https://drive.google.com/file/d/1cFTf1FQqSmHGJRQKNy_6pazSySYoY35Q/view
+S14_R1_part_08-V002	С14	P1	S14_R1	3089.8–3126.9	урон/атака	урон/атака	part_08_b.mp4 114.8–151.9 https://drive.google.com/file/d/1MwjNDB6TFApJe9tHixCIp-TjhTOZpfUE/view
+S14_R1_part_09-V001	С14	P1	S14_R1	3174.4–3201.4	урон/атака	урон/атака	part_09_a.mp4 28.5–55.6 https://drive.google.com/file/d/1ismfGHMgowHQ4zKCwl1hBACHAs_qaJkm/view
+S14_R1_part_09-V002	С14	P0	S14_R1	3200.3–3236.8	крит, урон/атака	урон/атака	part_09_a.mp4 54.5–91.0 https://drive.google.com/file/d/1ismfGHMgowHQ4zKCwl1hBACHAs_qaJkm/view
+S14_R1_part_09-V003	С14	P1	S14_R1	3427.6–3453.6	урон/атака		part_09_b.mp4 102.6–128.6 https://drive.google.com/file/d/1_ZZWFrJz1R0K25sDaerdwX938_2yH4nh/view
+S14_R1_part_09-V004	С14	P0	S14_R1	3485.0–3500.0	ХП/лечение		part_09_b.mp4 159.9–175.0 https://drive.google.com/file/d/1_ZZWFrJz1R0K25sDaerdwX938_2yH4nh/view
+S14_R1_part_10-V001	С14	P0	S14_R1	3507.3–3536.8	крит	крит	part_10_a.mp4 11.4–41.0 https://drive.google.com/file/d/1qJbJeEfHlvMdnvwrfuIDug7sQ7m1SIlx/view
+S14_R1_part_10-V002	С14	P0	S14_R1	3738.5–3764.6	концентрация/ресурсы	концентрация/ресурсы	part_10_b.mp4 63.5–89.6 https://drive.google.com/file/d/1c-nGbHmkv0XyXpE36tn2kFyog_SP8Bjb/view
+S14_R1_part_11-V001	С14	P1	S14_R1	3985.8–4011.8	урон/атака		part_11_a.mp4 139.9–165.9 https://drive.google.com/file/d/14wtADYtvdOOnhlCztA14iva02Wb52Zca/view
+S14_R1_part_11-V002	С14	P0	S14_R1	4018.5–4046.1	инициатива	инициатива	part_11_a.mp4 172.7–179.4 https://drive.google.com/file/d/14wtADYtvdOOnhlCztA14iva02Wb52Zca/view | part_11_b.mp4 0.0–21.1 https://drive.google.com/file/d/122lGsThbxEnX40mZa7FDSKv8MtEo1yDD/view
+S14_R1_part_11-V003	С14	P0	S14_R1	4069.1–4104.3	инициатива	инициатива	part_11_b.mp4 44.1–79.2 https://drive.google.com/file/d/122lGsThbxEnX40mZa7FDSKv8MtEo1yDD/view
+S14_R1_part_12-V001	С14	P1	S14_R1	4317.1–4347.6	урон/атака	урон/атака	part_12_a.mp4 121.2–151.7 https://drive.google.com/file/d/1jwyM5JZz8AW7KhdV3_anbU94SVYVSiY8/view
+S14_R1_part_13-V001	С14	P0	S14_R1	4567.2–4595.2	ХП/лечение	ХП/лечение	part_13_a.mp4 21.3–49.4 https://drive.google.com/file/d/1B7oA-70YzHGNc_37icghHO2mX2Mu2WD-/view
+S14_R1_part_13-V002	С14	P1	S14_R1	4588.8–4618.2	кубики	кубики	part_13_a.mp4 42.9–72.3 https://drive.google.com/file/d/1B7oA-70YzHGNc_37icghHO2mX2Mu2WD-/view
+S14_R1_part_15-V001	С14	P1	S14_R1	5341.0–5374.5	урон/атака	урон/атака	part_15_a.mp4 95.2–128.6 https://drive.google.com/file/d/1r_05q5kOJOBP9dt7zP3VN4HRFe8Srtse/view
+S14_R1_part_15-V002	С14	P1	S14_R1	5356.2–5382.6	урон/атака	урон/атака	part_15_a.mp4 110.4–136.7 https://drive.google.com/file/d/1r_05q5kOJOBP9dt7zP3VN4HRFe8Srtse/view
+S14_R1_part_15-V003	С14	P1	S14_R1	5471.5–5507.5	урон/атака	урон/атака	part_15_b.mp4 46.5–82.5 https://drive.google.com/file/d/1PUZmq_KGEs4S98FwucMtsHQTEW3OZjVs/view
+S14_R1_part_15-V004	С14	P1	S14_R1	5485.8–5511.8	урон/атака		part_15_b.mp4 60.8–86.8 https://drive.google.com/file/d/1PUZmq_KGEs4S98FwucMtsHQTEW3OZjVs/view
+S14_R1_part_15-V005	С14	P1	S14_R1	5547.3–5573.5	урон/атака	урон/атака	part_15_b.mp4 122.2–148.5 https://drive.google.com/file/d/1PUZmq_KGEs4S98FwucMtsHQTEW3OZjVs/view
+S14_R1_part_16-V001	С14	P0	S14_R1	5600.0–5627.1	концентрация/ресурсы, крит	концентрация/ресурсы, крит	part_16_a.mp4 4.1–31.2 https://drive.google.com/file/d/1viLkynq2f1hjrXJZ7IumEvzLKnFgoe4j/view
+S14_R1_part_16-V002	С14	P1	S14_R1	5828.0–5855.1	урон/атака	урон/атака	part_16_b.mp4 53.0–80.0 https://drive.google.com/file/d/1EhjJ3-EXwpPM2XWZrxxvYNhB6rCAgbok/view
+S14_R1_part_16-V003	С14	P1	S14_R1	5846.5–5873.9	урон/атака	урон/атака	part_16_b.mp4 71.5–98.9 https://drive.google.com/file/d/1EhjJ3-EXwpPM2XWZrxxvYNhB6rCAgbok/view
+S14_R1_part_16-V004	С14	P0	S14_R1	5906.6–5934.4	крит		part_16_b.mp4 131.6–159.4 https://drive.google.com/file/d/1EhjJ3-EXwpPM2XWZrxxvYNhB6rCAgbok/view
+S14_R1_part_16-V005	С14	P1	S14_R1	5932.4–5950.0	урон/атака	урон/атака	part_16_b.mp4 157.3–175.0 https://drive.google.com/file/d/1EhjJ3-EXwpPM2XWZrxxvYNhB6rCAgbok/view
+S14_R1_part_17-V001	С14	P0	S14_R1	6059.9–6099.7	крит, урон/атака	крит	part_17_a.mp4 114.1–153.8 https://drive.google.com/file/d/1bJ_sE_TfoYShGfxvOVcs3zJXkhgKO_h0/view
+S14_R1_part_17-V002	С14	P0	S14_R1	6077.7–6113.9	крит, урон/атака	крит, урон/атака	part_17_a.mp4 131.8–168.1 https://drive.google.com/file/d/1bJ_sE_TfoYShGfxvOVcs3zJXkhgKO_h0/view
+S14_R1_part_17-V003	С14	P1	S14_R1	6258.7–6292.5	урон/атака	урон/атака	part_17_b.mp4 133.7–167.5 https://drive.google.com/file/d/186r0795-zEzkfj-xtrJMSOjlNVt4c1OV/view
+S14_R1_part_18-V001	С14	P1	S14_R1	6300.0–6326.4	кубики, урон/атака	урон/атака	part_18_a.mp4 4.1–30.6 https://drive.google.com/file/d/1vugBfDQpHugNRThf4GfVnYmqhayOkz4I/view
+S14_R1_part_18-V002	С14	P1	S14_R1	6304.3–6334.6	кубики	кубики	part_18_a.mp4 8.4–38.7 https://drive.google.com/file/d/1vugBfDQpHugNRThf4GfVnYmqhayOkz4I/view
+S14_R1_part_18-V003	С14	P1	S14_R1	6357.4–6383.4	спасбросок		part_18_a.mp4 61.6–87.6 https://drive.google.com/file/d/1vugBfDQpHugNRThf4GfVnYmqhayOkz4I/view
+S14_R1_part_18-V004	С14	P1	S14_R1	6411.8–6446.2	кубики, урон/атака	кубики, урон/атака	part_18_a.mp4 115.9–150.3 https://drive.google.com/file/d/1vugBfDQpHugNRThf4GfVnYmqhayOkz4I/view
+S14_R1_part_18-V005	С14	P0	S14_R1	6563.1–6589.9	концентрация/ресурсы	концентрация/ресурсы	part_18_b.mp4 88.1–114.9 https://drive.google.com/file/d/1Qk127XQUWS7qSu3nZQ_KTOO5P0CN78Sd/view
+S14_R1_part_18-V006	С14	P0	S14_R1	6593.4–6622.0	крит	крит	part_18_b.mp4 118.3–146.9 https://drive.google.com/file/d/1Qk127XQUWS7qSu3nZQ_KTOO5P0CN78Sd/view
+S14_R1_part_19-V001	С14	P1	S14_R1	6650.0–6663.4	урон/атака	урон/атака	part_19_a_a.mp4 4.1–17.6 https://drive.google.com/file/d/1Zaa1av4ebrVu2aowHfHuctN-A5tokmKJ/view
+S14_R1_part_19-V002	С14	P1	S14_R1	6678.1–6704.1	ХП/лечение		part_19_a_a.mp4 32.3–58.3 https://drive.google.com/file/d/1Zaa1av4ebrVu2aowHfHuctN-A5tokmKJ/view
+S14_R1_part_19-V003	С14	P1	S14_R1	6947.8–6980.7	проверка	проверка	part_19_b.mp4 122.8–155.7 https://drive.google.com/file/d/1AgTSIuPIcBA0VjbSlTVitpcXpYBgdZ4O/view
+S14_R1_part_20-V001	С14	P1	S14_R1	7215.6–7242.0	урон/атака	урон/атака	part_20_b.mp4 40.6–67.0 https://drive.google.com/file/d/1AX-I-rWY_D6uR0LdYK84rsax3vNqq8_O/view
+S14_R1_part_21-V001	С14	P1	S14_R1	7350.0–7375.3	урон/атака	урон/атака	part_21.mp4 4.1–29.4 https://drive.google.com/file/d/1jb8hHuIenapwtCZcdHG37KTFOuMaC81u/view
+S14_R2_part_00-V001	С14	P0	S14_R2	49.1–75.5	ХП/лечение	ХП/лечение	part_00_a.mp4 49.1–75.5 https://drive.google.com/file/d/140dNLl1GixxRU2KXUalSRBqkea88x4_L/view
+S14_R2_part_00-V002	С14	P1	S14_R2	179.0–205.0	урон/атака		part_00_b.mp4 4.0–30.0 https://drive.google.com/file/d/13Of4HDK4s-6QnC_wolAh4OCxPdo-0mAL/view
+S14_R2_part_01-V001	С14	P0	S14_R2	593.4–626.7	концентрация/ресурсы	концентрация/ресурсы	part_01_b.mp4 68.4–101.7 https://drive.google.com/file/d/1wEXGPDvZXyR0SwsBR9QAFjeZnJHEKuTr/view
+S14_R2_part_01-V002	С14	P0	S14_R2	638.8–672.7	концентрация/ресурсы	концентрация/ресурсы	part_01_b.mp4 113.8–147.7 https://drive.google.com/file/d/1wEXGPDvZXyR0SwsBR9QAFjeZnJHEKuTr/view
+S14_R2_part_02-V001	С14	P0	S14_R2	712.4–738.4	концентрация/ресурсы	концентрация/ресурсы	part_02.mp4 12.4–38.4 https://drive.google.com/file/d/1a8inZOMYyGcsImP05LY0VYdpaHc3jxD0/view
+S14_R2_part_03-V001	С14	P0	S14_R2	1050.0–1064.4	крит	крит	part_03.mp4 0.0–14.4 https://drive.google.com/file/d/18QBp_bhVjrK4Tg3PJRPBveHT9_C9u4Vw/view
+S14_R2_part_05-V001	С14	P0	S14_R2	2083.9–2100.0	ХП/лечение	ХП/лечение	part_05.mp4 333.9–350.0 https://drive.google.com/file/d/142TxbEZX-be1E3vcCX6QvJARtUBpDrm7/view
+S14_R2_part_06-V001	С14	P1	S14_R2	2111.2–2139.3	кубики	кубики	part_06_a.mp4 11.2–39.3 https://drive.google.com/file/d/1oMCWKUm1hqD-inbw_Teri65ZedWg_ICo/view
+S14_R2_part_06-V002	С14	P0	S14_R2	2131.8–2160.0	ХП/лечение	ХП/лечение	part_06_a.mp4 31.8–60.0 https://drive.google.com/file/d/1oMCWKUm1hqD-inbw_Teri65ZedWg_ICo/view
+S14_R2_part_06-V003	С14	P0	S14_R2	2302.5–2328.5	ХП/лечение		part_06_b.mp4 27.5–53.5 https://drive.google.com/file/d/1eQEq2kTjv10r27v5DbO00ggpDH-VoZEw/view
+S14_R2_part_06-V004	С14	P1	S14_R2	2331.4–2357.4	проверка	проверка	part_06_b.mp4 56.4–82.4 https://drive.google.com/file/d/1eQEq2kTjv10r27v5DbO00ggpDH-VoZEw/view
+S14_R2_part_06-V005	С14	P1	S14_R2	2360.0–2386.7	проверка	проверка	part_06_b.mp4 85.0–111.7 https://drive.google.com/file/d/1eQEq2kTjv10r27v5DbO00ggpDH-VoZEw/view
+S14_R2_part_06-V006	С14	P1	S14_R2	2431.2–2450.0	проверка	проверка	part_06_b.mp4 156.2–175.0 https://drive.google.com/file/d/1eQEq2kTjv10r27v5DbO00ggpDH-VoZEw/view
+S14_R2_part_07-V001	С14	P1	S14_R2	2450.0–2462.5	проверка	проверка	part_07_a.mp4 0.0–12.5 https://drive.google.com/file/d/1wFw1LT6sZcJlQBxy1-_aIOYOlQJ2D0k5/view
+S14_R2_part_08-V001	С14	P0	S14_R2	2840.7–2879.3	инициатива	инициатива	part_08_a.mp4 40.7–79.3 https://drive.google.com/file/d/1xhgp4b37xp1u3ek_5VoRje9EL6tbqNZY/view
+S14_R2_part_08-V002	С14	P0	S14_R2	2857.1–2890.3	инициатива	инициатива	part_08_a.mp4 57.1–90.3 https://drive.google.com/file/d/1xhgp4b37xp1u3ek_5VoRje9EL6tbqNZY/view
+S14_R2_part_09-V001	С14	P0	S14_R2	3330.9–3358.3	концентрация/ресурсы	концентрация/ресурсы	part_09_b.mp4 5.9–33.3 https://drive.google.com/file/d/1UU-9_zhuwAm5UybkRc8bNQNbfTsbGDIV/view
+S14_R2_part_09-V002	С14	P1	S14_R2	3397.9–3426.1	урон/атака	урон/атака	part_09_b.mp4 72.9–101.1 https://drive.google.com/file/d/1UU-9_zhuwAm5UybkRc8bNQNbfTsbGDIV/view
+S14_R2_part_10-V001	С14	P0	S14_R2	3500.0–3517.0	концентрация/ресурсы	концентрация/ресурсы	part_10_a_a.mp4 0.0–17.0 https://drive.google.com/file/d/1oJ9bf51PO-RiJ-piLb-r9lbnudelmdx6/view
+S14_R2_part_10-V002	С14	P1	S14_R2	3640.3–3666.3	урон/атака	урон/атака	part_10_a_b.mp4 52.8–78.8 https://drive.google.com/file/d/1cKs8vVbvJFD-6_AOf6yExiZMApg3V-ga/view
+S14_R2_part_10-V003	С14	P0	S14_R2	3795.6–3822.5	крит	крит	part_10_b.mp4 120.6–147.5 https://drive.google.com/file/d/1ptxwoTWTtIoAyKJjXPE5B4P-13K8vVX_/view
+S14_R2_part_10-V004	С14	P0	S14_R2	3813.0–3841.7	крит	крит	part_10_b.mp4 138.0–166.7 https://drive.google.com/file/d/1ptxwoTWTtIoAyKJjXPE5B4P-13K8vVX_/view
+S14_R2_part_11-V001	С14	P1	S14_R2	3887.3–3913.3	проверка		part_11_a.mp4 37.3–63.3 https://drive.google.com/file/d/1R7LXuZahtmmopXxNMpRdokpWi9y59Nt3/view
+S14_R2_part_11-V002	С14	P0	S14_R2	3936.5–3963.6	концентрация/ресурсы	концентрация/ресурсы	part_11_a.mp4 86.5–113.6 https://drive.google.com/file/d/1R7LXuZahtmmopXxNMpRdokpWi9y59Nt3/view
+S14_R2_part_11-V003	С14	P1	S14_R2	3972.6–3998.6	урон/атака		part_11_a.mp4 122.6–148.6 https://drive.google.com/file/d/1R7LXuZahtmmopXxNMpRdokpWi9y59Nt3/view
+S14_R2_part_11-V004	С14	P1	S14_R2	4153.1–4185.2	урон/атака	урон/атака	part_11_b.mp4 128.1–160.2 https://drive.google.com/file/d/19cRIMbQqOeApiVk0LlRSns4dipYemAnd/view
+S14_R2_part_12-V001	С14	P1	S14_R2	4200.0–4229.7	кубики, урон/атака	урон/атака	part_12_a.mp4 0.0–29.7 https://drive.google.com/file/d/1ndaP20uEMrerc5Ys3cOJUQ3jBzF85LCs/view
+S14_R2_part_12-V002	С14	P0	S14_R2	4298.2–4324.6	концентрация/ресурсы	концентрация/ресурсы	part_12_a.mp4 98.2–124.6 https://drive.google.com/file/d/1ndaP20uEMrerc5Ys3cOJUQ3jBzF85LCs/view
+S14_R2_part_12-V003	С14	P1	S14_R2	4337.0–4364.3	урон/атака	урон/атака	part_12_a.mp4 137.0–164.3 https://drive.google.com/file/d/1ndaP20uEMrerc5Ys3cOJUQ3jBzF85LCs/view
+S14_R2_part_12-V004	С14	P0	S14_R2	4359.9–4396.3	концентрация/ресурсы, урон/атака	концентрация/ресурсы, урон/атака	part_12_a.mp4 159.9–175.2 https://drive.google.com/file/d/1ndaP20uEMrerc5Ys3cOJUQ3jBzF85LCs/view | part_12_b.mp4 0.0–21.3 https://drive.google.com/file/d/1pdpagvF0LH-fYb-CrqSWqHpwuB4ZttQn/view
+S14_R2_part_12-V005	С14	P1	S14_R2	4383.8–4409.8	урон/атака		part_12_b.mp4 8.8–34.8 https://drive.google.com/file/d/1pdpagvF0LH-fYb-CrqSWqHpwuB4ZttQn/view
+S14_R2_part_12-V006	С14	P1	S14_R2	4414.2–4441.4	урон/атака	урон/атака	part_12_b.mp4 39.2–66.4 https://drive.google.com/file/d/1pdpagvF0LH-fYb-CrqSWqHpwuB4ZttQn/view
+S14_R2_part_12-V007	С14	P0	S14_R2	4456.7–4484.7	крит	крит	part_12_b.mp4 81.7–109.7 https://drive.google.com/file/d/1pdpagvF0LH-fYb-CrqSWqHpwuB4ZttQn/view
+S14_R2_part_12-V008	С14	P1	S14_R2	4511.0–4537.0	урон/атака	урон/атака	part_12_b.mp4 136.0–162.0 https://drive.google.com/file/d/1pdpagvF0LH-fYb-CrqSWqHpwuB4ZttQn/view
+S14_R2_part_13-V001	С14	P0	S14_R2	4599.1–4626.1	крит	крит	part_13_a_a.mp4 49.1–76.1 https://drive.google.com/file/d/1S55RLr2ywQfk_oCMOylGN0hYTEwd0SCT/view
+S14_R2_part_13-V002	С14	P0	S14_R2	4639.7–4665.7	ХП/лечение	ХП/лечение	part_13_a_b.mp4 2.2–28.2 https://drive.google.com/file/d/1495jZFR9YurZ9tFjZGFi42X4QvxiFDZn/view
+S14_R2_part_13-V003	С14	P0	S14_R2	4674.0–4701.2	ХП/лечение	ХП/лечение	part_13_a_b.mp4 36.5–63.7 https://drive.google.com/file/d/1495jZFR9YurZ9tFjZGFi42X4QvxiFDZn/view
+S14_R2_part_13-V004	С14	P0	S14_R2	4696.0–4722.1	крит	крит	part_13_a_b.mp4 58.5–84.6 https://drive.google.com/file/d/1495jZFR9YurZ9tFjZGFi42X4QvxiFDZn/view
+S14_R2_part_13-V005	С14	P0	S14_R2	4710.6–4736.6	крит		part_13_a_b.mp4 73.1–87.7 https://drive.google.com/file/d/1495jZFR9YurZ9tFjZGFi42X4QvxiFDZn/view | part_13_b.mp4 0.0–11.6 https://drive.google.com/file/d/1mLaGXor0L2YF3pn6ToDjx3o18Klt9cO0/view
+S14_R2_part_13-V006	С14	P0	S14_R2	4810.4–4838.7	концентрация/ресурсы	концентрация/ресурсы	part_13_b.mp4 85.4–113.7 https://drive.google.com/file/d/1mLaGXor0L2YF3pn6ToDjx3o18Klt9cO0/view
+S14_R2_part_14-V001	С14	P1	S14_R2	4900.0–4933.9	проверка, спасбросок	проверка	part_14_a.mp4 0.0–33.9 https://drive.google.com/file/d/1Br1ftokLrNCBoWkLFfDy0VAZmvLNg8JP/view
+S14_R2_part_14-V002	С14	P0	S14_R2	4916.3–4942.3	крит		part_14_a.mp4 16.3–42.3 https://drive.google.com/file/d/1Br1ftokLrNCBoWkLFfDy0VAZmvLNg8JP/view
+S14_R2_part_14-V003	С14	P1	S14_R2	4960.4–5000.2	урон/атака	урон/атака	part_14_a.mp4 60.4–100.2 https://drive.google.com/file/d/1Br1ftokLrNCBoWkLFfDy0VAZmvLNg8JP/view
+S14_R2_part_14-V004	С14	P1	S14_R2	4974.7–5000.7	урон/атака		part_14_a.mp4 74.7–100.7 https://drive.google.com/file/d/1Br1ftokLrNCBoWkLFfDy0VAZmvLNg8JP/view
+S14_R2_part_14-V005	С14	P1	S14_R2	5027.9–5054.4	урон/атака	урон/атака	part_14_a.mp4 127.9–154.4 https://drive.google.com/file/d/1Br1ftokLrNCBoWkLFfDy0VAZmvLNg8JP/view
+S14_R2_part_14-V006	С14	P0	S14_R2	5074.5–5107.7	концентрация/ресурсы, спасбросок	концентрация/ресурсы	part_14_a.mp4 174.5–175.2 https://drive.google.com/file/d/1Br1ftokLrNCBoWkLFfDy0VAZmvLNg8JP/view | part_14_b_a.mp4 0.0–32.7 https://drive.google.com/file/d/1iSDOhPCjAh0J2-p4ImaWFo70P1OhYdZA/view
+S14_R2_part_14-V007	С14	P1	S14_R2	5117.2–5146.8	урон/атака	урон/атака	part_14_b_a.mp4 42.2–71.8 https://drive.google.com/file/d/1iSDOhPCjAh0J2-p4ImaWFo70P1OhYdZA/view
+S14_R2_part_14-V008	С14	P1	S14_R2	5132.8–5160.6	крит, спасбросок		part_14_b_a.mp4 57.8–85.6 https://drive.google.com/file/d/1iSDOhPCjAh0J2-p4ImaWFo70P1OhYdZA/view
+S14_R2_part_15-V001	С14	P0	S14_R2	5389.3–5415.9	крит	крит	part_15_a.mp4 139.3–165.9 https://drive.google.com/file/d/1joM-Tb7dJmvbLuC4TnEaTnFqIadVAAbQ/view
+S14_R2_part_15-V002	С14	P1	S14_R2	5406.6–5435.4	урон/атака	урон/атака	part_15_a.mp4 156.6–175.2 https://drive.google.com/file/d/1joM-Tb7dJmvbLuC4TnEaTnFqIadVAAbQ/view | part_15_b.mp4 0.0–10.4 https://drive.google.com/file/d/1ml2GNYDX8rIaXqGuSFaZz1DU0lXO27os/view
+S14_R2_part_15-V003	С14	P1	S14_R2	5480.2–5515.8	урон/атака	урон/атака	part_15_b.mp4 55.2–90.8 https://drive.google.com/file/d/1ml2GNYDX8rIaXqGuSFaZz1DU0lXO27os/view
+S14_R2_part_15-V004	С14	P1	S14_R2	5495.6–5533.3	урон/атака	урон/атака	part_15_b.mp4 70.6–108.3 https://drive.google.com/file/d/1ml2GNYDX8rIaXqGuSFaZz1DU0lXO27os/view
+S14_R2_part_15-V005	С14	P1	S14_R2	5514.8–5540.8	кубики		part_15_b.mp4 89.8–115.8 https://drive.google.com/file/d/1ml2GNYDX8rIaXqGuSFaZz1DU0lXO27os/view
+S14_R2_part_15-V006	С14	P1	S14_R2	5536.4–5563.2	урон/атака	урон/атака	part_15_b.mp4 111.4–138.2 https://drive.google.com/file/d/1ml2GNYDX8rIaXqGuSFaZz1DU0lXO27os/view
+S14_R2_part_16-V001	С14	P0	S14_R2	5663.9–5694.1	концентрация/ресурсы	концентрация/ресурсы	part_16_a.mp4 63.9–94.1 https://drive.google.com/file/d/1ds3Gbaw-jno_LEIST_CCgwdEf_t3nD0a/view
+S14_R2_part_16-V002	С14	P1	S14_R2	5682.8–5716.3	урон/атака	урон/атака	part_16_a.mp4 82.8–116.3 https://drive.google.com/file/d/1ds3Gbaw-jno_LEIST_CCgwdEf_t3nD0a/view
+S14_R2_part_16-V003	С14	P1	S14_R2	5751.1–5777.1	крит		part_16_a.mp4 151.1–175.4 https://drive.google.com/file/d/1ds3Gbaw-jno_LEIST_CCgwdEf_t3nD0a/view | part_16_b.mp4 0.0–1.9 https://drive.google.com/file/d/18VYdilg8fW9oyIqosg-hfNrYae-HA9ST/view
+S14_R2_part_17-V001	С14	P1	S14_R2	5950.2–5983.6	спасбросок, урон/атака	урон/атака	part_17_a.mp4 4.1–37.5 https://drive.google.com/file/d/1A9RzyiPyIUu5_76HotlbANUYL85ALjVn/view
+S14_R2_part_17-V002	С14	P0	S14_R2	6245.7–6275.3	ХП/лечение	ХП/лечение	part_17_b_b.mp4 33.0–62.7 https://drive.google.com/file/d/1_Sd5TBmNE0DYsKz0Liy0yyvMgk8p-6qV/view
+S15_R1_part_01-V001	С15	P1	S15_R1	381.6–409.5	урон/атака	урон/атака	part_01_a.mp4 31.6–59.5 https://drive.google.com/file/d/1DvKx3I9pEvwpYAkfDrct9tHUBUX6D75e/view
+S15_R1_part_01-V002	С15	P1	S15_R1	417.5–451.6	кубики, урон/атака	урон/атака	part_01_a.mp4 67.5–101.6 https://drive.google.com/file/d/1DvKx3I9pEvwpYAkfDrct9tHUBUX6D75e/view
+S15_R1_part_01-V003	С15	P0	S15_R1	535.6–565.4	крит		part_01_b.mp4 10.6–40.4 https://drive.google.com/file/d/1eD2HxBFNu65NIz7G5Q_EjD1Ikv4IGnxB/view
+S15_R1_part_01-V004	С15	P1	S15_R1	562.2–590.8	урон/атака	урон/атака	part_01_b.mp4 37.2–65.8 https://drive.google.com/file/d/1eD2HxBFNu65NIz7G5Q_EjD1Ikv4IGnxB/view
+S15_R1_part_02-V001	С15	P0	S15_R1	711.6–738.0	крит	крит	part_02_a.mp4 11.6–38.0 https://drive.google.com/file/d/1X3AH2ZfPH4QjGeXHOvtzzAxDxpBxbPXU/view
+S15_R1_part_02-V002	С15	P0	S15_R1	776.3–814.4	ХП/лечение, ремесло	ХП/лечение, ремесло	part_02_a.mp4 76.3–114.4 https://drive.google.com/file/d/1X3AH2ZfPH4QjGeXHOvtzzAxDxpBxbPXU/view
+S15_R1_part_03-V001	С15	P1	S15_R1	1275.1–1301.5	урон/атака	урон/атака	part_03_b.mp4 49.0–75.5 https://drive.google.com/file/d/1T88IKcPDoWxq1e4P0S8tfeoDVEakIm0F/view
+S15_R1_part_03-V002	С15	P1	S15_R1	1345.9–1374.8	урон/атака	урон/атака	part_03_b.mp4 119.9–148.8 https://drive.google.com/file/d/1T88IKcPDoWxq1e4P0S8tfeoDVEakIm0F/view
+S15_R1_part_05-V001	С15	P1	S15_R1	1850.0–1876.0	урон/атака		part_05_a_b.mp4 11.4–37.4 https://drive.google.com/file/d/1FNgmKwWDdKLY7UO3X3AaHUl-NEOA1Etb/view
+S15_R1_part_05-V002	С15	P0	S15_R1	1869.4–1898.1	ХП/лечение	ХП/лечение	part_05_a_b.mp4 30.9–59.6 https://drive.google.com/file/d/1FNgmKwWDdKLY7UO3X3AaHUl-NEOA1Etb/view
+S15_R1_part_06-V001	С15	P0	S15_R1	2257.8–2284.4	ХП/лечение	ХП/лечение	part_06_a_b.mp4 69.3–87.7 https://drive.google.com/file/d/1wrlqcDMqmFmOjaO0oC48Hxd5bc_QBRt3/view | part_06_b_a.mp4 0.0–8.4 https://drive.google.com/file/d/1gsKWK36s0TmTyfHkPnt-IDsP1ILbViNW/view
+S15_R1_part_08-V001	С15	P1	S15_R1	3129.9–3150.0	проверка		part_08_b.mp4 153.9–174.0 https://drive.google.com/file/d/1ZpPQIN8tQv6JiXBzQ5o0BUTl7e92u-oF/view
+S15_R1_part_10-V001	С15	P1	S15_R1	3552.3–3580.2	проверка	проверка	part_10_a_a.mp4 55.4–83.4 https://drive.google.com/file/d/1qQfN4kLAcRf7QjptrrehIEF7FgsCNAfR/view
+S15_R1_part_10-V002	С15	P1	S15_R1	3638.5–3664.5	концентрация/ресурсы		part_10_a_b.mp4 50.0–76.0 https://drive.google.com/file/d/1asMaV7WzgKy7PWDII3mkxmQr5oE1R9pN/view
+S15_R1_part_10-V003	С15	P1	S15_R1	3788.0–3815.0	проверка	проверка	part_10_b_b.mp4 24.5–51.5 https://drive.google.com/file/d/1D6JaLtqhvSzBv-PPLR_nyLBXMddqM1Q6/view
+S15_R1_part_11-V001	С15	P1	S15_R1	3901.0–3934.3	кубики	кубики	part_11_a.mp4 52.8–86.0 https://drive.google.com/file/d/1M8VLd7e39ug5_I6E5ijxYZBjeycs9gHq/view
+S15_R1_part_12-V001	С15	P0	S15_R1	4352.4–4386.6	ХП/лечение	ХП/лечение	part_12_a.mp4 153.2–179.4 https://drive.google.com/file/d/1ivbLW5rhzfeP-JM5U6GP5iZExdd0sVM-/view | part_12_b_a.mp4 0.0–8.2 https://drive.google.com/file/d/1lQInTSEmUBa0xVUH9LGP21dA2yuv3b2g/view
+S15_R1_part_13-V001	С15	P0	S15_R1	4791.6–4830.3	ХП/лечение, кубики	ХП/лечение	part_13_b.mp4 63.3–102.0 https://drive.google.com/file/d/1UizgZ8ob3-vSrl3UjCCYkZYQuYwz6gHa/view
+S15_R1_part_13-V002	С15	P0	S15_R1	4814.7–4842.6	концентрация/ресурсы	концентрация/ресурсы	part_13_b.mp4 86.4–114.2 https://drive.google.com/file/d/1UizgZ8ob3-vSrl3UjCCYkZYQuYwz6gHa/view
+S15_R1_part_14-V001	С15	P0	S15_R1	4900.0–4920.7	ХП/лечение, концентрация/ресурсы	ХП/лечение, концентрация/ресурсы	part_14_a.mp4 0.8–21.4 https://drive.google.com/file/d/1S66z9SPe19wJzTjEQFGOGlVANvBPv9sh/view
+S15_R1_part_14-V002	С15	P1	S15_R1	4980.2–5008.5	кубики	кубики	part_14_a.mp4 81.0–109.3 https://drive.google.com/file/d/1S66z9SPe19wJzTjEQFGOGlVANvBPv9sh/view
+S15_R1_part_14-V003	С15	P1	S15_R1	5020.8–5046.8	кубики		part_14_a.mp4 121.6–147.6 https://drive.google.com/file/d/1S66z9SPe19wJzTjEQFGOGlVANvBPv9sh/view
+S15_R1_part_14-V004	С15	P1	S15_R1	5102.7–5142.6	кубики		part_14_b.mp4 32.7–72.5 https://drive.google.com/file/d/1F9iRWtT3uspOW3pje_yFR1YwAiTFwogI/view
+S15_R1_part_14-V005	С15	P1	S15_R1	5153.9–5179.9	ХП/лечение		part_14_b.mp4 83.9–109.9 https://drive.google.com/file/d/1F9iRWtT3uspOW3pje_yFR1YwAiTFwogI/view
+S15_R2_part_00-V001	С15	P1	S15_R2	157.7–186.1	проверка	проверка	part_00.mp4 157.7–186.1 https://drive.google.com/file/d/16UT6nj5-yfI2H4dMpMH8PrPw5PvJeSHi/view
+S15_R2_part_01-V001	С15	P1	S15_R2	350.0–368.5	проверка		part_01.mp4 0.0–18.5 https://drive.google.com/file/d/1NCY9KpMYVUmpbdZuLtnnw522Cw5k3UMl/view
+S15_R2_part_01-V002	С15	P1	S15_R2	367.1–393.4	проверка	проверка	part_01.mp4 17.1–43.4 https://drive.google.com/file/d/1NCY9KpMYVUmpbdZuLtnnw522Cw5k3UMl/view
+S15_R2_part_01-V003	С15	P1	S15_R2	516.9–545.5	проверка	проверка	part_01.mp4 166.9–195.5 https://drive.google.com/file/d/1NCY9KpMYVUmpbdZuLtnnw522Cw5k3UMl/view
+S15_R2_part_01-V004	С15	P1	S15_R2	620.5–658.9	проверка	проверка	part_01.mp4 270.5–308.9 https://drive.google.com/file/d/1NCY9KpMYVUmpbdZuLtnnw522Cw5k3UMl/view
+S15_R2_part_01-V005	С15	P1	S15_R2	643.7–671.6	проверка	проверка	part_01.mp4 293.7–321.6 https://drive.google.com/file/d/1NCY9KpMYVUmpbdZuLtnnw522Cw5k3UMl/view
+S15_R2_part_02-V001	С15	P1	S15_R2	828.2–858.7	проверка	проверка	part_02.mp4 128.2–158.7 https://drive.google.com/file/d/1q6WVXRKM_q-Wu2lg0D-wq3n9Vn2q9X6q/view
+S15_R2_part_02-V002	С15	P1	S15_R2	1007.2–1034.1	проверка	проверка	part_02.mp4 307.2–334.1 https://drive.google.com/file/d/1q6WVXRKM_q-Wu2lg0D-wq3n9Vn2q9X6q/view
+S15_R2_part_02-V003	С15	P0	S15_R2	1026.9–1050.0	крит	крит	part_02.mp4 326.9–350.0 https://drive.google.com/file/d/1q6WVXRKM_q-Wu2lg0D-wq3n9Vn2q9X6q/view
+S15_R2_part_03-V001	С15	P1	S15_R2	1133.9–1159.9	проверка		part_03.mp4 83.9–109.9 https://drive.google.com/file/d/1K-Gg6ojDDNPfMSnCeui_vuD3FZzivGxZ/view
+S15_R2_part_03-V002	С15	P1	S15_R2	1352.4–1381.9	проверка	проверка	part_03.mp4 302.4–331.9 https://drive.google.com/file/d/1K-Gg6ojDDNPfMSnCeui_vuD3FZzivGxZ/view
+S15_R2_part_04-V001	С15	P1	S15_R2	1515.0–1554.4	проверка	проверка	part_04.mp4 115.0–154.4 https://drive.google.com/file/d/17cJiwNZcJjMXiMMwyKSotKxysp6Xe1Qr/view
+S15_R2_part_04-V002	С15	P1	S15_R2	1532.5–1558.5	проверка		part_04.mp4 132.5–158.5 https://drive.google.com/file/d/17cJiwNZcJjMXiMMwyKSotKxysp6Xe1Qr/view
+S15_R2_part_05-V001	С15	P1	S15_R2	1756.6–1789.3	проверка	проверка	part_05_a.mp4 6.6–39.3 https://drive.google.com/file/d/1XL4Rbt9Qed6TtoLGjDCCR5cGhqyW4Fgi/view
+S15_R2_part_05-V002	С15	P1	S15_R2	1775.6–1801.6	крит		part_05_a.mp4 25.6–51.6 https://drive.google.com/file/d/1XL4Rbt9Qed6TtoLGjDCCR5cGhqyW4Fgi/view
+S15_R2_part_05-V003	С15	P1	S15_R2	1902.8–1929.5	проверка	проверка	part_05_a.mp4 152.8–175.2 https://drive.google.com/file/d/1XL4Rbt9Qed6TtoLGjDCCR5cGhqyW4Fgi/view | part_05_b.mp4 0.0–4.5 https://drive.google.com/file/d/1zrW_dlW4l5Tm5Kby61MaoQwEytZp3ers/view
+S15_R2_part_06-V001	С15	P1	S15_R2	2100.0–2115.4	проверка, спасбросок	проверка	part_06_a.mp4 0.0–15.4 https://drive.google.com/file/d/1JHv1SbYCXv4J8ccGGyb32OW8jTCGhDxL/view
+S15_R2_part_06-V002	С15	P1	S15_R2	2111.4–2147.2	урон/атака	урон/атака	part_06_a.mp4 11.4–47.2 https://drive.google.com/file/d/1JHv1SbYCXv4J8ccGGyb32OW8jTCGhDxL/view
+S15_R2_part_06-V003	С15	P1	S15_R2	2164.5–2190.5	урон/атака		part_06_a.mp4 64.5–90.5 https://drive.google.com/file/d/1JHv1SbYCXv4J8ccGGyb32OW8jTCGhDxL/view
+S15_R2_part_06-V004	С15	P1	S15_R2	2218.1–2246.6	проверка	проверка	part_06_a.mp4 118.1–146.6 https://drive.google.com/file/d/1JHv1SbYCXv4J8ccGGyb32OW8jTCGhDxL/view
+S15_R2_part_08-V001	С15	P1	S15_R2	2869.5–2895.7	урон/атака	урон/атака	part_08_a.mp4 69.5–95.7 https://drive.google.com/file/d/1EEZx4JlOJ0-KsAtBfbeQ5xRFlBXTKpDa/view
+S15_R2_part_09-V001	С15	P1	S15_R2	3232.6–3261.2	проверка	проверка	part_09_a.mp4 82.6–111.2 https://drive.google.com/file/d/1XDLzblclP_-UcDE9vTGGjDmERAYLQEgG/view
+S15_R2_part_09-V002	С15	P1	S15_R2	3252.0–3281.5	проверка	проверка	part_09_a.mp4 102.0–131.5 https://drive.google.com/file/d/1XDLzblclP_-UcDE9vTGGjDmERAYLQEgG/view
+S15_R2_part_11-V001	С15	P1	S15_R2	4074.9–4101.4	проверка	проверка	part_11_b.mp4 49.9–76.4 https://drive.google.com/file/d/1T5OO2dYFUFu5UswFksN76WvOX1FeiRGw/view
+S15_R2_part_12-V001	С15	P1	S15_R2	4415.0–4453.6	ремесло	ремесло	part_12_b.mp4 40.0–78.6 https://drive.google.com/file/d/1PPJR-E3qDMJ00madZmoKOebRco45tBKt/view
+S15_R2_part_12-V002	С15	P1	S15_R2	4500.5–4530.1	ремесло	ремесло	part_12_b.mp4 125.5–155.1 https://drive.google.com/file/d/1PPJR-E3qDMJ00madZmoKOebRco45tBKt/view
+S15_R2_part_14-V001	С15	P1	S15_R2	4914.7–4940.7	ХП/лечение		part_14_a_a.mp4 14.7–40.7 https://drive.google.com/file/d/1BI48QVaF4gV0at-x6tNWRcunwXjmcXyz/view
+S15_R2_part_16-V001	С15	P0	S15_R2	5600.0–5617.9	ХП/лечение	ХП/лечение	part_16.mp4 1.3–19.1 https://drive.google.com/file/d/14Nnua4PAHeqaqF7ukpuTPAndE0V13hPS/view
+S15_R2_part_16-V002	С15	P0	S15_R2	5692.7–5719.1	концентрация/ресурсы	концентрация/ресурсы	part_16.mp4 94.0–120.4 https://drive.google.com/file/d/14Nnua4PAHeqaqF7ukpuTPAndE0V13hPS/view
+S15_R2_part_16-V003	С15	P0	S15_R2	5714.2–5740.3	концентрация/ресурсы	концентрация/ресурсы	part_16.mp4 115.5–141.5 https://drive.google.com/file/d/14Nnua4PAHeqaqF7ukpuTPAndE0V13hPS/view
+S16_R1_part_00-V001	С16	P0	S16_R1	28.4–61.6	ХП/лечение	ХП/лечение	part_00_a.mp4 28.4–61.6 https://drive.google.com/file/d/1TqRTbs2PvTiIO_UzHG2no8qWxaxZIwt9/view
+S16_R1_part_01-V001	С16	P0	S16_R1	350.0–366.0	концентрация/ресурсы	концентрация/ресурсы	part_01.mp4 0.0–16.0 https://drive.google.com/file/d/1OHApUlk8JOpHrwlCx0YB2ZBV6JT-Ty8A/view
+S16_R1_part_05-V001	С16	P0	S16_R1	1917.9–1952.1	ХП/лечение	ХП/лечение	part_05_a.mp4 167.9–175.2 https://drive.google.com/file/d/1Sja_hzKdlXgA8yqeitaT4mRR6qwwkv8w/view | part_05_b.mp4 0.0–27.1 https://drive.google.com/file/d/14Td-VlrgBv5kWmQ8H5PHNcjrIv4ax1aE/view
+S16_R1_part_05-V002	С16	P1	S16_R1	1934.0–1960.0	кубики		part_05_b.mp4 9.0–35.0 https://drive.google.com/file/d/14Td-VlrgBv5kWmQ8H5PHNcjrIv4ax1aE/view
+S16_R1_part_05-V003	С16	P0	S16_R1	1965.8–2001.4	ХП/лечение, кубики	ХП/лечение	part_05_b.mp4 40.8–76.4 https://drive.google.com/file/d/14Td-VlrgBv5kWmQ8H5PHNcjrIv4ax1aE/view
+S16_R1_part_06-V001	С16	P0	S16_R1	2190.5–2216.9	концентрация/ресурсы	концентрация/ресурсы	part_06_a.mp4 90.5–116.9 https://drive.google.com/file/d/1zGPMHemRrk57Jn7MNI440q5MntQY_OMx/view
+S16_R1_part_07-V001	С16	P0	S16_R1	2450.0–2475.4	концентрация/ресурсы	концентрация/ресурсы	part_07.mp4 0.0–25.4 https://drive.google.com/file/d/11NK-QFx9Af2jQGNav_Z35YhFTbVOYCKw/view
+S16_R1_part_07-V002	С16	P0	S16_R1	2765.0–2791.1	концентрация/ресурсы	концентрация/ресурсы	part_07.mp4 315.0–341.1 https://drive.google.com/file/d/11NK-QFx9Af2jQGNav_Z35YhFTbVOYCKw/view
+S16_R1_part_08-V001	С16	P1	S16_R1	3005.2–3031.2	кубики		part_08_b.mp4 29.6–55.6 https://drive.google.com/file/d/11qE60h3IZiweSsdymX80GJ84MPkXRLoe/view
+S16_R1_part_08-V002	С16	P1	S16_R1	3086.5–3126.3	ремесло, спасбросок		part_08_b.mp4 110.8–150.6 https://drive.google.com/file/d/11qE60h3IZiweSsdymX80GJ84MPkXRLoe/view
+S16_R1_part_08-V003	С16	P1	S16_R1	3101.1–3127.1	ремесло		part_08_b.mp4 125.5–151.5 https://drive.google.com/file/d/11qE60h3IZiweSsdymX80GJ84MPkXRLoe/view
+S16_R1_part_10-V001	С16	P1	S16_R1	3643.1–3669.1	концентрация/ресурсы		part_10_a_b.mp4 54.6–80.6 https://drive.google.com/file/d/1i3GZCAe0485Z7qNcq_M26bd_QfoxW8Fj/view
+S16_R1_part_10-V002	С16	P1	S16_R1	3676.4–3702.4	концентрация/ресурсы		part_10_b.mp4 0.4–26.4 https://drive.google.com/file/d/13qziJpIDKHh0HeQu7PjMRiu-yIUIpebt/view
+S16_R1_part_10-V003	С16	P0	S16_R1	3697.8–3724.0	концентрация/ресурсы	концентрация/ресурсы	part_10_b.mp4 21.8–48.0 https://drive.google.com/file/d/13qziJpIDKHh0HeQu7PjMRiu-yIUIpebt/view
+S16_R1_part_11-V001	С16	P1	S16_R1	3881.9–3907.9	спасбросок		part_11_a.mp4 35.1–61.1 https://drive.google.com/file/d/1HzrxkBadcPJfwZgUUum_-8RpfNUDap0d/view
+S16_R1_part_13-V001	С16	P1	S16_R1	4674.2–4704.2	ремесло	ремесло	part_13_a.mp4 127.4–157.4 https://drive.google.com/file/d/1dbwTaecL4pyfkh_IkyIj66fvr8SM9zTD/view
+S16_R1_part_13-V002	С16	P1	S16_R1	4695.5–4726.5	ремесло	ремесло	part_13_a.mp4 148.6–176.9 https://drive.google.com/file/d/1dbwTaecL4pyfkh_IkyIj66fvr8SM9zTD/view | part_13_b.mp4 0.0–2.9 https://drive.google.com/file/d/1u0zzEXF7orA_g7BNqjAw_Dh-Dyq9rqvk/view
+S16_R1_part_13-V003	С16	P1	S16_R1	4733.5–4765.8	проверка	проверка	part_13_b.mp4 10.0–42.2 https://drive.google.com/file/d/1u0zzEXF7orA_g7BNqjAw_Dh-Dyq9rqvk/view
+S16_R1_part_14-V001	С16	P1	S16_R1	4907.9–4936.4	ремесло	ремесло	part_14.mp4 9.4–37.9 https://drive.google.com/file/d/12lWVEJW5nJY4w7JOvTAhMeAlfwx3U4Pa/view
+S16_R1_part_14-V002	С16	P0	S16_R1	5031.1–5063.3	крит, проверка	крит, проверка	part_14.mp4 132.6–164.8 https://drive.google.com/file/d/12lWVEJW5nJY4w7JOvTAhMeAlfwx3U4Pa/view
+S16_R1_part_14-V003	С16	P1	S16_R1	5052.9–5081.1	проверка	проверка	part_14.mp4 154.4–182.5 https://drive.google.com/file/d/12lWVEJW5nJY4w7JOvTAhMeAlfwx3U4Pa/view
+S16_R1_part_14-V004	С16	P1	S16_R1	5078.1–5105.7	проверка	проверка	part_14.mp4 179.5–207.2 https://drive.google.com/file/d/12lWVEJW5nJY4w7JOvTAhMeAlfwx3U4Pa/view
+S16_R1_part_14-V005	С16	P1	S16_R1	5212.5–5238.7	проверка	проверка	part_14.mp4 314.0–340.2 https://drive.google.com/file/d/12lWVEJW5nJY4w7JOvTAhMeAlfwx3U4Pa/view
+S16_R1_part_19-V001	С16	P0	S16_R1	6650.0–6668.1	крит	крит	part_19.mp4 3.2–21.3 https://drive.google.com/file/d/1KMOyd8dTUNwn76TsQPmJM_SSyKpJwSFx/view
+S16_R1_part_19-V002	С16	P0	S16_R1	6660.9–6688.5	крит		part_19.mp4 14.1–41.7 https://drive.google.com/file/d/1KMOyd8dTUNwn76TsQPmJM_SSyKpJwSFx/view
+S16_R2_part_02-V001	С16	P1	S16_R2	717.0–748.4	проверка	проверка	part_02_a_a.mp4 17.0–48.4 https://drive.google.com/file/d/1NoY0_0oqoAvBLhYrZIYhrZVBU7VKEAU1/view
+S16_R2_part_02-V002	С16	P1	S16_R2	731.7–758.3	проверка	проверка	part_02_a_a.mp4 31.7–58.3 https://drive.google.com/file/d/1NoY0_0oqoAvBLhYrZIYhrZVBU7VKEAU1/view
+S16_R2_part_02-V003	С16	P1	S16_R2	782.0–808.0	концентрация/ресурсы		part_02_a_a.mp4 82.0–89.3 https://drive.google.com/file/d/1NoY0_0oqoAvBLhYrZIYhrZVBU7VKEAU1/view | part_02_a_b.mp4 0.0–18.9 https://drive.google.com/file/d/1mRNi6J-ahJA0a0Qf3kvOdUOXCDZf5Azb/view
+S16_R2_part_02-V004	С16	P1	S16_R2	919.8–945.9	урон/атака	урон/атака	part_02_b.mp4 43.1–69.3 https://drive.google.com/file/d/1qnAvqSKpqsO1aJP4YtZZcJDRpg9gl--V/view
+S16_R2_part_02-V005	С16	P0	S16_R2	950.0–982.6	концентрация/ресурсы	концентрация/ресурсы	part_02_b.mp4 73.4–105.9 https://drive.google.com/file/d/1qnAvqSKpqsO1aJP4YtZZcJDRpg9gl--V/view
+S16_R2_part_03-V001	С16	P1	S16_R2	1066.1–1096.0	урон/атака	урон/атака	part_03.mp4 18.6–48.5 https://drive.google.com/file/d/1MdXlD1fAY9h8tmET9mR18CyYeGuQxKAh/view
+S16_R2_part_03-V002	С16	P1	S16_R2	1090.2–1117.3	урон/атака	урон/атака	part_03.mp4 42.7–69.8 https://drive.google.com/file/d/1MdXlD1fAY9h8tmET9mR18CyYeGuQxKAh/view
+S16_R2_part_03-V003	С16	P0	S16_R2	1206.4–1239.3	концентрация/ресурсы	концентрация/ресурсы	part_03.mp4 159.0–191.8 https://drive.google.com/file/d/1MdXlD1fAY9h8tmET9mR18CyYeGuQxKAh/view
+S16_R2_part_03-V004	С16	P0	S16_R2	1223.0–1262.0	концентрация/ресурсы	концентрация/ресурсы	part_03.mp4 175.5–214.6 https://drive.google.com/file/d/1MdXlD1fAY9h8tmET9mR18CyYeGuQxKAh/view
+S16_R2_part_03-V005	С16	P0	S16_R2	1268.5–1295.1	концентрация/ресурсы	концентрация/ресурсы	part_03.mp4 221.0–247.6 https://drive.google.com/file/d/1MdXlD1fAY9h8tmET9mR18CyYeGuQxKAh/view
+S16_R2_part_04-V001	С16	P0	S16_R2	1404.4–1430.4	крит		part_04_a.mp4 6.9–32.9 https://drive.google.com/file/d/1aL_EtqgsiOMSJjcARknZMAYwPRFoyF8V/view
+S16_R2_part_04-V002	С16	P1	S16_R2	1486.7–1512.7	проверка		part_04_a.mp4 89.2–115.2 https://drive.google.com/file/d/1aL_EtqgsiOMSJjcARknZMAYwPRFoyF8V/view
+S16_R2_part_05-V001	С16	P0	S16_R2	1750.0–1785.7	ХП/лечение	ХП/лечение	part_05_a.mp4 2.5–38.2 https://drive.google.com/file/d/1nqP5sp69OmOcL8SinG5b24FoyBDOAuAv/view
+S16_R2_part_05-V002	С16	P0	S16_R2	1903.7–1931.7	ХП/лечение	ХП/лечение	part_05_a.mp4 156.2–179.4 https://drive.google.com/file/d/1nqP5sp69OmOcL8SinG5b24FoyBDOAuAv/view | part_05_b.mp4 0.0–5.0 https://drive.google.com/file/d/1rpUyB2oWbj0E36Ncx2jNsRZQ6ew2GYNf/view
+S16_R2_part_05-V003	С16	P1	S16_R2	1943.5–1969.5	кубики		part_05_b.mp4 16.9–42.9 https://drive.google.com/file/d/1rpUyB2oWbj0E36Ncx2jNsRZQ6ew2GYNf/view
+S16_R2_part_05-V004	С16	P0	S16_R2	1964.9–1999.9	концентрация/ресурсы	концентрация/ресурсы	part_05_b.mp4 38.3–73.3 https://drive.google.com/file/d/1rpUyB2oWbj0E36Ncx2jNsRZQ6ew2GYNf/view
+S16_R2_part_05-V005	С16	P1	S16_R2	2061.0–2087.0	урон/атака	урон/атака	part_05_b.mp4 134.3–160.4 https://drive.google.com/file/d/1rpUyB2oWbj0E36Ncx2jNsRZQ6ew2GYNf/view
+S16_R2_part_06-V001	С16	P0	S16_R2	2174.1–2203.3	ХП/лечение	ХП/лечение	part_06_a.mp4 76.6–105.9 https://drive.google.com/file/d/1I5kubhAisN-Jl5qxsI1vJwE2UHYrFalF/view
+S16_R2_part_06-V002	С16	P1	S16_R2	2251.2–2277.2	урон/атака		part_06_a.mp4 153.7–179.4 https://drive.google.com/file/d/1I5kubhAisN-Jl5qxsI1vJwE2UHYrFalF/view | part_06_b.mp4 0.0–0.5 https://drive.google.com/file/d/1JJkc0zS7xLiOlg8z8HlkDT6ApqC7EMis/view
+S16_R2_part_06-V003	С16	P0	S16_R2	2289.9–2321.4	ХП/лечение, концентрация/ресурсы	концентрация/ресурсы	part_06_b.mp4 13.2–44.7 https://drive.google.com/file/d/1JJkc0zS7xLiOlg8z8HlkDT6ApqC7EMis/view
+S16_R2_part_07-V001	С16	P0	S16_R2	2454.4–2480.7	концентрация/ресурсы	концентрация/ресурсы	part_07_a.mp4 6.9–33.2 https://drive.google.com/file/d/1bTkYGK4qH0SUkfsxT-cNgE6LFgNhCz3o/view
+S16_R2_part_07-V002	С16	P0	S16_R2	2486.6–2519.8	концентрация/ресурсы, урон/атака	концентрация/ресурсы, урон/атака	part_07_a.mp4 39.1–72.3 https://drive.google.com/file/d/1bTkYGK4qH0SUkfsxT-cNgE6LFgNhCz3o/view
+S16_R2_part_07-V003	С16	P1	S16_R2	2614.2–2642.0	урон/атака	урон/атака	part_07_a.mp4 166.7–179.3 https://drive.google.com/file/d/1bTkYGK4qH0SUkfsxT-cNgE6LFgNhCz3o/view | part_07_b.mp4 0.0–15.4 https://drive.google.com/file/d/1A036mTVwvrhekEUZVl8lLRCueZbEI38p/view
+S16_R2_part_07-V004	С16	P0	S16_R2	2635.1–2671.8	концентрация/ресурсы, крит	концентрация/ресурсы	part_07_b.mp4 8.5–45.1 https://drive.google.com/file/d/1A036mTVwvrhekEUZVl8lLRCueZbEI38p/view
+S16_R2_part_07-V005	С16	P0	S16_R2	2712.4–2748.6	ХП/лечение, концентрация/ресурсы	ХП/лечение, концентрация/ресурсы	part_07_b.mp4 85.7–122.0 https://drive.google.com/file/d/1A036mTVwvrhekEUZVl8lLRCueZbEI38p/view
+S16_R2_part_07-V006	С16	P0	S16_R2	2745.5–2784.4	концентрация/ресурсы	концентрация/ресурсы	part_07_b.mp4 118.8–157.8 https://drive.google.com/file/d/1A036mTVwvrhekEUZVl8lLRCueZbEI38p/view
+S16_R2_part_08-V001	С16	P1	S16_R2	2857.4–2883.4	концентрация/ресурсы		part_08_a.mp4 59.9–85.9 https://drive.google.com/file/d/1i3mopveRHno5PL6eOtg3jDth6ctmkF-0/view
+S16_R2_part_08-V002	С16	P0	S16_R2	2965.0–2995.4	ХП/лечение	ХП/лечение	part_08_a.mp4 167.5–179.4 https://drive.google.com/file/d/1i3mopveRHno5PL6eOtg3jDth6ctmkF-0/view | part_08_b.mp4 0.0–18.8 https://drive.google.com/file/d/1Yf9F-e8sTTTcQP7QBmfW0iqvZDCp3AiB/view
+S16_R2_part_08-V003	С16	P1	S16_R2	2988.9–3015.8	урон/атака	урон/атака	part_08_b.mp4 12.2–39.2 https://drive.google.com/file/d/1Yf9F-e8sTTTcQP7QBmfW0iqvZDCp3AiB/view
+S16_R2_part_08-V004	С16	P0	S16_R2	3022.2–3048.5	концентрация/ресурсы	концентрация/ресурсы	part_08_b.mp4 45.6–71.9 https://drive.google.com/file/d/1Yf9F-e8sTTTcQP7QBmfW0iqvZDCp3AiB/view
+S16_R2_part_08-V005	С16	P0	S16_R2	3121.6–3150.0	ХП/лечение, крит	крит	part_08_b.mp4 145.0–173.3 https://drive.google.com/file/d/1Yf9F-e8sTTTcQP7QBmfW0iqvZDCp3AiB/view
+S16_R2_part_09-V001	С16	P0	S16_R2	3184.0–3210.2	ХП/лечение	ХП/лечение	part_09_a.mp4 36.5–62.7 https://drive.google.com/file/d/1xTRFN7xwvchPywaUmknW3q7C_L52SSDP/view
+S16_R2_part_09-V002	С16	P0	S16_R2	3438.9–3468.1	ХП/лечение, концентрация/ресурсы	ХП/лечение	part_09_b_b.mp4 24.7–53.9 https://drive.google.com/file/d/1utdL3wLg00vj94KlLAgkQr7FHSD0VbJ8/view
+S16_R3_part_02-V001	С16	P0	S16_R3	786.2–812.8	концентрация/ресурсы	концентрация/ресурсы	part_02_a.mp4 86.2–112.8 https://drive.google.com/file/d/1NFKF2OyhWltSVz_3wA0QIa3blee4wV6X/view
+S16_R3_part_03-V001	С16	P1	S16_R3	1050.0–1062.4	ХП/лечение		part_03_a.mp4 0.0–12.4 https://drive.google.com/file/d/1wJteljFYpEeYBuZerMPqXfTpe_O6IAur/view
+S16_R3_part_04-V001	С16	P1	S16_R3	1449.9–1475.9	проверка		part_04_a.mp4 49.9–75.9 https://drive.google.com/file/d/1ELt-djLkVt-1FZXhFm4Ic7_Ncng0hRZZ/view
+S16_R3_part_04-V002	С16	P1	S16_R3	1523.8–1553.1	проверка	проверка	part_04_a.mp4 123.8–153.1 https://drive.google.com/file/d/1ELt-djLkVt-1FZXhFm4Ic7_Ncng0hRZZ/view
+S16_R3_part_04-V003	С16	P0	S16_R3	1626.6–1660.2	инициатива	инициатива	part_04_b.mp4 51.6–85.2 https://drive.google.com/file/d/1xGyEWP9SS9iSRCBIE4ZONbmr5wmJ8fp1/view
+S16_R3_part_04-V004	С16	P0	S16_R3	1702.7–1729.9	инициатива	инициатива	part_04_b.mp4 127.7–154.9 https://drive.google.com/file/d/1xGyEWP9SS9iSRCBIE4ZONbmr5wmJ8fp1/view
+S16_R3_part_05-V001	С16	P1	S16_R3	1984.2–2018.7	проверка	проверка	part_05_b.mp4 58.3–92.8 https://drive.google.com/file/d/1n-3bzTfuTkncgkHKOvkFI8K6oHIi2mkf/view
+S16_R3_part_05-V002	С16	P1	S16_R3	2003.6–2029.6	проверка		part_05_b.mp4 77.7–103.7 https://drive.google.com/file/d/1n-3bzTfuTkncgkHKOvkFI8K6oHIi2mkf/view
+S16_R3_part_05-V003	С16	P1	S16_R3	2078.4–2100.0	проверка	проверка	part_05_b.mp4 152.6–174.1 https://drive.google.com/file/d/1n-3bzTfuTkncgkHKOvkFI8K6oHIi2mkf/view
+S16_R3_part_06-V001	С16	P0	S16_R3	2134.3–2164.5	концентрация/ресурсы	концентрация/ресурсы	part_06_a.mp4 37.5–67.8 https://drive.google.com/file/d/16rdn0EDeFGX06rKflwBIBkZQOJuWIrrG/view
+S16_R3_part_06-V002	С16	P1	S16_R3	2255.5–2282.1	урон/атака	урон/атака	part_06_a.mp4 158.8–177.8 https://drive.google.com/file/d/16rdn0EDeFGX06rKflwBIBkZQOJuWIrrG/view | part_06_b.mp4 0.0–7.8 https://drive.google.com/file/d/1TaqPcJo6XDGNTk5e6xhFft4YjgHZmKV8/view
+S16_R3_part_06-V003	С16	P1	S16_R3	2271.8–2297.8	урон/атака		part_06_a.mp4 175.1–177.8 https://drive.google.com/file/d/16rdn0EDeFGX06rKflwBIBkZQOJuWIrrG/view | part_06_b.mp4 0.0–23.5 https://drive.google.com/file/d/1TaqPcJo6XDGNTk5e6xhFft4YjgHZmKV8/view
+S16_R3_part_07-V001	С16	P1	S16_R3	2540.3–2566.3	проверка		part_07_a.mp4 94.4–120.4 https://drive.google.com/file/d/1EkLhkC1k1RRt9gPvfWHGwGIwrGPW-dE4/view
+S16_R3_part_08-V001	С16	P1	S16_R3	2864.7–2890.7	проверка		part_08_a.mp4 68.7–94.7 https://drive.google.com/file/d/15s_tvCEPTYVdnDmUrvvbYs3cUdv8uvYw/view
+S16_R3_part_08-V002	С16	P1	S16_R3	2891.5–2917.5	проверка	проверка	part_08_a.mp4 95.5–121.5 https://drive.google.com/file/d/15s_tvCEPTYVdnDmUrvvbYs3cUdv8uvYw/view
+S16_R3_part_08-V003	С16	P1	S16_R3	2984.6–3015.1	проверка	проверка	part_08_b.mp4 9.5–40.0 https://drive.google.com/file/d/1O7WwOYnLR_bUTZ1zIZd7bS-rfDE1Ax3O/view
+S16_R3_part_08-V004	С16	P1	S16_R3	3068.4–3094.4	урон/атака		part_08_b.mp4 93.3–119.3 https://drive.google.com/file/d/1O7WwOYnLR_bUTZ1zIZd7bS-rfDE1Ax3O/view
+S16_R3_part_08-V005	С16	P1	S16_R3	3084.8–3115.3	урон/атака	урон/атака	part_08_b.mp4 109.8–140.2 https://drive.google.com/file/d/1O7WwOYnLR_bUTZ1zIZd7bS-rfDE1Ax3O/view
+S16_R3_part_08-V006	С16	P0	S16_R3	3121.2–3147.5	инициатива	инициатива	part_08_b.mp4 146.1–172.5 https://drive.google.com/file/d/1O7WwOYnLR_bUTZ1zIZd7bS-rfDE1Ax3O/view
+S16_R3_part_09-V001	С16	P1	S16_R3	3201.1–3227.4	урон/атака	урон/атака	part_09_a.mp4 54.2–80.5 https://drive.google.com/file/d/1ZW-tHe3y9S7j2TgmsWp25tChiruA_j1P/view
+S16_R3_part_09-V002	С16	P1	S16_R3	3237.3–3268.3	урон/атака	урон/атака	part_09_a.mp4 90.4–121.4 https://drive.google.com/file/d/1ZW-tHe3y9S7j2TgmsWp25tChiruA_j1P/view
+S16_R3_part_09-V003	С16	P1	S16_R3	3261.3–3287.3	инициатива		part_09_a.mp4 114.4–140.4 https://drive.google.com/file/d/1ZW-tHe3y9S7j2TgmsWp25tChiruA_j1P/view
+S16_R3_part_09-V004	С16	P0	S16_R3	3356.6–3388.5	крит	крит	part_09_b.mp4 33.0–64.9 https://drive.google.com/file/d/1gpSODfd90QxmbGhj2O7isJZlkpjYak9H/view
+S16_R3_part_09-V005	С16	P0	S16_R3	3379.4–3417.7	ХП/лечение, крит	ХП/лечение, крит	part_09_b.mp4 55.8–94.1 https://drive.google.com/file/d/1gpSODfd90QxmbGhj2O7isJZlkpjYak9H/view
+S16_R3_part_09-V006	С16	P0	S16_R3	3398.2–3424.2	ХП/лечение		part_09_b.mp4 74.6–100.6 https://drive.google.com/file/d/1gpSODfd90QxmbGhj2O7isJZlkpjYak9H/view
+S16_R3_part_10-V001	С16	P1	S16_R3	3533.1–3559.3	проверка	проверка	part_10_a.mp4 35.8–61.9 https://drive.google.com/file/d/1DSWvJ5P8ST1BBy22s3_RBc4yJJk1daQd/view
+S16_R3_part_10-V002	С16	P1	S16_R3	3556.0–3583.1	урон/атака	урон/атака	part_10_a.mp4 58.7–85.7 https://drive.google.com/file/d/1DSWvJ5P8ST1BBy22s3_RBc4yJJk1daQd/view
+S16_R3_part_11-V001	С16	P1	S16_R3	4104.4–4130.6	проверка	проверка	part_11_b.mp4 76.7–102.8 https://drive.google.com/file/d/1Rgm_n_69fZP6pNjLf46bPbOkhs7YoERh/view
+S16_R3_part_11-V002	С16	P0	S16_R3	4132.9–4158.9	крит		part_11_b.mp4 105.2–131.2 https://drive.google.com/file/d/1Rgm_n_69fZP6pNjLf46bPbOkhs7YoERh/view
+S16_R3_part_11-V003	С16	P0	S16_R3	4179.8–4200.0	инициатива	инициатива	part_11_b.mp4 152.1–172.3 https://drive.google.com/file/d/1Rgm_n_69fZP6pNjLf46bPbOkhs7YoERh/view
+S16_R3_part_12-V001	С16	P0	S16_R3	4200.0–4216.1	инициатива	инициатива	part_12_a.mp4 1.4–17.5 https://drive.google.com/file/d/1vVYPXnHGmEB5GLj9jeMkXR-kCSzXaHvz/view
+S16_R3_part_12-V002	С16	P1	S16_R3	4266.0–4303.3	урон/атака	урон/атака	part_12_a.mp4 67.4–104.8 https://drive.google.com/file/d/1vVYPXnHGmEB5GLj9jeMkXR-kCSzXaHvz/view
+S16_R3_part_12-V003	С16	P0	S16_R3	4284.1–4316.3	крит	крит	part_12_a.mp4 85.6–117.8 https://drive.google.com/file/d/1vVYPXnHGmEB5GLj9jeMkXR-kCSzXaHvz/view
+S16_R3_part_12-V004	С16	P1	S16_R3	4462.0–4497.9	урон/атака	урон/атака	part_12_b.mp4 86.7–122.6 https://drive.google.com/file/d/1ifLpLkHtPLtl_C2u1GR3INZiv7nvnu4M/view
+S16_R3_part_13-V001	С16	P1	S16_R3	4627.8–4654.6	проверка	проверка	part_13_a.mp4 81.7–108.5 https://drive.google.com/file/d/15NmfLlYBNDO344eIZA5OOcv6jOYDx9Nm/view
+S16_R3_part_15-V001	С16	P0	S16_R3	5337.3–5376.8	концентрация/ресурсы, проверка		part_15_a.mp4 91.1–130.6 https://drive.google.com/file/d/1wbDbYSqGRJOVp5wKqBs7dey9Re0s5uVc/view
+S16_R3_part_16-V001	С16	P1	S16_R3	5685.9–5711.9	проверка	проверка	part_16_a.mp4 89.8–115.8 https://drive.google.com/file/d/1xmniJcpemZPRK49ZzkxDk-S0Ysy9bcQi/view
