@@ -40,6 +40,32 @@ jobs:
           python3 -B scripts/campaign_library.py
           python3 -B scripts/campaign_library.py --check
           python3 -B scripts/test_campaign_library.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Подготовить Chromium для проверки библиотеки
+        shell: bash
+        run: |
+          browser_env="$RUNNER_TEMP/alcemy-playwright"
+          mkdir -p "$browser_env"
+          cp scripts/ci/package.json scripts/ci/package-lock.json "$browser_env/"
+          npm ci --prefix "$browser_env"
+          "$browser_env/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$browser_env/node_modules" >> "$GITHUB_ENV"
+          browser_path=$(NODE_PATH="$browser_env/node_modules" node -e "process.stdout.write(require('playwright').chromium.executablePath())")
+          echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$browser_path" >> "$GITHUB_ENV"
+      - name: Проверить ссылки, поиск и копирование в браузере
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8771 --bind 127.0.0.1 > "$RUNNER_TEMP/library-http.log" 2>&1 &
+          for n in {1..20}; do
+            if curl -fsS http://127.0.0.1:8771/ > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          node scripts/test_campaign_library.cjs
       - name: Сохранить только пересобранную HTML-библиотеку
         shell: bash
         run: |
