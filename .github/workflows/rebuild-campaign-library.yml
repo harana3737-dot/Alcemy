@@ -1,0 +1,56 @@
+name: Пересборка читательской библиотеки
+
+on:
+  push:
+    branches:
+      - claude/alchemy-talis-crash-test-6g8sk7
+    paths:
+      - 'scripts/campaign_library.py'
+      - 'scripts/campaign_library_notes.json'
+      - 'scripts/campaign_library_tpl.html'
+      - 'scripts/test_campaign_library.py'
+      - 'scripts/test_campaign_library.cjs'
+      - 'Источники/Сессия 07 — расширенный сюжетный конспект.md'
+      - 'Источники/Сессия 08 — расширенный сюжетный конспект.md'
+      - 'Источники/Сессия 09 — расширенный сюжетный конспект.md'
+      - 'Источники/Сессии 04–06 — расширенный сюжетный конспект/**'
+      - '.github/workflows/rebuild-campaign-library.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: campaign-library-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Собрать библиотеку и проверить её материалы
+        run: |
+          python3 -B scripts/campaign_library.py
+          python3 -B scripts/campaign_library.py --check
+          python3 -B scripts/test_campaign_library.py
+      - name: Сохранить только пересобранную HTML-библиотеку
+        shell: bash
+        run: |
+          set -euo pipefail
+          page='Для игрока — логи, записки и предыстория.html'
+          if git diff --quiet -- "$page"; then
+            echo 'Библиотека уже актуальна.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$page"
+          git commit -m 'Пересобрать читательскую библиотеку по утверждённым конспектам'
+          git push origin "HEAD:${GITHUB_REF_NAME}"
