@@ -1,6 +1,6 @@
 import unittest
 from pathlib import Path
-from campaign_library import ROOT, LOGS, STORY, INPUTS, NOTES, records, sections, render
+from campaign_library import ROOT, LOGS, STORY, INPUTS, NOTES, APPROVED_STORIES, records, sections, render
 
 
 class CampaignLibraryTest(unittest.TestCase):
@@ -68,10 +68,29 @@ class CampaignLibraryTest(unittest.TestCase):
         self.assertIn('Шум библиотеки', disguised[1]['text'])
         self.assertEqual([i['line'] for i in disguised], [857, 741, 989])
 
+    def test_approved_story_cards_keep_original_ids_and_source(self):
+        import hashlib
+        items = records()
+        for label, approved_path in APPROVED_STORIES.items():
+            item = next(i for i in items if i['label'] == label)
+            self.assertEqual(item['category'], 'Логи')
+            self.assertEqual(item['source'], LOGS)
+            self.assertEqual(item['reader_source'], approved_path)
+            self.assertEqual(item['reader_text'], (ROOT/approved_path).read_text(encoding='utf-8'))
+            self.assertEqual(item['technical_text'], item['text'])
+            self.assertEqual(
+                item['id'],
+                hashlib.sha256(f'{LOGS}::{item["title"]}'.encode()).hexdigest()[:12],
+            )
+            rendered = render([item])
+            self.assertIn('Исторический авторский лог', rendered)
+            self.assertIn('copy-original', rendered)
+            self.assertIn('Скопировать', rendered)
+
     def test_reader_projection_preserves_original(self):
         items = records()
         changed = {item['label']: item for item in items if 'reader_text' in item}
-        self.assertEqual(set(changed), {'S01', 'S03', 'S05', 'S09', 'S16'})
+        self.assertEqual(set(changed), {'S01', 'S03', 'S16'} | set(APPROVED_STORIES))
         self.assertNotIn('reader_text', next(item for item in items if item['label'] == 'S17'))
         self.assertNotIn('reader_text', next(item for item in items if item['label'] == 'S18'))
         story19 = next(item for item in items if item['label'] == 'S19')
