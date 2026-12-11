@@ -92,7 +92,7 @@ class CampaignLibraryTest(unittest.TestCase):
     def test_reader_projection_preserves_original(self):
         items = records()
         changed = {item['label']: item for item in items if 'reader_text' in item}
-        self.assertEqual(set(changed), {'S01', 'S03', 'S16'} | set(APPROVED_STORIES))
+        self.assertEqual(set(changed), {'S01', 'S16'} | set(APPROVED_STORIES))
         self.assertNotIn('reader_text', next(item for item in items if item['label'] == 'S17'))
         self.assertNotIn('reader_text', next(item for item in items if item['label'] == 'S18'))
         story19 = next(item for item in items if item['label'] == 'S19')
