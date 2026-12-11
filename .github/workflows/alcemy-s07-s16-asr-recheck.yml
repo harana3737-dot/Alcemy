@@ -1,0 +1,124 @@
+name: Alcemy S07-S16 separate ASR replay
+on:
+  push:
+    branches: [codex/s07-s16-asr-recheck-20261211]
+    paths: [.github/workflows/alcemy-s07-s16-asr-recheck.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: alcemy-s07-s16-asr-recheck
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: s01-s16-dual-asr-indexed
+          run-id: 48477088310
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Validate source scope and SHA256 against previous run
+        run: |
+          python -m py_compile scripts/alcemy_s07_s16_replay.py scripts/alcemy_batch_prepare.py scripts/alcemy_batch_gigaam.py scripts/alcemy_batch_whisper.py
+          python -B scripts/alcemy_s07_s16_replay.py index baseline input/replay-index.json
+          PYTHONPATH=scripts python -c 'from alcemy_s07_s16_replay import windows; assert list(windows(350)) == [(0,100),(92,192),(184,284),(276,350)]; assert list(windows(45)) == [(0,45)]'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s07-s16-replay-input
+          path: input/replay-index.json
+          retention-days: 30
+          if-no-files-found: error
+  replay:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73]
+    env:
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      HF_HOME: /tmp/alcemy_hf_cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: s07-s16-replay-input
+          path: input
+      - name: Install CPU recognizers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libsndfile1 libasound2-dev unzip
+          git clone --depth 1 https://github.com/salute-developers/GigaAM.git /tmp/GigaAM
+          python -m pip install --no-cache-dir -e '/tmp/GigaAM[torch]' faster-whisper gdown vosk
+          mkdir -p results
+          git -C /tmp/GigaAM rev-parse HEAD > results/gigaam-revision.txt
+          python -m pip freeze > results/environment.txt
+      - name: Download source MP3s, verify baseline SHA256, cut overlapping WAVs
+        id: audio
+        run: python -B scripts/alcemy_s07_s16_replay.py prepare input/replay-index.json '${{ matrix.shard }}' /tmp/alcemy_replay results
+      - name: New GigaAM RNNT inference on WAV windows
+        if: ${{ !cancelled() && steps.audio.outcome == 'success' }}
+        run: python -B scripts/alcemy_batch_gigaam.py --manifest /tmp/alcemy_replay/clips-local.json --output-dir results/gigaam --batch-size 2
+      - name: New Whisper turbo inference on WAV windows
+        if: ${{ !cancelled() && steps.audio.outcome == 'success' }}
+        run: python -B scripts/alcemy_batch_whisper.py --manifest /tmp/alcemy_replay/clips-local.json --output-dir results/whisper --model turbo --cpu-threads 4
+      - name: Independent third offline ASR (Vosk Russian small)
+        if: ${{ !cancelled() && steps.audio.outcome == 'success' }}
+        run: |
+          curl --fail --location --retry 3 --output /tmp/vosk-ru.zip https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip
+          sha256sum /tmp/vosk-ru.zip > results/vosk-model-sha256.txt
+          unzip -q /tmp/vosk-ru.zip -d /tmp
+          python -B scripts/alcemy_s07_s16_replay.py vosk /tmp/alcemy_replay/clips-local.json /tmp/vosk-model-small-ru-0.22 results/vosk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s07-s16-replay-shard-${{ matrix.shard }}
+          path: results/
+          retention-days: 30
+          overwrite: true
+          if-no-files-found: warn
+  inventory:
+    needs: [validate, replay]
+    if: always() && needs.validate.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: s07-s16-replay-input
+          path: input
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: s07-s16-replay-shard-*
+          path: collected
+      - name: Check full source and three-model coverage
+        run: python -B scripts/alcemy_s07_s16_replay.py coverage input/replay-index.json collected summary
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s07-s16-replay-indexed
+          path: |
+            input/
+            summary/
+            collected/
+          retention-days: 30
+          overwrite: true
+          if-no-files-found: error
