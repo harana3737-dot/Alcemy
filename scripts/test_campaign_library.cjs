@@ -36,9 +36,19 @@ for(const item of items.filter(i=>i.reader_text)){
  await card.locator('.technical summary').click();
  await card.locator('.copy-original').click();
  assert.equal(await page.evaluate(()=>window.copied.at(-1)),item.text);
- await card.locator('.copy-technical').click();
- assert.equal(await page.evaluate(()=>window.copied.at(-1)),item.technical_text);
+ if(!item.reader_source){
+  await card.locator('.copy-technical').click();
+  assert.equal(await page.evaluate(()=>window.copied.at(-1)),item.technical_text);
+ } else {
+  assert.match(await card.locator('.technical summary').innerText(),/Исторический авторский лог/);
+  assert.match(await card.locator('header .meta').innerText(),/расширенный сюжетный конспект|Сессия 0[456]\.md/i);
+ }
  await card.locator('.technical summary').click();
+}
+for(const label of ['S04','S05','S06','S07','S08','S09']){
+ const item=items.find(i=>i.label===label);
+ assert.ok(item?.reader_source,'Утверждённый конспект '+label+' выбран для читателя');
+ assert.ok(item.reader_text.startsWith('# Сессия '),'Полный литературный конспект '+label);
 }
 await page.locator('#category').selectOption({label:'Опорные диалоги'});assert.equal(await page.locator('.material:visible').count(),6);
 await page.locator('#search').fill('ФРАЗА-КОТОРОЙ-НЕТ-7193');assert.equal(await page.locator('.material:visible').count(),0);
