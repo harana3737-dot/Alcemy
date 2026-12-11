@@ -35,11 +35,33 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Собрать библиотеку и проверить её материалы
+      - name: Собрать и проверить библиотеку в отдельной копии без .git
+        shell: bash
         run: |
-          python3 -B scripts/campaign_library.py
-          python3 -B scripts/campaign_library.py --check
-          python3 -B scripts/test_campaign_library.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          import subprocess
+          import tempfile
+
+          root = Path.cwd()
+          with tempfile.TemporaryDirectory(prefix='alcemy-library-') as folder:
+              work = Path(folder) / 'repo'
+              shutil.copytree(
+                  root, work,
+                  ignore=shutil.ignore_patterns('.git', '__pycache__', 'node_modules'),
+              )
+              for args in (
+                  ('python3', '-B', 'scripts/campaign_library.py'),
+                  ('python3', '-B', 'scripts/campaign_library.py', '--check'),
+                  ('python3', '-B', 'scripts/test_campaign_library.py'),
+              ):
+                  subprocess.run(args, cwd=work, check=True)
+              shutil.copy2(
+                  work / 'Для игрока — логи, записки и предыстория.html',
+                  root / 'Для игрока — логи, записки и предыстория.html',
+              )
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
