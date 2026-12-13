@@ -19,17 +19,19 @@ class CheckAllTests(unittest.TestCase):
         # Ожидаемые ошибки искусственных сборщиков не засоряют итог прогона.
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
 
-    def test_private_character_context_routes_to_index_without_release(self):
+    def test_private_character_context_routes_to_index_and_gate_without_release(self):
         from check_all import CHARACTER_CONTEXT_CHECK, CHARACTER_ANALYSIS_DIR
         files = {
             'docs/character-context/current-character-context.md',
             'docs/character-context/psychological-dynamics-map.json',
             'docs/character-context/context-index.mjs',
+            'docs/character-context/analysis-gate.mjs',
             CHARACTER_ANALYSIS_DIR + 'Авторские уточнения.md',
         }
         self.assertEqual(select_scope(files), 'character-context')
         self.assertEqual(scoped_plan('character-context', Path('.'), files),
-                         ([], [CHARACTER_CONTEXT_CHECK], [], set()))
+                         ([], [CHARACTER_CONTEXT_CHECK,
+                               ('docs/character-context/analysis-gate.mjs', '--verify')], [], set()))
         self.assertEqual(select_scope(files | {'scripts/rules.json'}), 'full')
         self.assertEqual(select_scope(files | {'scripts/cards/helper_tpl.html'}),
                          'helper+character-context')
