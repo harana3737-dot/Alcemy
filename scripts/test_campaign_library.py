@@ -1,6 +1,6 @@
 import unittest
 from pathlib import Path
-from campaign_library import ROOT, LOGS, STORY, INPUTS, NOTES, APPROVED_STORIES, records, sections, render
+from campaign_library import ROOT, LOGS, STORY, INPUTS, NOTES, APPROVED_STORIES, SESSIONS, records, sections, render, story_copy
 
 
 class CampaignLibraryTest(unittest.TestCase):
@@ -76,18 +76,45 @@ class CampaignLibraryTest(unittest.TestCase):
         for label, approved_path in APPROVED_STORIES.items():
             item = next(i for i in items if i['label'] == label)
             self.assertEqual(item['category'], 'Логи')
-            self.assertEqual(item['source'], LOGS)
+            source = LOGS if int(label[1:]) <= 13 else SESSIONS[int(label[1:])-14][0]
+            self.assertEqual(item['source'], source)
             self.assertEqual(item['reader_source'], approved_path)
             self.assertEqual(item['reader_text'], (ROOT/approved_path).read_text(encoding='utf-8'))
             self.assertEqual(item['technical_text'], item['text'])
             self.assertEqual(
                 item['id'],
-                hashlib.sha256(f'{LOGS}::{item["title"]}'.encode()).hexdigest()[:12],
+                hashlib.sha256(f'{source}::{item["title"]}'.encode()).hexdigest()[:12],
             )
             rendered = render([item])
             self.assertIn('Исторический авторский лог', rendered)
             self.assertIn('copy-original', rendered)
             self.assertIn('Скопировать', rendered)
+
+    def test_blind_story_copy(self):
+        self.assertEqual(set(APPROVED_STORIES), {
+            'S04', 'S05', 'S06', 'S07', 'S08', 'S09',
+            'S11', 'S12', 'S13', 'S14', 'S15', 'S16',
+        })
+        for item in records():
+            if item['category'] != 'Логи':
+                self.assertNotIn('copy_text', item)
+                continue
+            copied = item['copy_text']
+            self.assertNotRegex(copied, r'(?i)https?://|www\.|github(?:usercontent)?\.com/|\]\(')
+            if item.get('reader_source'):
+                self.assertNotIn('Примечания к источникам', copied)
+                self.assertNotIn('Читательская редакция 11.12.2026. Основа', copied)
+                body = item['reader_text'].split('Примечания к источникам', 1)[0]
+                self.assertTrue(copied.startswith(body.splitlines()[0]))
+                self.assertGreater(len(copied), len(body) * 0.90)
+        sample = ('# Сессия 99\n\n— [Реплика](https://github.com/o/r/blob/main/file.md).\n'
+                  'Слова [ссылки](<местный файл.md>) и <https://github.com/o/r>.\n'
+                  '\n## Примечания к источникам\nSHA abc123\n')
+        self.assertEqual(story_copy(sample, approved=True),
+                         '# Сессия 99\n\n— Реплика.\nСлова ссылки и .\n')
+        s16 = next(i for i in records() if i['label'] == 'S16')
+        self.assertIn('Это будут не наши проблемы.', s16['copy_text'])
+        self.assertNotIn('Редакторский черновик', s16['copy_text'])
 
     def test_reader_projection_preserves_original(self):
         items = records()

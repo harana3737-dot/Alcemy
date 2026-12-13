@@ -24,7 +24,7 @@ STORY = 'Источники/Талис — предыстория.md'
 HANDOUTS = 'Источники/Материалы мастера.md'
 NOTES = 'scripts/campaign_library_notes.json'
 # Утверждённые игроком литературные версии, отдельно от исторического лога.
-# Старый источник и стабильный ID S04–S09 не меняются: читательская проекция
+# Старый источник и стабильный ID карточки не меняются: читательская проекция
 # берётся из этих файлов, а исходный рассказ доступен в приложении.
 APPROVED_STORIES = {
     'S04': 'Источники/Сессии 04–06 — расширенный сюжетный конспект/Сессия 04.md',
@@ -33,6 +33,12 @@ APPROVED_STORIES = {
     'S07': 'Источники/Сессия 07 — расширенный сюжетный конспект.md',
     'S08': 'Источники/Сессия 08 — расширенный сюжетный конспект.md',
     'S09': 'Источники/Сессия 09 — расширенный сюжетный конспект.md',
+    'S11': 'Источники/Сессия 11 — расширенный сюжетный конспект.md',
+    'S12': 'Источники/Сессия 12 — расширенный сюжетный конспект.md',
+    'S13': 'Источники/Сессия 13 — расширенный сюжетный конспект.md',
+    'S14': 'Источники/Сессия 14 — расширенный сюжетный конспект.md',
+    'S15': 'Источники/Сессия 15 — расширенный сюжетный конспект.md',
+    'S16': 'Источники/Сессия 16 — расширенный сюжетный конспект.md',
 }
 SESSIONS = [('Источники/Сессия 14 — Вордт, баррикады и Ренгамар.md', 'Сессия 14'),
                             ('Источники/Сессия 15 — туман, Гильдия и статуя богини.md', 'Сессия 15'),
@@ -172,6 +178,25 @@ def records(root=ROOT):
     return annotate(result, root)
 
 
+def story_copy(text, *, approved=False):
+    """Чистый сюжетный текст для слепого анализа; исходник не меняется."""
+    if approved:
+        lines, heads = sections(text)
+        end = next((i for i, _, title in heads
+                    if title == 'Примечания к источникам'), len(lines))
+        text = ''.join(lines[:end])
+        # С04: служебный вводный абзац до первого эпизода.
+        text = re.sub(r'^Читательская редакция \d{2}\.\d{2}\.\d{4}\. Основа — [^\n]+\n\n?',
+                      '', text, flags=re.M)
+    text = replace_links(text, lambda match: match[1], empty_targets=True)
+    text = re.sub(r'(?m)^[ \t]*\[[^\]\n]+\]:[ \t]*(?:<[^>\n]+>|[^\s\n]+)[^\n]*\n?', '', text)
+    text = re.sub(r'\[([^\]\n]+)\]\[[^\]\n]*\]', r'\1', text)
+    text = re.sub(r'<(?:https?://|www\.)[^>\n]+>', '', text, flags=re.I)
+    text = re.sub(r'(?i)(?:https?://|www\.|(?:raw\.)?github(?:usercontent)?\.com/|(?:api\.)?github\.com/)[^\s<>\]\)]+',
+                  '', text)
+    return text.rstrip() + '\n'
+
+
 def annotate(items, root=ROOT):
     """Короткие метки (S13, ЗТ5, КВ2, ОД4, ДМ8, РС1), итоги сессий и пояснения к подписи."""
     extra = json.loads((root/NOTES).read_text(encoding='utf-8'))
@@ -205,6 +230,10 @@ def annotate(items, root=ROOT):
                 reader = reader.replace(original, replacement, 1)
             item['reader_text'] = reader
             item['technical_text'] = '\n\n'.join(original for original, _ in edits)
+    for item in items:
+        if item['category'] == 'Логи':
+            item['copy_text'] = story_copy(item.get('reader_text', item['text']),
+                                           approved=bool(item.get('reader_source')))
     assert not set(extra.get('reading', {})) - {item['label'] for item in items}
     unknown = set(extra['notes']) - {item['title'] for item in items}
     assert not unknown, unknown
