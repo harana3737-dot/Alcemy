@@ -250,6 +250,7 @@ MONTE_CARLO_INPUTS = frozenset({
 })
 
 CHARACTER_CONTEXT_CHECK = ('docs/character-context/context-index.mjs', '--verify')
+CHARACTER_GATE_CHECK = ('docs/character-context/analysis-gate.mjs', '--verify')
 CHARACTER_ANALYSIS_DIR = 'Кампании/Талис/Талис — анализ персонажа/'
 
 BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'master-text', 'master-panel',
@@ -476,7 +477,7 @@ def single_scope_plan(scope, root, files):
         checks = [('scripts/player_book.py', '--check')]
         browsers = ['scripts/test_player_book.cjs']
     elif scope == 'character-context':
-        checks = [CHARACTER_CONTEXT_CHECK, ('docs/character-context/analysis-gate.mjs', '--verify')]
+        checks = [CHARACTER_CONTEXT_CHECK, CHARACTER_GATE_CHECK]
     elif scope == 'routing':
         checks = [('scripts/test_check_all.py',), ('scripts/test_build_graph.py',), ('scripts/test_document_manifest.py',)]
     elif scope == 'checks':
@@ -548,8 +549,8 @@ def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,
         py = [sys.executable, '-B']
         for args in builders + checks:
             command = ['node', *args] if args[0].endswith(('.cjs', '.mjs')) else py + list(args)
-            # Pinned Git blobs are read from the checkout by the context index.
-            command_root = root if args == CHARACTER_CONTEXT_CHECK else copy
+            # Pinned Git blobs are read from the checkout by both character checks.
+            command_root = root if args in (CHARACTER_CONTEXT_CHECK, CHARACTER_GATE_CHECK) else copy
             if not run(command, command_root, env, failures):
                 break
         if slow and not failures:
