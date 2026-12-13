@@ -28,10 +28,10 @@ function packet(read,revision,request){
   parts.push({id,path,blob:f.blob,revision,start:start+1,end,text:ls.slice(start,end).join("\n")});
  }
  add("model",SOURCE.model);add("bio",SOURCE.bio,{from:"## Кратко",until:"## Расширенный рассказ"});
- const required=["model","bio"],perspectives=["author","talis"];
+ const required=["model","bio"],perspectives=[];
  const warnings=["Model and author knowledge are not the character's knowledge. Later material is retrospective, not contemporaneous. A source receipt is not proof of semantic reasoning."];
  if(request.mode==="context"){return {revision,request,parts,required:[],perspectives:[],warnings};}
- if(session===15||/воскреш|воскрес|аэлиус|аэлитриакс|адель|утрат|пари|богин.{0,8}смерт|вернут.{0,25}(друга|близкого)/iu.test(request.question)){
+ if(session===15||(session===null&&/воскреш|воскрес|адель|вернут.{0,25}(друга|близкого)/iu.test(request.question))){
   add("identity",SOURCE.bio,{from:"Талис не знал двух вещей.",until:"## Разговоры Томаса и Аэлиуса"});
   add("s12",SOURCE.s12,{from:"## Рад ли будет он тебя видеть?",until:"## Сад, который осыпался"});
   add("s15",SOURCE.s15,{from:"## Адель, я здесь",until:"## То, чего они не нашли"});
@@ -39,7 +39,7 @@ function packet(read,revision,request){
   add("quest",SOURCE.quest,{from:"> Хотя Лаэль сказал, что можно попробовать его воскресить",through:"> Хотя Лаэль сказал, что можно попробовать его воскресить"});
   add("review",SOURCE.review,{from:"## 5. Надежда и Адель",until:"## 6. Вии и планы"});
   add("review12",SOURCE.review12,{from:"## 2. Вещи, свидетельство и приоритет друга",until:"## 3. Ответ Фаэнону"});
-  required.push("identity","s15","notes","quest");perspectives.push("retrospective");
+  required.push("identity","s15","notes","quest");perspectives.push("author","talis","retrospective");
   warnings.push("Regression S15: Aelius is alive (author level); Talis believes him dead. Do not treat resurrection as an objectively available return of a dead person. Distinguish Aelius's wishes and Talis's later explicit refusal to rely on Vii.");
  }
  const extra=request.evidence??[];if(!Array.isArray(extra))throw Error("Evidence must be an array");
