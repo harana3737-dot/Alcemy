@@ -476,7 +476,7 @@ def single_scope_plan(scope, root, files):
         checks = [('scripts/player_book.py', '--check')]
         browsers = ['scripts/test_player_book.cjs']
     elif scope == 'character-context':
-        checks = [CHARACTER_CONTEXT_CHECK]
+        checks = [CHARACTER_CONTEXT_CHECK, ('docs/character-context/analysis-gate.mjs', '--verify')]
     elif scope == 'routing':
         checks = [('scripts/test_check_all.py',), ('scripts/test_build_graph.py',), ('scripts/test_document_manifest.py',)]
     elif scope == 'checks':
