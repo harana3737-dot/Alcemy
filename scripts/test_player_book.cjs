@@ -119,7 +119,7 @@ async function assertPageFits(page, phase) {
     const currentHeading=planMarkdown.match(/^## (.+)$/m)?.[1];
     assert.ok(currentHeading,'В источнике есть первый раздел действующего плана');
     assert.ok(planText.includes(currentHeading),'Встроенный план показывает актуальный первый раздел, а не прежнюю сессию');
-    assert.ok(await page.locator('#doc-plan .source-content h2').filter({hasText:currentHeading}).count(),'Раздел отображается как заголовок');
+    assert.ok(await page.locator('#doc-plan .source-content').getByRole('heading',{name:currentHeading,exact:true}).count(),'Раздел отображается как заголовок');
     assert.match(await page.locator('#chapter-15').textContent(), /Цепкая хватка II — отдельный рецепт мастера/);
     const planLinks=await page.locator('#doc-plan a[href^="https://github.com/"]').evaluateAll(links=>links.map(a=>a.getAttribute('href')));
     assert.ok(planLinks.some(href=>decodeURIComponent(href).endsWith('/Талис — стратегия развития алхимии.md')),'Актуальная стратегия доступна из встроенного плана');
