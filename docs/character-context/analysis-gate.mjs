@@ -70,7 +70,7 @@ function tests(read,revision){
  const p=packet(read,revision,request);
  const cite=(id,needle)=>{const quote=p.parts.find(x=>x.id===id).text.split("\n").find(x=>x.includes(needle));if(!quote)throw Error("Fixture missing "+id);return {id,quote}};
  const good={revision,request,limits:"Later notes are retrospective; future reaction not established.",claims:[
- {perspective:"author",text:"Аэлиус жив, Талис не знает его личности.",evidence:[cite("bio","Талис не знает, что Аэлиус и Аэлитриакс"),cite("identity","Он сымитировал собственную гибель"),cite("model","Аэлитриакс = Аэлиус")]},
+ {perspective:"author",text:"Аэлиус жив, Талис не знает его личности.",evidence:[cite("bio","Талис не знает, что Аэлиус и Аэлитриакс"),cite("identity","сымитировал собственную гибель и исчез"),cite("model","Аэлитриакс = Аэлиус")]},
  {perspective:"talis",text:"Надежда на известное заклинание оборвалась; учитывает желание друга.",evidence:[cite("s15","Теперь эта надежда оборвалась"),cite("quest","Если Аэлиус захочет вернуться"),cite("full-session","Теперь эта надежда оборвалась")]},
  {perspective:"retrospective",text:"Отказ снова надеяться на неопределенную помощь Вии.",evidence:[cite("notes","Лаэль, конечно, предлагал мне договориться")]}
  ]};
