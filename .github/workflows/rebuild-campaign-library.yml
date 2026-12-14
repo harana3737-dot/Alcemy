@@ -35,10 +35,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Собрать и проверить библиотеку в отдельной копии без .git
@@ -68,7 +68,7 @@ jobs:
                   root / 'Для игрока — логи, записки и предыстория.html',
               )
           PY
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Подготовить Chromium для проверки библиотеки
