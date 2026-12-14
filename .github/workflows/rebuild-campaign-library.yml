@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - claude/alchemy-talis-crash-test-6g8sk7
-      - codex/talis-backstory-part1-20261214
     paths:
       - 'scripts/campaign_library.py'
       - 'Источники/Талис — предыстория.md'
