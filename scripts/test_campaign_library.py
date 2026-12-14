@@ -68,7 +68,24 @@ class CampaignLibraryTest(unittest.TestCase):
                          [('ОД4', 'Разговор 2'), ('ОД5', 'Разговор 1'), ('ОД6', 'Разговор 3')])
         self.assertIn('Йахно', disguised[0]['text'])
         self.assertIn('Шум библиотеки', disguised[1]['text'])
-        self.assertEqual([i['line'] for i in disguised], [857, 741, 989])
+        # Адреса вычисляются по актуальным заголовкам, а не фиксируются
+        # в числах, которые устаревают после литературной правки.
+        source_lines, headings = sections((ROOT/STORY).read_text(encoding='utf-8'))
+        group = next(start for start, level, title in headings
+                     if level == 2 and title == 'Разговоры Талиса и Аэлитриакса в личине других людей')
+        group_end = next(start for start, level, _ in headings if start > group and level == 2)
+        dialogue_lines = {title: start + 1 for start, level, title in headings
+                          if group < start < group_end and level == 3}
+        self.assertEqual([i['line'] for i in disguised],
+                         [dialogue_lines[title] for title in ('Разговор 2', 'Разговор 1', 'Разговор 3')])
+        for item in [i for i in items if i['source'] == STORY]:
+            start = item['line'] - 1
+            end = start + len(item['text'].splitlines())
+            self.assertEqual(item['text'], ''.join(source_lines[start:end]))
+        self.assertTrue(parts[1]['text'].startswith('После этого Томас продолжал жить'))
+        self.assertTrue(parts[2]['text'].startswith('Первые месяцы превратились для Талиса в ад'))
+        for left, right in zip(parts, parts[1:]):
+            self.assertEqual(left['line'] + len(left['text'].splitlines()), right['line'])
 
     def test_approved_story_cards_keep_original_ids_and_source(self):
         import hashlib

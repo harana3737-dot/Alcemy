@@ -6,6 +6,7 @@ on:
       - claude/alchemy-talis-crash-test-6g8sk7
     paths:
       - 'scripts/campaign_library.py'
+      - 'Источники/Талис — предыстория.md'
       - 'scripts/campaign_library_notes.json'
       - 'scripts/campaign_library_tpl.html'
       - 'scripts/test_campaign_library.py'
