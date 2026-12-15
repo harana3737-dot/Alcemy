@@ -22,6 +22,8 @@
 
 ## Источники для дальнейшей проверки
 
+[Расширенная библиография](thomas-training-reading.md) — адаптация, нагрузка, педагогика, работа группы и история службы.
+
 - Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), разделы о посохе и алебарде; исторический фехтовальный трактат, не устав армии Дивароза.
 - Paulus Hector Mair, De arte athletica, иллюстрированные разделы древкового оружия.
 - Музейные коллекции Metropolitan Museum of Art и Swiss National Museum: типология и контекст использования алебард.
