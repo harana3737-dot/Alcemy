@@ -1,0 +1,425 @@
+Снимок: f0f042c595f7d4711c6a4e5cae2ecbb4098c23ec
+
+01_character/current_character_context.txt
+  docs/character-context/current-character-context.md
+  blob 0beda9705848ed494d720a966761e5cafc6755a5
+
+01_character/author_corrections.txt
+  Кампании/Талис/Талис — анализ персонажа/Авторские уточнения.md
+  blob c3780e3164f844b496e582df27138132d35ca190
+
+01_character/backstory_and_dialogues.txt
+  Источники/Талис — предыстория.md
+  blob 986514ef7c80921f873de9245c2034364849c2f1
+
+01_character/character_sheet.txt
+  Кампании/Талис/Материалы персонажа/Талис — лист персонажа.md
+  blob 7bed9bb60b545ac39416531e336f6fa5521f0b9e
+
+01_character/lss_notes.txt
+  Источники/Талис — заметки LSS 15.12.2026.md
+  blob 8732982d7d65928359605841e89bd5fbd02c8da5
+
+01_character/knowledge_map.json
+  docs/character-context/knowledge-map.json
+  blob 7a14bdb1d48eae2396f3a8ef123592920dc1d971
+
+01_character/role_response_protocol.txt
+  docs/character-context/role-response-protocol.md
+  blob 835f6ad99443576a6480184fb33400c881404551
+
+02_military/thomas_military_training_drafts.txt
+  docs/character-context/thomas-military-training-drafts.md
+  blob 0432d51d7df1af29ce182d6395ca033a9605013f
+
+02_military/thomas_competence_profile.txt
+  docs/character-context/thomas-competence-profile.md
+  blob fa2d7f3f37e9240bee6fa162f9c39b183a59f4a5
+
+02_military/thomas_professional_experience.txt
+  docs/character-context/thomas-professional-experience.md
+  blob 029f78671ffeb7d22e5d9aa2302d33228ea4bea2
+
+02_military/thomas_service_history.txt
+  docs/character-context/thomas-service-history.md
+  blob 3481501c96ef3c5a633ec3ab92d439232c498148
+
+02_military/thomas_training_chatgpt.txt
+  docs/character-context/thomas-training-chatgpt.md
+  blob 1b4a29fb7aa148d1d7be0daddaad8f9cb6a3cf49
+
+02_military/thomas_training_reading.txt
+  docs/character-context/thomas-training-reading.md
+  blob facd2e7fcb51de4644c16d8bd2335ee06d1b6b98
+
+02_military/thomas_garrison.txt
+  docs/character-context/thomas-garrison.md
+  blob 21b7186ff9aa225172009406a9599989c5d20546
+
+02_military/thomas_interview_audit.txt
+  docs/character-context/thomas-interview-audit.md
+  blob fae7970e25414725cd85418bcc8da69e9f2f85c6
+
+03_scenes/00_game_evidence_cards.txt
+  Источники/Наработки сцен Талиса/Военный опыт — картотека игровых опор.md
+  blob f16b83936f878a198f3e06a8a935973933ca1673
+
+03_scenes/body_explanation_faenon.txt
+  Источники/Наработки сцен Талиса/Сцена Талис объясняет тело.md
+  blob ec4131fb1fcc1563baf3ad76d5380503d611b009
+
+03_scenes/body_explanation_rergomar.txt
+  Источники/Наработки сцен Талиса/Сцена Талис объясняет тело Ренгамару.md
+  blob c6726eb60f56a29bfa3851424dbeff0dee6726fc
+
+03_scenes/duel_with_big_man.txt
+  Источники/Наработки сцен Талиса/Сцена бой с верзилой.md
+  blob e6b0529444a06adcade6ca8ad32ebca5b0cdeb64
+
+04_sessions/00_original_sessions_01_13_and_notes.txt
+  Источники/Логи сессий 1–13 и записки Талиса.md
+  blob 8e6d0e19da412b58de5be3bb3a81aa30df4f0a40
+
+04_sessions/session_03.txt
+  Источники/Сессия 03 — черновик подробного сюжетного конспекта.md
+  blob e837ff1e82a1e036486cdba0c1463ca1e0ff74e2
+
+04_sessions/session_04.txt
+  Источники/Сессии 04–06 — расширенный сюжетный конспект/Сессия 04.md
+  blob 1a7db8526b6dc250f4c2e5454409dbb530a8bc1e
+
+04_sessions/session_05.txt
+  Источники/Сессии 04–06 — расширенный сюжетный конспект/Сессия 05.md
+  blob 9f2f7442713b5fe328836aae7900b2e464a2217e
+
+04_sessions/session_06.txt
+  Источники/Сессии 04–06 — расширенный сюжетный конспект/Сессия 06.md
+  blob b4aaab87c780c1dba51c2c73d8e15d01fce8c3e9
+
+04_sessions/session_07.txt
+  Источники/Сессия 07 — расширенный сюжетный конспект.md
+  blob 81d0d4ea221a352971f5b715502928b440017198
+
+04_sessions/session_08.txt
+  Источники/Сессия 08 — расширенный сюжетный конспект.md
+  blob 76ae0c3063a3c53f59ed1e2b3865b588f0e7afa8
+
+04_sessions/session_09.txt
+  Источники/Сессия 09 — расширенный сюжетный конспект.md
+  blob dacb35df0da8a75cd7f3965d8a505d530fbc5055
+
+04_sessions/session_11.txt
+  Источники/Сессия 11 — расширенный сюжетный конспект.md
+  blob a5a8a944a0271770f8f86952529aa4330fb49c19
+
+04_sessions/session_12.txt
+  Источники/Сессия 12 — расширенный сюжетный конспект.md
+  blob 594d94982102f2f73a6aba240b457dfc5aa5002d
+
+04_sessions/session_13.txt
+  Источники/Сессия 13 — расширенный сюжетный конспект.md
+  blob ac6624a3fb22b07b8c5364b9237d5cf85825061c
+
+04_sessions/session_14.txt
+  Источники/Сессия 14 — расширенный сюжетный конспект.md
+  blob b61877e3bfb4191bb1332805a8abd8e41908efd6
+
+04_sessions/session_15.txt
+  Источники/Сессия 15 — расширенный сюжетный конспект.md
+  blob aa7d2286aa756341d839e461c4b0e1b3c00656cb
+
+04_sessions/session_16.txt
+  Источники/Сессия 16 — расширенный сюжетный конспект.md
+  blob 701a3ae936c0cbe34d65c021f49ae82d8a738930
+
+04_sessions/session_17.txt
+  Источники/Сессия 17 — упокоение призраков и два якоря.md
+  blob 8dc57405c2555e912f266f26e64eef388f07b3ab
+
+04_sessions/session_18.txt
+  Источники/Сессия 18 — Ворзех и тайны Пакта.md
+  blob efcb18122bfddd0e73a259663a552e29f035ffcb
+
+04_sessions/session_19.txt
+  Источники/Сессия 19 — Два дня простоя.md
+  blob 419e51f55ae8416c762393fa318ac5948e3919a6
+
+04_sessions/session_20.txt
+  Источники/Сессия 20 — пауки второго этажа.md
+  blob 821fe4faeaa219c397c8024576116790b272cf51
+
+04_sessions/author_session_14.txt
+  Источники/Сессия 14 — Вордт, баррикады и Ренгамар.md
+  blob 86e047590f31416fa5925ae9df30f0387b892186
+
+04_sessions/author_session_15.txt
+  Источники/Сессия 15 — туман, Гильдия и статуя богини.md
+  blob ff6c899be7e9a2a252515a014974f4659f07817c
+
+04_sessions/author_session_16.txt
+  Источники/Сессия 16 — отчёт Гильдии, алхимия и призраки Собора.md
+  blob 63c17fd6e9aed4a518a5d1e35fd7d6a89b3c64f7
+
+04_sessions/author_session_17.txt
+  Источники/Сессия 17 — первоначальный пересказ и послесессионные уточнения.md
+  blob 15a73d086ec70e7838031c3aabaf39ce085ee3d3
+
+05_diaries/notes_6.txt
+  Источники/Записки Талиса о зельях, ч. 6.md
+  blob d7525d28d74b89f171d96f13b0fe898175cec584
+
+05_diaries/notes_7.txt
+  Источники/Записки Талиса о зельях, ч. 7.md
+  blob 7127e9442ce3f7c46638e0fed3db57b3f207a460
+
+05_diaries/notes_8.txt
+  Источники/Записки Талиса о первом этаже Собора после обновления (версия для Гильдии).md
+  blob 51cfc292f3c9826dc6a89d6532a52c920bbe482a
+
+05_diaries/notes_9.txt
+  Источники/Записки Талиса обо всём, что накопилось.md
+  blob 57456cf898ceff5692d03a88f0e7edd44ee905f4
+
+06_interviews/interview_0001_0348.txt
+  Источники/Талис — интервью 1–348 (исходник).md
+  blob b16394d979f4f68c7d1a07e4abd58c8ef5f9b3a6
+
+06_interviews/interview_0349_0649.txt
+  Источники/Талис — интервью 349–649 (исходник).md
+  blob b7552729c2cd70d6d28490c6cb160dbc3f36930e
+
+06_interviews/interview_0650_0740.txt
+  Источники/Талис — интервью 650–740 (исходник).md
+  blob 531dc55e92ebbc8aa0ff4510a492c1fde4c33a40
+
+06_interviews/interview_0741_0790.txt
+  Источники/Талис — интервью 741–790 (исходник).md
+  blob 8ab5421aae9677615e74b2cc1f2feb1962b4976f
+
+06_interviews/interview_0791_0890.txt
+  Кампании/Талис/Талис — анализ персонажа/03 — Анализ интервью/17 — Вопросы 791–890.md
+  blob 45ff0671e5a1f3c58f43c9368403e5da9b83178c
+
+06_interviews/interview_0791_0890_clarifications.txt
+  Кампании/Талис/Талис — анализ персонажа/03 — Анализ интервью/17а — Ответы на уточняющие вопросы.md
+  blob 75180a91de15d2ae3c81a029e93f0014016048bb
+
+06_interviews/interview_0891_0990_author_responses.txt
+  docs/character-context/interview-891-990-author-responses.md
+  blob 4360318a91426decafa161e753a21acb7ea87112
+
+06_interviews/interview_0891_0990_questions_and_original_analysis.txt
+  docs/character-context/interview-891-990-assistant-original.md
+  blob 9f2722b0b61ce858fc064e7c37223732667f7b4f
+
+06_interviews/interview_0991_0995.txt
+  Кампании/Талис/Талис — анализ персонажа/03 — Анализ интервью/18 — Вопросы с 991.md
+  blob 79d6dbb4da87e201a4393881f189b541613349ea
+
+06_interviews/interview_0996_1095_author_responses.txt
+  docs/character-context/interview-996-1095-author-responses.md
+  blob 329c018701eef8596ec4fb70d35e21fcee1b12da
+
+06_interviews/interview_0996_1095_questions.txt
+  docs/character-context/interview-996-1095-questions.md
+  blob 21e95a86fd38cc45157c53913b309f5bbada6f3b
+
+06_interviews/interview_1096_1235_register.txt
+  docs/character-context/interview-1096-1235-responses.md
+  blob 7e4377323e024ebf47f1f156503c152c61179bb0
+
+07_interview_reviews/reasoning_review_001_050.txt
+  docs/character-context/reasoning-review-001-050.md
+  blob c41bf554b31390c6178dbbbc87f2370a951fb449
+
+07_interview_reviews/reasoning_review_051_100.txt
+  docs/character-context/reasoning-review-051-100.md
+  blob 33b58ed1530a90f20eda5c8914da1cfa4451394f
+
+07_interview_reviews/reasoning_review_101_150.txt
+  docs/character-context/reasoning-review-101-150.md
+  blob ea27f66cda7558e7128ee6188147433adfb000de
+
+07_interview_reviews/reasoning_review_1046_1095.txt
+  docs/character-context/reasoning-review-1046-1095.md
+  blob 921236c7f84a1420ce423858f276238dd16b8267
+
+07_interview_reviews/reasoning_review_151_200.txt
+  docs/character-context/reasoning-review-151-200.md
+  blob ee57da12dffe883eb72bb6a22917ec289841c422
+
+07_interview_reviews/reasoning_review_201_250.txt
+  docs/character-context/reasoning-review-201-250.md
+  blob 3efdc91dd5314769131040521e2922b9797cd07e
+
+07_interview_reviews/reasoning_review_251_300.txt
+  docs/character-context/reasoning-review-251-300.md
+  blob 1878f1b10cc214ff1f46ddb98d3174e0232362aa
+
+07_interview_reviews/reasoning_review_301_348.txt
+  docs/character-context/reasoning-review-301-348.md
+  blob 1e426615cc1cfc6c2c2365f4139c2d2d01781672
+
+07_interview_reviews/reasoning_review_349_398.txt
+  docs/character-context/reasoning-review-349-398.md
+  blob 4a27fc16e4cf837ac86bbbc8c378f755c981ab62
+
+07_interview_reviews/reasoning_review_399_448.txt
+  docs/character-context/reasoning-review-399-448.md
+  blob a36eaea80aab9fdd656fa6040390c9145d791a89
+
+07_interview_reviews/reasoning_review_449_498.txt
+  docs/character-context/reasoning-review-449-498.md
+  blob 0da11a724266d01bef6224a67dda43b847baf959
+
+07_interview_reviews/reasoning_review_499_548.txt
+  docs/character-context/reasoning-review-499-548.md
+  blob f7927dcfbcd3ef513347a3f96062cebe61fc5e22
+
+07_interview_reviews/reasoning_review_549_598.txt
+  docs/character-context/reasoning-review-549-598.md
+  blob 571fde9b98f2ba6212f59ff6c6de13e05ba99006
+
+07_interview_reviews/reasoning_review_599_648.txt
+  docs/character-context/reasoning-review-599-648.md
+  blob bc21a1597e558bba247cd8c10f1605a9d46c0c53
+
+07_interview_reviews/reasoning_review_650_699.txt
+  docs/character-context/reasoning-review-650-699.md
+  blob 5fd1ad982edb778002c635e174d3af245ef0eb02
+
+07_interview_reviews/reasoning_review_700_749.txt
+  docs/character-context/reasoning-review-700-749.md
+  blob 1afb873dc07835a9f4e384fe3cbd79315157c33c
+
+07_interview_reviews/reasoning_review_750_790.txt
+  docs/character-context/reasoning-review-750-790.md
+  blob 5bdfb39a7c5d8b8d75cad45a905461a9fb1d6439
+
+07_interview_reviews/reasoning_review_791_840.txt
+  docs/character-context/reasoning-review-791-840.md
+  blob 5e6bc0ef4a091756a66ba32afa70dbdb7129de97
+
+07_interview_reviews/reasoning_review_841_890.txt
+  docs/character-context/reasoning-review-841-890.md
+  blob 4cb53725a24b8e97e097a6f55471dd1973794e5d
+
+07_interview_reviews/reasoning_review_891_940.txt
+  docs/character-context/reasoning-review-891-940.md
+  blob 724e133b8fbb2d2a49274090b1c34ce5ce2176e0
+
+07_interview_reviews/reasoning_review_941_990.txt
+  docs/character-context/reasoning-review-941-990.md
+  blob 072efe4f2258957d07173f0a17ce492a66b52b44
+
+07_interview_reviews/reasoning_review_991_995.txt
+  docs/character-context/reasoning-review-991-995.md
+  blob 03414f32786c7ab6410585081b17aa0d3571662e
+
+07_interview_reviews/reasoning_review_996_1045.txt
+  docs/character-context/reasoning-review-996-1045.md
+  blob c4638e52dbfc22f2cfea26d01a17034a01971b5d
+
+08_transcripts/s03_work_transcript.txt
+  Источники/Сессия 03 — рабочая полная стенограмма/S03_work_transcript.md
+  blob eb51a7121dd06ac6f743f8f2274ce8a65bfc30a8
+
+08_transcripts/s04_work_transcript.txt
+  Источники/Сессия 04 — рабочая полная стенограмма/S04_work_transcript.md
+  blob f38cb62a39751df489703a2e01ef173bb200874e
+
+08_transcripts/s05_work_transcript.txt
+  Источники/Сессия 05 — рабочая полная стенограмма/S05_work_transcript.md
+  blob e415331dff56381cf9f22044ad944ccb562021b5
+
+08_transcripts/s06_work_transcript.txt
+  Источники/Сессия 06 — рабочая полная стенограмма/S06_work_transcript.md
+  blob cce269e92c3c0dcce885f22ad6636ce3f87cb22e
+
+08_transcripts/s07_work_transcript.txt
+  Источники/Сессия 07 — рабочая полная стенограмма/S07_work_transcript.md
+  blob 2291aab1738b96f3d4956e5c4e7cb1e3bfc0f916
+
+08_transcripts/s08_work_transcript.txt
+  Источники/Сессия 08 — рабочая полная стенограмма/S08_work_transcript.md
+  blob 3d458569861da5f62f2dbfa85b6acef8f0fe4730
+
+08_transcripts/s09_work_transcript.txt
+  Источники/Сессия 09 — рабочая полная стенограмма/S09_work_transcript.md
+  blob ed77ba9e4b8c6edf5e47b146a03287e34fcbd692
+
+08_transcripts/s11_work_transcript.txt
+  Источники/Сессия 11 — рабочая полная стенограмма/S11_work_transcript.md
+  blob 41055fc29bb830e15104ac152213ab98b5d749cf
+
+08_transcripts/s12_work_transcript.txt
+  Источники/Сессия 12 — рабочая полная стенограмма/S12_work_transcript.md
+  blob 08ae882e1ed15cd741887b8e6326dfae7d81a4c5
+
+08_transcripts/s13_work_transcript.txt
+  Источники/Сессия 13 — рабочая полная стенограмма/S13_work_transcript.md
+  blob 4a1b89b184c3cc260e1734af4e3929fdb4394644
+
+08_transcripts/s14_work_transcript.txt
+  Источники/Сессия 14 — рабочая полная стенограмма/S14_work_transcript.md
+  blob b6e9a446936bfdb98b04c293dd4df4f77000aa15
+
+08_transcripts/s15_work_transcript.txt
+  Источники/Сессия 15 — рабочая полная стенограмма/S15_work_transcript.md
+  blob c58d89692b20056bffe1459d44ea29d959e6cbca
+
+08_transcripts/s16_work_transcript.txt
+  Источники/Сессия 16 — рабочая полная стенограмма/S16_work_transcript.md
+  blob bde2100c4cd2568be99729196030b30829f581f6
+
+08_transcripts/s01_work_transcript.txt
+  Источники/Сессия 01 — рабочая полная стенограмма/С01 — полная стенограмма с таймкодами.md
+  blob 6cd128ba7819bb8c2c8f6ff25d5c7340c3051772
+
+08_transcripts/s02_master_only_part_01.txt
+  Источники/Сессия 02 — рабочая стенограмма мастера/Часть 01.md
+  blob 433b2b043dff54a555c742166791afea35f06faa
+
+08_transcripts/s02_master_only_part_02.txt
+  Источники/Сессия 02 — рабочая стенограмма мастера/Часть 02.md
+  blob 5f3044e00061f940435d49a0542ae908ee06a19a
+
+08_transcripts/s02_master_only_part_03.txt
+  Источники/Сессия 02 — рабочая стенограмма мастера/Часть 03.md
+  blob 20ef045f7f2536536e11a774ecd22f094416c44c
+
+08_transcripts/s02_master_only_part_04.txt
+  Источники/Сессия 02 — рабочая стенограмма мастера/Часть 04.md
+  blob 096b60409557e5dbd57006d5e661935626925311
+
+08_transcripts/s02_master_only_part_05.txt
+  Источники/Сессия 02 — рабочая стенограмма мастера/Часть 05.md
+  blob f2db803c3dda939f9ec35af90e9f6da1bea37664
+
+08_transcripts/s02_master_only_part_06.txt
+  Источники/Сессия 02 — рабочая стенограмма мастера/Часть 06.md
+  blob b783be8886859b29bb8b265c937c002fda3e584d
+
+08_transcripts/s02_master_only_part_07.txt
+  Источники/Сессия 02 — рабочая стенограмма мастера/Часть 07.md
+  blob a2665c8c3a594de25a6f4dc1017baaa36bc3701d
+
+08_transcripts/s02_master_only_part_08.txt
+  Источники/Сессия 02 — рабочая стенограмма мастера/Часть 08.md
+  blob cff4be407118e6b4ff7cf01e86bd287c4a34cb99
+
+08_transcripts/s02_master_only_part_09.txt
+  Источники/Сессия 02 — рабочая стенограмма мастера/Часть 09.md
+  blob 059b2611d55507d95e0fb71f97b4502de983e846
+
+04_sessions/session_01.txt
+  Источники/Логи сессий 1–13 и записки Талиса.md#L6-L653
+  blob 46f90a56d9e890f9778f6c22fd49f014d1132c0e
+
+04_sessions/session_02.txt
+  Источники/Логи сессий 1–13 и записки Талиса.md#L654-L941
+  blob d5784aacb2e24caab8822d4153401475583fa9ab
+
+04_sessions/session_10.txt
+  Источники/Логи сессий 1–13 и записки Талиса.md#L1859-L1862
+  blob 67695a3df15963dd3fc6a80e8c22d42f0040a411
