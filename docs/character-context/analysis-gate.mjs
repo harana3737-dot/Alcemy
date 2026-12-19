@@ -13,6 +13,42 @@ const SOURCE={
   "review": "docs/character-context/notes-reasoning-09-accumulated.md",
   "review12": "docs/character-context/notes-reasoning-08-quest.md"
 };
+const cardDir="docs/character-context/reasoning-pilot/";
+function selectCards(read,request,add){
+ const index=read(cardDir+"examples.md");
+ const rows=[...index.text.matchAll(/^\| \[(.+?)\]\(cards\.md#(card-[\w-]+)\) \| (.+?) \|/gm)];
+ const file=cardDir+"cards.md";
+ const lines=read(file).text.replace(/\r\n/g,"\n").split("\n");
+ const ranges=new Map();
+ let active;
+ for(const [i,line] of lines.entries()){
+  if(/^## |^<a id="card-/.test(line)){
+   if(active)active.end=i;
+   active=null;
+  }
+  const id=line.match(/^<a id="(card-[\w-]+)">/)?.[1];
+  if(id){
+   if(ranges.has(id))throw Error("Duplicate card "+id);
+   active={start:i+1,end:lines.length};
+   ranges.set(id,active);
+  }
+ }
+ if(!rows.length||new Set(rows.map(r=>r[2])).size!==rows.length||rows.length!==ranges.size||rows.some(r=>!ranges.has(r[2])))throw Error("Card index mismatch");
+ const words=s=>new Set(s.toLowerCase().replaceAll("ё","е").match(/[а-я]{4,}/g)??[]);
+ const query=words(request.question);
+ const numbers=new Set([...request.question.matchAll(/№\s*(\d+)/g)].map(m=>"card-"+m[1]));
+ const hits=rows.map(([,title,id,tags])=>{
+  const terms=words(title+" "+tags);
+  const matches=[...query].filter(w=>terms.has(w));
+  const score=numbers.has(id)?1000:matches.reduce((n,w)=>n+1/rows.filter(r=>words(r[1]+" "+r[3]).has(w)).length,0);
+  return {id,score,matches};
+ }).filter(x=>x.score>=1).sort((a,b)=>b.score-a.score);
+ let ids=request.cards;
+ if(ids===undefined)ids=hits.slice(0,2).map(x=>x.id);
+ if(!Array.isArray(ids)||ids.length>2||ids.some(id=>!ranges.has(id))||new Set(ids).size!==ids.length)throw Error("Choose up to two distinct card IDs from examples.md");
+ for(const id of ids)add(id,file,ranges.get(id));
+ return {indexBlob:index.blob,count:rows.length,selected:ids,method:request.cards===undefined?"question":"explicit",candidates:hits.slice(0,5)};
+}
 function packet(read,revision,request){
  if(!/^[a-f0-9]{40}$/.test(revision)||typeof request.question!=="string"||!request.question.trim())throw Error("Required commit SHA and question");
  if(request.perspective!=="player")throw Error("Player-only packet: not for character or GM");
@@ -30,7 +66,9 @@ function packet(read,revision,request){
  add("model",SOURCE.model);add("bio",SOURCE.bio,{from:"## Кратко",until:"## Расширенный рассказ"});
  const required=["model","bio"],perspectives=[];
  const warnings=["Model and author knowledge are not the character's knowledge. Later material is retrospective, not contemporaneous. A source receipt is not proof of semantic reasoning."];
- if(request.mode==="context"){return {revision,request,parts,required:[],perspectives:[],warnings};}
+ const cards=selectCards(read,request,add);
+ if(request.mode==="context"&&!cards.selected.length)add("card-index",cardDir+"examples.md");
+ if(request.mode==="context"){return {revision,request,cards,parts,required:[],perspectives:[],warnings};}
  if(session===15||(session===null&&/воскреш|воскрес|адель|вернут.{0,25}(друга|близкого)/iu.test(request.question))){
   add("identity",SOURCE.bio,{from:"Талис не знал двух вещей.",until:"## Разговоры Томаса и Аэлиуса"});
   add("s12",SOURCE.s12,{from:"## Рад ли будет он тебя видеть?",until:"## Сад, который осыпался"});
@@ -46,7 +84,7 @@ function packet(read,revision,request){
  for(const e of extra){if(!e.path.startsWith("Источники/")&&!e.path.startsWith("docs/character-context/")&&!e.path.startsWith("Кампании/Талис/"))throw Error("Evidence outside player campaign");add(e.id,e.path,e);required.push(e.id)}
  if(required.length===2)throw Error("No primary scene: request.evidence must identify a relevant source/range.");
  if(session===15&&request.broad===true){add("full-session",SOURCE.s15);required.push("full-session")}
- return {revision,request,parts,required,perspectives,warnings};
+ return {revision,request,cards,parts,required,perspectives,warnings};
 }
 function check(p,answer){
  const errors=[];if(answer.revision!==p.revision||JSON.stringify(answer.request)!==JSON.stringify(p.request))errors.push("Wrong revision or request");
@@ -85,6 +123,10 @@ function tests(read,revision){
  {name:"missing model fails closed",pass:reject(()=>packet(path=>path===SOURCE.model?null:read(path),revision,request))},
  {name:"unrelated analysis requires source",pass:reject(()=>packet(read,revision,{question:"Почему он сделал зелье?",perspective:"player"}))},
  {name:"no player secrets in roleplay mode",pass:reject(()=>packet(read,revision,{...request,perspective:"talis"}))},
+ {name:"numbered card loads exact excerpt",pass:packet(read,revision,{...request,mode:"context",question:"№157"}).parts.some(x=>x.id==="card-157"&&x.text.includes("Обязанность командира")&&!x.text.includes("card-109"))},
+ {name:"scene card by topic",pass:packet(read,revision,{...request,mode:"context",question:"Почему Норт запомнил реверанс?"}).cards.selected.includes("card-nort-curtsy")},
+ {name:"unknown card rejected",pass:reject(()=>packet(read,revision,{...request,cards:["card-unknown"]}))},
+ {name:"card cannot replace scene",pass:reject(()=>packet(read,revision,{question:"№157",perspective:"player",cards:["card-157"]}))},
  {name:"context phrase loads whole model",pass:packet(read,revision,{question:"Контекст персонажа",perspective:"player",mode:"context"}).parts[0].text===p.parts[0].text}
  ],badErrors:check(p,bad),sourceCount:p.parts.length};
 }
