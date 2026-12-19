@@ -1,4 +1,4 @@
-# Резервный запуск Alcemy 1.3.11
+# Резервный запуск Alcemy 1.4.0
 
 При ошибке загрузчика используй GitHub. Определи основную ветку harana3737-dot/Alcemy и её HEAD. Читай все файлы на одной ревизии.
 
@@ -17,6 +17,7 @@
 - [alcemy-crafts-analysis](plugins/alcemy/skills/alcemy-crafts-analysis/SKILL.md)
 - [alcemy-development](plugins/alcemy/skills/alcemy-development/SKILL.md)
 - [alcemy-entry](plugins/alcemy/skills/alcemy-entry/SKILL.md)
+- [alcemy-literary-editor](plugins/alcemy/skills/alcemy-literary-editor/SKILL.md) — истории, диалоги, рецензии и планы правок
 - [alcemy-orchestration](plugins/alcemy/skills/alcemy-orchestration/SKILL.md)
 - [alcemy-reconstruction](plugins/alcemy/skills/alcemy-reconstruction/SKILL.md)
 - [alcemy-session](plugins/alcemy/skills/alcemy-session/SKILL.md)
