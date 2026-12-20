@@ -37,13 +37,42 @@ def main():
     group.add_argument("--chapter", help="Название раздела или его начальная строка")
     group.add_argument("--lines", help="Строки от N до M включительно, N:M")
     group.add_argument("--find", help="Найти фразу и показать номера строк")
+    group.add_argument("--check", action="store_true", help="Сверить сборку истории Томаса и Аэлиуса")
+    group.add_argument("--build", action="store_true", help="Собрать историю Томаса и Аэлиуса")
+    group.add_argument("--part", type=int, help="Номер файла в order.txt")
     args = parser.parse_args()
+    if (args.build or args.check or args.part is not None) and args.story != "аэлиус":
+        parser.error("Укажите историю аэлиус")
     if not args.story:
         for key, name in STORIES.items():
             print(key, "—", name)
         return
     path = ROOT / (STORIES[args.story] + ".md")
-    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    if args.story == "аэлиус":
+        folder = ROOT / "Томас и Аэлиус"
+        names = (folder / "order.txt").read_text(encoding="utf-8").splitlines()
+        if not names or len(names) != len(set(names)):
+            parser.error("Пустой список или повтор части")
+        parts = [(folder / name).resolve() for name in names]
+        if any(folder.resolve() not in p.parents or p.suffix != ".md" for p in parts):
+            parser.error("Проверьте пути частей")
+        if args.part is not None:
+            if not 1 <= args.part <= len(parts):
+                parser.error("Нет такой части")
+            sys.stdout.buffer.write(parts[args.part - 1].read_bytes())
+            return
+        data = b"".join(p.read_bytes() for p in parts)
+        lines = data.decode("utf-8").splitlines(keepends=True)
+        if args.check:
+            if data != path.read_bytes():
+                parser.error("Сборка отличается от частей")
+            print("OK", len(parts), len(data))
+            return
+        if args.build:
+            path.write_bytes(data)
+            return
+    else:
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
     if args.find is not None:
         if not args.find.strip():
             parser.error("Укажите фразу")
