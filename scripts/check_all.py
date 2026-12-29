@@ -243,9 +243,19 @@ MASTER_PANEL_PATHS = {'Пульт мастера.html', 'Кампании/Тал
                       'scripts/cards/master_tpl.html', 'scripts/test_master_panel.cjs'}
 MASTER_PACK_CODE = {'scripts/master_pack.py', 'scripts/test_master_pack.py'}
 
+# Direct and transitive repository inputs of scenario_engine.py's grid.
+MONTE_CARLO_INPUTS = frozenset({
+    'scripts/scenario_engine.py', 'scripts/sim.py', 'scripts/sim_guidance.py',
+    'scripts/rules_data.py', 'scripts/rules.json',
+})
+
+CHARACTER_CONTEXT_CHECK = ('docs/character-context/context-index.mjs', '--verify')
+CHARACTER_GATE_CHECK = ('docs/character-context/analysis-gate.mjs', '--verify')
+CHARACTER_ANALYSIS_DIR = 'Кампании/Талис/Талис — анализ персонажа/'
+
 BUILD_SCOPE_ORDER = ('inventory', 'helper', 'crafts', 'master', 'master-text', 'master-panel',
                      'text', 'library', 'library-ui', 'session', 'shaerra', 'economy', 'master-pack',
-                     'book', 'card-registry', 'checks')
+                     'book', 'card-registry', 'character-context', 'routing', 'checks')
 
 
 def scope_argument(value):
@@ -312,7 +322,9 @@ def select_scope(files):
             areas.add('crafts')
         elif name.startswith('Шаэрра/') or name == 'scripts/test_shaerra.cjs':
             areas.add('shaerra')
-        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', 'scripts/test_build_handoff.py', 'scripts/ci/build_handoff.py', 'scripts/ci/read_build_handoff.cjs', 'scripts/ci/check_build_handoff.cjs', 'scripts/cards/check_transaction_baseline.cjs', 'scripts/test_document_manifest.py', 'scripts/test_document_paths.py', 'scripts/battle_archive.py', 'scripts/test_battle_archive.py', 'Кампании/Талис/Боевые журналы/index.json', 'scripts/test_master_html.py', 'scripts/test_build_graph.py', 'scripts/test_migrated_paths.py', 'scripts/test_campaign_library.py', 'scripts/test_player_book_links.py', '.github/workflows/check.yml', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
+        elif name in {'scripts/check_all.py', 'scripts/test_check_all.py', '.github/workflows/check.yml'}:
+            areas.add('routing')
+        elif name in {'scripts/test_build_handoff.py', 'scripts/ci/build_handoff.py', 'scripts/ci/read_build_handoff.cjs', 'scripts/ci/check_build_handoff.cjs', 'scripts/cards/check_transaction_baseline.cjs', 'scripts/test_document_manifest.py', 'scripts/test_document_paths.py', 'scripts/battle_archive.py', 'scripts/test_battle_archive.py', 'Кампании/Талис/Боевые журналы/index.json', 'scripts/test_master_html.py', 'scripts/test_build_graph.py', 'scripts/test_migrated_paths.py', 'scripts/test_campaign_library.py', 'scripts/test_player_book_links.py', 'scripts/cards/check_architecture_fixtures.cjs', 'scripts/cards/check_identity_audit.cjs', 'scripts/cards/identity_audit_reference.cjs', 'docs/architecture/party-profile-migration.json', 'docs/architecture/recipe-knowledge-migration.json', 'docs/architecture/session19-replay.json', 'docs/architecture/catalog-identity-baseline.json', 'docs/architecture/recipe-price-impact.json'}:
             areas.add('checks')
         elif name in pack_inputs and name.endswith('.md'):
             areas.add('master-pack')
@@ -361,6 +373,9 @@ def select_scope(files):
             # The migration checks were already selected above. These paths are
             # documentation, not unknown shared Python/JS code.
             pass
+        elif (name.startswith('docs/character-context/') and name.endswith(('.md', '.json', '.mjs'))
+              or name.startswith(CHARACTER_ANALYSIS_DIR) and name.endswith('.md')):
+            areas.add('character-context')
         elif name.startswith('scripts/') and name not in {'scripts/README.md'}:
             return 'full'
         elif name in {FULL_RULES, 'Алхимия Талиса — полные правила v0.3.md', TABLE_RULES, 'Алхимия Талиса — правила за столом.md',
@@ -387,6 +402,8 @@ def scoped_plan(scope, root, files=()):
     scopes = set(scope.split('+'))
     if 'master' in scopes:
         scopes.difference_update({'master-text', 'master-panel'})
+    if 'checks' in scopes:
+        scopes.discard('routing')  # The broader checks already exercise these tests.
     if 'library-ui' in scopes:
         scopes.discard('library')
     plans = [single_scope_plan(area, root, files) for area in BUILD_SCOPE_ORDER if area in scopes]
@@ -410,7 +427,7 @@ def single_scope_plan(scope, root, files):
     if scope in {'inventory', 'helper'}:
         if scope == 'inventory':
             builders.append(('scripts/current_inventory.py', '--write'))
-            html('Талис — лист персонажа')
+            html(TALIS_SHEET.removesuffix('.md'))
             checks += [('scripts/current_inventory.py', '--check'), ('scripts/test_current_inventory.py',)]
         builders.append(('scripts/cards/helper.py',))
         checks += [('scripts/cards/test_seed_inventory.py',), ('scripts/cards/test_combat_limits.py',), ('scripts/cards/test_catalog_identity.py',),
@@ -459,6 +476,10 @@ def single_scope_plan(scope, root, files):
         builders = [('scripts/player_book.py',)]
         checks = [('scripts/player_book.py', '--check')]
         browsers = ['scripts/test_player_book.cjs']
+    elif scope == 'character-context':
+        checks = [CHARACTER_CONTEXT_CHECK, CHARACTER_GATE_CHECK]
+    elif scope == 'routing':
+        checks = [('scripts/test_check_all.py',), ('scripts/test_build_graph.py',), ('scripts/test_document_manifest.py',)]
     elif scope == 'checks':
         checks = [('scripts/test_check_all.py',), ('scripts/test_build_handoff.py',), ('scripts/ci/check_build_handoff.cjs',), ('scripts/cards/check_transaction_baseline.cjs',), ('scripts/test_document_manifest.py',),
                   ('scripts/test_document_paths.py',), ('scripts/test_battle_archive.py',), ('scripts/test_master_html.py',),
@@ -527,8 +548,10 @@ def check(root=ROOT, *, slow=False, browser=False, sources=False, quick=False,
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONPATH=os.pathsep.join((str(copy/'scripts'),str(copy/'scripts/cards'))))
         py = [sys.executable, '-B']
         for args in builders + checks:
-            command = ['node', *args] if args[0].endswith('.cjs') else py + list(args)
-            if not run(command, copy, env, failures):
+            command = ['node', *args] if args[0].endswith(('.cjs', '.mjs')) else py + list(args)
+            # Pinned Git blobs are read from the checkout by both character checks.
+            command_root = root if args in (CHARACTER_CONTEXT_CHECK, CHARACTER_GATE_CHECK) else copy
+            if not run(command, command_root, env, failures):
                 break
         if slow and not failures:
             run(py+['scripts/report.py'], copy, env, failures)
@@ -590,9 +613,10 @@ def main():
             print(f'ОШИБКА: граф сборки: {error}', file=sys.stderr)
             return 1
         plan = dict(scope=scope, automatic=scope == 'full' or bool(builders or checks or browsers),
-                    node=scope == 'full' or bool(browsers) or any(command[0].endswith('.cjs') for command in builders + checks),
+                    monte_carlo=args.scope == 'full' or files is None or bool(MONTE_CARLO_INPUTS & files),
+                    node=scope == 'full' or bool(browsers) or any(command[0].endswith(('.cjs', '.mjs')) for command in builders + checks),
                     browser=args.browser if scope == 'full' else bool(browsers),
-                    python=scope == 'full' or any(p.endswith('.py') for p in files or ()),
+                    python=scope == 'full' or 'routing' in scope.split('+') or any(p.endswith('.py') for p in files or ()),
                     files=sorted(files) if files is not None else None)
         if args.details:
             if scope == 'full':

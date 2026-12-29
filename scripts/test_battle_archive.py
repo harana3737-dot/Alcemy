@@ -22,11 +22,11 @@ class BattleArchiveTests(unittest.TestCase):
     def test_metadata_lookup_does_not_read_journal(self):
         with patch('battle_archive.read_verified', side_effect=AssertionError('read')):
             hits = find('чешуйка', 5)
-            self.assertEqual([h['id'] for h in hits], ['S05-L54'])
+            self.assertEqual([h['id'] for h in hits], ['S05-L56'])
             self.assertEqual(find('нет такого заголовка'), [])
 
     def test_excerpt_reads_only_selected_lines(self):
-        result = excerpt('S05-L54')
+        result = excerpt('S05-L56')
         self.assertIn('## Чешуйка спасает Талиса', result)
         self.assertNotIn('## Арбалетчик и Клара погибают', result)
         with self.assertRaises(ValueError):

@@ -72,6 +72,35 @@ assert 'rules_data' not in sys.modules
             self.assertEqual(talis(ROOT), self.kit)
         read.assert_called_once()
 
+    def test_research_follows_current_snapshot_not_historical_plan(self):
+        from copy import deepcopy
+        from current_inventory import load
+
+        snapshot = deepcopy(load(ROOT))
+        tracks = {track['id']: track for track in snapshot['tracks']}
+        tracks['mastery-2-3']['current'] = 13.25
+        tracks['formula-body-common'].update(current=3, done=True)
+        snapshot['state']['mat']['gold'] = 999
+        with patch('session_kit.load', return_value=snapshot):
+            blocks = {item['id']: item['text'] for item in talis(ROOT)['blocks']}
+        research = blocks['research']
+        self.assertIn('Мастерство 2 → 3: практика **13,25/15**, осталось **1,75**.', research)
+        self.assertIn('Формула «Эликсир Тела», обычная: **3/3** — завершено.', research)
+        self.assertNotIn('151,78', research)
+        self.assertNotIn('день 20', research)
+        self.assertNotIn('Шаг сквозь туман', research)
+        self.assertIn('Кошелёк — 999 зм.', blocks['materials'])
+        self.assertIn('Кошелёк и материалы', research)
+
+    def test_research_missing_tracks_does_not_invent_progress(self):
+        from session_kit import research_reference
+
+        self.assertIn('В снимке нет треков', research_reference({}))
+        data = {'tracks': [{'id': 'new', 'name': 'Мастерство 3 → 4',
+                            'group': 'mastery'}]}
+        self.assertIn('прогресс не указан — статус завершения не указан',
+                      research_reference(data))
+
     def test_block_references_match_published_pages(self):
         from session_search import block_references
         from session_kit import outputs

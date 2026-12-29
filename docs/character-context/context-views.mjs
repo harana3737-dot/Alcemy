@@ -1,5 +1,6 @@
 const aliases={
   "самооценка": "self-worth",
+  "интеллект": "intellect",
   "эстетика": "aesthetics",
   "эстетическое восприятие": "aesthetics",
   "опыт": "experience",
@@ -30,6 +31,7 @@ const aliases={
   "знания товарищей": "party",
   "аэлиус": "identity",
   "аэлитриакс": "identity",
+  "белая ящерица": "identity",
   "паразит": "identity",
   "сова": "identity",
   "личность": "identity",
@@ -110,12 +112,25 @@ const charEntities={
   "Аэлитриакс": [
     "scale-control-early",
     "magic-direction-choice",
-    "scale-control"
+    "scale-control",
+    "scale-growth-belief-s19"
   ],
   "Паразит": [],
   "сова": []
 };
 const safeViews={
+  "scale-growth-belief-s19": {
+    "as_of": "конец с19",
+    "statement": "После обнаружения дальнейшего распространения чешуи в с19 считает, что его опыты с корнем дополнительно стимулируют изменение, начатое драконом, которого он называет «белой ящерицей». Это его вывод, а не установленный механизм."
+  },
+  "herbarium-use-s19": {
+    "as_of": "конец с19",
+    "statement": "Берёт гербарий Сарры на сверку растений; в нём есть рисунки и текстовые варианты. Хочет сохранить свидетельство пережитой истории."
+  },
+  "memory-after-transformation": {
+    "as_of": "конец с19",
+    "statement": "Если книгу нельзя копировать, рассчитывает записать прочитанное по памяти; старается запоминать как можно больше."
+  },
   "aelius-belief-early": {
     "as_of": "до с1",
     "statement": "Считает Аэлиуса погибшим; помнит его как полевого лекаря, сильного мага и близкого друга."
@@ -374,6 +389,13 @@ test("unknown topic no candidates",()=>characterKnowledge(d,"неизвестн�
 test("entity inflections match without cross-identity or substring",()=>matchesEntity("Рассказ Аэлиуса.",entityVariants("Аэлиусом"))&&!matchesEntity("Аэлитриакс и псевдоАэлиус",entityVariants("Аэлиус")));
 test("raw source search denied in character mode",()=>{try{enforceMode("--find",null,"talis");return false}catch{return true}});
 test("changed time fails closed in character projection",()=>{const clone={knowledge:{...d.knowledge,entries:d.knowledge.entries.map(x=>x.id==="aelius-identity"?{...x,as_of:"с1"}:x)}};return characterKnowledge(clone,"Аэлиус",1).results.length===1});
+test("scale inference only after session 19",()=>!characterKnowledge(d,"magic",18).results.some(x=>x.statement.includes("дополнительно стимулируют"))&&characterKnowledge(d,"magic",19).results.some(x=>x.statement.includes("дополнительно стимулируют")));
+test("dragon nickname remains character speech in the scale-growth explanation",()=>{
+  const record=knowledgeCandidates(d,"magic",19).find(x=>x.id==="scale-growth-belief-s19");
+  const projection=characterKnowledge(d,"magic",19).results.find(x=>x.statement.includes("дополнительно стимулируют"));
+  return record?.talis_view.includes("называет «белой ящерицей»")&&projection?.statement.includes("называет «белой ящерицей»");
+});
+test("late herbarium use and memory are safe without author-only motive",()=>{const early=characterKnowledge(d,"alchemy",18).results,late=characterKnowledge(d,"alchemy",19).results;return !early.some(x=>x.statement.includes("текстовые варианты"))&&late.some(x=>x.statement.includes("текстовые варианты"))&&late.some(x=>x.statement.includes("по памяти"))&&!late.some(x=>/сокровищниц|Аэлитриакс/.test(x.statement))});
 test("Aelius death belief and known magic do not imply a change",()=>{const early=characterKnowledge(d,"Аэлиус",1).results,late=characterKnowledge(d,"Аэлиус",19).results;return early.length===1&&late.length===2&&late.every(x=>x.statement===early[0].statement)&&!late.some(x=>x.statement.includes("скрывал"))});
 return results}
 export {resolveTopic,snapshot,validSession,entityVariants,matchesEntity,knowledgeCandidates,historicalTopic,characterKnowledge,parseOptions,enforceMode,temporalTests};
