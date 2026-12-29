@@ -23,7 +23,7 @@ def sections(lines):
     stop = next((i for i, line in enumerate(lines)
                  if line.startswith("[Редакторские материалы](")), len(lines))
     headings = [i for i in range(start + 1, stop)
-                if re.match(r"^#{2,3} ", lines[i])]
+                if re.match(r"^#{2,6} ", lines[i])]
     if not headings or any(line.strip() for line in lines[start + 1:headings[0]]):
         headings.insert(0, start)
     for first, end in zip(headings, headings[1:] + [stop]):
@@ -40,7 +40,10 @@ def main():
     group.add_argument("--check", action="store_true", help="Сверить сборку истории Томаса и Аэлиуса")
     group.add_argument("--build", action="store_true", help="Собрать историю Томаса и Аэлиуса")
     group.add_argument("--part", type=int, help="Номер файла в order.txt")
+    parser.add_argument("--scene", type=int, help="Начальная строка сцены внутри части")
     args = parser.parse_args()
+    if args.scene is not None and args.part is None:
+        parser.error("--scene требует --part")
     if (args.build or args.check or args.part is not None) and args.story != "аэлиус":
         parser.error("Укажите историю аэлиус")
     if not args.story:
@@ -59,7 +62,20 @@ def main():
         if args.part is not None:
             if not 1 <= args.part <= len(parts):
                 parser.error("Нет такой части")
-            sys.stdout.buffer.write(parts[args.part - 1].read_bytes())
+            source = parts[args.part - 1].read_bytes()
+            if args.scene is not None:
+                from story_routes import ranges
+                rows = source.decode().splitlines(True)
+                for first, last, title in ranges(rows):
+                    if args.scene == 0:
+                        print(f"{first}:{last} {title}")
+                    elif first == args.scene:
+                        sys.stdout.write("".join(rows[first-1:last]))
+                        return
+                if args.scene != 0:
+                    parser.error("Нет сцены с такой строки, см. --scene 0")
+                return
+            sys.stdout.buffer.write(source)
             return
         data = b"".join(p.read_bytes() for p in parts)
         lines = data.decode("utf-8").splitlines(keepends=True)
