@@ -59,9 +59,9 @@ class Light(unittest.TestCase):
         self.assertIn("не запускай сквозную".casefold(), EDITOR.casefold())
 
     def test_line(self):
-        lines = (WORK / (WORK / "order.txt").read_text().splitlines()[10]).read_text().splitlines(True)
+        lines = ["#### Тест\n"] + ["текст\n"] * 47 + ["***\n", "дальше\n"]
         self.assertEqual(next(ranges(lines))[:2], (1, 48))
-        self.assertIn("Рудольфа", lines[24])
+        self.assertEqual(list(ranges(lines))[1][:2], (49, 50))
 
     def test_chapter(self):
         self.assertIn("вся глава", EDITOR)
