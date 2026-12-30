@@ -2,7 +2,7 @@ name: Проверка литературного блока
 on:
   push:
     branches: ['codex/story-*']
-    paths: ['story-request.json', 'Источники/Наработки сцен Талиса/**']
+    paths: ['story-request.json', 'Источники/Наработки сцен Талиса/**', 'docs/continuity/CURRENT.md', '.github/workflows/story.yml']
 permissions:
   contents: write
 jobs:
