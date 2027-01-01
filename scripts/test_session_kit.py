@@ -189,6 +189,11 @@ assert 'rules_data' not in sys.modules
         self.assertIn('Ж-153', blocks['recipe-knowledge'])
         self.assertIn('1.1 → 2.2 → 3.3', blocks['recipe-knowledge'])
 
+    def test_campaign_sections(self):
+        blocks = {b['id']: b['text'] for b in self.kit['blocks']}
+        self.assertIn('Лаборатория', blocks['work'])
+        self.assertIn('sheet', {b['id'] for b in shaerra(ROOT)['blocks']})
+
     def test_campaign_search_isolation(self):
         kit = shaerra(ROOT)
         self.assertEqual(matching_blocks(kit, 'Какие руны сейчас у Шаэрры?')[0]['id'], 'runes')

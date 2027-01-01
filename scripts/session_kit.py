@@ -177,7 +177,7 @@ def talis(root):
     alchemy = alchemy_values(profile, MB)
     work = re.sub(r'её [+-]\d+ дают общий бонус алхимии \*\*[+-]\d+\*\*',
                   f'её {alchemy["laboratory"]:+d} дают общий бонус алхимии **{alchemy["laboratory_bonus"]:+d}**',
-                  current[1])
+                  next(paragraph for paragraph in current if paragraph.startswith('Лаборатория ')))
     work = re.sub(r'На обычном рабочем месте \*\*[+-]\d+\*\*',
                   f'На обычном рабочем месте **{alchemy["ordinary_bonus"]:+d}**', work)
     return dict(campaign='talis', source=path.as_posix(), created=snapshot['created'],
@@ -194,7 +194,8 @@ def shaerra(root):
     state = (root / SHAERRA_STATE).read_text()
     return dict(campaign='shaerra', source='Состояние кампании.md',
                 blocks=[block('runes','Текущие руны',section(state,'## Текущие руны')),
-                        block('party','Путь и находки',section(state,'## Последние сведения о пути и находках'))])
+                        block('party','Путь и находки',section(state,'## Последние сведения о пути и находках')),
+                        block('sheet', 'Актуальный лист', section(state,'## Актуальный лист'))])
 
 
 def outputs(campaign):
