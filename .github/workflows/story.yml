@@ -1,0 +1,29 @@
+name: Проверка литературного блока
+on:
+  push:
+    branches: ['codex/story-*']
+    paths: ['story-request.json', 'Источники/Наработки сцен Талиса/**', 'docs/continuity/CURRENT.md', '.github/workflows/story.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Собрать на ветке заявки
+        run: |
+          if test -f story-request.json; then
+            python3 -B scripts/story_edit.py story-request.json
+            git rm story-request.json
+          else
+            python3 -B scripts/story_routes.py
+          fi
+          python3 -B scripts/read_story.py аэлиус --check
+          python3 -B scripts/test_story_light.py
+          git add -- 'Источники/Наработки сцен Талиса' docs/writing/addresses
+          git diff --cached --quiet && exit 0
+          git diff --cached --stat
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git commit -m "Собрать согласованный блок и проверить индекс"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

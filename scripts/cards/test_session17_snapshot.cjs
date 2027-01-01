@@ -85,6 +85,34 @@ const base=process.env.ALCEMY_URL||'http://127.0.0.1:8770';
    spendProbe({cost:{gold:5}},1);
    return [ST.mat.reagents,ST.mat.gold===before,essMatch(held,'Тело')];
   }),[15,true,false]);
+  // Текущий указатель проверяется в реальном браузере, а не только валидатором JSON.
+  const saves=path.resolve(__dirname,'../../Источники/Сохранения');
+  const pointer=JSON.parse(fs.readFileSync(path.join(saves,'current.json'),'utf8'));
+  const currentFile=path.join(saves,pointer.snapshot);
+  const data=JSON.parse(fs.readFileSync(currentFile,'utf8'));
+  const expected={
+   gold:data.state.mat.gold,hp:data.state.talis.hp,sp:data.state.talis.sp+data.state.talis.meta,
+   slots:data.state.talis.slots,T:data.state.T,hours:data.state.hrs.total,reagents:data.state.mat.reagents,
+   herbs:data.state.mat.herbs.map(h=>({k:h.k,l:h.l,q:h.q})),
+   ess:data.state.mat.ess.map(e=>({id:e.id,q:e.q,st:e.st,note:e.note||''})),
+   cat:data.state.mat.cat.map(c=>({id:c.id,o:c.o,stable:c.stable,used:c.used,risk:c.risk??5})),
+   other:data.state.mat.other.map(e=>({n:e.n,q:e.q,note:e.note||''})),
+   growth:data.tracks.find(t=>t.id==='mastery-2-3').current,
+   root2:data.tracks.find(t=>t.id==='project-root-2').current
+  };
+  for(let i=0;i<2;i++){
+   await restore(currentFile);await page.reload();await page.waitForFunction(()=>JDB&&ST.mat&&TR.length);
+   const live=await page.evaluate(()=>({
+    gold:ST.mat.gold,hp:talis().hp,sp:sorceryTotal(),slots:talis().slots,T:ST.T,hours:ST.hrs.total,reagents:ST.mat.reagents,
+    herbs:ST.mat.herbs.map(h=>({k:h.k,l:h.l,q:h.q})),
+    ess:ST.mat.ess.map(e=>({id:e.id,q:e.q,st:e.st,note:e.note||''})),
+    cat:ST.mat.cat.map(c=>({id:c.id,o:c.o,stable:c.stable,used:c.used,risk:c.risk??5})),
+    other:ST.mat.other.map(e=>({n:e.n,q:e.q,note:e.note||''})),
+    growth:TR.find(t=>t.id==='mastery-2-3').current,root2:TR.find(t=>t.id==='project-root-2').current
+   }));
+   assert.deepEqual(live,expected,'current pointer survives repeated browser import and reload');
+  }
+  console.log('PASS: current snapshot pointer, raw trophies, resources and notes after two browser imports and reloads');
   assert.deepEqual(errors,[]);await context.close();
   console.log('PASS: session17 LSS resources, pooled points, gift once, no duplicate consumption, reload and repeated import');
  }finally{await browser.close()}

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аналитический центр Alcemy</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#193337;--muted:#4e6261;--accent:#226d62;--paper:#f4f3ed;--edge:#d8dfd8}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:#183b3a;color:#fff;padding:1.75rem max(1rem,calc((100% - 68rem)/2))}
+header a{color:#d6f1e7}
+h1,h2{font-family:Georgia,serif;line-height:1.2}
+h1{font-size:clamp(1.7rem,4vw,2.7rem);margin:.2rem 0 .45rem}
+h2{font-size:1.45rem;margin:0 0 .85rem}
+h3{margin:1rem 0 .4rem;font-size:1rem}
+p{margin:.5rem 0}
+a{color:#17665c;text-underline-offset:.18em;overflow-wrap:anywhere}
+nav,main,footer{max-width:70rem;margin:auto;padding:0 1rem}
+nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-block:1.2rem}
+button,select,input{font:inherit}
+button,select{background:white;color:var(--ink);border:1px solid #aebfb7;border-radius:.5rem;padding:.45rem .7rem}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+:focus-visible{outline:2px solid #b55619;outline-offset:3px}
+section,.card{background:white;border:1px solid var(--edge);border-radius:.7rem;padding:1rem}
+section{margin-bottom:1rem;min-width:0}
+.cards,.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem;margin-bottom:1rem}
+strong.value{display:block;font-size:1.65rem;font-variant-numeric:tabular-nums}
+small,.muted{color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:.8rem;margin:1rem 0}
+.controls label{display:grid;gap:.25rem;max-width:100%}
+.controls input{accent-color:var(--accent);max-width:100%}
+.chart{list-style:none;padding:0;margin:1rem 0}
+.chart li{margin:.9rem 0}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:.65rem}
+.line b{white-space:nowrap}
+.bar,progress{display:block;width:100%;height:.65rem;background:#e8eeea;border:0;border-radius:1rem;overflow:hidden;accent-color:var(--accent)}
+progress::-webkit-progress-bar{background:#e8eeea}
+progress::-webkit-progress-value{background:var(--accent)}
+.bar span{display:block;height:100%;background:var(--accent)}
+.bar .loss{background:#9c4a26}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:.6rem;border-bottom:1px solid var(--edge);vertical-align:top}
+th{color:var(--muted)}
+details{margin:.8rem 0}
+summary{cursor:pointer;font-weight:600}
+.note{padding:.75rem;background:#f8f2e4;border-radius:.4rem;color:#574720}
+footer{padding-bottom:1.5rem}
+</style>
+</head>
+<body>
+<header>
+<h1>Аналитический центр Alcemy</h1>
+<p id="revision"></p>
+</header>
+<nav aria-label="Разделы аналитики"></nav>
+<main id="view"></main>
+<footer><a href="https://chatgpt.com/space/page_b117b48815d881919bcad03094fddb69">Прототип в ChatGPT</a></footer>
+<script id="snapshot" type="application/json">{"schema_version":1,"revision":"ab171ff837d92bacbb964492b15887f18c3bd4ec","revision_url":"https://github.com/harana3737-dot/Alcemy/commit/ab171ff837d92bacbb964492b15887f18c3bd4ec","sources":{"pointer":{"path":"Источники/Сохранения/current.json","blob_sha":"d4301d561b4cf2bcccefc686f7569cb1f26fa676","url":"https://github.com/harana3737-dot/Alcemy/blob/ab171ff837d92bacbb964492b15887f18c3bd4ec/%D0%98%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B8/%D0%A1%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F/current.json"},"profile":{"path":"scripts/cards/party_profile.json","blob_sha":"4355b109d8dff799a2b490c7e1b1b6a46c2799a5","url":"https://github.com/harana3737-dot/Alcemy/blob/ab171ff837d92bacbb964492b15887f18c3bd4ec/scripts/cards/party_profile.json"},"economy":{"path":"Для игрока — книга экономики.md","blob_sha":"1ca70b2d4872abed3df8eb8628c967fb76b41b87","url":"https://github.com/harana3737-dot/Alcemy/blob/ab171ff837d92bacbb964492b15887f18c3bd4ec/%D0%94%D0%BB%D1%8F%20%D0%B8%D0%B3%D1%80%D0%BE%D0%BA%D0%B0%20%E2%80%94%20%D0%BA%D0%BD%D0%B8%D0%B3%D0%B0%20%D1%8D%D0%BA%D0%BE%D0%BD%D0%BE%D0%BC%D0%B8%D0%BA%D0%B8.md"},"fae":{"path":"Источники/Кампания Талиса — реестр попаданий по Фаэнону.md","blob_sha":"b01817eb7a792f5eee64f9f4b05b4c2870e1363b","url":"https://github.com/harana3737-dot/Alcemy/blob/ab171ff837d92bacbb964492b15887f18c3bd4ec/%D0%98%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B8/%D0%9A%D0%B0%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F%20%D0%A2%D0%B0%D0%BB%D0%B8%D1%81%D0%B0%20%E2%80%94%20%D1%80%D0%B5%D0%B5%D1%81%D1%82%D1%80%20%D0%BF%D0%BE%D0%BF%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B9%20%D0%BF%D0%BE%20%D0%A4%D0%B0%D1%8D%D0%BD%D0%BE%D0%BD%D1%83.md"},"lael":{"path":"Источники/Кампания Талиса — реестр попаданий по Лаэлю.md","blob_sha":"0b03b5ee9162b72bbc3c9b7c9dcabaf04a4ebb6d","url":"https://github.com/harana3737-dot/Alcemy/blob/ab171ff837d92bacbb964492b15887f18c3bd4ec/%D0%98%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B8/%D0%9A%D0%B0%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F%20%D0%A2%D0%B0%D0%BB%D0%B8%D1%81%D0%B0%20%E2%80%94%20%D1%80%D0%B5%D0%B5%D1%81%D1%82%D1%80%20%D0%BF%D0%BE%D0%BF%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B9%20%D0%BF%D0%BE%20%D0%9B%D0%B0%D1%8D%D0%BB%D1%8E.md"},"save":{"path":"Источники/Сохранения/alcemy-save-2026-12-07-session20-xp-talis-faeanon.json","blob_sha":"8b90e5b3dc3fa36a44ef4413e02d87dee49397ea","url":"https://github.com/harana3737-dot/Alcemy/blob/ab171ff837d92bacbb964492b15887f18c3bd4ec/%D0%98%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B8/%D0%A1%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F/alcemy-save-2026-12-07-session20-xp-talis-faeanon.json"}},"dependencies":{"build":{"selected_save":["pointer"],"resources":["selected_save","save","profile"],"development":["selected_save","save"],"economy_rates":["economy"],"fae_events":["fae"],"lael_events":["lael"],"hit_events":["fae_events","lael_events"]},"view":{"profit":["economy_rates","buyer","hours"],"hit_summary":["hit_events","character","session"],"track_progress":["development","group"]}},"resources":{"date":"2026-12-07","mat":{"gold":172.28,"herbs":[{"k":"heal","l":2,"q":25.5},{"k":"heal","l":3,"q":6},{"k":"poison","l":3,"q":10}],"ess":[{"id":"e4","n":"Фрагмент аномальной рубцовой ткани","types":["Тело"],"l":2,"q":2,"st":"fresh","note":"у Анариэль, Талису не возвращены; условия хранения уточняются","held":true},{"id":"fire-iii-20261122","n":"Смоляной порошок в герметичной банке","types":["Стихия: огонь"],"l":3,"q":1,"st":"stable","note":"Готовая эссенция Огня III; дата изготовления не указана"},{"id":"purple-node-20261122","n":"Фиолетовый узел","types":["Чувства"],"l":3,"q":1,"st":"stable","note":"Обычная эссенция из Фиолетового узла, переработана в сессии 19"},{"id":"watchful-rest-mind-20261122","n":"Эссенция Разума II","types":["Разум"],"l":2,"q":1,"note":"Остаток после трёх проб и одной варки","st":"stable"},{"id":"movement-ii-session19","n":"Эссенция Движения II","types":["Движение"],"l":2,"q":6,"st":"stable","note":"Остаток из десяти купленных"},{"id":"waning-seed-session19","n":"Зерно Угасания","types":["Смерть/душа"],"l":3,"q":1,"st":"good","note":"Отличная эссенция, +1 к соответствующей варке"},{"id":"session20-water-spider-sacs","n":"Дыхательный мешок водяного паука","types":["Вода/дыхание"],"l":3,"q":2,"st":"fresh","note":"Два отдельных трофея, сессия 20. Мастер: Вода III. Не переработаны; консервация и срок хранения не подтверждены."},{"id":"session20-broodmother-sac","n":"Крупный дыхательный мешок Матери выводка","types":["Вода/дыхание"],"l":3,"q":1,"st":"fresh","note":"Сессия 20; III уровень. Не переработан, консервация не подтверждена."},{"id":"session20-broodmother-septum","n":"Повреждённая многослойная перегородка дыхательного мешка Матери выводка","types":["Вода/дыхание"],"l":3,"q":1,"st":"fresh","note":"Сессия 20; повреждённый трофей III. Выход при переработке не определён; консервация не подтверждена."}],"cat":[{"id":"brass-catalyst-20261122","o":1,"stable":3,"used":0,"risk":0,"note":"Латунный футляр; изношенный экземпляр."}],"other":[{"n":"Моток серебряных ниток","q":1,"note":"трофей; свойства и применение не уточнены"},{"n":"Сырой катализатор I порядка","q":1,"note":"не серебрянка; сначала изготовить (5.3, СЛ 11)"},{"n":"Кусок руды из аномалии","q":1,"note":"у Анариэль, Талису не возвращён; мимикрирует под магию"},{"n":"Записи по формуле «Эликсир Стихии»","q":1,"note":"Подтверждённая мастером подсказка «текст» (+2) к пробам"},{"n":"Пергамент «Цепкая хватка»","q":1,"note":"Отдельный рецепт от лекаря-травника. Эффект в книге по сообщению мастера. Формула Тела не открыта"},{"n":"Паучьи хелицеры","q":1,"note":"Трофей с одного паука; количество отдельных частей, уровень и назначение не уточнены (одна запись добычи)."},{"n":"Набор для консервации влажных трофеев","q":1,"note":"На 5 трофеев, 5/5 применений; найден Лаэлем в комнате смесей и передан Талису. Расход не подтверждён."},{"n":"Пустая пробирка","q":3,"note":"Найдены Лаэлем в комнате смесей, переданы Талису."},{"n":"Фонарь","q":1,"note":"15 зм (оценка, не монеты); для разделки, точный механический эффект не сообщён."},{"n":"Схема разделки Матери выводка","q":1,"note":"Изучена в сессии 20; числовой бонус не сообщён."},{"n":"Карточка по разделке водяного паука","q":1,"note":"Получена; изучение и бонус не подтверждены."},{"n":"Проволока","q":1,"note":"Оценка 5 зм; длина и количество единиц не названы, одна запись добычи."},{"n":"Памятка по разделке большого паука","q":1,"note":"Получена; изучение и бонус не подтверждены."},{"n":"Фрагмент панциря Матери выводка","q":1,"note":"Оценка 30 зм; не продан."}],"pools":[],"reagents":20},"current":{"hp":52,"temp":0,"sp":5,"meta":2,"slots":{"1":4,"2":3,"3":2}},"maximum":{"hp":52,"sp":5,"meta":2,"slots":{"1":4,"2":3,"3":2}}},"tracks":[{"id":"formula-body-common","name":"Формула «Эликсир Тела», обычная — исследование, цель Щит веры","group":"recipe","current":0,"target":3,"done":false},{"id":"formula-element-uncommon","name":"Формула «Эликсир Смерти/души», необычная — по образцу Сопротивления (некротика)","group":"recipe","current":0,"target":4,"done":false},{"id":"formula-mind-common","name":"Формула «Эликсир Разума», обычная — исследование, цель Бдительный отдых","group":"recipe","current":3,"target":3,"done":true},{"id":"formula-move-common","name":"Формула «Эликсир Движения», обычная — исследование, цель Шаг сквозь туман","group":"recipe","current":4,"target":3,"done":true},{"id":"formula-water-uncommon","name":"Формула «Эликсир Воды/дыхания», необычная — по образцу Водного дыхания","group":"recipe","current":0,"target":4,"done":false},{"id":"mastery-2-3","name":"Мастерство 2 → 3","group":"mastery","current":12.5,"target":15,"done":false},{"id":"project-root-2","name":"Корневая метка, этап II — Драконья настройка","group":"project","current":38,"target":45,"done":false},{"id":"project-root-3","name":"Корневая метка, этап III — Интеграция","group":"project","current":0,"target":60,"done":false},{"id":"project-serebryanka-1","name":"Корневая метка, этап I — Калибровка","group":"project","current":30,"target":30,"done":true},{"id":"project-tough","name":"Тренировка на черту «Крепкий»","group":"project","current":50,"target":50,"done":true},{"id":"recipe-heal-11","name":"Рецепт: зелье лечения 1.1","group":"recipe","current":3,"target":3,"done":true},{"id":"recipe-heal-22","name":"Рецепт: зелье лечения 2.2 по образцу","group":"recipe","current":0,"target":3,"done":false},{"id":"recipe-poison-11","name":"Рецепт: яд 1.1 по образцу","group":"recipe","current":0,"target":3,"done":false},{"id":"research-ink","name":"Исследование чернил","group":"research","current":100,"target":100,"done":true},{"id":"research-oils","name":"Исследование масел и мазей","group":"research","current":0,"target":100,"done":false},{"id":"project-war-caster","name":"Тренировка на черту «Боевой заклинатель»","group":"project","current":14,"target":20,"done":false},{"id":"session19-variant-watchful-rest","name":"Бдительный отдых II — вариант освоен","group":"recipe","current":1,"target":1,"done":true},{"id":"session19-variant-kinetic-jaunt","name":"Кинетический рывок II — вариант освоен","group":"recipe","current":1,"target":1,"done":true},{"id":"session19-variant-spider-climb","name":"Паук II — вариант освоен","group":"recipe","current":1,"target":1,"done":true}],"economy":{"rows":[{"name":"Лечение 1.1","status":"открыт","merchant":295,"guild":260,"line":27},{"name":"Лечение 2.2","status":"нужен рецепт","merchant":405,"guild":353,"line":28},{"name":"Эликсир Щит веры I, партия 3","status":"нужна формула Тела","merchant":2554,"guild":2262,"line":29},{"name":"Чернила I","status":"открыт","merchant":700,"guild":564,"line":30},{"name":"Чернила II","status":"открыт","merchant":2796,"guild":2250,"line":31}],"assumptions":"Сейчас, при +5 на мастерстве 2. Прибыль — после материалов и провалов, с Волшебным указанием, партиями, где они есть.","vintage":"После сессии 19"},"hits":[{"id":"Lael-S01-bridge-bandit-1","name":"Лаэль","session":1,"kind":"Вражеская атака","attacker":"Бандит, подошедший к Лаэлю","damage":6,"crit":false,"line":16,"hp_verified":null,"source":"lael"},{"id":"Lael-S01-bridge-bandit-2","name":"Лаэль","session":1,"kind":"Вражеская атака","attacker":"Другой подошедший бандит","damage":7,"crit":false,"line":17,"hp_verified":null,"source":"lael"},{"id":"Lael-S05-Klara-hit","name":"Лаэль","session":5,"kind":"Вражеская атака","attacker":"Клара","damage":1,"crit":false,"line":18,"hp_verified":null,"source":"lael"},{"id":"Lael-S18-Faeanon-friendly-fire","name":"Лаэль","session":18,"kind":"Дружественное попадание","attacker":"Фаэнон, союзник, случайный удар при натуральной 1 в атаке по Ворзеху","damage":12,"crit":false,"line":28,"hp_verified":null,"source":"lael"},{"id":"Faeanon-S19-R1-sparring-A","name":"Фаэнон","session":19,"kind":"Союзная тренировка","attacker":"Талис","damage":11,"crit":false,"line":77,"hp_verified":true,"source":"fae"},{"id":"Faeanon-S19-R1-sparring-B1","name":"Фаэнон","session":19,"kind":"Союзная тренировка","attacker":"Талис","damage":10,"crit":false,"line":78,"hp_verified":true,"source":"fae"},{"id":"Faeanon-S19-R1-sparring-B2","name":"Фаэнон","session":19,"kind":"Союзная тренировка","attacker":"Талис","damage":20,"crit":true,"line":79,"hp_verified":true,"source":"fae"},{"id":"Faeanon-S19-R1-Diana-first","name":"Фаэнон","session":19,"kind":"Союзная тренировка","attacker":"Диана","damage":4,"crit":false,"line":80,"hp_verified":true,"source":"fae"},{"id":"Faeanon-S19-R1-chill-touch-late","name":"Фаэнон","session":19,"kind":"Союзная тренировка","attacker":"Талис (атрибуция по TXT)","damage":7,"crit":false,"line":81,"hp_verified":true,"source":"fae"},{"id":"Faeanon-S19-R1-p09-chill-11","name":"Фаэнон","session":19,"kind":"Союзная тренировка","attacker":"Талис","damage":11,"crit":false,"line":82,"hp_verified":true,"source":"fae"},{"id":"Faeanon-S19-R1-p09-chill-4-candidate","name":"Фаэнон","session":19,"kind":"Союзная тренировка","attacker":"Талис","damage":4,"crit":false,"line":83,"hp_verified":false,"source":"fae"},{"id":"Lael-S19-R2-bandit-first-hit","name":"Лаэль","session":19,"kind":"Вражеская атака","attacker":"Бандит со скимитаром","damage":2,"crit":false,"line":22,"hp_verified":null,"source":"lael"},{"id":"S20-main-p16-Gnew-bite-F","name":"Фаэнон","session":20,"kind":"Вражеская атака","attacker":"Giant Spider, враг","damage":9,"crit":false,"line":94,"hp_verified":true,"source":"fae"},{"id":"Lael-S20-main-p17-swarm-crit","name":"Лаэль","session":20,"kind":"Вражеская атака","attacker":"Рой из задетого кокона","damage":19,"crit":true,"line":19,"hp_verified":null,"source":"lael"},{"id":"Lael-S20-main-p19-swarm-second-bite","name":"Лаэль","session":20,"kind":"Вражеская атака","attacker":"Тот же рой, повторная атака после предыдущего крита","damage":9,"crit":false,"line":20,"hp_verified":null,"source":"lael"}]}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.querySelector("#snapshot").textContent);
+const view = document.querySelector("#view");
+const nav = document.querySelector("nav");
+const state = { group: "", buyer: "merchant", hours: 12, character: "", session: "" };
+const format = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 2});
+const fmt = value => value == null ? "—" : format.format(value);
+const esc = value => String(value ?? "—").replace(/[&<>"']/g, char =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const anchor = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+const source = (key, label, line) => anchor(D.sources[key].url + (line ? "#L" + line : ""), label);
+const card = (name, value, note = "") => `<div class="card"><span>${esc(name)}</span>
+  <strong class="value">${esc(value)}</strong><small>${esc(note)}</small></div>`;
+const ratio = (value, max) => `${fmt(value)} / ${fmt(max)}`;
+const line = (name, value) => `<div class="line"><span>${esc(name)}</span><b>${esc(value)}</b></div>`;
+const bar = (value, maximum) => `<div class="bar" aria-hidden="true"><span class="${value < 0 ? "loss" : ""}"
+  style="width:${maximum ? Math.min(100, Math.abs(value) / maximum * 100) : 0}%"></span></div>`;
+const progress = (name, value, max) => line(name, ratio(value, max)) +
+  (value != null && max > 0 ? `<progress aria-label="${esc(name)}" value="${Math.max(0, Math.min(value, max))}" max="${max}"></progress>` : "");
+const table = (name, headers, rows) => `<div class="scroll" role="region" aria-label="${esc(name)}" tabindex="0">
+  <table aria-label="${esc(name)}"><thead><tr>${headers.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>
+  <tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const options = rows => rows.map(([value, name]) => `<option value="${esc(value)}">${esc(name)}</option>`).join("");
+const select = (id, label, rows) => `<label>${label}<select id="${id}">${options(rows)}</select></label>`;
+const empty = text => `<p class="muted">${text}</p>`;
+
+function bind(id, render) {
+  const input = document.getElementById(id);
+  input.value = state[id];
+  input.addEventListener(input.type === "range" ? "input" : "change", () => {
+    state[id] = input.type === "range" ? input.valueAsNumber : input.value;
+    render();
+  });
+}
+
+function resources() {
+  const {mat, current, maximum} = D.resources;
+  const slots = Object.entries(maximum.slots ?? {}).map(([level, max]) =>
+    `<li>${progress("Круг " + level, current.slots?.[level], max)}</li>`).join("");
+  const herbs = (mat.herbs ?? []).map(row => [esc({heal:"Лечебные",poison:"Ядовитые"}[row.k] ?? row.k), fmt(row.l), fmt(row.q)]);
+  const essences = (mat.ess ?? []).map(row => [esc(row.n), esc(row.types?.join(", ")), fmt(row.l), fmt(row.q),
+    esc([row.held ? "У другого персонажа" : "", row.note].filter(Boolean).join(" · "))]);
+  const other = (mat.other ?? []).map(row => [esc(row.n), fmt(row.q), esc(row.note)]);
+  const catalysts = (mat.cat ?? []).map(row => [fmt(row.o), fmt(row.stable), fmt(row.used), fmt(row.risk), esc(row.note)]);
+  view.innerHTML = `<div class="cards">
+    ${card("Кошелёк", fmt(mat.gold) + " зм", "Реактивы отдельно · " + fmt(mat.reagents) + " зм")}
+    ${card("Хиты", ratio(current.hp, maximum.hp), current.temp ? "Временные хиты · " + fmt(current.temp) : "")}
+    ${card("Очки чародейства", ratio(current.sp, maximum.sp))}
+    ${card("Метамагия", ratio(current.meta, maximum.meta), "Отдельный ресурс")}
+  </div><div class="columns">
+    <section><h2>Ячейки заклинаний</h2><ul class="chart">${slots}</ul></section>
+    <section><h2>Травы</h2>${table("Травы", ["Вид","Уровень","Количество"], herbs)}</section>
+  </div><section><h2>Материалы и трофеи</h2>
+    <details open><summary>Эссенции и трофеи (${essences.length})</summary>
+    ${table("Эссенции и трофеи", ["Название","Тип","Уровень","Количество","Примечание"], essences)}</details>
+    <details><summary>Катализаторы (${catalysts.length})</summary>
+    ${table("Катализаторы", ["Порядок","Стабильный ресурс","Использовано","Риск","Примечание"], catalysts)}</details>
+    <details><summary>Прочие материалы (${other.length})</summary>
+    ${table("Прочие материалы", ["Название","Количество","Примечание"], other)}</details>
+    <p>${source("save", "Снимок запасов")} · ${source("profile", "Максимумы персонажа")}</p>
+  </section>`;
+}
+
+function development() {
+  const labels = {mastery:"Мастерство", recipe:"Рецепты", research:"Исследования", project:"Проекты и черты"};
+  const groups = [...new Set(D.tracks.map(row => row.group ?? "unknown"))];
+  view.innerHTML = `<section><h2>Треки Талиса</h2>
+    <div class="controls">${select("group", "Категория", [["","Все"], ...groups.map(id => [id, labels[id] ?? id])])}</div>
+    <div id="tracks"></div><p>${source("save", "Источник треков")}</p></section>`;
+  function render() {
+    const rows = D.tracks.filter(row => !state.group || (row.group ?? "unknown") === state.group);
+    document.querySelector("#tracks").innerHTML = rows.length ? `<ul class="chart">${rows.map(row => {
+      const status = row.done === true ? " · завершено" : row.done == null ? " · статус не указан" : "";
+      return `<li>${progress(row.name + status, row.current, row.target)}</li>`;
+    }).join("")}</ul>` : empty("В этой категории нет записей.");
+  }
+  bind("group", render);
+  render();
+}
+
+function economy() {
+  view.innerHTML = `<section><h2>Расчётная прибыль от производства</h2>
+    <p class="note">${D.economy.vintage ? esc(D.economy.vintage) + ". " : ""}${esc(D.economy.assumptions)}
+    Часы × опубликованная ставка. Фактический сбыт зависит от спроса и наличия рецепта.</p>
+    <div class="controls">${select("buyer", "Покупатель", [["merchant","Торговец 85%"],["guild","Гильдия 75%"]])}
+      <label>Часы работы <input id="hours" type="range" min="1" max="40" step="1"><output for="hours"></output></label>
+    </div><div id="rates"></div>
+    <p>${source("economy", "Книга экономики · ставки", D.economy.rows[0]?.line)}</p></section>`;
+  function render() {
+    const {buyer, hours} = state;
+    view.querySelector("output").value = hours + " ч";
+    const max = Math.max(...D.economy.rows.map(row => Math.abs(row[buyer])));
+    const rows = [...D.economy.rows].sort((a, b) => b[buyer] - a[buyer]);
+    view.querySelector("#rates").innerHTML = `<ul class="chart" aria-label="Прибыль в час">${rows.map(row =>
+      `<li>${line(row.name, fmt(row[buyer] / 100) + " зм/ч")}${bar(row[buyer], max)}
+      <small>${esc(row.status)} · За ${hours} ч · ${fmt(row[buyer] * hours / 100)} зм ·
+      ${source("economy", "строка ставки", row.line)}</small></li>`).join("")}</ul>`;
+  }
+  bind("buyer", render);
+  bind("hours", render);
+  render();
+}
+
+function hits() {
+  const characters = [...new Set(D.hits.map(row => row.name))].sort();
+  const sessions = [...new Set(D.hits.map(row => row.session))].sort((a,b) => a-b);
+  view.innerHTML = `<section><h2>Подтверждённые попадания</h2>
+    <p class="note">Минимум по проверенным эпизодам. Для С1–18 покрытие неполное.
+    Урон от спасбросков и начисления к чертам учитываются отдельно.</p>
+    <div class="controls">
+    ${select("character", "Цель", [["","Оба персонажа"], ...characters.map(value => [value,value])])}
+    ${select("session", "Сессия", [["","Все известные"], ...sessions.map(value => [value,"С" + value])])}
+    </div><div id="hit-result"></div>
+    <p>${source("fae","Реестр Фаэнона")} · ${source("lael","Реестр Лаэля")}</p></section>`;
+  function render() {
+    const rows = D.hits.filter(row => (!state.character || row.name === state.character) &&
+      (!state.session || row.session === Number(state.session)));
+    const result = view.querySelector("#hit-result");
+    if (!rows.length) {
+      result.innerHTML = empty("По выбранным фильтрам записей нет. Покрытие сессий неполное.");
+      return;
+    }
+    const damage = rows.reduce((total,row) => total + row.damage,0);
+    const unverified = rows.filter(row => row.hp_verified === false).reduce((total,row) => total + row.damage,0);
+    const counts = new Map();
+    for (const {session} of rows) counts.set(session, (counts.get(session) ?? 0) + 1);
+    const maximum = Math.max(...counts.values());
+    const chart = [...counts].map(([session, count]) =>
+      `<li>${line("С" + session, count)}${bar(count, maximum)}</li>`).join("");
+    result.innerHTML = `<div class="cards" aria-live="polite">
+      ${card("Попадания",rows.length,"Подтверждённый минимум")}
+      ${card("Урон по событиям",fmt(damage), unverified ? fmt(unverified) + " урона без видимого изменения ХП" : "")}
+      ${card("Криты",rows.filter(row => row.crit).length)}
+      </div><h3>Попадания по сессиям</h3><ul class="chart" aria-label="Попадания по сессиям">${chart}</ul>
+      <details open><summary>События (${rows.length})</summary>
+      ${table("Подтверждённые события", ["Сессия","Цель","Атакующий / тип","Урон","Реестр"], rows.map(row =>
+        ["С" + row.session, esc(row.name), esc(row.attacker) + "<br><small>" +
+          esc(row.kind + (row.crit ? " · крит" : "")) + "</small>", fmt(row.damage),
+          source(row.source, "Строка события", row.line)]))}</details>`;
+  }
+  bind("character", render);
+  bind("session", render);
+  render();
+}
+
+document.querySelector("#revision").innerHTML = "Талис · снимок от " +
+  esc(D.resources.date.split("-").reverse().join(".")) + " · " +
+  anchor(D.revision_url, D.revision.slice(0, 7));
+const sections = [["Ресурсы",resources],["Развитие",development],["Экономика",economy],["Попадания",hits]];
+for (const [label, render] of sections) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.setAttribute("aria-controls", "view");
+  button.setAttribute("aria-pressed", String(render === resources));
+  button.addEventListener("click", () => {
+    for (const item of nav.children) item.setAttribute("aria-pressed", String(item === button));
+    render();
+  });
+  nav.append(button);
+}
+resources();
+</script>
+</body>
+</html>

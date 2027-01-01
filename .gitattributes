@@ -12,3 +12,6 @@ STATUS.md linguist-generated
 "Для игрока — логи, записки и предыстория.html" linguist-generated
 
 "Кампании/Талис/Материалы персонажа/Талис — лист персонажа.html" linguist-generated
+docs/writing/addresses/* linguist-generated
+docs/writing/addresses/*.txt -text -whitespace
+docs/continuity/history-e8c7cc76.md -text -whitespace
