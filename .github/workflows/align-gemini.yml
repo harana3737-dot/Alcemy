@@ -1,0 +1,36 @@
+name: Gemini S21 S22 alignment
+on:
+  push:
+    branches: [codex/s21-s22-dual-asr-20270102]
+    paths: [.github/workflows/align-gemini.yml, scripts/align_gemini.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 898fdeb03d149d71d1bda933f03c0ca414491792
+          path: gem
+          sparse-checkout: |
+            Источники/Сессии 21–22 — исходные расшифровки Gemini
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 53282503438
+          name: s21-s22-dual-asr-indexed
+          path: dual
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 53283519037
+          name: s21-s22-parakeet-repair-indexed
+          path: pk
+      - run: python3 scripts/align_gemini.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alignment
+          path: alignment.json
