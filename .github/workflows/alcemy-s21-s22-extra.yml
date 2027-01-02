@@ -1,0 +1,106 @@
+name: Alcemy S21–22 — Parakeet v3 + Whisper Large v3
+on:
+  push:
+    branches: [codex/s21-s22-dual-asr-20270102]
+    paths: [.github/workflows/alcemy-s21-s22-extra.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: alcemy-s21-s22-extra
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m py_compile scripts/alcemy_parakeet.py scripts/alcemy_batch_prepare.py scripts/alcemy_batch_gigaam.py scripts/alcemy_batch_whisper.py scripts/alcemy_batch_compare.py scripts/alcemy_batch_inventory.py
+          python -B scripts/alcemy_batch_prepare.py --manifest data/asr_s21_s22 --temp-dir /tmp/validate --local-manifest /tmp/validate.json --ledger /tmp/ledger.json --validate-only
+  shards:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43]
+    env:
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      HF_HOME: /tmp/alcemy_hf_cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install free CPU recognizers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libsndfile1 libasound2-dev
+          python -m pip install faster-whisper gdown sherpa-onnx
+          mkdir -p results
+          python -m pip freeze > results/environment.txt
+      - name: Verify source MP3s
+        id: download
+        run: |
+          python -B scripts/alcemy_batch_prepare.py --manifest data/asr_s21_s22 --shard-index '${{ matrix.shard }}' --shard-count 44 --temp-dir /tmp/alcemy_audio --local-manifest /tmp/local.json --ledger results/sources.json
+
+      - name: Parakeet TDT v3
+        run: |
+          curl -fL --retry 4 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2 -o /tmp/model.tar.bz2
+          echo '45894326b0394a80b928be7f80dad937e94275acd0ebbd8de356c95f4d539f9d  /tmp/model.tar.bz2' | sha256sum -c -
+          mkdir model
+          tar -xjf /tmp/model.tar.bz2 -C model
+          python -B scripts/alcemy_parakeet.py
+      - name: Whisper Large v3
+        if: ${{ !cancelled() && steps.download.outcome == 'success' }}
+        run: python -B scripts/alcemy_batch_whisper.py --manifest /tmp/local.json --output-dir results/whisper --model large-v3 --cpu-threads 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extra-${{ matrix.shard }}
+          path: results/
+          retention-days: 30
+          overwrite: true
+  index:
+    if: always()
+    needs: shards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: extra-*
+          path: archive
+      - run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from alcemy_batch_prepare import read_manifest
+          import json, pathlib
+          root=pathlib.Path('archive')
+          labels={x['label'] for x in read_manifest('data/asr_s21_s22')}
+          missing={}
+          for model in ['parakeet','whisper-large-v3']:
+              found=set()
+              for f in root.rglob('*.'+model+'.json'):
+                  data=json.loads(f.read_text())
+                  if any(p['text'].strip() for p in data['transcript']):
+                      found.add(data['label'])
+              missing[model]=sorted(labels-found)
+              print(model,len(found))
+          (root/'missing-or-empty.json').write_text(json.dumps(missing,indent=2))
+          assert not any(missing.values())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s21-s22-extra-indexed
+          path: archive/
+          retention-days: 30
+          overwrite: true

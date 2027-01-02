@@ -61,7 +61,7 @@ def main():
             print(f"NO SPEECH SEGMENTS: {label}; manual check required", flush=True)
         # No LLM editing, punctuation rewriting or speaker-name inference.
         txt = "\n".join(seg["text"] for seg in parts) + "\n"
-        (out / f"{safe}.whisper-turbo.txt").write_text(txt, encoding="utf-8")
+        (out / f"{safe}.whisper-{args.model}.txt").write_text(txt, encoding="utf-8")
         record = {
             "source": src.name, "label": label, "model": args.model,
             "engine": "faster-whisper CPU int8", "language": "ru",
@@ -71,7 +71,7 @@ def main():
             "empty_transcript_requires_review": not bool(parts),
             "transcript": parts,
         }
-        (out / f"{safe}.whisper-turbo.json").write_text(
+        (out / f"{safe}.whisper-{args.model}.json").write_text(
             json.dumps(record, ensure_ascii=False, indent=2)+"\n", encoding="utf-8"
         )
         print(f"RESULT {label}: duration={info.duration:.1f}s, segments={len(parts)}, "
