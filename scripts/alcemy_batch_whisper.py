@@ -8,6 +8,15 @@ import json
 from pathlib import Path
 import re
 import time
+import subprocess
+import numpy as np
+
+
+def decode(src):
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-nostdin", "-i", str(src),
+                                   "-ac", "1", "-ar", "16000", "-f", "f32le", "-"])
+    return np.frombuffer(raw, dtype="<f4").copy()
+
 
 PROMPT = "Талис, Лаэль, Фаэнон, Эйлин, Вии Джас, ДНД, саркофаг, призрак, ритуал, молитва."
 
@@ -37,7 +46,7 @@ def main():
         label = item.get("label") or src.stem
         safe = re.sub(r'[\\/:*?"<>|]+', "_", label).strip()
         start = time.monotonic()
-        iterator, info = model.transcribe(str(src), language="ru", beam_size=5,
+        iterator, info = model.transcribe(decode(src), language="ru", beam_size=5,
                                           vad_filter=True, condition_on_previous_text=False,
                                           initial_prompt=PROMPT)
         # Important: iterator is lazy; consume it before recording elapsed time.
