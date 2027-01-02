@@ -7,8 +7,9 @@ def words(t):
     return re.findall('[а-яa-z0-9]+',t.lower().replace('ё','е'))
 index=collections.defaultdict(list)
 for i,p in enumerate(files,1):
+    if i in (5,9,10): continue
     b=p.read_bytes()
-    if i in (14,15,18,19):
+    if i in (14,15,18,19,21):
         prev=files[i-2].read_bytes()
         assert b.startswith(prev)
         b=b[len(prev):]
@@ -47,13 +48,3 @@ for r in json.load(open('data/asr_s21_s22/queue.json')):
         for j in range(0,len(pts),180):
             print('DATA',r['prefix'],i,' '.join('%d,%d,%d'%x for x in pts[j:j+180]))
 Path('alignment.json').write_text(json.dumps(rows))
-for r in json.load(open('data/asr_s21_s22/queue.json'))[:2]:
-    lo,hi=(3190,3600) if r['prefix']=='S21_R1' else (570,680)
-    for item in r['items']:
-        l=item['label']
-        h=read(l+' — GigaAM-v4-longform.json')['heads']
-        for k,segments in enumerate([h.get('e2e') or h['raw'],read(l+'.whisper-turbo.json')['transcript'],read(l+'.parakeet.json')['transcript']]):
-            for s in segments:
-                a,b=[round(item['offset_seconds']+s[x],1) for x in ['start','end']]
-                if b>=lo and a<=hi:
-                    print('GAP',l,k,a,b,json.dumps(s['text'],ensure_ascii=False))

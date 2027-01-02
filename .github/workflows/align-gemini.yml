@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: 898fdeb03d149d71d1bda933f03c0ca414491792
+          ref: 98cf28beb94f414784c07ef2cabe1ac8daa531f7
           path: gem
           sparse-checkout: |
             Источники/Сессии 21–22 — исходные расшифровки Gemini
