@@ -22,7 +22,7 @@ def main():
         return str(next(Path('model').rglob(name+'*.onnx')))
     recognizer = sherpa_onnx.OfflineRecognizer.from_transducer(
         encoder=model('encoder'), decoder=model('decoder'), joiner=model('joiner'),
-        tokens=str(next(Path('model').rglob('tokens.txt'))), num_threads=4, feature_dim=128)
+        tokens=str(next(Path('model').rglob('tokens.txt'))), num_threads=4, model_type="nemo_transducer", feature_dim=128)
     out = Path('results/parakeet')
     out.mkdir(parents=True, exist_ok=True)
     for item in json.loads(Path('/tmp/local.json').read_text())['items']:
